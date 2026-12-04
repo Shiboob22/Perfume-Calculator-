@@ -138,8 +138,7 @@ export default function Inventory() {
                     <button
                       type="button"
                       onClick={() => handleRestock(r.fragrance_id)}
-                      className="px-3 min-h-[44px] text-sm font-semibold rounded"
-                      style={{ backgroundColor: COLORS.amber, color: COLORS.onAmber }}
+                      className="kx-primary px-3 min-h-[44px] text-sm font-semibold rounded"
                     >
                       {t("inventory.addStock")}
                     </button>

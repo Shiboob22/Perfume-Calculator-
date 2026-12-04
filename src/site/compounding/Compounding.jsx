@@ -123,7 +123,7 @@ export default function Compounding() {
               <div>
                 <p className={`measure ${TYPE.lead}`} style={{ color: COLORS.inkSoft }}>{t("site.home.lead")}</p>
                 <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
-                  <Magnetic as="a" href="/bench?ref=home" className="inline-flex items-center gap-2 px-6 min-h-[52px] font-medium" style={{ background: COLORS.amber, color: COLORS.onAmber }}>
+                  <Magnetic as="a" href="/bench?ref=home" className="kx-primary inline-flex items-center gap-2 px-6 min-h-[52px] font-medium">
                     {t("site.home.ctaApp")} <IconArrow size={18} />
                   </Magnetic>
                   <Link to={to("/library")} className="inline-flex items-center gap-2 min-h-[44px] underline underline-offset-4" style={{ color: COLORS.ink }}>
@@ -199,7 +199,7 @@ export default function Compounding() {
               <TextReveal as="h2" id={h} className={TYPE.title} text={t("site.compounding.handoff.title")} />
               <p className="mt-4 font-serif text-lg measure" style={{ color: COLORS.inkSoft }}>{t("site.compounding.handoff.text", nums)}</p>
               <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
-                <Magnetic as="a" href="/bench?ref=home" className="inline-flex items-center gap-2 px-6 min-h-[52px] font-medium" style={{ background: COLORS.amber, color: COLORS.onAmber }}>
+                <Magnetic as="a" href="/bench?ref=home" className="kx-primary inline-flex items-center gap-2 px-6 min-h-[52px] font-medium">
                   {t("site.compounding.handoff.cta", nums)} <IconArrow size={18} />
                 </Magnetic>
               </div>

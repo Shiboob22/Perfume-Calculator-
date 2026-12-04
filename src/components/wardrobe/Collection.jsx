@@ -86,7 +86,7 @@ export default function Collection({ bottles, wear, today, setBottles, onGone })
               ) : (
                 <>
                   <div className="flex items-baseline justify-between gap-3">
-                    <span aria-hidden="true" dir="ltr" className="font-serif text-base shrink-0" style={{ color: COLORS.actionText }}>{roman(i + 1)}</span>
+                    <span aria-hidden="true" dir="ltr" className="font-serif text-lg shrink-0" style={{ color: COLORS.actionText }}>{roman(i + 1)}</span>
                     <h3 className="font-serif text-xl flex-1 min-w-0" style={{ color: COLORS.ink }}>{b.name}</h3>
                     <span className="font-mono tabular-nums text-xs shrink-0" dir="ltr" style={{ color: COLORS.dim }}>{catalogueNumber(i + 1)}</span>
                   </div>

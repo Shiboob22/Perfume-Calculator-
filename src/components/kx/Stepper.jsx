@@ -46,9 +46,9 @@ export default function Stepper({ label, value, unit, decLabel, incLabel, onStep
           {onType ? (
             <input id={inputId} type="number" inputMode="decimal" min="0" step="any" value={value} aria-label={label} placeholder="—"
               onChange={(e) => onType(e.target.value)}
-              className={`w-full min-w-0 text-center ${compact ? "text-[26px]" : "text-[32px]"} leading-none font-medium bg-transparent tabular-nums focus:outline-none`} style={{ color: COLORS.ink }} />
+              className={`w-full min-w-0 text-center ${compact ? "text-figure-s" : "text-figure"} leading-none font-medium bg-transparent tabular-nums focus:outline-none`} style={{ color: COLORS.ink }} />
           ) : (
-            <span className={`${compact ? "text-[26px]" : "text-[32px]"} leading-none font-medium`} style={{ color: blank ? COLORS.dim : COLORS.ink }}>{blank ? "—" : value}</span>
+            <span className={`${compact ? "text-figure-s" : "text-figure"} leading-none font-medium`} style={{ color: blank ? COLORS.dim : COLORS.ink }}>{blank ? "—" : value}</span>
           )}
           {unit && !(blank && !onType) && <span className="text-base" style={{ color: COLORS.dim }}>{unit}</span>}
         </div>

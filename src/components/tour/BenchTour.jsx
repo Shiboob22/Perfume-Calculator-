@@ -171,13 +171,13 @@ export function TourLayer({ i, t, rtl, onGo, onEnd, onJournal, journalHref = "/j
           <span dir="ltr" data-tour-count className="text-xs tracking-[0.12em]" style={{ fontFamily: "'Share Tech Mono', ui-monospace, monospace", color: COLORS.actionText }}>
             {t("tour.count", { n: i + 1, m: N })}
           </span>
-          <button type="button" onClick={onEnd} className="min-h-[36px] text-[13px] underline underline-offset-4" style={ghost}>{t("tour.skip")}</button>
+          <button type="button" onClick={onEnd} className="min-h-[36px] text-caption underline underline-offset-4" style={ghost}>{t("tour.skip")}</button>
         </div>
         <div aria-hidden="true" className="flex gap-1 mt-1.5">
           {TOUR_STEPS.map((s, j) => <span key={s} data-pip={j <= i ? "on" : "off"} className="flex-1 h-[3px]" style={{ background: j <= i ? COLORS.amber : COLORS.line }} />)}
         </div>
-        <p className="mt-3.5 font-serif text-[26px] leading-[1.15]">{title}</p>
-        <p id="kx-tour-body" aria-live="polite" className="mt-1.5 text-[15px] leading-normal" style={{ color: COLORS.inkSoft, textWrap: "pretty" }}>{body}</p>
+        <p className="mt-3.5 font-serif text-figure-s leading-[1.15]">{title}</p>
+        <p id="kx-tour-body" aria-live="polite" className="mt-1.5 text-base leading-normal" style={{ color: COLORS.inkSoft, textWrap: "pretty" }}>{body}</p>
         {last && (
           <a href={journalHref} onClick={(e) => { e.preventDefault(); onJournal(); }} className="inline-flex items-center min-h-[40px] mt-1 text-sm underline-offset-4" style={{ color: COLORS.actionText }}>
             {t("tour.journal")} <span aria-hidden="true" className="ms-1">{rtl ? "←" : "→"}</span>
@@ -185,9 +185,9 @@ export function TourLayer({ i, t, rtl, onGo, onEnd, onJournal, journalHref = "/j
         )}
         <div className="flex gap-2 justify-end mt-3.5">
           <button type="button" onClick={() => onGo(i - 1)} disabled={i === 0}
-            className="min-h-[44px] px-4 text-[15px] rounded-[2px] disabled:opacity-40" style={{ border: `1px solid ${COLORS.line}`, color: COLORS.ink }}>{t("tour.back")}</button>
+            className="min-h-[44px] px-4 text-base rounded-[2px] disabled:opacity-40" style={{ border: `1px solid ${COLORS.line}`, color: COLORS.ink }}>{t("tour.back")}</button>
           <button type="button" onClick={() => (last ? onEnd() : onGo(i + 1))} data-tour-next
-            className="min-h-[44px] px-5 text-[15px] font-medium rounded-[2px]" style={{ background: COLORS.amber, color: COLORS.onAmber, border: `1px solid ${COLORS.amber}` }}>
+            className="kx-primary min-h-[44px] px-5 text-base font-medium rounded-[2px]">
             {t(last ? "tour.done" : "tour.next")}
           </button>
         </div>

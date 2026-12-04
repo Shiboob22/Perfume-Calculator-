@@ -122,7 +122,7 @@ export default function Compose() {
                 {results.map((f) => (
                   <li key={f.id}>
                     <button type="button" onClick={() => { setFragrance(f); setResults(null); if (!title) setTitle(f.name); }} className="w-full text-start px-3 min-h-[44px] border" style={{ borderColor: COLORS.line, color: COLORS.ink, background: COLORS.card }}>
-                      {f.name}{f.brand ? <span style={{ color: COLORS.dim }}> · {f.brand}</span> : null}
+                      {f.name}{f.brand ? <span style={{ color: COLORS.dim }}> {f.brand}</span> : null}
                     </button>
                   </li>
                 ))}

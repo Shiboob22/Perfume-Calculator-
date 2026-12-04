@@ -43,7 +43,7 @@ export default function OilOverlay({ batches, selectedId, locked, lockedCard, fo
           </p>
           {best?.batch.again && (
             <Link to={`${locale === "ar" ? "/ar" : ""}${best.batch.again}&best=${best.batch.no}:${best.curve.peak.day}`} data-make-again
-              className="mt-3 inline-flex min-h-[44px] items-center px-4 text-sm font-medium rounded" style={{ background: COLORS.amber, color: COLORS.onAmber }}>
+              className="kx-primary mt-3 inline-flex min-h-[44px] items-center px-4 text-sm font-medium rounded">
               {t("journal.page.oil.again", { who: label(best.batch) })}
             </Link>
           )}

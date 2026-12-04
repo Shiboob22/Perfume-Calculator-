@@ -44,8 +44,7 @@ export default function Home() {
           </h1>
           <p className={`mt-7 measure ${TYPE.lead}`} style={{ color: COLORS.inkSoft }}>{t("site.home.lead")}</p>
           <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-3">
-            <a href="/bench?ref=home" className="inline-flex items-center gap-2 px-6 min-h-[52px] font-medium"
-              style={{ background: COLORS.amber, color: COLORS.onAmber }}>
+            <a href="/bench?ref=home" className="kx-primary inline-flex items-center gap-2 px-6 min-h-[52px] font-medium">
               {t("site.home.ctaApp")} <IconArrow size={18} />
             </a>
             <Link to={to("/library")} className="inline-flex items-center gap-2 min-h-[44px] underline underline-offset-4" style={{ color: COLORS.ink }}>

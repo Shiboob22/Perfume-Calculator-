@@ -134,7 +134,7 @@ export default function OrderQueue() {
 
   return (
     <div className="w-full max-w-3xl mx-auto px-4 sm:px-8 py-6">
-      <RoomHeader numeral="VII" name={t("orders.title")} headline={rows === null ? (loadFailed ? t("orders.title") : t("orders.loading")) : t("orders.headline", { count: open })}>
+      <RoomHeader name={t("orders.title")} headline={rows === null ? (loadFailed ? t("orders.title") : t("orders.loading")) : t("orders.headline", { count: open })}>
         <p className="max-w-[60ch] mt-2" style={{ color: COLORS.inkSoft }}>{t("orders.lead")}</p>
       </RoomHeader>
 

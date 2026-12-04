@@ -46,7 +46,7 @@ export default function KnownStep({ known, onChange }) {
 
   return (
     <div>
-      <p className="mb-4 text-[15px]" style={{ color: COLORS.inkSoft }}>{t("selector.known.lede")}</p>
+      <p className="mb-4 text-base" style={{ color: COLORS.inkSoft }}>{t("selector.known.lede")}</p>
       <label htmlFor="selector-known-search" className="block text-sm mb-1" style={{ color: COLORS.ink }}>{t("selector.known.search")}</label>
       <input id="selector-known-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off"
         aria-describedby="selector-known-hint" className="w-full px-3 py-3 rounded text-base min-h-[48px]"
@@ -66,7 +66,7 @@ export default function KnownStep({ known, onChange }) {
             return (
               <li key={row.id} className="py-3 border-b flex flex-wrap items-center gap-x-4 gap-y-2" style={{ borderColor: COLORS.line }}>
                 <div className="min-w-0 flex-1 basis-48">
-                  <div className="text-[15px] break-words" style={{ color: COLORS.ink }}>{row.name}</div>
+                  <div className="text-base break-words" style={{ color: COLORS.ink }}>{row.name}</div>
                   {row.brand && <div className="text-xs" style={{ color: COLORS.dim }}>{row.brand}</div>}
                   {!usable && <div className="text-xs mt-1" style={{ color: COLORS.dim }}>{t("selector.known.noProfile")}</div>}
                 </div>
@@ -95,7 +95,7 @@ export default function KnownStep({ known, onChange }) {
               <ul>
                 {items.map((k) => (
                   <li key={k.profile.id} className="flex items-center justify-between gap-3 py-2 border-b" style={{ borderColor: COLORS.line }}>
-                    <span className="text-[15px] break-words min-w-0" style={{ color: COLORS.ink }}>
+                    <span className="text-base break-words min-w-0" style={{ color: COLORS.ink }}>
                       {k.profile.name}{k.profile.brand ? <span style={{ color: COLORS.dim }}> — {k.profile.brand}</span> : null}
                     </span>
                     <button type="button" onClick={() => remove(k.profile.id)} aria-label={t("selector.known.remove", { name: k.profile.name })}

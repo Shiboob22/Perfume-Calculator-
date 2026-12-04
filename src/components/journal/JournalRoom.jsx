@@ -26,6 +26,7 @@ import { useStartTrial } from "../plan/Upgrade";
 import { IconBell } from "../icons";
 import Chip from "../kx/Chip";
 import ErrorState from "../kx/ErrorState";
+import RoomHeader from "../kx/RoomHeader";
 import { onChoiceKeys } from "../kx/choiceKeys";
 import ListSkeleton from "../kx/ListSkeleton";
 import TodayStrip from "./TodayStrip";
@@ -86,7 +87,7 @@ function ProCard({ title, body, t }) {
       <p className="flex items-center gap-2 font-medium"><Lock />{title}</p>
       <p className="text-sm" style={{ color: COLORS.inkSoft }}>{body}</p>
       <button type="button" onClick={start} disabled={busy || used}
-        className="self-start min-h-[44px] px-4 text-sm font-medium rounded disabled:opacity-60" style={{ background: COLORS.amber, color: COLORS.onAmber }}>
+        className="kx-primary self-start min-h-[44px] px-4 text-sm font-medium rounded">
         {used ? t("plan.trial.used") : busy ? t("upgrade.starting") : t("plan.trial.start")}
       </button>
       <p role="status" className="text-xs empty:hidden" style={{ color: COLORS.inkSoft }}>{message}</p>
@@ -208,12 +209,11 @@ export default function JournalRoom() {
   // The room's header, the same whether or not the list loaded (audit M5, M16).
   // A batch open on a phone hides it but keeps the page's h1 for screen readers;
   // `contents` so the hidden header takes no gap in the column.
+  // The shared room header (audit F16, F17): a caption and the title, no
+  // numeral (the Journal is the Bench's record, not one of the six rooms).
   const header = (
     <div className={chosen ? "max-lg:contents" : ""}>
-      <p className={`${phoneList} flex items-center gap-3 text-[12px] uppercase tracking-[0.18em] rtl:tracking-normal`} style={{ color: COLORS.actionText }}>
-        <span dir="ltr" className="tabular-nums">II</span><span>{t("journal.page.room")}</span>
-      </p>
-      <h1 className={`${chosen ? "max-lg:sr-only " : ""}mt-2 font-serif text-[clamp(2.25rem,7vw,3.5rem)] leading-[1.05]`}>{t("journal.page.title")}</h1>
+      <div className={chosen ? "max-lg:sr-only" : ""}><RoomHeader name={t("journal.page.room")} title={t("journal.page.title")} className="!mb-0" /></div>
       <p className={`${phoneList} mt-2 max-w-[52ch]`} style={{ color: COLORS.inkSoft }}>{t("journal.page.lead")}</p>
       {!loadError && can(entitlements, "reminders") && <div className={`${phoneList} mt-3`}><PushToggle t={t} /></div>}
     </div>
@@ -306,7 +306,7 @@ export default function JournalRoom() {
                           <span className="flex items-center gap-2 min-w-0">
                             <span data-mo-share={`batch-${x.id}`} className="truncate font-medium">{x.fragrance_name}</span>
                             {isFresh(x.created_at, x.batch_checkins, now) && (
-                              <span className="flex-none px-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] rtl:tracking-normal" style={{ background: COLORS.amber, color: COLORS.onAmber }}>{t("journal.page.newBadge")}</span>
+                              <span className="flex-none px-1.5 text-micro font-semibold uppercase tracking-[0.12em] rtl:tracking-normal" style={{ background: COLORS.amber, color: COLORS.onAmber }}>{t("journal.page.newBadge")}</span>
                             )}
                           </span>
                           <span className="text-xs break-words" style={{ color: COLORS.dim }} data-row-line>
@@ -327,7 +327,7 @@ export default function JournalRoom() {
                             </span>
                           )}
                         </span>
-                        <span dir="ltr" role="img" className="flex-none text-[11px] tracking-[0.05em]" style={{ color: COLORS.actionText }}
+                        <span dir="ltr" role="img" className="flex-none text-micro tracking-[0.05em]" style={{ color: COLORS.actionText }}
                           aria-label={t("journal.page.dotsLabel", { list: MILESTONES.map((m, i) => `${t(`journal.page.milestones.${m.k}`)} ${t(`journal.page.dots.${dots[i]}`)}`).join(", ") })}>
                           <span aria-hidden="true">{dots.map((d) => DOT_GLYPH[d]).join(" ")}</span>
                         </span>
@@ -423,13 +423,13 @@ function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised,
     <section aria-labelledby="journal-batch" className="min-w-0 p-[18px] sm:p-7 rounded" style={{ background: COLORS.card, border: `1px solid ${COLORS.ink}` }}>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-[12px] uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.actionText }}>
-            <span dir="ltr">{t("journal.page.no", { no: noOf(b) })}</span> · {family}
+          <p className="flex flex-wrap gap-x-3 text-micro uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.actionText }}>
+            <span dir="ltr">{t("journal.page.no", { no: noOf(b) })}</span><span>{family}</span>
           </p>
-          <h2 id="journal-batch" data-mo-share-to={`batch-${b.id}`} className="mt-1 font-serif text-[32px] leading-tight break-words">{b.fragrance_name}</h2>
+          <h2 id="journal-batch" data-mo-share-to={`batch-${b.id}`} className="mt-1 font-serif text-figure leading-tight break-words">{b.fragrance_name}</h2>
           <p className="mt-1 text-sm" style={{ color: COLORS.inkSoft }}>{metaOf(b)}</p>
           <p className="mt-1 text-sm" style={{ color: COLORS.inkSoft }}>
-            {t("journal.page.poured", { date: dateAt(b, 0) })} ·{" "}
+            {t("journal.page.poured", { date: dateAt(b, 0) })}.{" "}
             {p.ready
               ? <span data-ready-moment={readyMoment ? "" : undefined} className={readyMoment ? "kx-ready-word inline-block" : undefined} style={{ color: COLORS.verdigrisText ?? COLORS.verdigris }}>{t("journal.page.ready")}</span>
               : t("journal.page.readyOn", { date: dateAt(b, 90) })}
@@ -461,7 +461,7 @@ function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised,
                 <li key={x.k} className="flex flex-col items-center gap-1.5 text-center min-w-0">
                   <button type="button" onClick={() => setMs(x.k)} aria-pressed={on} data-node={x.k}
                     aria-label={t("journal.page.nodeLabel", { name, date: dateAt(b, x.days), state })}
-                    className="w-9 h-9 rounded-full inline-flex items-center justify-center text-xs"
+                    className="hit-44 relative w-9 h-9 rounded-full inline-flex items-center justify-center text-xs"
                     style={{
                       color: COLORS.onAmber, background: has ? COLORS.amber : COLORS.card,
                       border: `1.5px ${past ? "solid" : "dashed"} ${has ? COLORS.amber : past ? COLORS.ink : COLORS.field}`,
@@ -469,8 +469,8 @@ function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised,
                     }}>
                     <span aria-hidden="true">{has ? "●" : ""}</span>
                   </button>
-                  <span aria-hidden="true" className="text-[13px] leading-tight" style={{ fontWeight: on ? 600 : 400, color: past ? COLORS.ink : COLORS.dim }}>{name}</span>
-                  <span aria-hidden="true" className="text-[11px] leading-tight hidden sm:block" style={{ color: COLORS.dim }}>{dateAt(b, x.days)}</span>
+                  <span aria-hidden="true" className="text-caption leading-tight" style={{ fontWeight: on ? 600 : 400, color: past ? COLORS.ink : COLORS.dim }}>{name}</span>
+                  <span aria-hidden="true" className="text-micro leading-tight hidden sm:block" style={{ color: COLORS.dim }}>{dateAt(b, x.days)}</span>
                 </li>
               );
             })}
@@ -479,11 +479,11 @@ function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised,
       </div>
 
       {/* The milestone's note first: the reminder, the badge and Smell today all send people here to write it (audit H5). */}
-      <div data-note-block className="mt-5 pt-4 lg:mt-7 lg:pt-5" style={{ borderTop: `1px solid ${COLORS.line}` }}>
+      <div data-note-block className="mt-3 pt-3 lg:mt-7 lg:pt-5" style={{ borderTop: `1px solid ${COLORS.line}` }}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="font-serif text-xl">{t(`journal.page.milestones.${m.k}`)} · {dateAt(b, m.days)}</h3>
+          <h3 className="font-serif text-xl">{t(`journal.page.milestones.${m.k}`)} <span className="font-sans text-sm" style={{ color: COLORS.dim }}>{dateAt(b, m.days)}</span></h3>
           <button type="button" onClick={() => setCompareOn((v) => !v)} aria-expanded={compareOn}
-            className="min-h-[40px] px-3 text-sm rounded" style={{ border: `1px solid ${COLORS.ink}` }}>
+            className="min-h-[44px] px-3 text-sm rounded hover:bg-[var(--c-sand)]" style={{ border: `1px solid ${COLORS.ink}` }}>
             {compareOn ? t("journal.page.compareOff") : t("journal.page.compare")}
           </button>
         </div>
@@ -531,7 +531,7 @@ function NoteEditor({ b, m, day, note, onSaved, compact = false, t }) {
 
   const id = `journal-note-${m.k}`;
   return (
-    <div className={`flex flex-col ${compact ? "mt-3 gap-2" : "mt-4 gap-4"}`}>
+    <div className={`flex flex-col ${compact ? "mt-2 gap-2" : "mt-4 gap-4"}`}>
       <div className="flex flex-col gap-1.5">
         <label htmlFor={id} className="text-sm" style={{ color: COLORS.inkSoft }}>{t("journal.page.note")}</label>
         <textarea dir="auto" id={id} rows={compact ? 2 : 3} maxLength={280} value={text} onChange={(e) => { setText(e.target.value); setStatus(null); }}
@@ -543,13 +543,13 @@ function NoteEditor({ b, m, day, note, onSaved, compact = false, t }) {
           const on = tags.includes(g);
           return (
             <button key={g} type="button" aria-pressed={on} onClick={() => { setTags(on ? tags.filter((x) => x !== g) : [...tags, g]); setStatus(null); }}
-              className="min-h-[36px] px-3 text-[13px] rounded" style={chip(on)}>{t(`journal.page.tag.${g}`)}</button>
+              className="min-h-[36px] px-3 text-caption rounded" style={chip(on)}>{t(`journal.page.tag.${g}`)}</button>
           );
         })}
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" onClick={save} disabled={status === "saving"}
-          className="min-h-[48px] px-5 text-[15px] font-medium rounded disabled:opacity-60" style={{ background: COLORS.amber, color: COLORS.onAmber }}>
+          className="kx-primary min-h-[48px] px-5 text-base font-medium rounded">
           {status === "saving" ? t("journal.page.saving") : t("journal.page.save")}
         </button>
         <SaveState state={SAVE_STATE[status]}>{SAVE_TEXT[status] && t(SAVE_TEXT[status])}</SaveState>
@@ -580,7 +580,7 @@ function Compare({ notes, withNotes, b, dateAt, t }) {
         <p className="flex justify-between gap-2 text-sm font-medium"><span>{t(`journal.page.milestones.${k}`)}</span><span style={{ color: COLORS.dim }}>{dateAt(b, m.days)}</span></p>
         {n.note && <p dir="auto">{n.note}</p>}
         {r > 0 && <p dir="ltr" className="text-start" role="img" aria-label={t("journal.page.ratingN", { count: r })} style={{ color: COLORS.actionText }}><span aria-hidden="true">{"●".repeat(r) + "○".repeat(5 - r)}</span></p>}
-        {n.tags?.length > 0 && <p className="text-sm" style={{ color: COLORS.inkSoft }}>{n.tags.map((g) => t(`journal.page.tag.${g}`)).join(" · ")}</p>}
+        {n.tags?.length > 0 && <p className="text-sm" style={{ color: COLORS.inkSoft }}>{n.tags.map((g) => t(`journal.page.tag.${g}`)).join(t("journal.page.tagSep"))}</p>}
       </article>
     );
   };

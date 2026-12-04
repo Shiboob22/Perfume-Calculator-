@@ -15,7 +15,7 @@ const Spacer = ({ label }) => (
 );
 const Sheet = ({ title, children }) => (
   <section className="max-w-3xl mx-auto px-6 py-10">
-    <p className="text-[11px] uppercase tracking-[0.15em] rtl:tracking-normal mb-3" style={{ color: COLORS.dim }}>{title}</p>
+    <p className="text-micro uppercase tracking-[0.15em] rtl:tracking-normal mb-3" style={{ color: COLORS.dim }}>{title}</p>
     {children}
   </section>
 );

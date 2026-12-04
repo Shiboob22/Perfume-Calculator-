@@ -186,7 +186,7 @@ export default function Styleguide() {
                 <li><span className="text-[clamp(2rem,4.5vw,3.25rem)]" style={DISPLAY}>Title</span></li>
                 <li><span className="text-xl" style={DISPLAY}>Lead, 20 px</span></li>
                 <li><span className="text-base">Body, 16 px</span></li>
-                <li><span className="text-[11px] uppercase tracking-[0.15em] rtl:tracking-normal">Label, 11 px</span></li>
+                <li><span className="text-micro uppercase tracking-[0.15em] rtl:tracking-normal">Label, 11 px</span></li>
               </ul>
             </Card>
           </div>

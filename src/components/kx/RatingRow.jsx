@@ -2,7 +2,7 @@ import React, { useId } from "react";
 import { COLORS } from "../../lib/theme";
 import { useI18n } from "../../i18n/I18nProvider";
 
-const SIZES = { sm: "w-10 h-10 text-[13px]", md: "w-11 h-11 text-[14px]", lg: "w-12 h-12 text-[15px]" };
+const SIZES = { sm: "w-10 h-10 text-caption", md: "w-11 h-11 text-sm", lg: "w-12 h-12 text-base" };
 
 // The 1–5 rating row (Journal note, quick-note sheet, buyer page), with its two
 // ends named under it so 5 reads as best (UI/UX audit M6). Tapping the chosen

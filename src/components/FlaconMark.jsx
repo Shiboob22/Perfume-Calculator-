@@ -20,9 +20,9 @@ export function BrandMark({ tagline = true, color = COLORS.ink, brand, sub, sign
     <span className="inline-flex items-center gap-3" style={{ color }}>
       <FlaconMark size={40} color={color} />
       <span className="flex flex-col leading-none">
-        <span className="font-serif text-[22px] tracking-[-0.02em] rtl:tracking-normal">{brand}</span>
-        {tagline && <span className="font-serif italic text-[13px] mt-1" style={{ opacity: 0.8 }}>{sub}</span>}
-        {tagline && signature && <span className="font-serif italic text-[12px] mt-0.5" style={{ color: COLORS.brass }}>{signature}</span>}
+        <span className="font-serif text-title-s tracking-[-0.02em] rtl:tracking-normal">{brand}</span>
+        {tagline && <span className="font-serif italic text-caption mt-1" style={{ opacity: 0.8 }}>{sub}</span>}
+        {tagline && signature && <span className="font-serif italic text-micro mt-0.5" style={{ color: COLORS.brass }}>{signature}</span>}
       </span>
     </span>
   );

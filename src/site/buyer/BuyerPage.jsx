@@ -136,7 +136,7 @@ function Feedback({ code, bottle, onSaved, t }) {
         <div className="flex flex-wrap gap-2">
           {LASTS.map((k) => (
             <button key={k} type="button" aria-pressed={lasts === k} onClick={() => { setLasts(lasts === k ? null : k); setState(null); }}
-              className="min-h-[44px] px-3.5 text-[14px] rounded" style={chip(lasts === k)}>{t(`buyer.lasts.${k}`)}</button>
+              className="min-h-[44px] px-3.5 text-sm rounded" style={chip(lasts === k)}>{t(`buyer.lasts.${k}`)}</button>
           ))}
         </div>
       </fieldset>
@@ -147,7 +147,7 @@ function Feedback({ code, bottle, onSaved, t }) {
             const on = tags.includes(g);
             return (
               <button key={g} type="button" aria-pressed={on} onClick={() => { setTags(on ? tags.filter((x) => x !== g) : [...tags, g]); setState(null); }}
-                className="min-h-[44px] px-3 text-[14px] rounded" style={chip(on)}>{t(`buyer.tag.${g}`)}</button>
+                className="min-h-[44px] px-3 text-sm rounded" style={chip(on)}>{t(`buyer.tag.${g}`)}</button>
             );
           })}
         </div>

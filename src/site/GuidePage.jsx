@@ -45,7 +45,7 @@ function Block({ block, rule, marked, defs }) {
       </h2>
     );
   }
-  if (block.p) return <Reveal as="p" className="font-serif text-[19px] leading-[1.7] my-5" style={{ color: COLORS.inkSoft }}>{marked ? <Marked parts={marked} defs={defs} /> : block.p}</Reveal>;
+  if (block.p) return <Reveal as="p" className="font-serif text-prose leading-[1.7] my-5" style={{ color: COLORS.inkSoft }}>{marked ? <Marked parts={marked} defs={defs} /> : block.p}</Reveal>;
   if (block.quote) {
     return (
       <blockquote className="my-8 ps-5 font-serif italic text-2xl leading-snug" style={{ borderInlineStart: `2px solid ${COLORS.amberDeep}`, color: COLORS.forestDeep }}>
@@ -78,7 +78,7 @@ function Block({ block, rule, marked, defs }) {
   }
   if (block.formula) {
     return (
-      <pre dir="auto" className="my-8 py-5 font-mono text-[15px] leading-8 whitespace-pre-wrap text-start"
+      <pre dir="auto" className="my-8 py-5 font-mono text-base leading-8 whitespace-pre-wrap text-start"
         style={{ borderBlock: `1px solid ${COLORS.ink}`, color: COLORS.ink }}>
         {block.formula.join("\n")}
       </pre>
@@ -99,7 +99,7 @@ function Block({ block, rule, marked, defs }) {
         <thead role="rowgroup">
           <tr role="row">{head.map((h, i) => (rowHeads && i === 0
             ? <td key={i} role="cell" style={{ borderBottom: `1px solid ${COLORS.line}` }} />
-            : <th key={i} role="columnheader" scope="col" className="text-start py-2 pe-4 font-mono text-[11px] uppercase tracking-wider" style={{ color: COLORS.amberDeep, borderBottom: `1px solid ${COLORS.line}` }}>{h}</th>))}</tr>
+            : <th key={i} role="columnheader" scope="col" className="text-start py-2 pe-4 font-mono text-micro uppercase tracking-wider" style={{ color: COLORS.amberDeep, borderBottom: `1px solid ${COLORS.line}` }}>{h}</th>))}</tr>
         </thead>
         <tbody role="rowgroup">
           {rows.map((row, r) => (
@@ -117,7 +117,7 @@ function Block({ block, rule, marked, defs }) {
     const color = TONE[block.evidence.tone] || COLORS.inkSoft;
     return (
       <div className="my-4 p-4 rounded" style={{ background: COLORS.card, border: `1px solid ${COLORS.line}` }}>
-        <span className="inline-block px-2 py-0.5 rounded font-mono text-[10px] uppercase tracking-[0.14em]" style={{ border: `1px solid ${color}`, color }}>
+        <span className="inline-block px-2 py-0.5 rounded font-mono text-micro uppercase tracking-[0.14em]" style={{ border: `1px solid ${color}`, color }}>
           {block.evidence.label}
         </span>
         {block.title && <p className="mt-2 font-semibold" style={{ color: COLORS.forestDeep }}>{block.title}</p>}
@@ -133,7 +133,7 @@ function Block({ block, rule, marked, defs }) {
         <aside className="my-8 p-5 flex gap-5 items-start" style={{ background: COLORS.card, border: `1px solid ${COLORS.ink}` }}>
           <IconTile icon={IconCrosshair} size={56} border={COLORS.forest} />
           <div>
-            <p className="text-[11px] uppercase tracking-[0.15em] rtl:tracking-normal mb-2" style={{ color: style.label }}>
+            <p className="text-micro uppercase tracking-[0.15em] rtl:tracking-normal mb-2" style={{ color: style.label }}>
               {c.title}{rule && rule.total > 1 && <span className="ms-2"><span dir="ltr" className="font-mono">{rule.n} / {rule.total}</span></span>}
             </p>
             <p className="font-serif italic text-xl leading-relaxed">{c.text}</p>
@@ -143,7 +143,7 @@ function Block({ block, rule, marked, defs }) {
     }
     return (
       <aside className="my-6 p-5" style={{ background: c.kind === "caution" ? COLORS.dangerBg : COLORS.card, border: `1px solid ${c.kind === "caution" ? COLORS.dangerLine : style.border}` }}>
-        <p className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.15em] rtl:tracking-normal mb-2" style={{ color: style.label }}>
+        <p className="inline-flex items-center gap-2 text-micro uppercase tracking-[0.15em] rtl:tracking-normal mb-2" style={{ color: style.label }}>
           {c.kind === "caution" && <IconDiamondAlert size={18} />}{c.title}
         </p>
         <p className="leading-relaxed" style={{ color: COLORS.ink }}>{c.text}</p>
@@ -177,7 +177,7 @@ function Contents({ sections, label }) {
   }, [sections]);
   return (
     <nav aria-label={label}>
-      <p className="text-[11px] uppercase tracking-[0.15em] rtl:tracking-normal mb-3" style={{ color: COLORS.dim }}>{label}</p>
+      <p className="text-micro uppercase tracking-[0.15em] rtl:tracking-normal mb-3" style={{ color: COLORS.dim }}>{label}</p>
       <ol className="text-sm">
         {sections.map((s, i) => (
           <li key={s.id}>
@@ -236,7 +236,7 @@ export default function GuidePage() {
   return (
     <article className="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-14 pt-10">
       <div aria-hidden="true" className="read-progress" />
-      <p className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.dim }}>
+      <p className="inline-flex items-center gap-2 text-micro uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.dim }}>
         <IconBook size={18} />
         {locale === "ar"
           ? t("site.guides.eyebrow", { n: at + 1, total: inSection.length, minutes: t("site.guides.minutes", { count: readingMinutes(g) }) })
@@ -259,7 +259,7 @@ export default function GuidePage() {
       <div className="mt-10 pt-8 grid grid-cols-1 lg:grid-cols-[15rem_minmax(0,1fr)] gap-10 lg:gap-16" style={{ borderTop: `1px solid ${COLORS.ink}` }}>
       <aside className="lg:sticky lg:top-6 self-start grid gap-6">
         {sections.length > 1 && <Contents sections={sections} label={t("site.guides.toc")} />}
-        <a href={bench} className="inline-flex items-center gap-2 px-4 min-h-[48px] text-sm font-medium" style={{ background: COLORS.amber, color: COLORS.onAmber }}>
+        <a href={bench} className="kx-primary inline-flex items-center gap-2 px-4 min-h-[48px] text-sm font-medium">
           <IconBalance size={18} /> {t("site.guides.tryBench")}
         </a>
       </aside>
@@ -294,7 +294,7 @@ export default function GuidePage() {
         <aside role="note" className="mt-10 p-5 flex gap-4 text-sm leading-relaxed" style={{ background: COLORS.dangerBg, border: `1px solid ${COLORS.dangerLine}`, color: COLORS.ink }}>
           <IconFlameTriangle size={32} />
           <div>
-          <p className="text-[11px] uppercase tracking-[0.15em] rtl:tracking-normal mb-2" style={{ color: COLORS.danger }}>{t("site.safety.title")}</p>
+          <p className="text-micro uppercase tracking-[0.15em] rtl:tracking-normal mb-2" style={{ color: COLORS.danger }}>{t("site.safety.title")}</p>
           {t("site.safety.text")}{" "}
           <Link to={to("/terms") + "#safety"} className="underline" style={{ color: COLORS.danger }}>{t("site.safety.more")}</Link>
           </div>
@@ -303,29 +303,27 @@ export default function GuidePage() {
 
       {guide.benchCta && (
         <p className="mt-10">
-          <a href="/bench?ref=guide" className="inline-block px-5 py-3 rounded font-semibold"
-            style={{ background: COLORS.amber, color: COLORS.onAmber }}>
+          <a href="/bench?ref=guide" className="kx-primary inline-block px-5 py-3 rounded font-semibold">
             {t("site.guides.benchCta")}
           </a>
           <span className="block mt-2 text-sm" style={{ color: COLORS.inkSoft }}>{t("site.guides.benchCtaLead")}</span>
         </p>
       )}
       {calcHref && (
-        <a href={calcHref} className="inline-block mt-10 px-5 py-3 rounded font-semibold"
-          style={{ background: COLORS.amber, color: COLORS.onAmber }}>
+        <a href={calcHref} className="kx-primary inline-block mt-10 px-5 py-3 rounded font-semibold">
           {t("site.guides.openCalc")}
         </a>
       )}
       <nav aria-label={t("site.guides.more")} className="mt-14 pt-6 grid grid-cols-1 sm:grid-cols-2 gap-3" style={{ borderTop: `1px solid ${COLORS.line}` }}>
         {prev ? (
           <Link to={to(`/library/${prev.slug}`)} viewTransition className="block p-5 hover:bg-[color:var(--c-sand)]" style={{ border: `1px solid ${COLORS.ink}` }}>
-            <span className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.dim }}><IconArrow size={18} className="-scale-x-100 rtl:scale-x-100" />{t("site.guides.previous")}</span>
+            <span className="inline-flex items-center gap-2 text-micro uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.dim }}><IconArrow size={18} className="-scale-x-100 rtl:scale-x-100" />{t("site.guides.previous")}</span>
             <span className="block mt-2 text-lg font-medium">{prev[locale].title}</span>
           </Link>
         ) : <span />}
         {next && (
           <Link to={to(`/library/${next.slug}`)} viewTransition className="block p-5 text-end hover:bg-[color:var(--c-sand)]" style={{ border: `1px solid ${COLORS.ink}` }}>
-            <span className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.dim }}>{t("site.guides.next")}<IconArrow size={18} /></span>
+            <span className="inline-flex items-center gap-2 text-micro uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.dim }}>{t("site.guides.next")}<IconArrow size={18} /></span>
             <span className="block mt-2 text-lg font-medium">{next[locale].title}</span>
           </Link>
         )}

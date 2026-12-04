@@ -26,6 +26,17 @@ export default {
       transitionDuration: { DEFAULT: "var(--mo-fast)", fast: "var(--mo-fast)", base: "var(--mo-base)", slow: "var(--mo-slow)" },
       transitionTimingFunction: { DEFAULT: "var(--mo-ease)", out: "var(--mo-ease)", "in-out": "var(--mo-ease-io)" },
       animation: { pulse: "pulse var(--mo-ambient) var(--mo-ease-io) infinite" },
+      // The type scale (audit B1): named sizes instead of arbitrary pixels, with
+      // a 12 px floor. Tailwind's own sm (14/20), base (16/24), lg, xl… stay.
+      fontSize: {
+        micro: ["12px", { lineHeight: "16px" }],      // spaced labels, captions under figures
+        caption: ["13px", { lineHeight: "18px" }],    // secondary lines, chips
+        prose: ["19px", { lineHeight: "1.7" }],       // the guides' reading text (serif)
+        "title-s": ["22px", { lineHeight: "28px" }],  // card titles
+        "title-m": ["28px", { lineHeight: "1.2" }],   // sheet headlines
+        "figure-s": ["26px", { lineHeight: "1" }],    // compact stepper figure
+        figure: ["32px", { lineHeight: "1" }],        // stepper figure, batch number
+      },
       fontFamily: {
         serif: ["'Instrument Serif'", "'Instrument Serif Fallback'", "'Readex Pro Variable'", "Georgia", ...ARABIC_SYSTEM, "serif"],
         sans: ["'Instrument Sans Variable'", "'Instrument Sans Fallback'", "'Readex Pro Variable'", ...ARABIC_SYSTEM, "system-ui", "sans-serif"],

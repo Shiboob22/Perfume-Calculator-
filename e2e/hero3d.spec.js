@@ -27,7 +27,7 @@ const toP = (page, p) => page.evaluate(async (v) => {
   scrollTo(0, top + v * (t.offsetHeight - innerHeight));
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
 }, p);
-const readout = (page) => page.locator("[data-hero3d] .h3-read span.text-\\[22px\\]").textContent();
+const readout = (page) => page.locator("[data-hero3d] .h3-read span.text-title-s").textContent();
 
 test("the prerendered home page is the static stage, whatever the flags say", async ({ request }) => {
   const html = await (await request.get("/")).text();

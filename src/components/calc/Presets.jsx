@@ -44,7 +44,7 @@ export default function Presets({ current, onApply }) {
     <div className="mb-5">
       <div className="flex flex-wrap gap-2 items-center">
         {presets.map((p) => (
-          <span key={p.id} className="inline-flex items-center rounded border text-[11px] font-mono" style={{ borderColor: COLORS.line }}>
+          <span key={p.id} className="inline-flex items-center rounded border text-micro font-mono" style={{ borderColor: COLORS.line }}>
             <button type="button" onClick={() => onApply({ amount: Number(p.amount), unit: p.unit, concPct: Number(p.concentration_pct) })}
               className="px-2 py-1 min-h-[28px]" style={{ color: COLORS.ink }}>
               <span className="font-sans">{p.name}</span> <span style={{ color: COLORS.inkSoft }}>{Number(p.amount)} {UNIT_LABELS[p.unit]}, {Number(p.concentration_pct)}%</span>
@@ -66,12 +66,11 @@ export default function Presets({ current, onApply }) {
           <span className="inline-flex gap-1">
             <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} autoFocus
               aria-label={t("calc.presets.name")} placeholder={t("calc.presets.name")}
-              className="px-2 py-1 font-mono text-[11px] border" style={{ borderColor: COLORS.field, backgroundColor: COLORS.cardHi, color: COLORS.ink }} />
-            <button type="button" onClick={handleSave} disabled={!name.trim()} className="px-2 py-1 text-[11px] font-semibold rounded disabled:opacity-50"
-              style={{ background: COLORS.amber, color: COLORS.onAmber }}>{t("calc.presets.save")}</button>
+              className="px-2 py-1 font-mono text-micro border" style={{ borderColor: COLORS.field, backgroundColor: COLORS.cardHi, color: COLORS.ink }} />
+            <button type="button" onClick={handleSave} disabled={!name.trim()} className="kx-primary px-3 text-micro font-semibold rounded">{t("calc.presets.save")}</button>
           </span>
         ) : (
-          <button type="button" onClick={() => setNaming(true)} className="px-2 py-1 text-[11px] font-mono underline" style={{ color: COLORS.actionText }}>
+          <button type="button" onClick={() => setNaming(true)} className="min-h-[44px] px-2 inline-flex items-center text-caption underline underline-offset-4" style={{ color: COLORS.actionText }}>
             {t("calc.presets.add")}
           </button>
         )}

@@ -12,7 +12,7 @@ function Fallback({ onRetry }) {
         <p className="text-sm mb-6" style={{ color: COLORS.inkSoft }}>{t("app.crash.text")}</p>
         <div className="flex gap-3 justify-center">
           <button type="button" onClick={onRetry} className="px-4 py-2 rounded text-sm" style={{ background: COLORS.cardHi, color: COLORS.ink, border: `1px solid ${COLORS.line}` }}>{t("app.crash.retry")}</button>
-          <button type="button" onClick={() => window.location.reload()} className="px-4 py-2 rounded text-sm font-semibold" style={{ background: COLORS.amber, color: COLORS.onAmber }}>{t("app.crash.reload")}</button>
+          <button type="button" onClick={() => window.location.reload()} className="kx-primary px-4 py-2 rounded text-sm font-semibold">{t("app.crash.reload")}</button>
         </div>
       </div>
     </div>

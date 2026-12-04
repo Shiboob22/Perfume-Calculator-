@@ -90,7 +90,7 @@ export default function Labels() {
             <div role="group" aria-label={t("labels.size")} onKeyDown={onChoiceKeys} className="flex flex-wrap gap-2">
               {[...Object.keys(LABEL_SIZES), "custom"].map((k) => (
                 <button key={k} type="button" aria-pressed={sizeKey === k} onClick={() => setSizeKey(k)}
-                  className="px-3 text-[13px] rounded border min-h-[44px]"
+                  className="px-3 text-caption rounded border min-h-[44px]"
                   style={choice(sizeKey === k)}>
                   {k === "custom" ? t("labels.custom") : LABEL_SIZES[k].roll ? t("labels.d30") : t("labels.mm", { w: LABEL_SIZES[k].w, h: LABEL_SIZES[k].h })}
                 </button>
@@ -116,7 +116,7 @@ export default function Labels() {
           </div>
         </div>
         <button type="button" disabled={!label || !size} onClick={() => window.print()}
-          className="mb-6 px-5 py-2 rounded font-semibold disabled:opacity-50" style={{ background: COLORS.amber, color: COLORS.onAmber }}>
+          className="kx-primary mb-6 px-5 py-2 rounded font-semibold">
           {t("cards.print")}
         </button>
       </div>

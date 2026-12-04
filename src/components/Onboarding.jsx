@@ -148,9 +148,9 @@ export default function Onboarding() {
             : <button type="button" disabled={saving} onClick={() => finish(true)} className="text-sm underline" style={{ color: COLORS.inkSoft }}>{t("onboarding.skip")}</button>}
           {step < 4
             ? <button type="button" disabled={step === 2 && !sizeValid} onClick={() => setStep(step + 1)}
-                className="px-5 py-2 rounded text-sm font-semibold disabled:opacity-50" style={{ background: COLORS.amber, color: COLORS.onAmber }}>{t("onboarding.next")}</button>
+                className="kx-primary px-5 py-2 rounded text-sm font-semibold">{t("onboarding.next")}</button>
             : <button type="button" disabled={saving} onClick={() => finish(false)}
-                className="px-5 py-2 rounded text-sm font-semibold disabled:opacity-50" style={{ background: COLORS.amber, color: COLORS.onAmber }}>{t("onboarding.finish")}</button>}
+                className="kx-primary px-5 py-2 rounded text-sm font-semibold">{t("onboarding.finish")}</button>}
         </div>
       </div>
       </div>

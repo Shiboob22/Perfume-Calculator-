@@ -60,11 +60,11 @@ export default function BenchCards() {
       <div className="no-print flex flex-wrap gap-2 mb-6 items-center">
         {CARDS.map((c) => (
           <button key={c} type="button" onClick={() => setParams({ card: c })} aria-pressed={c === card}
-            className="px-3 min-h-[44px] text-[13px] rounded border" style={choice(c === card)}>
+            className="px-3 min-h-[44px] text-caption rounded border" style={choice(c === card)}>
             {t(`cards.tabs.${c}`)}
           </button>
         ))}
-        <button type="button" onClick={() => window.print()} className="ms-auto px-4 py-2 rounded font-semibold" style={{ background: COLORS.amber, color: COLORS.onAmber }}>
+        <button type="button" onClick={() => window.print()} className="kx-primary ms-auto px-4 py-2 rounded font-semibold">
           {t("cards.print")}
         </button>
       </div>

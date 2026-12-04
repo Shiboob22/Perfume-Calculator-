@@ -15,7 +15,7 @@ function Choice({ type, name, label, checked, disabled, onChange }) {
     <label className="block">
       <input type={type} name={name} checked={checked} disabled={disabled} onChange={onChange} className="sr-only peer" />
       <span className={CARD}>
-        <span className="flex-1 text-[15px] leading-snug">{label}</span>
+        <span className="flex-1 text-base leading-snug">{label}</span>
         {checked && <span className="shrink-0"><IconCheck size={18} /><span className="sr-only">{t("selector.selected")}</span></span>}
       </span>
     </label>

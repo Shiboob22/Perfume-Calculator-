@@ -49,7 +49,7 @@ export function RatioBar({ oilG, ethanolG, caption, className = "" }) {
 export function Segmented({ legend, options, value, onChange, mono = false, cols = "grid-cols-4", surface = COLORS.card }) {
   return (
     <fieldset>
-      <legend className="text-[11px] uppercase tracking-[0.15em] rtl:tracking-normal mb-2" style={{ color: COLORS.dim }}>{legend}</legend>
+      <legend className="text-micro uppercase tracking-[0.15em] rtl:tracking-normal mb-2" style={{ color: COLORS.dim }}>{legend}</legend>
       <div className={`grid gap-px ${cols}`} style={{ border: `1px solid ${COLORS.ink}`, background: COLORS.line }}>
         {options.map((o) => {
           const on = o.value === value;

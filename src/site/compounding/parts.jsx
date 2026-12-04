@@ -16,7 +16,7 @@ export function Gauge({ stage, grams }) {
         <div className="absolute bottom-0 start-0 w-px" style={{ height: `${pct}%`, background: "var(--st-accent)", boxShadow: "1px 0 0 var(--st-accent)" }} />
         <div className="absolute w-2 h-px" style={{ bottom: `${pct}%`, insetInlineStart: -4, background: "var(--st-accent)" }} />
       </div>
-      <span dir="ltr" className="mt-2 font-mono text-[10px] leading-none whitespace-nowrap" style={{ color: "var(--st-dim)", fontVariantNumeric: "tabular-nums" }}>{fmt2(g)} g</span>
+      <span dir="ltr" className="mt-2 font-mono text-micro leading-none whitespace-nowrap" style={{ color: "var(--st-dim)", fontVariantNumeric: "tabular-nums" }}>{fmt2(g)} g</span>
     </div>
   );
 }

@@ -170,9 +170,15 @@ a, button, summary { transition: color var(--dur-fast) var(--ease-out), backgrou
 [dir="rtl"] .hit-44::after { translate: 50% -50%; }
 /* Instrument Serif has one weight (and a real italic): never fake a bold from it. */
 .font-serif { font-synthesis: style; }
-.kx-fill:focus-visible { outline-color: var(--c-ink); }
+/* The primary action, wherever it is not a kx/Button (same look): resin fill,
+   actionHover on hover (opacity would lower the text's contrast), and the one
+   disabled look, sand with dim text. 44 px at least. */
+.kx-primary { background: var(--c-amber); color: var(--c-on-amber); border: 1px solid var(--c-amber); min-height: 44px; }
+.kx-primary:hover:not(:disabled, [aria-disabled="true"]) { background: var(--c-action-hover); border-color: var(--c-action-hover); }
+.kx-primary:disabled, .kx-primary[aria-disabled="true"] { background: var(--c-sand); color: var(--c-dim); border-color: transparent; cursor: not-allowed; }
+.kx-primary:focus-visible, .kx-fill:focus-visible { outline-color: var(--c-ink); }
 /* Arabic captions: 13 px, no tracking (board). */
-html[dir="rtl"] .running-head, html[dir="rtl"] .text-\[11px\].uppercase { font-size: 13px; letter-spacing: 0; }
+html[dir="rtl"] .running-head, html[dir="rtl"] .text-micro { font-size: 13px; line-height: 20px; letter-spacing: 0; }
 summary::-webkit-details-marker { display: none; }
 
 /* Kyphira smoke line: a slow horizontal drift (a divider is still; a loading line moves). */

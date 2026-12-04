@@ -105,7 +105,7 @@ export default function SharePanel({ batch, onShared, onStatus }) {
         {preview && (
           <div>
             <p className="text-xs" style={{ color: COLORS.inkSoft }}>{t("share.preview")}</p>
-            <p dir="auto" className="mt-1 text-sm font-serif whitespace-pre-line p-2 border rounded" style={{ borderColor: COLORS.line, color: COLORS.ink }}>{preview}</p>
+            <p dir="auto" className="mt-1 text-sm whitespace-pre-line p-2 border rounded" style={{ borderColor: COLORS.line, color: COLORS.ink }}>{preview}</p>
           </div>
         )}
         <div>
@@ -116,8 +116,7 @@ export default function SharePanel({ batch, onShared, onStatus }) {
         {error && <p role="alert" className="text-xs font-mono" style={{ color: COLORS.danger }}>{error}</p>}
         <div className="flex flex-wrap items-center gap-3">
           <button type="submit" disabled={busy}
-            className="px-4 py-1.5 rounded text-sm font-semibold disabled:opacity-40 focus:outline-none focus:ring-2"
-            style={{ background: COLORS.amber, color: COLORS.onAmber }}>
+            className="kx-primary px-4 py-1.5 rounded text-sm font-semibold focus:outline-none focus:ring-2">
             {busy ? t("share.publishing") : live ? t("share.update") : t("share.publish")}
           </button>
           {live && (

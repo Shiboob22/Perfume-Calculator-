@@ -67,7 +67,7 @@ function BatchList({ batches, selectedId, onSelect }) {
   return (
     <nav aria-label={t("journal.listTitle")} style={{ border: `1px solid ${COLORS.ink}`, background: COLORS.card }}>
       <div className="flex items-center justify-between px-4 py-3" style={{ borderBottom: `1px solid ${COLORS.ink}` }}>
-        <span className="text-[11px] uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.dim }}>{t("journal.listTitle")}</span>
+        <span className="text-micro uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.dim }}>{t("journal.listTitle")}</span>
         <span dir="ltr" className="font-mono text-xs" style={{ color: COLORS.dim }}>{batches.length}</span>
       </div>
       <Stagger as="ul" eager>
@@ -85,12 +85,12 @@ function BatchList({ batches, selectedId, onSelect }) {
                 <span className="min-w-0">
                   <span className="block truncate font-medium">{b.fragrance_name}</span>
                   <span dir="ltr" className="block font-mono text-xs text-start rtl:text-end" style={{ color: COLORS.dim }}>
-                    {Number(b.concentration_pct)}% · {totalOf(b)} g
+                    {Number(b.concentration_pct)}%, {totalOf(b)} g
                   </span>
                 </span>
                 <span className="text-end">
                   {tl && <span dir="ltr" className="block font-mono text-xs">{tl.target ? t("journal.dayOf", { day: tl.day, target: tl.target }) : t("journal.dayOnly", { day: tl.day })}</span>}
-                  <span className="block text-[11px] uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: tl?.ready ? COLORS.verdigrisText : COLORS.dim }}>
+                  <span className="block text-micro uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: tl?.ready ? COLORS.verdigrisText : COLORS.dim }}>
                     {t(tl?.ready ? "journal.ready" : "journal.resting")}
                   </span>
                 </span>
@@ -118,7 +118,7 @@ function RestPanel({ batch }) {
         <div>
           <h3 className="text-2xl font-medium tracking-[-0.03em] rtl:tracking-normal">{batch.fragrance_name}</h3>
           <p dir="ltr" className="mt-1 font-mono text-sm text-start rtl:text-end" style={{ color: COLORS.inkSoft }}>
-            {Number(batch.concentration_pct)}% · {round2(batch.oil_g)} g + {round2(batch.ethanol_g)} g
+            {Number(batch.concentration_pct)}%, {round2(batch.oil_g)} g + {round2(batch.ethanol_g)} g
           </p>
         </div>
         {tl && (

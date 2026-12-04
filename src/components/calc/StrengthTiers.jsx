@@ -20,7 +20,7 @@ export default function StrengthTiers({ pct, onPick, label, t }) {
             aria-label={t("calc.tiers.pick", { name: tier.name, range })}
             className="min-h-[60px] px-1 py-1.5 flex flex-col items-center justify-center gap-0.5 text-center"
             style={{ borderInlineStart: i ? `1px solid ${COLORS.line}` : 0, ...choiceCell(on) }}>
-            <span className="text-[13px] sm:text-sm leading-tight" style={{ fontWeight: on ? 600 : 500 }}>{tier.name}</span>
+            <span className="text-caption sm:text-sm leading-tight" style={{ fontWeight: on ? 600 : 500 }}>{tier.name}</span>
             <span className="text-xs tabular-nums">{range}</span>
           </button>
         );
