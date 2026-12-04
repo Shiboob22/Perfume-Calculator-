@@ -161,7 +161,7 @@ function ClassificationRadar({ radar }) {
         const label = t(`search.radar.${i}`);
         return (
           <text key={i} x={x} y={y} textAnchor={anchor} fontSize="12"
-            fill="#CDBF9E" fontFamily="'IBM Plex Mono', monospace">
+            fill={COLORS.inkSoft} fontFamily="'IBM Plex Mono', monospace">
             {label}
           </text>
         );
@@ -176,11 +176,10 @@ function AccordBar({ name, rank, onBrowse }) {
   const bg = accordColor(name);
   return (
     <button type="button" onClick={() => onBrowse('accord', name)} title={t('search.accordTitle', { accord: String(name).toLowerCase() })}
-      className="block w-full text-start transition-opacity hover:opacity-90"
-      style={{ height: 30, borderRadius: 7, background: 'rgba(255,255,255,0.035)' }}>
+      className="block w-full text-start rounded hover:bg-[var(--c-sand)]"
+      style={{ minHeight: 30 }}>
       <div className="flex items-center px-3" style={{
-        width: `${accordWidth(rank)}%`, minWidth: 'max-content', height: '100%', borderRadius: 7, background: bg,
-        boxShadow: `0 0 14px ${bg}33`,
+        width: `${accordWidth(rank)}%`, minWidth: 'max-content', height: 30, borderRadius: 2, background: bg,
       }}>
         <span className="font-mono whitespace-nowrap" style={{ fontSize: 12, fontWeight: 600, letterSpacing: '0.04em', color: inkOn(bg) }}>
           {String(name).toLowerCase()}
@@ -197,15 +196,15 @@ function NoteToken({ note, onBrowse }) {
   const init = note.trim().charAt(0).toUpperCase();
   return (
     <button type="button" onClick={() => onBrowse('note', note)} title={t('search.noteTitle', { note, category: t(`search.noteCats.${catKey}`) })}
-      className="flex flex-col items-center gap-2 transition-transform hover:-translate-y-0.5" style={{ width: 84 }}>
+      className="flex flex-col items-center gap-2 transition-transform motion-safe:hover:-translate-y-0.5" style={{ width: 84 }}>
       <span className="grid place-items-center" style={{
         width: 54, height: 54, borderRadius: 999,
-        background: `radial-gradient(circle at 35% 30%, ${cat.color}, ${cat.color}AA 60%, ${cat.color}66)`,
-        boxShadow: `0 6px 18px ${cat.color}33, inset 0 1px 0 rgba(255,255,255,0.35)`,
+        background: cat.color,
+        boxShadow: `inset 0 0 0 1px ${COLORS.hair}`,
       }}>
         <span className="font-serif" style={{ fontSize: 22, color: inkOn(cat.color) }}>{init}</span>
       </span>
-      <span className="font-mono text-center leading-tight" style={{ fontSize: 11, color: '#CDBF9E' }}>{note}</span>
+      <span className="font-mono text-center leading-tight" style={{ fontSize: 12, color: COLORS.inkSoft }}>{note}</span>
     </button>
   );
 }
@@ -227,7 +226,7 @@ function NoteLegend({ notes }) {
   return (
     <div className="flex flex-wrap justify-center gap-x-4 gap-y-2">
       {cats.map((c) => (
-        <span key={c} className="inline-flex items-center gap-1.5 font-mono" style={{ fontSize: 10, color: COLORS.inkSoft, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+        <span key={c} className="inline-flex items-center gap-1.5 font-mono" style={{ fontSize: 12, color: COLORS.inkSoft, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
           <span style={{ width: 8, height: 8, borderRadius: 99, background: NOTE_CATEGORIES[c].color }} />
           {t(`search.noteCats.${c}`)}
         </span>
@@ -241,7 +240,7 @@ function SegMeter({ label, value, caption }) {
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-        <span className="font-mono" style={{ fontSize: 12, textTransform: 'uppercase', color: '#CDBF9E' }}>{label}</span>
+        <span className="font-mono" style={{ fontSize: 12, textTransform: 'uppercase', color: COLORS.dim }}>{label}</span>
         <span className="font-mono" style={{ fontSize: 12, color: COLORS.inkSoft }}>{caption}</span>
       </div>
       <div style={{ display: 'flex', gap: 4 }}>
@@ -262,7 +261,7 @@ function SeasonBar({ label, value }) {
       <span aria-hidden="true" className="w-full relative overflow-hidden" style={{ maxWidth: 70, height: 90, borderRadius: 9, background: 'rgba(255,255,255,0.04)' }}>
         <span className="absolute bottom-0 left-0 right-0" style={{ height: `${value}%`, background: 'linear-gradient(180deg,#E9C88A,#A5673A)', opacity: 0.35 + value / 160 }} />
       </span>
-      <span className="font-mono" style={{ fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#CDBF9E' }}>{t(`search.seasons.${label}`)}<span className="sr-only"> {t("search.percent", { value: Math.round(value) })}</span></span>
+      <span className="font-mono" style={{ fontSize: 12, letterSpacing: '0.1em', textTransform: 'uppercase', color: COLORS.dim }}>{t(`search.seasons.${label}`)}<span className="sr-only"> {t("search.percent", { value: Math.round(value) })}</span></span>
     </div>
   );
 }
@@ -718,7 +717,7 @@ export function PerfumeSearch({ onSelectPerfume }) {
                     {names.title}
                   </h2>
                   {meta.length > 0 && (
-                    <div className="mt-3 font-mono text-[12px] tracking-wide" style={{ color: '#CDBF9E' }}>
+                    <div className="mt-3 font-mono text-[12px] tracking-wide" style={{ color: COLORS.dim }}>
                       {meta.join(', ')}
                     </div>
                   )}
@@ -795,7 +794,7 @@ export function PerfumeSearch({ onSelectPerfume }) {
 
             <div className="px-5 sm:px-8 py-8 space-y-10">
               {about && (
-                <p className="font-serif leading-relaxed" style={{ fontSize: 17, color: '#DCCFB2' }}>{about}</p>
+                <p className="leading-relaxed" style={{ fontSize: 16, color: COLORS.inkSoft }}>{about}</p>
               )}
 
               {/* Accords + profile */}

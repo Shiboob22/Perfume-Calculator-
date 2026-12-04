@@ -1,3 +1,5 @@
+import { contrastRatio } from './contrast.js';
+
 // Presentation helpers for the Fragrantica/Parfumo-style fragrance page:
 // accord colours, note categories, bottle-photo URLs, and character estimates
 // derived from a perfume's own accords.
@@ -6,7 +8,7 @@
  * Fragrantica paints each accord in its own colour (citrus yellow, woody
  * brown, rose pink…); these follow the same conventions. Unknown accords get
  * a stable colour from a warm fallback palette. */
-const ACCORD_COLORS = {
+export const ACCORD_COLORS = {
   citrus: '#F2E45C', woody: '#7A4A1E', 'fresh spicy': '#8CC63F', amber: '#BC5A17',
   aromatic: '#3FA38C', 'warm spicy': '#C8391A', musky: '#DCC9DB', fruity: '#F2603A',
   powdery: '#E9D8C6', sweet: '#E0474C', floral: '#F2688F', 'white floral': '#EEF1F7',
@@ -28,22 +30,63 @@ const ACCORD_COLORS = {
 };
 const FALLBACK_ACCORD = ['#C9A15A', '#A5673A', '#8E7A55', '#B68B4C', '#7D6A45'];
 
-export function accordColor(name) {
-  const key = String(name || '').toLowerCase();
-  if (ACCORD_COLORS[key]) return ACCORD_COLORS[key];
-  let h = 0;
-  for (const c of key) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return FALLBACK_ACCORD[h % FALLBACK_ACCORD.length];
+const INKS = ['#1A1207', '#F5EEDD'];
+
+// The conventions above are bright (lime, signal red, pink) and clash with
+// paper, stone and brass. Each colour keeps its hue, loses about half its
+// saturation, and moves out of the mid-lightness band where neither ink
+// reaches 4.5:1, so every bar's label passes in both themes.
+export function mute(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => v / 255);
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  let h = 0, s = 0;
+  const l = (max + min) / 2;
+  if (max !== min) {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    h /= 6;
+  }
+  const toHex = (L) => {
+    const S = s * 0.5;
+    const q = L < 0.5 ? L * (1 + S) : L + S - L * S, p = 2 * L - q;
+    const ch = (t) => {
+      t = (t + 1) % 1;
+      const v = t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p;
+      return Math.round(v * 255).toString(16).padStart(2, '0');
+    };
+    return `#${ch(h + 1 / 3)}${ch(h)}${ch(h - 1 / 3)}`.toUpperCase();
+  };
+  const passes = (c) => Math.max(...INKS.map((i) => contrastRatio(c, i))) >= 4.6;
+  // Walk lightness away from the start in both directions; take the nearest that passes.
+  for (let step = 0; step <= 0.5; step += 0.01) {
+    for (const L of [l + step, l - step]) {
+      if (L < 0 || L > 1) continue;
+      const c = toHex(L);
+      if (passes(c)) return c;
+    }
+  }
+  return toHex(l);
 }
 
-// Dark or light label text for a given fill, by relative luminance.
+const MUTED = new Map();
+const muted = (hex) => {
+  if (!MUTED.has(hex)) MUTED.set(hex, mute(hex));
+  return MUTED.get(hex);
+};
+
+export function accordColor(name) {
+  const key = String(name || '').toLowerCase();
+  if (ACCORD_COLORS[key]) return muted(ACCORD_COLORS[key]);
+  let h = 0;
+  for (const c of key) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return muted(FALLBACK_ACCORD[h % FALLBACK_ACCORD.length]);
+}
+
+// Label ink for a fill: whichever of the two inks has the higher contrast.
 export function inkOn(hex) {
-  const n = parseInt(hex.slice(1), 16);
-  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
-    const s = v / 255;
-    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.35 ? '#1A1207' : '#F5EEDD';
+  return contrastRatio(hex, INKS[0]) >= contrastRatio(hex, INKS[1]) ? INKS[0] : INKS[1];
 }
 
 // Accords are listed strongest first but carry no weights; bars shrink by rank.
@@ -70,6 +113,9 @@ export const NOTE_CATEGORIES = {
   leather:  { label: 'Leather & smoke', color: '#8A6A55' },
   other:    { label: 'Other',    color: '#B8A98A' },
 };
+
+// The same muting as the accords, so a category's initial reads on its fill.
+for (const c of Object.values(NOTE_CATEGORIES)) c.color = mute(c.color);
 
 const NOTE_RULES = [
   ['floral', ['orange blossom', 'cherry blossom', 'neroli', 'water lily', 'lily-of-the-valley', 'lily of the valley', 'apple blossom', 'peach blossom', 'lime blossom', 'linden']],
