@@ -1,6 +1,7 @@
 import React, { useState, useEffect, lazy, Suspense } from "react";
 import { hasBenchPlan } from "./lib/benchPlan";
 import { Navigate, useLocation, useParams } from "react-router-dom";
+import { useSmoothScroll } from "./motion/useSmoothScroll.js";
 import { useNavigate } from "./motion";
 import { flagOn } from "./lib/flags";
 import { tabFromPath, tabPath } from "./routes";
@@ -72,6 +73,7 @@ export default function App() {
   const navigate = useNavigate();
   const { tab: param } = useParams();
   const { pathname, state: navState } = useLocation();
+  useSmoothScroll({ pathname });
   const tab = tabFromPath(pathname, param);
   // Pour along is full screen only with a batch to pour; opened with nothing it sits in the app (audit L6).
   const pourScreen = tab === "bench" && hasBenchPlan(navState);

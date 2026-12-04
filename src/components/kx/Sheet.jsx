@@ -1,6 +1,7 @@
-import React, { useLayoutEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { COLORS } from "../../lib/theme";
 import { TOKENS, reduced } from "../../motion";
+import { pauseSmooth } from "../../motion/smooth.js";
 
 // A modal sheet: a bottom sheet on phones, a centred panel on wide screens.
 // Built on <dialog>.showModal(), so the browser keeps focus inside it, Escape
@@ -14,6 +15,8 @@ import { TOKENS, reduced } from "../../motion";
 export default function Sheet({ open, onClose, title, closeLabel, wide = false, children, headerExtra, tourKey, keepMounted = false }) {
   const ref = useRef(null);
   const opener = useRef(null);
+  const release = useRef(null);
+  useEffect(() => () => release.current?.(), []);
   const [leaving, setLeaving] = useState(false);
   // While it leaves, the sheet keeps what it last showed: callers often clear the title and
   // content as they close it, and the exit should not slide out an empty panel.
@@ -31,10 +34,12 @@ export default function Sheet({ open, onClose, title, closeLabel, wide = false, 
         opener.current = document.activeElement;
         d.showModal?.();
         if (!d.showModal) d.setAttribute("open", "");
+        release.current = pauseSmooth();
       }
       return undefined;
     }
     if (!d.open) return undefined;
+    release.current?.(); release.current = null;
     const finish = () => {
       setLeaving(false);
       if (d.close) d.close(); else d.removeAttribute("open");

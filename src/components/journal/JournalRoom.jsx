@@ -28,6 +28,8 @@ import Chip from "../kx/Chip";
 import ErrorState from "../kx/ErrorState";
 import RoomHeader from "../kx/RoomHeader";
 import { onChoiceKeys } from "../kx/choiceKeys";
+import { useSceneCtx } from "../../motion/gsap/index.js";
+import { noteSaved } from "./scene.js";
 import ListSkeleton from "../kx/ListSkeleton";
 import TodayStrip from "./TodayStrip";
 import MaturationCurve from "./MaturationCurve";
@@ -37,6 +39,7 @@ import BatchRecord from "./BatchRecord";
 import PushToggle from "./PushToggle";
 import SaveState from "../kx/SaveState";
 import RatingRow from "../kx/RatingRow";
+import { play } from "../../lib/sound";
 
 // The note editor's status, in the shared save-state language (kx/SaveState).
 const SAVE_STATE = { saved: "saved", queued: "queued", error: "failed", empty: "failed" };
@@ -107,6 +110,7 @@ export default function JournalRoom() {
   const [loadError, setLoadError] = useState(null);
   const [stale, setStale] = useState(null);
   const [now] = useState(() => new Date());
+  const listRef = useRef(null);
 
   const load = useCallback(() => {
     setLoadError(null);
@@ -159,8 +163,6 @@ export default function JournalRoom() {
     b: x, day: todayFor(x, now), no: Number(x.batch_no) || 0, ml: Number(x.total_ml),
     start: batchStartedAt(x)?.getTime() ?? NaN, checkins: x.batch_checkins,
   })), sort, dir).map((r) => r.b), [visible, sort, dir, now]);
-  // A new sort or direction: the rows slide to their new places (motion M3).
-  const listRef = useRef(null);
   useFlip(listRef, sorted.map((x) => x.id).join(","));
   const pickSort = (k) => {
     store(SORT_KEY, k);
@@ -375,6 +377,7 @@ function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised,
   const [readyMoment] = useState(() => {
     try { return readyMomentDue(JSON.parse(localStorage.getItem(READY_SEEN_KEY) ?? "[]"), b.id, p.ready); } catch { return false; }
   });
+  useEffect(() => { if (readyMoment) play("ready"); }, [readyMoment]);
   useEffect(() => {
     if (!p.ready) return;
     try { localStorage.setItem(READY_SEEN_KEY, JSON.stringify(markReadySeen(JSON.parse(localStorage.getItem(READY_SEEN_KEY) ?? "[]"), b.id))); } catch { /* storage off */ }
@@ -382,6 +385,8 @@ function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised,
   const family = TIERS[b.tier] ? t(`families.${b.tier}.label`) : b.tier;
   const withNotes = MILESTONES.filter((x) => notes[x.k]);
   const [compareOn, setCompareOn] = useState(false);
+  const rootRef = useRef(null);
+  const scene = useSceneCtx(rootRef);
 
   async function remind() {
     if (!canRemind) { setAskPro(true); return; }
@@ -400,6 +405,8 @@ function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised,
   function saved(checkin) {
     const list = (b.batch_checkins ?? []).filter((c) => c.id !== checkin.id);
     onChange({ id: b.id, batch_checkins: [...list, checkin] });
+    const dot = rootRef.current?.querySelector(`[data-node="${m.k}"]`);
+    scene?.add(() => noteSaved(scene, dot));
   }
 
   // The bell: in the header on wide screens; on phones after the note, which is the page's job (audit H5).
@@ -420,7 +427,7 @@ function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised,
   );
 
   return (
-    <section aria-labelledby="journal-batch" className="min-w-0 p-[18px] sm:p-7 rounded" style={{ background: COLORS.card, border: `1px solid ${COLORS.ink}` }}>
+    <section ref={rootRef} aria-labelledby="journal-batch" className="min-w-0 p-[18px] sm:p-7 rounded" style={{ background: COLORS.card, border: `1px solid ${COLORS.ink}` }}>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="flex flex-wrap gap-x-3 text-micro uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.actionText }}>
@@ -524,8 +531,10 @@ function NoteEditor({ b, m, day, note, onSaved, compact = false, t }) {
       });
       onSaved(checkin);
       setStatus(queued ? "queued" : "saved");
+      play("note");
     } catch {
       setStatus("error");
+      play("fail");
     }
   }
 

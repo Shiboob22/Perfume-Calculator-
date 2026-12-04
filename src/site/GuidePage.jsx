@@ -3,11 +3,13 @@ import { useParams } from "react-router-dom";
 import { DrawLine, Link, Reveal, TextReveal } from "../motion";
 import { COLORS, TYPE } from "../lib/theme";
 import { ChapterMark, Folio } from "./editorial";
+import { Photo, useImagery } from "./Imagery";
 import { useI18n } from "../i18n/I18nProvider";
 import { guideBySlug, GUIDES } from "../content/guides";
 import { readingMinutes } from "../content/search";
 import { GLOSSARY_ENTRIES, glossaryTerm, markTerms } from "../content/glossary";
 import { localePath } from "./meta";
+import { useSmoothScroll } from "../motion/useSmoothScroll.js";
 import { IconArrow, IconBalance, IconBook, IconCrosshair, IconDiamondAlert, IconFlameTriangle, IconTile } from "../components/icons";
 
 const ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii"];
@@ -194,11 +196,16 @@ function Contents({ sections, label }) {
   );
 }
 
+// The margin photo rotates through three per section, by the guide's place in it.
+const GUIDE_PHOTOS = { blending: ["measuring", "bench-dropper", "drop"], wearing: ["spraying", "strip-pass", "incense"] };
+
 export default function GuidePage() {
+  useSmoothScroll({ pathname: typeof window === "undefined" ? "" : window.location.pathname });
   const { slug } = useParams();
   const { t, locale } = useI18n();
   const guide = guideBySlug(slug);
   const to = (p) => localePath(locale, p);
+  const imagery = useImagery();
 
   if (!guide) {
     return (
@@ -262,6 +269,8 @@ export default function GuidePage() {
         <a href={bench} className="kx-primary inline-flex items-center gap-2 px-4 min-h-[48px] text-sm font-medium">
           <IconBalance size={18} /> {t("site.guides.tryBench")}
         </a>
+        {/* Small and in the margin on wide screens only, so it never becomes the page's largest paint. */}
+        {imagery && <Photo name={GUIDE_PHOTOS[guide.section === "blending" ? "blending" : "wearing"][at % 3]} ratio="4 / 5" sizes="15rem" className="hidden lg:block" />}
       </aside>
       <div className="max-w-[37rem]">
       <div className="guide-body">{g.body.map((b, i) => <Block key={i} block={b} rule={ruleOf(b)} defs={defs} marked={marks[i]?.length > 1 ? marks[i] : null} />)}</div>

@@ -1246,6 +1246,7 @@ export default {
         oil: "Oil on hand (g)",
         bottle: "Bottle size to fill (mL, optional)",
         fills: "Fills {count} × {size} mL, with {left} mL left over.",
+        useInBottle: "Open in Bottle with these numbers",
       },
       adjust: {
         intro: "Move an existing blend to a new strength by adding material only. The handbook: do not correct a large overshoot by removing material unless you have a controlled procedure for it.",
@@ -1692,6 +1693,17 @@ export default {
   },
   settings: {
     theme: { label: "Switch between light and dark", light: "Light", dark: "Dark" },
+    sound: {
+      label: "Sound",
+      off: "Off",
+      soft: "Soft",
+      on: "On",
+      hint: {
+        off: "Kyphira makes no sound.",
+        soft: "Quiet cues at the bench: a tick on tare, a glass note on target, a chime when a batch is logged.",
+        on: "The same cues, a little louder, for a noisy room.",
+      },
+    },
     motion: {
       label: "Motion",
       full: "Full",
@@ -1706,6 +1718,8 @@ export default {
     },
   },
   site: {
+    ambient: { listen: "Listen", stop: "Stop the music", failed: "Couldn\u2019t load the music.", reload: "Reload and try again", hint: "A temple chant, in time with the smoke." },
+    imagery: { pause: "Pause the film", play: "Play the film" },
     nav: { signIn: "Sign in", openBench: "Open the Bench", shop: "Shop", main: "Main", atlas: "Atlas", salon: "Salon", nose: "Nose", wardrobe: "Wardrobe", calculator: "Calculator", journal: "Journal", privacy: "Privacy", terms: "Terms", guides: "Guides", pricing: "Pricing", openApp: "Open the app", home: "Kyphira, home", language: "العربية", languageLabel: "Read this page in Arabic" },
     legal: { draft: "Draft — not yet reviewed. This page may change before launch.", updated: "Last updated {date}" },
     safety: { title: "Safety", text: "Perfumer's alcohol is flammable: blend away from flame and heat, in a ventilated room, out of reach of children. Fragrance oils can irritate skin and eyes — wear gloves and read each material's safety data sheet. The numbers here are starting points; check every weight on your own scale.", more: "Safety and responsibility" },
@@ -1731,6 +1745,7 @@ export default {
       },
     },
     home: {
+      kyphi: { label: "The name", title: "Named for kyphi", text: "Kyphi was the compound incense of ancient Egypt; its recipes were cut into the walls of the laboratory at the Temple of Edfu. Kyphira is a name on that root." },
       metaTitle: "Kyphira — a fragrance blending calculator by weight",
       metaDescription: "Dilute fragrance oil with 96% ethanol by weight. Exact grams for a 0.01 g scale, the bench method step by step, and a free library of guides.",
       title: "Blend your own fragrance by weight.",

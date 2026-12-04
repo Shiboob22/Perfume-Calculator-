@@ -6,10 +6,12 @@ import { useI18n } from "../i18n/I18nProvider";
 import { GUIDES, SECTIONS } from "../content/guides";
 import { searchGuides } from "../content/search";
 import { localePath } from "./meta";
+import { useSmoothScroll } from "../motion/useSmoothScroll.js";
 import MethodSequence from "./MethodSequence";
 import { Folio } from "./editorial";
 import Chip from "../components/kx/Chip";
 import { GLOSSARY_ENTRIES, glossaryTerm } from "../content/glossary";
+import { Film, Photo, useImagery } from "./Imagery";
 
 // The two sections are different kinds of reading, so they look different:
 // Blending is one method in order (numbered steps); Wearing is a set of
@@ -82,6 +84,7 @@ function Glossary() {
 const TABS = ["essays", "glossary"];
 
 export default function GuidesIndex() {
+  useSmoothScroll({ pathname: typeof window === "undefined" ? "" : window.location.pathname });
   const { t, locale } = useI18n();
   const [query, setQuery] = useState("");
   const [section, setSection] = useState("all");
@@ -91,6 +94,7 @@ export default function GuidesIndex() {
   const settle = switched ? "kx-settle" : "";
   const found = useMemo(() => searchGuides(GUIDES, locale, query), [locale, query]);
   const shown = section === "all" ? found : found.filter((g) => g.section === section);
+  const imagery = useImagery();
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-8 pt-10">
@@ -116,7 +120,7 @@ export default function GuidesIndex() {
             style={{ "--i": TABS.indexOf(tab), background: COLORS.actionText }} />
         </div>
       </div>
-      {tab === "glossary" ? <div key="glossary" className={`mt-10 mb-16 ${settle}`}><Glossary /></div> : (<div key="essays" className={settle}>
+      {tab === "glossary" ? <div key="glossary" className={`mt-10 mb-16 ${settle}`}>{imagery && <Photo name="temple" ratio="21 / 9" sizes="(min-width: 1024px) 64rem, 100vw" className="mb-10" />}<Glossary /></div> : (<div key="essays" className={settle}>
       <div className="mt-8 mb-12 flex flex-col md:flex-row md:items-center gap-4">
         <label htmlFor="guide-search" className="sr-only">{t("site.guides.search")}</label>
         <input id="guide-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("site.guides.search")}
@@ -152,6 +156,7 @@ export default function GuidesIndex() {
           </Reveal>
         );
       })}
+      {imagery && <Film name="perfumery" ratio="21 / 9" className="mb-16" />}
       </div>)}
       <Folio><span>{t("brand")}</span><span>{t("site.guides.by")}</span></Folio>
     </div>

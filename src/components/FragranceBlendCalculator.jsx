@@ -32,6 +32,8 @@ import { useMinWidth } from "../lib/useMinWidth";
 import { useBenchTour, TourLayer, TakeTour } from "./tour/BenchTour";
 import { COUNT_UP_MS, countUp, tourStrength } from "../lib/tour";
 import { reduced } from "../motion/env.js";
+import { useSceneCtx } from "../motion/gsap/index.js";
+import { stamp } from "./calc/scene.js";
 import { FromOil, Adjust, Run } from "./calc/Modes";
 import { COLORS, choice, choiceCell } from "../lib/theme";
 import { onChoiceKeys } from "./kx/choiceKeys";
@@ -55,6 +57,7 @@ import { can, limit, canAddIngredient } from "../lib/entitlements";
 import { flagOn } from "../lib/flags";
 import { friendOrderLink } from "../lib/orders";
 import { blendTips } from "../lib/aiApi";
+import { play } from "../lib/sound";
 
 function todayISO() {
   const d = new Date();
@@ -358,6 +361,12 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver }) {
   const [logError, setLogError] = useState("");
   // The new batch's number (0031), for "Logged as No. 042".
   const [loggedNo, setLoggedNo] = useState(null);
+  const logRoot = useRef(null);
+  const stampRef = useRef(null);
+  const logScene = useSceneCtx(logRoot);
+  useEffect(() => {
+    if (logStatus === "saved" && stampRef.current) logScene?.add(() => stamp(logScene, stampRef.current));
+  }, [logStatus]); // eslint-disable-line react-hooks/exhaustive-deps
   const [capHit, setCapHit] = useState(false);
   // Shown under "Saved" when the batch saved but the stock step needs a word.
   const [logNote, setLogNote] = useState("");
@@ -586,6 +595,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver }) {
     const r = flacon?.getBoundingClientRect();
     const seen = r && r.bottom > 0 && r.top < window.innerHeight && r.width > 0;
     fileBatch({ from: seen ? flacon : logBtn.current, label });
+    play("log");
   };
 
   async function handleLogBatch() {
@@ -630,6 +640,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver }) {
         return;
       }
       setLogStatus("error");
+      if (e.code !== "batch_cap") play("fail");
       setCapHit(e.code === "batch_cap");
       setLogError(e.code === "batch_cap"
         ? t("plan.batchCap", { plan: t(`plan.names.${entitlements.plan}`), cap: e.detail?.cap ?? entitlements.batchCap })
@@ -784,7 +795,8 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver }) {
           <p className="text-micro font-mono mb-5" style={{ color: COLORS.inkSoft }}>
             {t(measuredDensityValue != null ? "calc.densitiesUsedMeasured" : "calc.densitiesUsed", { oil: result.densities.oil, ethanol: result.densities.ethanol })}
           </p>
-          {mode === "fromOil" && <FromOil densities={result.densities} defaultPct={concPct} />}
+          {mode === "fromOil" && <FromOil densities={result.densities} defaultPct={concPct}
+            onUseInBottle={({ amount, unit, concPct: c }) => { chosen.current.conc = true; setBatchSize(amount); setBatchUnit(unit); setConcPct(c); setMode("bottle"); }} />}
           {mode === "adjust" && <Adjust densities={result.densities} defaultPct={concPct} defaultBasis={result.basis} />}
           {mode === "run" && <Run densities={result.densities} defaultPct={concPct} defaultBasis={result.basis} />}
           <aside role="note" className="mt-6 p-4 flex gap-3 text-sm" style={{ background: COLORS.dangerBg, border: `1px solid ${COLORS.dangerLine}`, color: COLORS.ink }}>
@@ -1171,9 +1183,9 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver }) {
           <span role="status" className="sr-only">{linkCopied ? t("calc.shareCopied") : ""}</span>
           {/* One live region, always mounted: "saved" and "could not save"
               are announced, so nobody logs the same batch twice. */}
-          <div role="status">
+          <div role="status" ref={logRoot}>
             {logStatus === "saved" && (
-              <p className="text-xs mt-2" style={{ color: COLORS.forest }}>
+              <p ref={stampRef} className="text-xs mt-2" style={{ color: COLORS.forest }}>
                 {loggedNo != null ? t("calc.loggedNo", { no: String(loggedNo).padStart(3, "0") }) : t(matched ? "calc.saved" : "calc.savedNew")}
               </p>
             )}
