@@ -30,6 +30,7 @@ const BOTTLES = [["Citrus Day", "fresh"], ["Amber Night", "oriental"]].map(([nam
 async function setup(page, { locale = "en", batches = [], bottles = [] } = {}) {
   await signIn(page);
   await page.addInitScript(() => {
+    Object.defineProperty(navigator, "hardwareConcurrency", { get: () => 8 }); // CI runners have 4 cores, which the motion layer reads as low power (no GSAP)
     ["wardrobe", "atlas", "salon", "nose"].forEach((n) => localStorage.setItem(`kyphira.flag.${n}`, "1"));
     localStorage.setItem("kyphira.benchTourSeen", "1");
   });
@@ -84,7 +85,12 @@ for (const width of [375, 1440]) {
       await page.locator("h1, h2").first().waitFor({ state: "attached" });
       // Rooms that load GSAP: the three chunks must arrive (up to 2 s), then settle, so a scene that hides start states after load is caught. Other rooms are checked as is.
       if (GSAP_ROOMS.includes(room)) await expect.poll(() => chunks, { timeout: 2000 }).toBe(3);
+      await expect(page.locator("[data-skeleton]")).toHaveCount(0); // a list's content (the Journal's empty state) arrives with its settle only once loaded
       await page.waitForTimeout(300); // every room settles: the shipped motion layer has its own short entrances
+      // ...and every finite CSS entrance has ended (a busy machine paints an entrance's first frame late, so 300 ms alone can catch it at 0.99).
+      await page.evaluate(() => Promise.race([new Promise((r) => setTimeout(r, 2000)), Promise.all(document.getAnimations()
+        .filter((a) => a.timeline === document.timeline && a.playState === "running" && a.effect?.getComputedTiming().endTime !== Infinity) // not scroll-driven, paused or looping
+        .map((a) => a.finished.catch(() => {})))]));
       // Every heading, control and link on the first screen is at full opacity (itself and its ancestors; decorative light and spans are not text of record).
       const hidden = await page.evaluate(() => [...document.querySelectorAll("h1, main h2, main h3, main button, main a, main input, main select, main textarea, main label")].filter((el) => {
         const r = el.getBoundingClientRect();

@@ -285,6 +285,7 @@ for (const [locale, m] of [["en", en], ["ar", ar]]) {
 test("blend rows with room motion: add a material, then remove it", async ({ page }) => {
   await signIn(page);
   await fakeApi(page, "en");
+  await page.addInitScript(() => Object.defineProperty(navigator, "hardwareConcurrency", { get: () => 8 })); // 4 cores read as low power: no GSAP, no tween
   await page.goto("/bench?flag=motion&flag=roommotion");
   await page.getByRole("button", { name: en.calc.blend.blend, exact: true }).click();
   const name = (n) => page.getByRole("textbox", { name: en.calc.blend.nameN.replace("{n}", String(n)) });
@@ -299,6 +300,7 @@ test("blend rows with room motion: add a material, then remove it", async ({ pag
 test("blend rows: removing both of two rows at once leaves exactly one", async ({ page }) => {
   await signIn(page);
   await fakeApi(page, "en");
+  await page.addInitScript(() => Object.defineProperty(navigator, "hardwareConcurrency", { get: () => 8 })); // 4 cores read as low power: no GSAP, no tween
   await page.goto("/bench?flag=motion&flag=roommotion");
   await page.getByRole("button", { name: en.calc.blend.blend, exact: true }).click();
   await page.getByRole("button", { name: new RegExp(en.calc.blend.add) }).click();
