@@ -1,3 +1,5 @@
+/* global process, console, fetch, URL, window, document, localStorage, Storage, PerformanceObserver, getComputedStyle, innerHeight, scrollY */
+// Runs in Node and passes callbacks into the page, like the e2e specs.
 // UI/UX polish audit, interactions (2026-12-04): open states and keyboard paths.
 // Shares its fake session/API with capture.mjs.
 // Was: UI/UX polish audit (2026-12-04): every screen × light/dark × 375/768/1280 px (EN),
@@ -6,7 +8,7 @@
 // fake session + fake API (real catalog rows from production search), with
 // automatic checks per screen. Writes PNGs + findings.json.
 //   OUT=dir BASE=http://localhost:4173 node audit.mjs
-const { chromium, devices } = await import("/home/user/Perfume-Calculator-/node_modules/playwright/index.mjs");
+const { chromium } = await import("/home/user/Perfume-Calculator-/node_modules/playwright/index.mjs");
 import { mkdirSync, writeFileSync } from "node:fs";
 const REPO = "/home/user/Perfume-Calculator-";
 const { default: AxeBuilder } = await import(`${REPO}/node_modules/@axe-core/playwright/dist/index.mjs`);
@@ -14,7 +16,6 @@ const { FEATURES } = await import(`${REPO}/src/lib/entitlements.js`);
 
 const OUT = process.env.OUT || "/home/user/Perfume-Calculator-/docs/redesign/audit/states";
 const BASE = process.env.BASE || "http://localhost:4173";
-const ONLY = process.env.ONLY ? new RegExp(process.env.ONLY) : null;
 mkdirSync(OUT, { recursive: true });
 const PROD = "https://scent-handbook-app.vercel.app";
 

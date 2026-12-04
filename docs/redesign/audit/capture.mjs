@@ -1,3 +1,5 @@
+/* global process, console, fetch, URL, window, document, localStorage, Storage, PerformanceObserver, NodeFilter, getComputedStyle, innerWidth */
+// Runs in Node and passes callbacks into the page, like the e2e specs.
 // UI/UX polish audit (2026-12-04): every screen × light/dark × 375/768/1280 px (EN),
 // plus Arabic light at 375 px as an RTL regression check. Adapted from the
 // 2026-11-21 audit script. Serve a build first: PORT=4173 node scripts/serve-dist.mjs
