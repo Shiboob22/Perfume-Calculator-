@@ -295,6 +295,7 @@ export default {
     title: "The Nose",
     lead: "Describe the scent you are after, in your own words. The Nose turns it into filters, finds real fragrances in the Atlas catalog, and shows why each one fits.",
     safety: "The Nose is AI-assisted. Every fragrance it shows comes from the catalog, and the notes and accords are the catalog's, not the AI's. It judges how a scent smells, never what it does to the body: it gives no health or allergy advice.",
+    howWorks: "How the Nose works",
     privacy: "Your question is sent to Google's Gemini to be read and is not stored by Kyphira.",
     label: "What are you looking for?",
     hint: "For example: warm and woody for winter evenings, nothing too sweet.",

@@ -65,7 +65,10 @@ test("shows the AI-and-privacy notice, asks, and lists catalog picks with the ac
   await signIn(page);
   const asked = await fakeApi(page);
   await page.goto("/nose");
-  await expect(page.getByText(en.nose.safety)).toBeVisible();
+  const [first, ...rest] = en.nose.safety.split(/(?<=\.)\s+/);
+  await expect(page.getByText(first, { exact: true })).toBeVisible();
+  await page.getByText(en.nose.howWorks).click();
+  await expect(page.getByText(rest.join(" "))).toBeVisible();
   await expect(page.getByText(en.nose.privacy)).toBeVisible();
   await page.getByLabel(en.nose.label).fill("warm and woody for winter");
   await page.getByRole("button", { name: en.nose.ask }).click();

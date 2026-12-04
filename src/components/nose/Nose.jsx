@@ -43,7 +43,7 @@ export default function Nose() {
 
   return (
     <RoomShell wide numeral="VI" name={t("nose.title")} headline={t("nose.headline")} lead={t("nose.lead")}
-      notice={<Notice tone="info" className="mt-4">{t("nose.safety")}</Notice>}>
+      notice={<SafetyNotice text={t("nose.safety")} more={t("nose.howWorks")} />}>
       <form onSubmit={(e) => { e.preventDefault(); ask(question); }} noValidate className="grid gap-3 max-w-3xl">
         <div>
           <label htmlFor="nose-q" className="block text-sm mb-1.5" style={{ color: COLORS.inkSoft }}>{t("nose.label")}</label>
@@ -127,5 +127,23 @@ function Shelf({ shelf, wardrobeOn, t }) {
       </ul>
       {wardrobeOn && <Link to="/wardrobe" className="inline-flex items-center mt-3 text-sm underline underline-offset-4 min-h-[44px]" style={{ color: COLORS.ink }}>{t("nose.shelf.open")}</Link>}
     </Reveal>
+  );
+}
+
+// The AI notice in one line, the rest under "How the Nose works", so the
+// question box stays on a phone's first screen (F29). Wording unchanged:
+// the first sentence shows, the others open below it.
+function SafetyNotice({ text, more }) {
+  const [first, ...rest] = text.split(/(?<=\.)\s+/);
+  return (
+    <Notice tone="info" className="mt-4">
+      <p>{first}</p>
+      {rest.length > 0 && (
+        <details data-nose-how>
+          <summary className="cursor-pointer min-h-[44px] -mb-3 inline-flex items-center underline underline-offset-4" style={{ color: COLORS.forestDeep }}>{more}</summary>
+          <p className="pb-3">{rest.join(" ")}</p>
+        </details>
+      )}
+    </Notice>
   );
 }
