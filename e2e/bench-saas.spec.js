@@ -126,7 +126,7 @@ for (const [locale, m] of [["en", en], ["ar", ar]]) {
     await expect(formulasRow.nth(1)).toHaveText("✓");
     // Monthly / yearly.
     await upgrade.getByRole("button", { name: m.upgrade.monthly, exact: true }).click();
-    await expect(upgrade.getByText(m.upgrade.perMonth)).toBeVisible();
+    await expect(upgrade.getByRole("table").getByText(m.upgrade.perMonth)).toBeVisible();
     await upgrade.getByRole("button", { name: new RegExp(m.upgrade.yearly) }).click();
     await expect(upgrade.getByText(m.upgrade.billedYearly.split("{price}")[1].trim())).toBeVisible();
     // The owner's prices: USD in English, EGP in Arabic, with the founding offer.
