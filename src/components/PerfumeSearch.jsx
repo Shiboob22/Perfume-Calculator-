@@ -72,17 +72,30 @@ function BottlePhoto({ perfume, size = 'hero' }) {
         style={{ width: s.w, height: s.h, padding: s.pad, background: '#FFFFFF', borderRadius: size === 'thumb' ? 6 : 14,
           boxShadow: size === 'hero' ? '0 18px 40px rgba(0,0,0,0.45)' : 'none' }}>
         <img src={src} alt={perfume?.name || ''} loading="lazy" onError={() => setFailed(true)}
+          onLoad={(e) => { if (e.currentTarget.naturalWidth < 2) setFailed(true); }}
           style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
       </div>
     );
   }
+  // No photo: the card is tinted by the family and carries the name's
+  // initials, so a grid of drawn bottles can still be told apart (F30).
+  const tint = TIER_COLORS[perfume?.tier];
+  const initials = size === 'card' ? nameInitials(splitName(perfume || {}).title) : '';
   return (
-    <div className="shrink-0 flex items-center justify-center"
+    <div className="shrink-0 relative flex items-center justify-center" data-photo-fallback
       style={{ width: s.w, height: s.h, borderRadius: size === 'thumb' ? 6 : 14,
-        background: size === 'hero' ? 'transparent' : 'rgba(233,200,138,0.05)' }}>
+        background: size === 'hero' ? 'transparent' : tint ? `${tint}26` : 'rgba(233,200,138,0.05)' }}>
       <BottleArt size={size === 'thumb' ? 40 : s.art} />
+      {initials && (
+        <span aria-hidden="true" className="absolute bottom-2 end-2.5 font-serif text-title-s leading-none" style={{ color: COLORS.ink }}>{initials}</span>
+      )}
     </div>
   );
+}
+
+// "Bleu de Chanel" → "BC": the first letters of the first two words.
+function nameInitials(title = '') {
+  return title.split(/\s+/).filter((w) => /\p{L}/u.test(w)).slice(0, 2).map((w) => w.match(/\p{L}/u)[0].toUpperCase()).join('');
 }
 
 // Five stars filled to the rating (Fragrantica's 1–5 community score).
@@ -104,9 +117,9 @@ function RatingLine({ perfume, size = 16, compact = false }) {
   return (
     <span className="inline-flex items-center gap-2 flex-wrap">
       <Stars value={r} size={size} />
-      <span className="font-mono" style={{ fontSize: compact ? 11 : 13, color: COLORS.ink }}>{r.toFixed(2)}</span>
+      <span className={`font-mono ${compact ? "text-micro" : "text-caption"}`} style={{ color: COLORS.ink }}>{r.toFixed(2)}</span>
       {perfume.popularity > 0 && (
-        <span className="font-mono" style={{ fontSize: compact ? 10 : 12, color: COLORS.inkSoft }}>
+        <span className="font-mono text-micro" style={{ color: COLORS.inkSoft }}>
           {compact ? `(${new Intl.NumberFormat(locale, { numberingSystem: digits }).format(perfume.popularity)})` : t('search.votes', { count: Number(perfume.popularity) })}
         </span>
       )}
@@ -181,7 +194,7 @@ function AccordBar({ name, rank, onBrowse }) {
       <div className="flex items-center px-3" style={{
         width: `${accordWidth(rank)}%`, minWidth: 'max-content', height: 30, borderRadius: 2, background: bg,
       }}>
-        <span className="font-mono whitespace-nowrap" style={{ fontSize: 12, fontWeight: 600, letterSpacing: '0.04em', color: inkOn(bg) }}>
+        <span className="font-mono whitespace-nowrap text-micro" style={{ fontWeight: 600, letterSpacing: '0.04em', color: inkOn(bg) }}>
           {String(name).toLowerCase()}
         </span>
       </div>
@@ -202,9 +215,9 @@ function NoteToken({ note, onBrowse }) {
         background: cat.color,
         boxShadow: `inset 0 0 0 1px ${COLORS.hair}`,
       }}>
-        <span className="font-serif" style={{ fontSize: 22, color: inkOn(cat.color) }}>{init}</span>
+        <span className="font-serif text-title-s" style={{ color: inkOn(cat.color) }}>{init}</span>
       </span>
-      <span className="font-mono text-center leading-tight" style={{ fontSize: 12, color: COLORS.inkSoft }}>{note}</span>
+      <span className="font-mono text-center leading-tight text-micro" style={{ color: COLORS.inkSoft }}>{note}</span>
     </button>
   );
 }
@@ -212,7 +225,7 @@ function NoteToken({ note, onBrowse }) {
 function NoteLevel({ label, notes, onBrowse }) {
   return (
     <div className="grid gap-3 sm:gap-5 items-start" style={{ gridTemplateColumns: 'minmax(0,1fr)' }}>
-      <span className="font-mono text-center" style={{ fontSize: 11, letterSpacing: '0.2em', textTransform: 'uppercase', color: COLORS.amberDeep }}>{label}</span>
+      <span className="font-mono text-center text-micro" style={{ letterSpacing: '0.2em', textTransform: 'uppercase', color: COLORS.amberDeep }}>{label}</span>
       <div className="flex flex-wrap justify-center gap-x-3 gap-y-5">
         {notes.map((n, i) => <NoteToken key={`${n}-${i}`} note={n} onBrowse={onBrowse} />)}
       </div>
@@ -226,7 +239,7 @@ function NoteLegend({ notes }) {
   return (
     <div className="flex flex-wrap justify-center gap-x-4 gap-y-2">
       {cats.map((c) => (
-        <span key={c} className="inline-flex items-center gap-1.5 font-mono" style={{ fontSize: 12, color: COLORS.inkSoft, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+        <span key={c} className="inline-flex items-center gap-1.5 font-mono text-micro" style={{ color: COLORS.inkSoft, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
           <span style={{ width: 8, height: 8, borderRadius: 99, background: NOTE_CATEGORIES[c].color }} />
           {t(`search.noteCats.${c}`)}
         </span>
@@ -240,8 +253,8 @@ function SegMeter({ label, value, caption }) {
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-        <span className="font-mono" style={{ fontSize: 12, textTransform: 'uppercase', color: COLORS.dim }}>{label}</span>
-        <span className="font-mono" style={{ fontSize: 12, color: COLORS.inkSoft }}>{caption}</span>
+        <span className="font-mono text-micro" style={{ textTransform: 'uppercase', color: COLORS.dim }}>{label}</span>
+        <span className="font-mono text-micro" style={{ color: COLORS.inkSoft }}>{caption}</span>
       </div>
       <div style={{ display: 'flex', gap: 4 }}>
         {Array.from({ length: 10 }, (_, i) => (
@@ -261,7 +274,7 @@ function SeasonBar({ label, value }) {
       <span aria-hidden="true" className="w-full relative overflow-hidden" style={{ maxWidth: 70, height: 90, borderRadius: 9, background: 'rgba(255,255,255,0.04)' }}>
         <span className="absolute bottom-0 left-0 right-0" style={{ height: `${value}%`, background: 'linear-gradient(180deg,#E9C88A,#A5673A)', opacity: 0.35 + value / 160 }} />
       </span>
-      <span className="font-mono" style={{ fontSize: 12, letterSpacing: '0.1em', textTransform: 'uppercase', color: COLORS.dim }}>{t(`search.seasons.${label}`)}<span className="sr-only"> {t("search.percent", { value: Math.round(value) })}</span></span>
+      <span className="font-mono text-micro" style={{ letterSpacing: '0.1em', textTransform: 'uppercase', color: COLORS.dim }}>{t(`search.seasons.${label}`)}<span className="sr-only"> {t("search.percent", { value: Math.round(value) })}</span></span>
     </div>
   );
 }
@@ -285,8 +298,8 @@ function ResultRow({ item, active, onSelect }) {
       style={{ background: active ? 'rgba(233,200,138,0.08)' : 'transparent', borderBottom: `1px solid ${COLORS.line}` }}>
       <BottlePhoto perfume={item} size="thumb" />
       <span className="min-w-0 flex-1">
-        <span data-mo-share={item.id ? `search-${item.id}` : undefined} className="block font-serif text-[15px] leading-tight truncate" style={{ color: COLORS.forestDeep }}>{title}</span>
-        <span className="block font-mono text-[10px] uppercase tracking-wider truncate mt-0.5" style={{ color: COLORS.inkSoft }}>
+        <span data-mo-share={item.id ? `search-${item.id}` : undefined} className="block font-serif text-lg leading-tight truncate" style={{ color: COLORS.forestDeep }}>{title}</span>
+        <span className="block font-mono text-micro uppercase tracking-wider truncate mt-0.5" style={{ color: COLORS.inkSoft }}>
           {[brand, item.year].filter(Boolean).join(', ') || f.label}
         </span>
         {item.rating ? <span className="block mt-1"><RatingLine perfume={item} size={11} compact /></span> : null}
@@ -306,8 +319,8 @@ function PerfumeCard({ item, onSelect }) {
       style={{ background: COLORS.cardHi, border: `1px solid ${COLORS.line}` }}>
       <BottlePhoto perfume={item} size="card" />
       <span className="min-w-0 px-0.5">
-        <span className="block font-serif text-[14px] leading-tight" style={{ color: COLORS.forestDeep, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{title}</span>
-        <span className="block font-mono text-[10px] uppercase tracking-wider truncate mt-1" style={{ color: COLORS.inkSoft }}>{brand || familyOf(item.tier, t).label}</span>
+        <span className="block font-serif text-lg leading-tight" style={{ color: COLORS.forestDeep, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{title}</span>
+        <span className="block font-mono text-micro uppercase tracking-wider truncate mt-1" style={{ color: COLORS.inkSoft }}>{brand || familyOf(item.tier, t).label}</span>
         {item.rating ? <span className="block mt-1"><RatingLine perfume={item} size={10} compact /></span> : null}
       </span>
     </button>
@@ -605,7 +618,7 @@ export function PerfumeSearch({ onSelectPerfume }) {
               <span className="block text-xs" style={{ color: COLORS.amberDeep }}>
                 {t('search.browsing')}
               </span>
-              <span className="block font-serif text-[17px] truncate" style={{ color: COLORS.forestDeep }}>{browseTitle}</span>
+              <span className="block font-serif text-lg truncate" style={{ color: COLORS.forestDeep }}>{browseTitle}</span>
             </span>
             <button type="button" onClick={() => setBrowse(null)} className="shrink-0 text-sm px-2 py-1 rounded min-h-[24px]"
               style={{ color: COLORS.actionText, border: `1px solid ${COLORS.field}` }} aria-label={t('search.clearBrowse')}>
@@ -669,7 +682,7 @@ export function PerfumeSearch({ onSelectPerfume }) {
         {p ? (
           <div>
             {/* Hero */}
-            <div className="relative px-5 sm:px-8 pt-8 sm:pt-10 pb-8" style={{ background: 'linear-gradient(180deg, rgba(233,200,138,0.08), rgba(16,14,10,0))' }}>
+            <div className="relative px-4 sm:px-6 pt-8 sm:pt-10 pb-8" style={{ background: 'linear-gradient(180deg, rgba(233,200,138,0.08), rgba(16,14,10,0))' }}>
               <div className="relative flex flex-col sm:flex-row sm:items-center gap-6 sm:gap-8">
                 <div className="self-center sm:self-auto flex flex-col items-center gap-2">
                   <BottlePhoto perfume={p} size="hero" />
@@ -678,17 +691,16 @@ export function PerfumeSearch({ onSelectPerfume }) {
                       <div className="flex flex-col gap-1.5" style={{ width: 200 }}>
                         <input type="url" value={photoDraft} onChange={(e) => setPhotoDraft(e.target.value)}
                           placeholder={t('search.photoPlaceholder')} aria-label={t('search.photoPlaceholder')} autoFocus
-                          className="w-full px-2.5 py-1.5 font-mono text-[11px] rounded focus:outline-none focus:ring-2"
+                          className="w-full px-2.5 py-1.5 font-mono text-micro rounded focus:outline-none focus:ring-2"
                           style={{ background: COLORS.cardHi, border: `1px solid ${COLORS.field}`, color: COLORS.ink }} />
                         <div className="flex gap-2">
                           <button type="button" onClick={handleSavePhoto}
-                            className="flex-1 px-2 py-1 rounded text-xs min-h-[24px]"
-                            style={{ background: COLORS.amber, color: COLORS.onAmber }}>{t('search.save')}</button>
+                            className="kx-primary flex-1 px-2 py-1 rounded text-xs min-h-[24px]">{t('search.save')}</button>
                           <button type="button" onClick={() => { setPhotoOpen(false); setPhotoMsg(''); }}
                             className="px-2 py-1 rounded text-xs min-h-[24px]"
                             style={{ border: `1px solid ${COLORS.field}`, color: COLORS.inkSoft }}>{t('search.cancel')}</button>
                         </div>
-                        {photoMsg && <p role="alert" className="font-mono text-[10px]" style={{ color: COLORS.danger }}>{photoMsg}</p>}
+                        {photoMsg && <p role="alert" className="font-mono text-micro" style={{ color: COLORS.danger }}>{photoMsg}</p>}
                       </div>
                     ) : (
                       <button type="button" onClick={() => setPhotoOpen(true)}
@@ -703,12 +715,12 @@ export function PerfumeSearch({ onSelectPerfume }) {
                   {names.brand && (
                     p.brand ? (
                       <button type="button" onClick={() => browseBy('brand', p.brand)} title={t('search.brandTitle', { brand: p.brand })}
-                        className="font-mono text-[12px] tracking-[0.24em] uppercase hover:underline underline-offset-4 text-start"
+                        className="font-mono text-micro tracking-[0.24em] uppercase hover:underline underline-offset-4 text-start"
                         style={{ color: COLORS.amberDeep }}>
                         {names.brand}
                       </button>
                     ) : (
-                      <div className="font-mono text-[12px] tracking-[0.24em] uppercase" style={{ color: COLORS.amberDeep }}>
+                      <div className="font-mono text-micro tracking-[0.24em] uppercase" style={{ color: COLORS.amberDeep }}>
                         {names.brand}
                       </div>
                     )
@@ -717,14 +729,14 @@ export function PerfumeSearch({ onSelectPerfume }) {
                     {names.title}
                   </h2>
                   {meta.length > 0 && (
-                    <div className="mt-3 font-mono text-[12px] tracking-wide" style={{ color: COLORS.dim }}>
+                    <div className="mt-3 font-mono text-micro tracking-wide" style={{ color: COLORS.dim }}>
                       {meta.join(', ')}
                     </div>
                   )}
                   {p.rating ? <div className="mt-3"><RatingLine perfume={p} size={18} /></div> : null}
                   <div className="mt-4 flex items-center gap-2 flex-wrap">
                     {p.olfactory_family && (
-                      <span className="inline-flex items-center px-3 py-1 rounded font-mono text-[11px] tracking-wider uppercase"
+                      <span className="inline-flex items-center px-3 py-1 rounded font-mono text-micro tracking-wider uppercase"
                         style={{ border: `1px solid ${COLORS.line}`, color: COLORS.ink, background: 'rgba(255,255,255,0.03)' }}>
                         {p.olfactory_family}
                       </span>
@@ -732,11 +744,11 @@ export function PerfumeSearch({ onSelectPerfume }) {
                     <span className="inline-flex items-center gap-2 px-3 py-1 rounded" title={t('search.familyTitle')}
                       style={{ border: `1px solid ${COLORS.amberDeep}`, background: 'rgba(233,200,138,0.08)' }}>
                       <span className="w-1.5 h-1.5 rounded-full" style={{ background: fam.color }} />
-                      <span className="font-mono text-[11px] tracking-wider uppercase" style={{ color: COLORS.actionText }}>{fam.label}</span>
+                      <span className="font-mono text-micro tracking-wider uppercase" style={{ color: COLORS.actionText }}>{fam.label}</span>
                     </span>
                   </div>
                   {p.perfumers && p.perfumers.length > 0 && (
-                    <p className="mt-3 font-mono text-[12px]" style={{ color: COLORS.inkSoft }}>
+                    <p className="mt-3 font-mono text-micro" style={{ color: COLORS.inkSoft }}>
                       {t('search.perfumer', { count: p.perfumers.length })}:{' '}<span style={{ color: COLORS.ink }}>{p.perfumers.join(', ')}</span>
                     </p>
                   )}
@@ -748,8 +760,7 @@ export function PerfumeSearch({ onSelectPerfume }) {
                 <button
                   type="button"
                   onClick={() => onSelectPerfume && onSelectPerfume(p)}
-                  className="inline-flex items-center gap-2 px-5 sm:px-6 py-3 rounded font-semibold text-[15px]"
-                  style={{ background: COLORS.amber, color: COLORS.onAmber }}
+                  className="kx-primary inline-flex items-center gap-2 px-5 sm:px-6 py-3 rounded font-semibold text-base"
                 >
                   {t('search.blend')} <span aria-hidden="true" className="rtl:-scale-x-100 inline-block">→</span>
                 </button>
@@ -758,7 +769,7 @@ export function PerfumeSearch({ onSelectPerfume }) {
                     type="button"
                     onClick={handleAddToInventory}
                     disabled={addingToInventory}
-                    className="inline-flex items-center gap-2 px-5 sm:px-6 py-3 rounded font-semibold text-[15px] disabled:opacity-50"
+                    className="inline-flex items-center gap-2 px-5 sm:px-6 py-3 rounded font-semibold text-base disabled:opacity-50"
                     style={{ background: 'transparent', border: `1px solid ${COLORS.amberDeep}`, color: COLORS.actionText }}
                   >
                     {addingToInventory ? t('search.adding') : t('search.addToInventory')}
@@ -768,7 +779,7 @@ export function PerfumeSearch({ onSelectPerfume }) {
                     type="button"
                     onClick={handleSaveEstimate}
                     disabled={savingAi}
-                    className="inline-flex items-center gap-2 px-5 sm:px-6 py-3 rounded font-semibold text-[15px] disabled:opacity-50"
+                    className="inline-flex items-center gap-2 px-5 sm:px-6 py-3 rounded font-semibold text-base disabled:opacity-50"
                     style={{ background: 'transparent', border: `1px solid ${COLORS.amberDeep}`, color: COLORS.actionText }}
                   >
                     {savingAi ? t('search.saving') : t('search.saveToCatalog')}
@@ -792,9 +803,9 @@ export function PerfumeSearch({ onSelectPerfume }) {
               )}
             </div>
 
-            <div className="px-5 sm:px-8 py-8 space-y-10">
+            <div className="px-4 sm:px-6 py-8 space-y-10">
               {about && (
-                <p className="leading-relaxed" style={{ fontSize: 16, color: COLORS.inkSoft }}>{about}</p>
+                <p className="leading-relaxed text-base" style={{ color: COLORS.inkSoft }}>{about}</p>
               )}
 
               {/* Accords + profile */}
@@ -898,9 +909,9 @@ export function PerfumeSearch({ onSelectPerfume }) {
             </div>
           </div>
         ) : (
-          <div className="px-5 sm:px-8 py-8">
+          <div className="px-4 sm:px-6 py-8">
             <SectionLabel>{t('search.mostRated')}</SectionLabel>
-            <p className="mt-2 mb-6 font-serif italic" style={{ fontSize: 17, color: COLORS.inkSoft }}>
+            <p className="mt-2 mb-6 font-serif italic text-lg" style={{ color: COLORS.inkSoft }}>
               {t('search.emptyIntro')}
             </p>
             {popular === null ? <CardSkeleton count={8} />
