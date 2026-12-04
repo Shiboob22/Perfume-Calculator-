@@ -123,7 +123,7 @@ export async function fetchPopular(): Promise<SearchResult[]> {
   try {
     return (await remember('popular', () => getJson('/api/search?popular=1'))).results || [];
   } catch (error) {
-    console.error('Popular API error:', error);
+    console.warn('Popular API error:', error); // the page shows its own Try again
     return [];
   }
 }

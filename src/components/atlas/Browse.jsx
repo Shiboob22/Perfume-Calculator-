@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link, Stagger } from "../../motion";
-import { COLORS } from "../../lib/theme";
+import { COLORS, choice } from "../../lib/theme";
+import { onChoiceKeys } from "../kx/choiceKeys";
 import { useI18n } from "../../i18n/I18nProvider";
 import { listEntities } from "../../lib/atlasApi";
 import { ENTITY_KINDS, entityHref, termName } from "../../lib/atlas/entities";
@@ -28,10 +29,10 @@ export default function Browse({ terms }) {
     <section aria-labelledby="atlas-browse-h">
       <h2 id="atlas-browse-h" className="font-serif italic text-2xl mb-1" style={{ color: COLORS.ink }}>{t("atlas.browse.title")}</h2>
       <p className="text-sm mb-4" style={{ color: COLORS.inkSoft }}>{t("atlas.browse.lead")}</p>
-      <div role="group" aria-label={t("atlas.browse.title")} className="flex flex-wrap gap-2 mb-4">
+      <div role="group" aria-label={t("atlas.browse.title")} onKeyDown={onChoiceKeys} className="flex flex-wrap gap-2 mb-4">
         {ENTITY_KINDS.map((k) => (
           <button key={k} type="button" aria-pressed={kind === k} onClick={() => { setKind(k); setQ(""); }}
-            className="px-3 min-h-[44px] text-sm border" style={{ borderColor: kind === k ? COLORS.forest : COLORS.line, color: kind === k ? COLORS.forestDeep : COLORS.inkSoft }}>
+            className="px-3 min-h-[44px] text-sm border rounded" style={choice(kind === k)}>
             {t(`atlas.browse.kinds.${k}`)}
           </button>
         ))}

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { COLORS } from "../../lib/theme";
+import { COLORS, choice } from "../../lib/theme";
+import { onChoiceKeys } from "../kx/choiceKeys";
 import { Link } from "../../motion";
 import { costFor, fmt2, friendPrice, FRIEND_OFFS } from "../../lib/calc";
 import { COST_BOTTLES, COST_DEFAULTS, COST_MARGINS, COST_SAMPLE } from "../../lib/plansConfig";
@@ -37,13 +38,13 @@ export default function CostCard({ unlocked, preview = false, countK = null, onU
   const k = countK == null ? 1 : countK;
   const friend = unlocked ? friendPrice({ perBottle: c.perBottle, retail: c.retail, off: friendOff, price: friendTyped }) : null;
 
-  const chip = (on) => ({ borderColor: on ? COLORS.actionText : COLORS.line, background: on ? COLORS.amber : COLORS.cardHi, color: on ? COLORS.onAmber : COLORS.ink });
+  const chip = choice;
   const price = (id, label, value, onChange, unit, readOnly, hint) => (
     <label htmlFor={id} className="flex flex-col gap-1.5 text-[13px]" style={{ color: COLORS.inkSoft }}>
       {label}
       <span className="flex items-center min-h-[48px] rounded border" style={{ borderColor: COLORS.field, background: readOnly ? COLORS.sand : COLORS.cardHi }}>
         <input id={id} type="number" inputMode="decimal" min="0" step="0.01" dir="ltr" value={value} readOnly={readOnly || !unlocked} tabIndex={unlocked ? undefined : -1}
-          onChange={(e) => onChange?.(e.target.value)} placeholder="0" title={hint}
+          onChange={(e) => onChange?.(e.target.value)} placeholder="—" title={hint}
           className="flex-1 min-w-0 px-3 text-lg bg-transparent tabular-nums outline-none" style={{ color: COLORS.ink }} />
         <span className="px-3 text-xs whitespace-nowrap" style={{ color: COLORS.dim }}>{unit}</span>
       </span>
@@ -71,7 +72,7 @@ export default function CostCard({ unlocked, preview = false, countK = null, onU
           {price("cost-pack", t("calc.costCard.pack"), pack, onPack, t("calc.costCard.perBottleUnit", { cur: currency }), false)}
         </div>
         <div className="flex flex-wrap gap-6">
-          <div role="group" aria-label={t("calc.costCard.bottle")}>
+          <div role="group" aria-label={t("calc.costCard.bottle")} onKeyDown={onChoiceKeys}>
             <span aria-hidden="true" className="block mb-1.5 text-[13px]" style={{ color: COLORS.inkSoft }}>{t("calc.costCard.bottle")}</span>
             <div dir="ltr" className="flex flex-wrap gap-1.5">
               {COST_BOTTLES.map((ml) => (
@@ -80,7 +81,7 @@ export default function CostCard({ unlocked, preview = false, countK = null, onU
               ))}
             </div>
           </div>
-          <div role="group" aria-label={t("calc.costCard.margin")}>
+          <div role="group" aria-label={t("calc.costCard.margin")} onKeyDown={onChoiceKeys}>
             <span aria-hidden="true" className="block mb-1.5 text-[13px]" style={{ color: COLORS.inkSoft }}>{t("calc.costCard.margin")}</span>
             <div dir="ltr" className="flex flex-wrap gap-1.5">
               {COST_MARGINS.map((m) => (
@@ -89,7 +90,7 @@ export default function CostCard({ unlocked, preview = false, countK = null, onU
               ))}
             </div>
           </div>
-          <div role="group" aria-label={t("calc.costCard.friend.label")}>
+          <div role="group" aria-label={t("calc.costCard.friend.label")} onKeyDown={onChoiceKeys}>
             <span aria-hidden="true" className="block mb-1.5 text-[13px]" style={{ color: COLORS.inkSoft }}>{t("calc.costCard.friend.label")}</span>
             <div className="flex flex-wrap gap-1.5">
               {[0, ...FRIEND_OFFS].map((o) => {

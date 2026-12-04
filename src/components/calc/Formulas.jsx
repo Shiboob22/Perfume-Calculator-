@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { COLORS } from "../../lib/theme";
+import { COLORS, choice } from "../../lib/theme";
 import { TIERS, TIER_COLORS } from "../../lib/tiers";
 import { tierFor } from "../../lib/calc";
 import { limit, canAddFormula } from "../../lib/entitlements";
@@ -147,8 +147,8 @@ function FormulaList({ f, filter, big, t }) {
         <div role="group" aria-label={t("calc.formulas.families")} className={`flex gap-1 ${big ? "overflow-x-auto pb-0.5" : "flex-wrap"}`}>
           {["all", ...filter.families].map((k) => (
             <button key={k} type="button" aria-pressed={filter.tag === k} onClick={() => filter.setTag(k)}
-              className="shrink-0 min-h-[36px] px-2.5 text-[13px] rounded border inline-flex items-center gap-1.5"
-              style={{ borderColor: filter.tag === k ? COLORS.actionText : COLORS.line, background: filter.tag === k ? COLORS.sand : "transparent", color: COLORS.ink }}>
+              className="shrink-0 min-h-[44px] px-2.5 text-[13px] rounded border inline-flex items-center gap-1.5"
+              style={choice(filter.tag === k)}>
               {k !== "all" && <span aria-hidden="true" className="w-2 h-2" style={{ background: TIER_COLORS[k] }} />}
               {k === "all" ? t("calc.formulas.all") : t(`families.${k}.label`)}
             </button>

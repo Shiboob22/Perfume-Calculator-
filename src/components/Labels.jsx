@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
-import { COLORS } from "../lib/theme";
+import { COLORS, choice } from "../lib/theme";
+import { onChoiceKeys } from "./kx/choiceKeys";
 import { useI18n } from "../i18n/I18nProvider";
 import { errorText } from "../i18n/errorText";
 import { useEntitlements } from "../lib/useEntitlements";
@@ -86,11 +87,11 @@ export default function Labels() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
           <fieldset>
             <legend className="text-sm mb-2" style={{ color: COLORS.ink }}>{t("labels.size")}</legend>
-            <div className="flex flex-wrap gap-2">
+            <div role="group" aria-label={t("labels.size")} onKeyDown={onChoiceKeys} className="flex flex-wrap gap-2">
               {[...Object.keys(LABEL_SIZES), "custom"].map((k) => (
                 <button key={k} type="button" aria-pressed={sizeKey === k} onClick={() => setSizeKey(k)}
-                  className="px-3 py-1.5 text-xs rounded border min-h-[28px]"
-                  style={{ borderColor: sizeKey === k ? COLORS.actionText : COLORS.field, color: sizeKey === k ? COLORS.actionText : COLORS.ink }}>
+                  className="px-3 text-[13px] rounded border min-h-[44px]"
+                  style={choice(sizeKey === k)}>
                   {k === "custom" ? t("labels.custom") : LABEL_SIZES[k].roll ? t("labels.d30") : t("labels.mm", { w: LABEL_SIZES[k].w, h: LABEL_SIZES[k].h })}
                 </button>
               ))}

@@ -25,6 +25,8 @@ import {
 import { useStartTrial } from "../plan/Upgrade";
 import { IconBell } from "../icons";
 import Chip from "../kx/Chip";
+import ErrorState from "../kx/ErrorState";
+import { onChoiceKeys } from "../kx/choiceKeys";
 import ListSkeleton from "../kx/ListSkeleton";
 import TodayStrip from "./TodayStrip";
 import MaturationCurve from "./MaturationCurve";
@@ -222,10 +224,7 @@ export default function JournalRoom() {
     return (
       <div className="max-w-6xl mx-auto px-4 sm:px-8 pt-6 sm:pt-10 flex flex-col gap-6 sm:gap-9 min-h-[100svh]">
         {header}
-        <div data-load-error={loadError}>
-          <p role="alert">{loadError === "offline" ? t("app.load.offline") : t("journal.page.loadFailed")}</p>
-          <div className="mt-2">{retry}</div>
-        </div>
+        <ErrorState offline={loadError === "offline"} text={t("journal.page.loadFailed")} onRetry={load} />
       </div>
     );
   }
@@ -278,7 +277,7 @@ export default function JournalRoom() {
           <div className="flex flex-wrap gap-6 sm:gap-8 items-start">
             <aside className={`flex-[1_1_100%] lg:flex-[0_0_300px] min-w-0 ${phoneList}`}>
               <h2 id="journal-batches" className="font-serif text-2xl">{t("journal.page.batches")}</h2>
-              <div role="group" aria-label={t("journal.page.sort.label")} className="mt-3 flex flex-wrap gap-2">
+              <div role="group" aria-label={t("journal.page.sort.label")} onKeyDown={onChoiceKeys} className="mt-3 flex gap-2 overflow-x-auto pb-1">
                 {JOURNAL_SORTS.map((k) => (
                   <Chip key={k} pressed={sort === k} onToggle={() => pickSort(k)} className="whitespace-nowrap">{t(`journal.page.sort.${k}`)}</Chip>
                 ))}

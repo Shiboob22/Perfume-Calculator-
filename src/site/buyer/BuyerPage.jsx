@@ -3,7 +3,7 @@ import { Navigate, useParams } from "react-router-dom";
 import { Link } from "../../motion";
 import { Button } from "../../components/kx";
 import SaveState from "../../components/kx/SaveState";
-import { COLORS, TYPE } from "../../lib/theme";
+import { COLORS, TYPE, choice } from "../../lib/theme";
 import { useI18n } from "../../i18n/I18nProvider";
 import { brandName } from "../../brand";
 import { BUYER_TAGS, LASTS } from "../../lib/noteTags";
@@ -105,7 +105,7 @@ function Feedback({ code, bottle, onSaved, t }) {
   const [tags, setTags] = useState(prev?.tags ?? []);
   const [note, setNote] = useState(prev?.note ?? "");
   const [state, setState] = useState(null); // { kind, text }
-  const chip = (on) => ({ border: `1px solid ${on ? COLORS.actionText : COLORS.line}`, background: on ? COLORS.sand : "transparent", color: on ? COLORS.ink : COLORS.inkSoft });
+  const chip = (on) => ({ ...choice(on), borderWidth: 1, borderStyle: "solid" });
 
   if (!bottle.can_edit) {
     return <p className="mt-10 p-4 rounded" style={{ border: `1px solid ${COLORS.line}` }}>{t("buyer.closed")}</p>;

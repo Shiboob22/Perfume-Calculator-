@@ -33,7 +33,8 @@ import { useBenchTour, TourLayer, TakeTour } from "./tour/BenchTour";
 import { COUNT_UP_MS, countUp, tourStrength } from "../lib/tour";
 import { reduced } from "../motion/env.js";
 import { FromOil, Adjust, Run } from "./calc/Modes";
-import { COLORS } from "../lib/theme";
+import { COLORS, choice, choiceCell } from "../lib/theme";
+import { onChoiceKeys } from "./kx/choiceKeys";
 import { TIERS, ETHANOL_DENSITY_DEFAULT } from "../lib/tiers";
 import {
   searchFragrances,
@@ -719,15 +720,15 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver }) {
     modeSeen.current = mode;
   }, [mode, wide]);
   const modesRow = (
-    <div role="group" aria-label={t("calc.modes.label")} className="flex flex-wrap gap-2 mb-6">
+    <div role="group" aria-label={t("calc.modes.label")} onKeyDown={onChoiceKeys} className="flex flex-wrap gap-2 mb-6">
       {MODES.map((m) => (
         <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}
-          className="px-3 py-1.5 text-sm border rounded min-h-[32px]"
-          style={{ borderColor: mode === m ? COLORS.actionText : COLORS.field, color: mode === m ? COLORS.actionText : COLORS.inkSoft }}>
+          className="px-3 text-sm border rounded min-h-[44px]"
+          style={choice(mode === m)}>
           {t(`calc.modes.tabs.${m}`)}
         </button>
       ))}
-      <button type="button" onClick={onStartOver} className="ms-auto px-3 py-1.5 text-sm underline min-h-[32px]" style={{ color: COLORS.inkSoft }}>
+      <button type="button" onClick={onStartOver} className="ms-auto px-3 text-sm underline min-h-[44px]" style={{ color: COLORS.inkSoft }}>
         {t("calculator.draft.startOver")}
       </button>
     </div>
@@ -774,7 +775,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver }) {
         <div className="p-6 border max-w-xl" style={{ backgroundColor: COLORS.card, borderColor: COLORS.line }}>
           <Field label={t("calc.family")} htmlFor="calc-family-mode">
             <select id="calc-family-mode" value={tierKey} onChange={(e) => { chosen.current.family = true; setTierKey(e.target.value); }}
-              className="w-full px-3 py-2 font-mono text-sm border focus:outline-none focus:ring-2"
+              className="w-full px-3 min-h-[48px] text-base border focus:outline-none focus:ring-2"
               style={{ borderColor: COLORS.field, color: COLORS.ink, backgroundColor: COLORS.cardHi }}>
               {Object.keys(TIERS).map((key) => (
                 <option key={key} value={key}>{t(`families.${key}.label`)}</option>
@@ -794,12 +795,12 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver }) {
       ) : (
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] gap-8 items-start">
         <div data-tour="sheet" className="kx-grain p-4 sm:p-6 border" style={{ backgroundColor: COLORS.card, borderColor: COLORS.line }}>
-          <h2 className="sr-only lg:not-sr-only text-base font-serif font-semibold lg:mb-3" style={{ color: COLORS.forestDeep }}>{t("calc.benchSheet")}</h2>
-          <div role="group" aria-label={t("calc.blend.mode")} className="inline-flex mb-3 lg:mb-5 rounded" style={{ border: `1px solid ${COLORS.ink}` }}>
+          <h2 className="sr-only lg:not-sr-only text-xl font-serif lg:mb-3" style={{ color: COLORS.forestDeep }}>{t("calc.benchSheet")}</h2>
+          <div role="group" aria-label={t("calc.blend.mode")} onKeyDown={onChoiceKeys} className="inline-flex mb-3 lg:mb-5 rounded" style={{ border: `1px solid ${COLORS.ink}` }}>
             {["simple", "blend"].map((k) => (
               <button key={k} type="button" aria-pressed={(k === "blend") === blendOn} onClick={() => switchType(k)}
                 className="min-h-[44px] px-4 text-sm"
-                style={{ background: (k === "blend") === blendOn ? COLORS.ink : "transparent", color: (k === "blend") === blendOn ? COLORS.paper : COLORS.ink }}>
+                style={choiceCell((k === "blend") === blendOn)}>
                 {t(`calc.blend.${k}`)}
               </button>
             ))}
@@ -870,7 +871,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver }) {
               value={tierKey}
               onChange={(e) => { chosen.current.family = true; setTierKey(e.target.value); setConcPct(TIERS[e.target.value].defaultConc); }}
               aria-describedby="calc-family-sub"
-              className="w-full px-3 py-2 font-mono text-sm border focus:outline-none focus:ring-2"
+              className="w-full px-3 min-h-[48px] text-base border focus:outline-none focus:ring-2"
               style={{ borderColor: COLORS.field, color: COLORS.ink, backgroundColor: COLORS.cardHi }}
             >
               {Object.keys(TIERS).map((key) => (
@@ -893,7 +894,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver }) {
 
           <Field label={t("calc.batchSize")} htmlFor="calc-size">
             {/* The handbook's four sizes; any other size is typed or stepped below, or saved as a preset. */}
-            <div className="grid grid-cols-4 gap-2 mb-2">
+            <div role="group" aria-label={t("calc.batchSize")} onKeyDown={onChoiceKeys} className="grid grid-cols-4 gap-2 mb-2">
               {BOTTLE_SIZES.map((amt) => (
                 <button
                   key={amt}
@@ -902,11 +903,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver }) {
                   onClick={() => { setBatchSize(amt); }}
                   dir="ltr"
                   className="px-1 min-h-[44px] text-sm font-mono tabular-nums border"
-                  style={{ 
-                    borderColor: Number(batchSize) === amt ? COLORS.actionText : COLORS.line,
-                    color: Number(batchSize) === amt ? COLORS.onAmber : COLORS.ink,
-                    backgroundColor: Number(batchSize) === amt ? COLORS.amber : COLORS.cardHi
-                  }}
+                  style={choice(Number(batchSize) === amt)}
                 >
                   {amt} {UNIT_LABELS[batchUnit]}
                 </button>
@@ -980,9 +977,9 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver }) {
             label={t(blendOn ? "calc.blend.concentrate" : "calc.oil")} />
           <RatioBar oilG={result.shown.oilG} ethanolG={result.shown.ethanolG} caption={t("calc.byWeight")} className="mb-4" />
 
-          <p className="text-xs font-mono mb-2" style={{ color: COLORS.inkSoft }}>
+          <p className="text-xs mb-2" style={{ color: COLORS.inkSoft }}>
             {t(result.basis === "volume" ? "calc.basisVolume" : "calc.basisWeight", { pct: Number(concPct) })}
-            {" · "}
+            {" "}
             {t(result.basis === "volume" ? "calc.otherBasisWeight" : "calc.otherBasisVolume", { pct: fmt2(result.otherBasisPct) })}
           </p>
           <ReadoutRow label={<>{t(blendOn ? "calc.blend.concentrate" : "calc.oil")}<Source id="oil" /></>} weight={result.shown.oilG} volume={result.shown.oilMl} />
@@ -1099,7 +1096,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver }) {
                 <div>
                   <label htmlFor="calc-price" className="block text-[13px] mb-1" style={{ color: COLORS.ink }}>{t("calc.pricePerGram")}</label>
                   <TextInput id="calc-price" type="number" step="0.01" min="0" value={blendOn ? fmt2(Number(priceUsed) || 0) : pricePerGram} readOnly={blendOn}
-                    onChange={(e) => setPricePerGram(e.target.value)} placeholder="0.00" />
+                    onChange={(e) => setPricePerGram(e.target.value)} placeholder="—" />
                 </div>
               )}
               <div>
@@ -1231,7 +1228,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver }) {
                 ].map(([id, key, value, set, step]) => (
                   <div key={id}>
                     <label htmlFor={id} className="block text-[13px] mb-1" style={{ color: COLORS.ink }}>{t(`calc.cost.${key}`)}</label>
-                    <TextInput id={id} type="number" inputMode="decimal" step={step} min="0" value={value} onChange={(e) => set(e.target.value)} placeholder={key === "bottles" ? "1" : "0.00"} />
+                    <TextInput id={id} type="number" inputMode="decimal" step={step} min="0" value={value} onChange={(e) => set(e.target.value)} placeholder={key === "bottles" ? "1" : "—"} />
                   </div>
                 ))}
               </div>

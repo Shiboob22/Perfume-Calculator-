@@ -4,6 +4,7 @@ import { TIERS } from "../lib/tiers";
 import { listInventory, adjustInventory, setLowStockThreshold } from "../lib/fragranceApi";
 import { useI18n } from "../i18n/I18nProvider";
 import { errorText } from "../i18n/errorText";
+import ErrorState from "./kx/ErrorState";
 import EmptyState from "./EmptyState";
 import ListSkeleton from "./kx/ListSkeleton";
 import { useFlip } from "../motion";
@@ -20,6 +21,7 @@ export default function Inventory() {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [loadError, setLoadError] = useState(null); // the list itself could not load
   const [restockAmounts, setRestockAmounts] = useState({});
   // A row added or removed: the others slide to their places (motion M3).
   const listRef = useRef(null);
@@ -28,10 +30,11 @@ export default function Inventory() {
   async function refresh() {
     setLoading(true);
     setError(null);
+    setLoadError(null);
     try {
       setRows(await listInventory());
     } catch (e) {
-      setError(errorText(t, e, "inventory.loadFailed"));
+      setLoadError({ offline: typeof navigator !== "undefined" && navigator.onLine === false, text: errorText(t, e, "inventory.loadFailed") });
     } finally {
       setLoading(false);
     }
@@ -83,8 +86,9 @@ export default function Inventory() {
       {rows.length === 0 && <div className="mb-6" />}
 
       {loading && <ListSkeleton label={t("app.loading")} rows={3} framed />}
+      {loadError && <ErrorState offline={loadError.offline} text={loadError.text} onRetry={refresh} />}
       {error && <p className="text-sm" style={{ color: COLORS.danger }}>{error}</p>}
-      {!loading && !error && rows.length === 0 && (
+      {!loading && !error && !loadError && rows.length === 0 && (
         <EmptyState text={t("inventory.empty")} action={t("inventory.emptyAction")} to="/app/search" />
       )}
 
@@ -101,7 +105,7 @@ export default function Inventory() {
             <div key={r.fragrance_id} data-flip={r.fragrance_id} className="p-4 border rounded" style={{ borderColor: low ? COLORS.danger : COLORS.line, backgroundColor: COLORS.card }}>
               <div className="flex items-start justify-between">
                 <div>
-                  <div id={`inv-name-${r.fragrance_id}`} className="text-sm font-serif font-semibold" style={{ color: COLORS.forestDeep }}>
+                  <div id={`inv-name-${r.fragrance_id}`} className="text-sm font-medium" style={{ color: COLORS.forestDeep }}>
                     {r.fragrances?.name || t("inventory.unknown")}
                   </div>
                   <div className="text-xs font-mono mt-0.5" style={{ color: COLORS.inkSoft }}>

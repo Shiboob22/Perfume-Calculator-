@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
 import { useI18n } from "../../i18n/I18nProvider";
-import { COLORS } from "../../lib/theme";
+import { COLORS, choiceCell } from "../../lib/theme";
+import { onChoiceKeys } from "../kx/choiceKeys";
 import { useEntitlements } from "../../lib/useEntitlements";
 import { FALLBACK, limit } from "../../lib/entitlements";
 import { COMPARE_ROWS, PRICES, compareCell, activeOffer, offerText, priceCurrency, priceText, yearlyPerMonth, yearlySavingPct } from "../../lib/plansConfig";
@@ -51,10 +52,10 @@ export function PlanBadge() {
   const pro = isPro(entitlements);
   return (
     <button type="button" onClick={() => open(null)} data-plan={pro ? "pro" : "free"}
-      className="inline-flex items-center min-h-[36px] px-3 text-[13px] font-medium rounded"
+      className="inline-flex items-center min-h-[44px] px-3 text-[13px] font-medium rounded"
       style={pro
-        ? { border: `1px solid ${COLORS.amber}`, color: COLORS.actionText, background: "transparent" }
-        : { border: `1px solid ${COLORS.amber}`, color: COLORS.onAmber, background: COLORS.amber }}>
+        ? { border: `1px solid ${COLORS.actionText}`, color: COLORS.actionText, background: "transparent" }
+        : { border: `1px solid ${COLORS.actionText}`, color: COLORS.onAmber, background: COLORS.amber }}>
       {t(pro ? "upgrade.badgePro" : "upgrade.badgeFree")}
     </button>
   );
@@ -108,9 +109,7 @@ function UpgradeSheet({ open, reason, onClose }) {
 
   const headline = reason && HEADLINES[reason] ? t(HEADLINES[reason]) : t("upgrade.lead");
   const yearlyText = t("upgrade.billedYearly", { price: priceText(yearlyPerMonth(cur), locale, cur) });
-  const toggle = (on) => ({
-    background: on ? COLORS.ink : "transparent", color: on ? COLORS.paper : COLORS.ink,
-  });
+  const toggle = choiceCell;
 
   return (
     <Sheet open={open} onClose={onClose} title={t("upgrade.title")} closeLabel={t("upgrade.close")} wide tourKey="upgrade" keepMounted>
@@ -119,7 +118,7 @@ function UpgradeSheet({ open, reason, onClose }) {
           <p className="font-serif text-[28px] leading-tight" style={{ textWrap: "balance" }}>{headline}</p>
           {headline !== t("upgrade.lead") && <p className="mt-2 text-sm" style={{ color: COLORS.inkSoft }}>{t("upgrade.lead")}</p>}
         </div>
-        <div role="group" aria-label={t("upgrade.billing")} className="self-start inline-flex rounded" style={{ border: `1px solid ${COLORS.ink}` }}>
+        <div role="group" aria-label={t("upgrade.billing")} onKeyDown={onChoiceKeys} className="self-start inline-flex rounded" style={{ border: `1px solid ${COLORS.ink}` }}>
           <button type="button" aria-pressed={!yearly} onClick={() => setBilling("monthly")} className="min-h-[44px] px-4 text-sm" style={toggle(!yearly)}>{t("upgrade.monthly")}</button>
           <button type="button" aria-pressed={yearly} onClick={() => setBilling("yearly")} className="min-h-[44px] px-4 text-sm" style={toggle(yearly)}>{t("upgrade.yearly")} · {t("upgrade.saveYear", { pct: yearlySavingPct(cur) })}</button>
         </div>

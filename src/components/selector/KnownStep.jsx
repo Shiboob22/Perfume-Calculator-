@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { COLORS } from "../../lib/theme";
+import { COLORS, choice } from "../../lib/theme";
+import { onChoiceKeys } from "../kx/choiceKeys";
 import { useI18n } from "../../i18n/I18nProvider";
 import { searchCatalog } from "../../lib/searchApi";
 import { profileFromRow } from "../../lib/selector";
@@ -41,11 +42,7 @@ export default function KnownStep({ known, onChange }) {
   }
   const remove = (id) => onChange(known.filter((k) => k.profile.id !== id));
 
-  const btn = (active) => ({
-    border: `1px solid ${active ? COLORS.actionText : COLORS.field}`,
-    background: active ? COLORS.sand : "transparent",
-    color: active ? COLORS.actionText : COLORS.ink,
-  });
+  const btn = (active) => ({ ...choice(active), borderWidth: 1, borderStyle: "solid" });
 
   return (
     <div>
@@ -74,7 +71,7 @@ export default function KnownStep({ known, onChange }) {
                   {!usable && <div className="text-xs mt-1" style={{ color: COLORS.dim }}>{t("selector.known.noProfile")}</div>}
                 </div>
                 {usable && (
-                  <div className="flex gap-2" role="group" aria-label={row.name}>
+                  <div className="flex gap-2" role="group" aria-label={row.name} onKeyDown={onChoiceKeys}>
                     {STATUSES.map((s) => (
                       <button key={s} type="button" aria-pressed={current === s} onClick={() => pick(row, s)}
                         className="px-3 text-sm min-h-[44px] rounded" style={btn(current === s)}>{t(`selector.known.${s}`)}</button>

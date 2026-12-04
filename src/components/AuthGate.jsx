@@ -138,7 +138,7 @@ export default function AuthGate({ children }) {
                 </p>
                 <button
                   onClick={() => setSentMagicLink(false)}
-                  className="text-sm underline"
+                  className="text-sm underline min-h-[44px]"
                   style={{ color: COLORS.actionText }}
                 >
                   {t('auth.useDifferent')}
@@ -150,7 +150,7 @@ export default function AuthGate({ children }) {
                 <div className="mt-8">
                   <button
                     onClick={() => handleOAuth('google')}
-                    className={`w-full py-2.5 px-4 border text-sm transition-colors ${SHAPE.control}`}
+                    className={`w-full min-h-[48px] px-4 border text-sm transition-colors ${SHAPE.control}`}
                     style={oauthBtn}
                   >
                     {t('auth.continueGoogle')}
@@ -178,15 +178,14 @@ export default function AuthGate({ children }) {
                       placeholder={t('auth.emailPlaceholder')}
                       dir="ltr"
                       autoComplete="email"
-                      className={`w-full px-3 py-2 text-sm focus:outline-none focus:ring-2 ${SHAPE.control}`}
+                      className={`w-full px-3 min-h-[48px] text-base focus:outline-none focus:ring-2 ${SHAPE.control}`}
                       style={{ background: COLORS.cardHi, border: `1px solid ${COLORS.field}`, color: COLORS.ink }}
                     />
                   </div>
                   <button
                     type="submit"
                     disabled={submitting}
-                    className={`w-full py-2.5 px-4 text-sm font-semibold transition-colors disabled:opacity-50 ${SHAPE.control}`}
-                    style={{ background: COLORS.amber, color: COLORS.onAmber }}
+                    className={`w-full min-h-[48px] px-4 text-sm font-semibold transition-colors ${SHAPE.control} ${submitting ? "bg-[var(--c-sand)] text-[var(--c-dim)]" : "bg-[var(--c-amber)] text-[var(--c-on-amber)] hover:bg-[var(--c-action-hover)]"}`}
                   >
                     {submitting ? t('auth.sendingLink') : t('auth.sendLink')}
                   </button>

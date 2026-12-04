@@ -18,6 +18,7 @@ export default function Stepper({ label, value, unit, decLabel, incLabel, onStep
   // value, so a stale one would set the same value on every repeat.
   const step = useRef(onStep);
   step.current = onStep;
+  const blank = value === "" || value == null; // nothing yet: a dash, not a lone unit (audit F26)
   const stop = () => { clearTimeout(timer.current); clearInterval(timer.current); };
   useEffect(() => stop, []);
   const hold = (dir) => {
@@ -43,13 +44,13 @@ export default function Stepper({ label, value, unit, decLabel, incLabel, onStep
         {btn(-1, decLabel, decDisabled, "borderInlineEnd", "M5 12h14")}
         <div dir="ltr" className={`flex-1 min-w-0 flex items-baseline justify-center gap-1.5 ${compact ? "pt-2.5" : "pt-3.5"} tabular-nums`} aria-live={onType ? undefined : "polite"}>
           {onType ? (
-            <input id={inputId} type="number" inputMode="decimal" min="0" step="any" value={value} aria-label={label}
+            <input id={inputId} type="number" inputMode="decimal" min="0" step="any" value={value} aria-label={label} placeholder="—"
               onChange={(e) => onType(e.target.value)}
               className={`w-full min-w-0 text-center ${compact ? "text-[26px]" : "text-[32px]"} leading-none font-medium bg-transparent tabular-nums focus:outline-none`} style={{ color: COLORS.ink }} />
           ) : (
-            <span className={`${compact ? "text-[26px]" : "text-[32px]"} leading-none font-medium`} style={{ color: COLORS.ink }}>{value}</span>
+            <span className={`${compact ? "text-[26px]" : "text-[32px]"} leading-none font-medium`} style={{ color: blank ? COLORS.dim : COLORS.ink }}>{blank ? "—" : value}</span>
           )}
-          {unit && <span className="text-base" style={{ color: COLORS.dim }}>{unit}</span>}
+          {unit && !(blank && !onType) && <span className="text-base" style={{ color: COLORS.dim }}>{unit}</span>}
         </div>
         {btn(1, incLabel, incDisabled, "borderInlineStart", "M12 5v14M5 12h14")}
       </div>

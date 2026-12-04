@@ -112,6 +112,17 @@ export const paletteVars = (palette) =>
 
 export const COLORS = Object.fromEntries(Object.keys(light).map((k) => [k, `var(${cssVar(k)})`]));
 
+// One "selected" look for every choice (aria-pressed): the resin fill with
+// ink text and an actionText edge, because the fill alone is under 3:1
+// against paper and card (WCAG 1.4.11). `choice` is for bordered buttons;
+// `choiceCell` for cells of a framed row that share their borders.
+export const choice = (on) => (on
+  ? { background: COLORS.amber, color: COLORS.onAmber, borderColor: COLORS.actionText }
+  : { background: COLORS.cardHi, color: COLORS.ink, borderColor: COLORS.line });
+export const choiceCell = (on) => (on
+  ? { background: COLORS.amber, color: COLORS.onAmber, boxShadow: `inset 0 0 0 1px ${COLORS.actionText}` }
+  : { background: "transparent", color: COLORS.ink });
+
 // Corner radius by role. Kyphira board: 2 px everywhere (Tailwind `rounded`).
 export const SHAPE = {
   control: "rounded",

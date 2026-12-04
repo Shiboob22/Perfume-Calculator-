@@ -29,8 +29,8 @@ export default function Source({ id }) {
       {/* A 24px target around the 16px mark (WCAG 2.5.8), without moving the text. */}
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls={open ? noteId : undefined}
         aria-label={t("calc.sources.label")}
-        className="inline-grid place-items-center w-6 h-6 -m-1 rounded not-italic">
-        <span aria-hidden="true" className="inline-grid place-items-center w-4 h-4 rounded text-[10px] font-mono"
+        className="hit-44 inline-grid place-items-center w-6 h-6 -m-1 rounded not-italic">
+        <span aria-hidden="true" className="inline-grid place-items-center w-4 h-4 rounded text-xs font-mono"
           style={{ border: `1px solid ${COLORS.field}`, color: COLORS.inkSoft }}>i</span>
       </button>
       {open && (

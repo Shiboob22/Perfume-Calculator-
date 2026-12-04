@@ -10,6 +10,7 @@ import { batchInsights } from "../lib/aiApi";
 import { batchStartedAt, batchReadyAt, formatDay, formatExact, readyCountdown } from "../lib/batchTiming";
 import { useI18n } from "../i18n/I18nProvider";
 import { errorText } from "../i18n/errorText";
+import ErrorState from "./kx/ErrorState";
 import { useEntitlements } from "../lib/useEntitlements";
 import EmptyState from "./EmptyState";
 import { refusedBatches, dismissRefused } from "../lib/outbox";
@@ -170,6 +171,7 @@ export default function Batches() {
   const [batches, setBatches] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [loadError, setLoadError] = useState(null); // the list itself could not load
   const [insights, setInsights] = useState("");
   const [insightsLoading, setInsightsLoading] = useState(false);
   const [insightsError, setInsightsError] = useState("");
@@ -189,7 +191,7 @@ export default function Batches() {
 
   // The nav badge counts what the Journal room counts (notesDue: milestones in
   // the last week), not this page's older check-in schedule; keep it in step.
-  const badge = loading || error ? null : notesDue(batches.filter((b) => journalIds.has(b.id)));
+  const badge = loading || error || loadError ? null : notesDue(batches.filter((b) => journalIds.has(b.id)));
   useEffect(() => {
     if (badge !== null) window.dispatchEvent(new CustomEvent(JOURNAL_CHANGED, { detail: { due: badge } }));
   }, [badge]);
@@ -236,11 +238,12 @@ export default function Batches() {
   async function refresh() {
     setLoading(true);
     setError(null);
+    setLoadError(null);
     try {
       const data = await listBatches(100);
       setBatches(data);
     } catch (e) {
-      setError(errorText(t, e, "batches.loadFailed"));
+      setLoadError({ offline: typeof navigator !== "undefined" && navigator.onLine === false, text: errorText(t, e, "batches.loadFailed") });
     } finally {
       setLoading(false);
     }
@@ -274,7 +277,7 @@ export default function Batches() {
           <div key={b.id} className="p-4 border" style={{ borderColor: COLORS.line, backgroundColor: COLORS.card }}>
             <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
               <div>
-                <div className="text-sm font-serif font-semibold" style={{ color: COLORS.forestDeep }}>{b.fragrance_name}</div>
+                <div className="text-sm font-medium" style={{ color: COLORS.forestDeep }}>{b.fragrance_name}</div>
                 <div className="text-xs mt-0.5" style={{ color: COLORS.inkSoft }}>
                   {t("batches.meta", { family: TIERS[b.tier] ? t(`families.${b.tier}.label`) : b.tier, pct: b.concentration_pct, date: formatDay(b.blend_date, locale) })}
                 </div>
@@ -439,8 +442,9 @@ export default function Batches() {
       {!loading && batches.length > 0 && <JournalPatterns version={patternsVersion} />}
 
       {loading && <ListSkeleton label={t("app.loading")} rows={5} bar className="max-w-[22rem]" />}
-      {error && <p className="text-sm font-mono" style={{ color: COLORS.danger }}>{error}</p>}
-      {!loading && !error && batches.length === 0 && (
+      {loadError && <ErrorState offline={loadError.offline} text={loadError.text} onRetry={refresh} />}
+      {error && <p className="text-sm" style={{ color: COLORS.danger }}>{error}</p>}
+      {!loading && !error && !loadError && batches.length === 0 && (
         <EmptyState text={t("batches.empty")} action={t("batches.emptyAction")} to="/bench" />
       )}
 

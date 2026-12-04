@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { COLORS } from "../../lib/theme";
+import { COLORS, choice } from "../../lib/theme";
 import { dueToday, nextUp } from "../../lib/calc";
 import { BADGE_WINDOW_DAYS } from "../../lib/journal";
 import { saveNote, TAGS } from "../../lib/journalNotes";
@@ -91,7 +91,7 @@ function QuickNote({ target, initial, onSubmit, t }) {
   const [tags, setTags] = useState(initial?.tags ?? []);
   const [text, setText] = useState(initial?.text ?? "");
   const [status, setStatus] = useState(null);
-  const chip = (on) => ({ border: `1px solid ${on ? COLORS.ink : COLORS.line}`, background: on ? COLORS.ink : "transparent", color: on ? COLORS.paper : COLORS.inkSoft });
+  const chip = (on) => ({ ...choice(on), borderWidth: 1, borderStyle: "solid" });
   const days = { d1: 0, w1: 7, w2: 14, m1: 30, m3: 90 }[k];
 
   function save() {

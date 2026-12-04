@@ -18,8 +18,8 @@ const o = en.orders;
 const iso = (s) => `\u2068${s}\u2069`;
 const fill = (s, vars) => Object.entries(vars).reduce((x, [k, v]) => x.replaceAll(`{${k}}`, String(v)), s);
 
-async function fakeApi(page, { plan = "pro", locale = "en", orders = [], flag = true, sells = true, batches = [] } = {}) {
-  const sent = { posts: [], patches: [], logs: [] };
+async function fakeApi(page, { plan = "pro", locale = "en", orders = [], flag = true, sells = true, batches = [], failLoads = false } = {}) {
+  const sent = { posts: [], patches: [], logs: [], failLoads }; // while failLoads, order lists answer 500
   if (flag) await page.addInitScript(() => localStorage.setItem("kyphira.flag.orders", "1"));
   await page.route(/\/(auth|rest)\/v1\//, (route) => {
     const url = route.request().url();
@@ -34,7 +34,10 @@ async function fakeApi(page, { plan = "pro", locale = "en", orders = [], flag = 
     if (url.pathname === "/api/inventory") return json(route, { items: [{ fragrance_id: OIL, stock_g: 10, name: "Bergamot Oil", tier: "fresh", low_threshold_g: 5 }] });
     if (url.pathname === "/api/batches" && url.searchParams.get("resource") === "orders") {
       if (plan !== "pro") return json(route, { code: "feature_locked", feature: "orders" }, 403);
-      if (req.method() === "GET") return json(route, { orders });
+      if (req.method() === "GET") {
+        if (sent.failLoads) return json(route, { error: "boom" }, 500);
+        return json(route, { orders });
+      }
       const body = req.postDataJSON();
       if (req.method() === "POST") {
         sent.posts.push(body);
@@ -124,6 +127,20 @@ test("oil from stock is checked against what the orders need", async ({ page }) 
   const oil = page.getByRole("region", { name: o.oil.title }).or(page.locator("section", { has: page.getByRole("heading", { name: o.oil.title }) }));
   await expect(oil).toContainText("Bergamot Oil");
   await expect(oil).toContainText(/g short/);
+});
+
+test("a list that fails to load says so, never \"no orders\", and Try again loads it", async ({ page }) => {
+  await signIn(page);
+  const sent = await fakeApi(page, { failLoads: true, orders: [
+    { id: "a", user_id: USER.id, buyer_name: "Lina", scent_text: "Bergamot Oil", fragrance_id: OIL, family: "fresh", size_ml: 100, strength_pct: 25, status: "queued", group_mode: "mix" },
+  ] });
+  await page.goto("/bench/orders");
+  await expect(page.locator("[data-load-error]")).toBeVisible();
+  await expect(page.getByText(o.empty)).toHaveCount(0);
+  sent.failLoads = false;
+  await page.getByRole("button", { name: en.app.crash.retry }).click();
+  await expect(page.locator("[data-load-error]")).toHaveCount(0);
+  await expect(page.getByText(fill(o.headline.one, { count: 1 }))).toBeVisible();
 });
 
 test("Free sees the Pro lock", async ({ page }) => {

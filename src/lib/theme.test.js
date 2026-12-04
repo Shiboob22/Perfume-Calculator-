@@ -39,3 +39,14 @@ describe("motion tokens (Kyphira board)", async () => {
     expect(MOTION.easeInOut).toBe("cubic-bezier(.65,0,.35,1)");
   });
 });
+
+describe("the selected look (choice)", () => {
+  it("its edge is at least 3:1 against every surface it sits on, in both editions (WCAG 1.4.11)", () => {
+    for (const p of [PALETTES.light, PALETTES.dark]) {
+      for (const bg of [p.paper, p.card, p.cardHi, p.sand]) expect(ratio(p.actionText, bg)).toBeGreaterThanOrEqual(3);
+    }
+  });
+  it("its text is at least 4.5:1 on the fill", () => {
+    for (const p of [PALETTES.light, PALETTES.dark]) expect(ratio(p.onAmber, p.amber)).toBeGreaterThanOrEqual(4.5);
+  });
+});

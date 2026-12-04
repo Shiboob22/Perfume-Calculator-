@@ -18,7 +18,7 @@ export default function RatingRow({ value, onChange, label, itemLabel, lead, siz
           {[1, 2, 3, 4, 5].map((n) => (
             <button key={n} type="button" aria-pressed={value >= n} aria-label={itemLabel(n)} onClick={() => onChange(value === n ? 0 : n)}
               className={`${SIZES[size]} rounded-full tabular-nums`}
-              style={{ border: `1px solid ${value >= n ? COLORS.amber : COLORS.line}`, background: value >= n ? COLORS.amber : "transparent", color: value >= n ? COLORS.onAmber : COLORS.inkSoft }}>
+              style={{ border: `1px solid ${value >= n ? COLORS.actionText : COLORS.line}`, background: value >= n ? COLORS.amber : "transparent", color: value >= n ? COLORS.onAmber : COLORS.inkSoft }}>
               {n}
             </button>
           ))}

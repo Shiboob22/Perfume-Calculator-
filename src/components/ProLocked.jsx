@@ -13,7 +13,7 @@ export default function ProLocked({ feature }) {
           {t("plan.pro")}
         </p>
         {/* The whole page when a feature is locked, so its heading is the page's h1. */}
-        <h1 className="text-lg font-serif font-semibold mb-2" style={{ color: COLORS.forestDeep }}>
+        <h1 className="text-xl font-serif mb-2" style={{ color: COLORS.forestDeep }}>
           {t(`plan.locked.${feature}`)}
         </h1>
         <p className="text-sm" style={{ color: COLORS.inkSoft }}>{t("plan.earlyAccess")}</p>

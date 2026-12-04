@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { COLORS } from "../../lib/theme";
+import { COLORS, choice } from "../../lib/theme";
+import { onChoiceKeys } from "../kx/choiceKeys";
 import { useI18n } from "../../i18n/I18nProvider";
 import { solveFromOil, adjustConcentration, solveRun, solveBottle, weightToVolumeFraction, fmt2 } from "../../lib/calc";
 import { STRENGTHS } from "../../lib/formulation";
@@ -24,11 +25,11 @@ function Strength({ id, label, value, onChange }) {
   return (
     <div>
       <label htmlFor={id} className="block text-[11px] mb-1" style={{ color: COLORS.ink }}>{label}</label>
-      <div className="flex flex-wrap gap-1.5 mb-2">
+      <div role="group" aria-label={label} onKeyDown={onChoiceKeys} className="flex flex-wrap gap-1.5 mb-2">
         {STRENGTHS.map(({ pct, name }) => (
           <button key={pct} type="button" onClick={() => onChange(pct)} aria-pressed={Number(value) === pct}
-            className="px-2 py-1 text-[11px] font-mono border"
-            style={{ borderColor: Number(value) === pct ? COLORS.actionText : COLORS.line, background: Number(value) === pct ? COLORS.amber : COLORS.cardHi, color: Number(value) === pct ? COLORS.onAmber : COLORS.ink }}>
+            className="px-2.5 min-h-[44px] text-[13px] font-mono border rounded"
+            style={choice(Number(value) === pct)}>
             {pct}% {name}
           </button>
         ))}
@@ -42,11 +43,11 @@ function Strength({ id, label, value, onChange }) {
 function BasisToggle({ value, onChange }) {
   const { t } = useI18n();
   return (
-    <div role="group" aria-label={t("calc.modes.basis")} className="flex gap-2">
+    <div role="group" aria-label={t("calc.modes.basis")} onKeyDown={onChoiceKeys} className="flex gap-2">
       {["volume", "weight"].map((b) => (
         <button key={b} type="button" aria-pressed={value === b} onClick={() => onChange(b)}
-          className="px-2 py-1 text-[11px] font-mono border"
-          style={{ borderColor: value === b ? COLORS.actionText : COLORS.line, color: value === b ? COLORS.actionText : COLORS.ink }}>
+          className="px-3 min-h-[44px] text-[13px] font-mono border rounded"
+          style={choice(value === b)}>
           {t(`calc.modes.by.${b}`)}
         </button>
       ))}
