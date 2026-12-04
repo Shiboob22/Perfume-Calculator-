@@ -1,0 +1,211 @@
+[
+ {
+  "name": "search-detail-light-375",
+  "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[role=option], [data-result], ul li button').first()\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" aria-controls=\":r2:\" aria-expanded=\"false\" class=\"mo-press relative w-full h-full min-h-[48px] px-3 inline-fle"
+ },
+ {
+  "name": "search-detail-light-1280",
+  "axe": []
+ },
+ {
+  "name": "search-detail-dark-375",
+  "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[role=option], [data-result], ul li button').first()\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" aria-controls=\":r2:\" aria-expanded=\"false\" class=\"mo-press relative w-full h-full min-h-[48px] px-3 inline-fle"
+ },
+ {
+  "name": "search-detail-dark-1280",
+  "axe": []
+ },
+ {
+  "name": "more-sheet-light",
+  "sizes": [
+   "Close the menu 44x44 @139",
+   "The Nose 113x102 @216",
+   "The Wardrobe 113x102 @216",
+   "The Atlas 113x102 @216",
+   "The Salon 113x102 @319",
+   "The Library 113x102 @319",
+   "Batch history 113x102 @458",
+   "Scent Selector 113x102 @458",
+   "Inventory 113x102 @458",
+   "Ask the perfumer 113x102 @561",
+   "Pricing 113x102 @701",
+   "Account 113x102 @701",
+   "Take the Bench tour 113x102 @701",
+   "العربية 33x44 @831",
+   "Dark 39x44 @831",
+   "Sign out 79x44 @831"
+  ],
+  "axe": []
+ },
+ {
+  "name": "more-sheet-dark",
+  "sizes": [
+   "Close the menu 44x44 @139",
+   "The Nose 113x102 @216",
+   "The Wardrobe 113x102 @216",
+   "The Atlas 113x102 @216",
+   "The Salon 113x102 @319",
+   "The Library 113x102 @319",
+   "Batch history 113x102 @458",
+   "Scent Selector 113x102 @458",
+   "Inventory 113x102 @458",
+   "Ask the perfumer 113x102 @561",
+   "Pricing 113x102 @701",
+   "Account 113x102 @701",
+   "Take the Bench tour 113x102 @701",
+   "العربية 33x44 @831",
+   "Light 41x44 @831",
+   "Sign out 79x44 @831"
+  ],
+  "axe": []
+ },
+ {
+  "name": "upgrade-sheet-light",
+  "axe": []
+ },
+ {
+  "name": "upgrade-sheet-dark",
+  "axe": []
+ },
+ {
+  "name": "desktop-menus",
+  "a1": [],
+  "a2": []
+ },
+ {
+  "name": "bench-keyboard-1280",
+  "stops": [
+   "RING a \"Kyphira, home\" 176x58 y=12",
+   "RING button[button] \"Pro\" 47x36 y=23",
+   "RING button[button] \"Account and settings\" 163x44 y=19",
+   "RING a \"Search\" 119x48 y=108",
+   "RING a \"Calculator\" 119x48 y=108",
+   "RING a \"Orders\" 119x48 y=108",
+   "RING a \"Journal\" 119x48 y=108",
+   "RING a \"Wardrobe\" 119x48 y=108",
+   "RING a \"Atlas\" 119x48 y=108",
+   "RING a \"Salon\" 119x48 y=108",
+   "RING button[button] \"More\" 119x48 y=108",
+   "RING button[button] \"Dismiss\" 44x44 y=178",
+   "RING a \"Santal Dry is ready in 40 days: day \" 1216x162 y=475",
+   "RING a \"Orders 2 open orders.\" 1216x66 y=661",
+   "RING input[search] \"Search formulas\" 240x44 y=756",
+   "RING button[button] \"Bottle\" 65x34 y=730",
+   "RING button[button] \"Oil on hand\" 99x34 y=730",
+   "RING button[button] \"Change strength\" 135x34 y=730",
+   "RING button[button] \"Several bottles\" 121x34 y=730",
+   "RING button[button] \"Start over\" 87x34 y=730",
+   "RING button[button] \"Simple\" 77x44 y=378",
+   "RING button[button] \"Blend\" 69x44 y=378",
+   "RING input[text] \"Fragrance name\" 246x48 y=475",
+   "RING select[select-one] \"Family\" 164x38 y=475",
+   "RING button[button] \"10 mL\" 100x44 y=601",
+   "RING button[button] \"30 mL\" 100x44 y=601",
+   "RING button[button] \"50 mL\" 100x44 y=601",
+   "RING button[button] \"100 mL\" 100x44 y=601",
+   "RING select[select-one] \"Unit\" 76x44 y=653",
+   "RING button[button] \"Subtract 5 mL\" 56x46 y=702",
+   "RING input[number] \"Total batch size\" 278x32 y=712",
+   "RING button[button] \"Add 5 mL\" 56x46 y=702",
+   "RING button[button] \"Where this number comes from\" 24x24 y=773",
+   "RING button[button] \"EDT, up to 15%\" 105x60 y=370",
+   "RING button[button] \"EDP, 15–20%\" 105x60 y=370",
+   "RING button[button] \"EDP Intense, 20–25%\" 105x60 y=370",
+   "RING button[button] \"Extrait, 25–30%\" 105x60 y=370",
+   "RING button[button] \"Subtract 1%\" 64x62 y=444",
+   "RING button[button] \"Add 1%\" 64x62 y=444",
+   "RING button[button] \"+ Save as preset\" 97x25 y=551",
+   "RING summary \"Adjust density assumptions\" 422x16 y=623",
+   "RING button[button] \"Where this number comes from\" 24x24 y=360",
+   "RING button[button] \"Where this number comes from\" 24x24 y=423",
+   "RING button[button] \"Where this number comes from\" 24x24 y=495",
+   "RING button[button] \"Where this number comes from\" 24x24 y=552"
+  ]
+ },
+ {
+  "name": "bench-keyboard-375",
+  "stops": [
+   "RING a \"Kyphira, home\" 176x58 y=12",
+   "RING button[button] \"Pro\" 47x36 y=23",
+   "RING a \"Search\" 75x60 y=752",
+   "RING a \"Calculator\" 75x60 y=752",
+   "RING a \"Orders\" 75x60 y=752",
+   "RING a \"Journal\" 75x60 y=752",
+   "RING button[button] \"More\" 75x60 y=752",
+   "RING button[button] \"Dismiss\" 44x44 y=104",
+   "RING button[button] \"Simple\" 77x44 y=414",
+   "RING button[button] \"Blend\" 69x44 y=414",
+   "RING input[text] \"Fragrance name\" 178x48 y=501",
+   "RING select[select-one] \"Family\" 119x38 y=501",
+   "RING button[button] \"10 mL\" 71x44 y=595",
+   "RING button[button] \"30 mL\" 71x44 y=595",
+   "RING button[button] \"50 mL\" 71x44 y=595",
+   "RING button[button] \"100 mL\" 71x44 y=595",
+   "RING select[select-one] \"Unit\" 76x44 y=608",
+   "RING button[button] \"Subtract 5 mL\" 56x46 y=303",
+   "RING input[number] \"Total batch size\" 165x32 y=313",
+   "RING button[button] \"Add 5 mL\" 56x46 y=303",
+   "RING button[button] \"Where this number comes from\" 24x24 y=370",
+   "RING button[button] \"EDT, up to 15%\" 77x63 y=399",
+   "RING button[button] \"EDP, 15–20%\" 77x63 y=399",
+   "RING button[button] \"EDP Intense, 20–25%\" 77x63 y=399",
+   "RING button[button] \"Extrait, 25–30%\" 77x63 y=399",
+   "RING button[button] \"Subtract 1%\" 64x62 y=476",
+   "RING button[button] \"Add 1%\" 64x62 y=476",
+   "RING button[button] \"+ Save as preset\" 97x25 y=579",
+   "RING a \"Santal Dry is ready in 40 days: day \" 309x48 y=604",
+   "RING a \"Orders 2 open orders.\" 309x48 y=604",
+   "RING button[button] \"Your formulas 0 saved\" 309x48 y=604",
+   "RING summary \"Adjust density assumptions\" 309x16 y=318",
+   "RING button[button] \"Where this number comes from\" 24x24 y=314",
+   "RING button[button] \"Where this number comes from\" 24x24 y=377",
+   "RING button[button] \"Where this number comes from\" 24x24 y=449",
+   "RING button[button] \"Where this number comes from\" 24x24 y=505",
+   "RING button[button] \"Where this number comes from\" 24x24 y=617",
+   "RING input[number] \"Actual oil poured (g)\" 141x48 y=302",
+   "RING input[number] \"Actual ethanol poured (g)\" 141x48 y=302",
+   "RING button[button] \"Today\" 69x44 y=406",
+   "RING button[button] \"Yesterday\" 94x44 y=406",
+   "RING button[button] \"Custom date\" 113x44 y=406",
+   "RING summary \"Add details Supplier, who blended it\" 293x48 y=471",
+   "RING button[button] \"Start bench mode\" 293x46 y=539",
+   "RING button[button] \"Printable bench cards\" 120x16 y=593"
+  ]
+ },
+ {
+  "name": "bench-thumb",
+  "error": "locator.fill: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('input').first()\u001b[22m\n\u001b[2m    - locator resolved to <input name=\":r1:\" type=\"radio\" value=\"full\" class=\"sr-only\"/>\u001b[22m\n\u001b[2m    - fill(\"Oud Nights\")\u001b[22m\n\u001b[2m  - attempting fill action\u001b[22m\n\u001b[2m    2 × waiting for element "
+ },
+ {
+  "name": "motion-on-/bench",
+  "cls": 0,
+  "anims": [
+   "mo-progress:auto"
+  ]
+ },
+ {
+  "name": "motion-on-/journal",
+  "cls": 0,
+  "anims": [
+   "mo-progress:auto"
+  ]
+ },
+ {
+  "name": "motion-on-/",
+  "cls": 0.001,
+  "anims": [
+   "mo-progress:auto",
+   "cmp-fill:auto",
+   "cmp-tick:auto",
+   "cmp-grams:1",
+   "mo-light-scroll:auto",
+   "cmp-pan:auto",
+   "wg-ground:auto",
+   "wg-oil:auto",
+   "wg-alc:auto",
+   "wg-tot:auto",
+   "wg-glow:auto",
+   "wg-count:auto"
+  ]
+ }
+]
