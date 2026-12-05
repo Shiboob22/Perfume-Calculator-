@@ -268,6 +268,22 @@ Screens and two short films: `docs/redesign/motion-lab/screens/` (`375-*` and `1
 
 Known limits of the prototypes (throwaway on purpose): strings are inline, not i18n, and the Arabic is a draft; in the no-scroll-timeline fallback, demo 2 shows all five notes at once; the lab's sticky header covers the top of the pinned stages at 375 px; checked in headless Chromium only, not Firefox, Safari or a real phone.
 
+## 10b. Built (2026-12-05, owner: "Go, build the top 5 in your order")
+
+On `motion-lab`, into the real screens. No migration, no new flag: the two beats ride the `compounding` flag (on in production), the rest has no flag. Not merged or deployed.
+
+| Concept | Where | How | Static under reduced motion, Calm, Off |
+|---|---|---|---|
+| L4 Ninety days | `src/site/compounding/Beats.jsx` (`NinetyDays`), `beats.css`; after the weighing | Own view timeline (300svh pin): rail 5 to 95 %, ticks at the Journal's real milestones (`MILESTONES`), one note per mark (in late, out early), bottle deepens and its haze clears; `--pp` fallback moves bottle and rail, notes stay listed | Bottle at day 90, all five notes |
+| L1 Origin | `Beats.jsx` (`Origin`), `beats.css`; after the reading | 240svh pin over the incense film (smoke field without imagery): "Kyphi." eaten from below with a blur, the name's story rises out; carries the kyphi band's text and Listen button, so `Home.jsx` drops the band while the scene is on; dark palette with imagery | Both blocks over the still film |
+| A1 Bench ratio fills | `src/components/Bottle.jsx` `RatioBar` | Oil by `scaleX` from the start edge (mirrored), a 1 px meniscus by translate; was a width transition | Instant (the old `.fill-anim` rule) |
+| A3 Nose accords gathering | `src/components/nose/Nose.jsx`, `index.css` `.kx-gather`; `accordsIn()` in `src/lib/fragranceStyle.js` (tested) | The catalog accords an English question names rise one by one under the thinking dots in their muted colours, then breathe; `aria-hidden`, the live region unchanged | Words whole and still |
+| L7 Invitation | `src/site/PlanCards.jsx`, `index.css` `.kx-write` | Each plan card's rule draws (`kv-grow`); the Free card writes "Your first batch will be No. 001." from the reading edge, `view(block 0px)`, cover 0 to 25 % | Whole |
+
+Changed from the plan: the "1 : x" figure does not settle (it is a calculator figure: the owner's "figures never animate" rule); L7 is on the Pricing page only (the home pricing band has no plan cards); L6 (header) not built. Fixed on the way: html's `scroll-padding-bottom` (160 px on phones) shortened every view timeline, so the pinned weighing's last beat barely showed; `.wg`, `.og` and `.nd` now set `view-timeline-inset: 0`. Tests: `e2e/beats.spec.js` (phone and desktop), `fragranceStyle.test.js`, the grammar test covers `beats.css`. Screens: `docs/redesign/motion-lab/built/`.
+
+Not checked: Firefox and Safari (the `--pp` fallback path was not exercised in a real browser), a mid-range Android, the Lenis feel with two more pins, Lighthouse on the longer home page.
+
 ## 11. For the owner
 
 - Which of the top 5 to build first (the recommendation is the order above).
