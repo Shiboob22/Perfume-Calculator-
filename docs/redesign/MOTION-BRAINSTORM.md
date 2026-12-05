@@ -284,6 +284,16 @@ Changed from the plan: the "1 : x" figure does not settle (it is a calculator fi
 
 Not checked: Firefox and Safari (the `--pp` fallback path was not exercised in a real browser), a mid-range Android, the Lenis feel with two more pins, Lighthouse on the longer home page.
 
+## 10c. The resting flacon (2026-12-05, owner: "Go with A plus C plus D, build it")
+
+The Ninety days bottle is now a drawn glass flacon (`RestingFlacon` in `src/site/compounding/Beats.jsx`) with three motions, all showing time and care, never chemistry:
+
+- A, the sundial: over the pin the light crosses the glass nine times; the shadow swings and a glint passes.
+- C, the smell test: at each milestone the cap lifts and a wisp rises, then the cap closes.
+- D, the label: a line is written on the paper label at each milestone; the last one ends "Ready."
+
+Dropped: the colour deepening and the haze. At rest the bottle shows the afternoon light, the cap closed and the label full.
+
 ## 11. For the owner
 
 - Which of the top 5 to build first (the recommendation is the order above).
