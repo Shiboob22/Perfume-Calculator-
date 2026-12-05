@@ -316,6 +316,13 @@ html:not([data-mo-level]) [data-compounding] .cmp-live[data-sync] .cmp-tickbox {
   .kx-think i { animation: kx-think var(--dur-ambient) var(--ease-in-out) infinite alternate; }
   .kx-think i:nth-child(2) { animation-delay: calc(var(--dur-ambient) / 8); } .kx-think i:nth-child(3) { animation-delay: calc(var(--dur-ambient) / 4); }
 }
+/* The accords a Nose question named rise one by one and gather by the dots, then
+   breathe with them. Words whole and still under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .kx-gather span { animation: kx-gather var(--dur-slow) var(--ease-out) calc(var(--i) * var(--dur-base)) both, kx-gather-breath var(--dur-ambient) var(--ease-in-out) calc(var(--dur-slow) + var(--i) * var(--dur-base)) infinite alternate; }
+}
+@keyframes kx-gather { from { opacity: 0; transform: translateY(var(--mo-d-l, 32px)); filter: blur(4px); } to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes kx-gather-breath { from { opacity: 1; } to { opacity: .7; } }
 @keyframes kx-think { from { opacity: .25; } to { opacity: 1; } }
 @keyframes cmp-breath { from { opacity: .7; transform: scale(.94); } to { opacity: 1; transform: scale(1.08); } }
 
@@ -331,8 +338,14 @@ html:not([data-mo-level]) [data-compounding] .cmp-live[data-sync] .cmp-tickbox {
     .kv-grow { transform-origin: left center; animation: kGrow both var(--ease-out); animation-timeline: view(); animation-range: entry 0% entry 60%; }
     [dir="rtl"] .kv-grow { transform-origin: right center; }
     .kv-fade { animation: kFade both linear; animation-timeline: view(); animation-range: entry 20% entry 70%; }
+    /* A label written in: revealed from the reading edge (Pricing's "No. 001"), over the first
+       quarter of its pass up the screen. Inset 0: the phones' scroll padding must not shorten it. */
+    html:not([data-mo-level]) .kx-write { animation: kWrite both linear; animation-timeline: view(block 0px); animation-range: cover 0% cover 25%; }
+    html:not([data-mo-level])[dir="rtl"] .kx-write { animation-name: kWriteRtl; }
   }
 }
+@keyframes kWrite { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes kWriteRtl { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
 
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {

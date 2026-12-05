@@ -106,8 +106,8 @@ export default function Home() {
         </Link>
       </Reveal>
 
-      {/* The name: kyphi (src/brand.js) */}
-      {imagery && (
+      {/* The name: kyphi (src/brand.js). With the scroll scene on, its Origin beat tells it near the top. */}
+      {imagery && !compounding && (
         <Reveal as="section" aria-labelledby="kyphi-h" className={`${WRAP} reveal py-14 grid lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] gap-10 lg:gap-16 items-center`} style={{ borderTop: `1px solid ${COLORS.line}` }}>
           <Film name="sandstone" ratio="16 / 9" />
           <div>

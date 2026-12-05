@@ -84,6 +84,21 @@ export function accordColor(name) {
   return muted(FALLBACK_ACCORD[h % FALLBACK_ACCORD.length]);
 }
 
+/** The catalog accords a question names, in the order it names them (at most
+ * `max`, longer names first so "white floral" beats "floral"). English only:
+ * an Arabic question names none, and the Nose then shows its dots alone. */
+export function accordsIn(text, max = 4) {
+  let rest = ` ${String(text || '').toLowerCase().replace(/[^a-z\s]/g, ' ')} `;
+  const found = [];
+  for (const name of Object.keys(ACCORD_COLORS).sort((a, b) => b.length - a.length)) {
+    const at = rest.indexOf(` ${name} `);
+    if (at < 0) continue;
+    found.push([at, name]);
+    rest = rest.slice(0, at) + ' '.repeat(name.length + 1) + rest.slice(at + name.length + 1);
+  }
+  return found.sort((a, b) => a[0] - b[0]).slice(0, max).map(([, name]) => name);
+}
+
 // Label ink for a fill: whichever of the two inks has the higher contrast.
 export function inkOn(hex) {
   return contrastRatio(hex, INKS[0]) >= contrastRatio(hex, INKS[1]) ? INKS[0] : INKS[1];

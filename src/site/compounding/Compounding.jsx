@@ -11,6 +11,7 @@ import LiveBench from "../LiveBench";
 import { IconArrow, IconBook } from "../../components/icons";
 import { Gauge, LiveGauge } from "./parts";
 import Weigh from "./Weigh";
+import { Origin, NinetyDays } from "./Beats";
 import { useHero3D } from "./hero3d/gate";
 import "./rooms.css";
 import { HeroPhoto, Photo, useImagery } from "../Imagery";
@@ -157,8 +158,14 @@ export default function Compounding() {
       </Stage>
       )}
 
+      {/* The origin: smoke rises from kyphi, and the name's story rises out of it */}
+      <Origin />
+
       {/* II to III · The pinned weighing: oil, dusk, alcohol, the total (the 3D pour already tells it) */}
       {!pour && <Weigh oil={oil} alcohol={alcohol} total={total} oilShare={oilShare} />}
+
+      {/* Then the rest: ninety days, a note at each of the Journal's milestones */}
+      <NinetyDays />
 
       {/* IV · Six rooms, each known by a number. Sideways across a pinned stage on wide screens (once), a plain grid elsewhere. */}
       <section data-stage="rooms" data-pin aria-labelledby="st-rooms" className="rs relative overflow-clip" style={{ background: COLORS.paper, color: COLORS.ink }}>

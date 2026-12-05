@@ -1731,6 +1731,14 @@ export default {
       reading: { label: "The batch weighs", caption: "100 mL at 25%. Tared, then poured.", hint: "Scroll to pour it.", skip: "Skip to the rooms" },
       oil: { label: "Oil", step: "Step 1", title: "Oil first.", text: "Tare the beaker. Pour the fragrance oil slowly until the scale reads {oil} g.", share: "{pct}% of the batch by weight." },
       alcohol: { label: "Alcohol 96%", step: "Step 2", title: "Then the alcohol.", text: "Tare again. Add the perfumer's alcohol until the scale reads {alcohol} g. Record the weight you read, not the one you aimed for." },
+      origin: { a: "Kyphi.", aSub: "The incense of ancient Egypt." },
+      days: {
+        step: "Then",
+        title: "Then you wait.",
+        ready: "Ready.",
+        lead: "Ninety days of rest, a note at each mark. The Journal keeps them.",
+        notes: { d1: "Logged. The bottle starts its rest.", w1: "First note due. Smell it and write a line.", w2: "Second note.", m1: "Compare it with week one.", m3: "Ready. Your notes show where it peaked." },
+      },
       handoff: { cta: "Open the Bench at {total} g", title: "Now it is your batch.", text: "A 100 mL bottle at 25% oil weighs {total} g. Choose your own size and strength." },
       rooms: {
         step: "Six rooms",
@@ -1821,6 +1829,7 @@ export default {
       ],
     },
     pricing: {
+      firstNo: "Your first batch will be No. {no}.",
       
       waitlistLead: "Join the waitlist from your account. You will hear first when Pro goes on sale; no payment details are asked for.",
       

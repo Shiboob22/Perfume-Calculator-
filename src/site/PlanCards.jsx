@@ -50,9 +50,12 @@ export default function PlanCards() {
               <IconTile icon={IconBalance} size={52} />
               <span className={label} style={{ color: COLORS.forest }}>{t("site.pricing.current")}</span>
             </div>
+            <div aria-hidden="true" className="kv-grow h-px" style={{ background: COLORS.ink }} />
             <h2 className="text-3xl font-medium tracking-[-0.03em] rtl:tracking-normal">{t("plan.names.free")}</h2>
             <p dir="ltr" className="font-mono text-6xl tracking-[-0.04em] text-start rtl:text-end" data-free-price>{priceText(0, locale, cur)}</p>
             <p className="font-serif" style={{ color: COLORS.inkSoft }}>{t("site.pricing.core")}</p>
+            {/* The invitation: the label of the first batch you will log, written in the reading direction. */}
+            <p className="kx-write font-serif italic text-xl" data-first-no>{t("site.pricing.firstNo", { no: "001" })}</p>
             <a href="/bench?ref=pricing" className="mo-press kx-primary mt-auto inline-flex items-center justify-center gap-2 min-h-[52px] font-medium">
               {t("site.home.ctaApp")} <IconArrow size={18} />
             </a>
@@ -64,6 +67,7 @@ export default function PlanCards() {
               <IconTile icon={IconNotebook} size={52} border={COLORS.onInk} background="transparent" style={{ color: COLORS.onInk }} />
               <span className={`${label} px-2 py-1`} style={{ background: COLORS.oil, color: "#100E0A" }}>{t("site.pricing.notOnSale")}</span>
             </div>
+            <div aria-hidden="true" className="kv-grow h-px" style={{ background: COLORS.onInk }} />
             <h2 className="text-3xl font-medium tracking-[-0.03em] rtl:tracking-normal">{t("plan.names.pro")}</h2>
             <div data-pro-price>
               <p className="text-lg">{t("site.pricing.proPrice", { monthly: priceText(PRICES[cur].monthly, locale, cur), yearly: priceText(PRICES[cur].yearly, locale, cur), pct: yearlySavingPct(cur) })}</p>
