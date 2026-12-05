@@ -25,6 +25,8 @@ const BuyerPage = lazy(() => import("./site/buyer/BuyerPage"));
 const DevScreens = import.meta.env.DEV ? lazy(() => import("./dev/DevScreens")) : null;
 const Styleguide = import.meta.env.DEV ? lazy(() => import("./dev/Styleguide")) : null;
 const Directions = import.meta.env.DEV ? lazy(() => import("./dev/Directions")) : null;
+// Motion prototypes (docs/redesign/MOTION-BRAINSTORM.md), dev only like /dev/*.
+const MotionLab = import.meta.env.DEV ? lazy(() => import("./lab/MotionLab")) : null;
 
 function AppLoading() {
   return <div className="min-h-screen" style={{ backgroundColor: COLORS.paper }} />;
@@ -85,6 +87,9 @@ export default function Root() {
       <Route path="/ar/o/:code" element={<I18nProvider locale="ar"><Suspense fallback={<AppLoading />}><BuyerPage /></Suspense></I18nProvider>} />
       {DevScreens && (
         <Route path="/dev/:screen?" element={<I18nProvider><Suspense fallback={<AppLoading />}><DevScreens /></Suspense></I18nProvider>} />
+      )}
+      {MotionLab && (
+        <Route path="/lab/motion" element={<Suspense fallback={<AppLoading />}><MotionLab /></Suspense>} />
       )}
       {Directions && (
         <Route path="/dev/directions" element={<Suspense fallback={<AppLoading />}><Directions /></Suspense>} />
