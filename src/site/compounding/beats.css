@@ -56,29 +56,47 @@
 
 /* ------------------------------------------------------------ Ninety days
    The rail runs from 5 % to 95 % of the pin; a milestone of d days sits at
-   5 + 90 × d / 90 % (--at = d / 90). At rest: the bottle at day 90 and every note. */
+   5 + 90 × d / 90 % (--at = d / 90). The bottle shows time and care, not
+   chemistry: the light crosses it (A), the cap lifts for a smell at each mark
+   (C), then the label gets that mark's line (D). At rest: afternoon light,
+   cap closed, every note and every label line. */
 .nd { position: relative; background: var(--c-paper); color: var(--c-ink); border-top: 1px solid var(--c-line); }
 .nd-stage { position: relative; display: grid; align-items: center; padding-block: 4rem; }
-.nd-grid { display: grid; gap: 2.5rem; align-items: center; }
-@media (min-width: 768px) { .nd-grid { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 4rem; } }
-.nd-figure { position: relative; }
-.nd-bottle { position: relative; display: block; width: min(30vw, 14rem); margin-inline: auto; }
-.nd-fresh { fill: #E9D9B4; }
-.nd-rested { fill: #B8762F; }
-.nd-haze { opacity: 0; }
-.nd-glow { position: absolute; inset: 0; margin: auto; width: 80%; aspect-ratio: 1; border-radius: 50%; pointer-events: none; opacity: .7;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--c-oil) 40%, transparent), transparent 72%); }
+.nd-grid { display: grid; gap: 2rem; align-items: center; }
+@media (min-width: 768px) { .nd-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4rem; } }
+
+.nd-figure { position: relative; width: min(64vw, 26rem); margin-inline: auto; container-type: inline-size; }
+@media (max-width: 767px) { .nd-figure { width: min(58vw, 15rem); } }
+.nd-bottle { display: block; width: 100%; overflow: visible; }
+/* At rest the light stands in the afternoon: shadow to the left, glint on the right. */
+.nd-shadow { transform-box: fill-box; transform-origin: 50% 50%; transform: translateX(-14px) scaleX(1.5); }
+.nd-caustic { opacity: .5; }
+.nd-glint { transform: translateX(22px); opacity: .5; }
+.nd-wisp { opacity: 0; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.nd-lift { transform-box: fill-box; transform-origin: 50% 100%; }
+/* The label's writing sits on the paper drawn in the SVG (x 26–94, y 66–138 of a
+   220 × 204 view box from -50, -40); sizes follow the figure's width. */
+.nd-label { position: absolute; left: 34.55%; width: 30.91%; top: 51.96%; height: 35.29%; padding-inline: 1.8cqw; color: #3A2A1A; overflow: hidden; }
+.nd-label-no { font-size: 3.6cqw; line-height: 4.2cqw; margin: 0 0 1.6cqw; font-style: normal; letter-spacing: .02em; }
+.nd-label ol { list-style: none; margin: 0; padding: 0; font-size: 3.2cqw; line-height: 4.3cqw; white-space: nowrap; }
+.nd-tick { font-style: normal; }
+
 .nd-rail { position: relative; height: 2px; margin-top: 2rem; background: var(--c-line); }
 .nd-fill { position: absolute; inset: 0; background: var(--c-action-text); transform-origin: 0 50%; }
 :root[dir="rtl"] .nd-fill { transform-origin: 100% 50%; }
-.nd-tick { position: absolute; top: -5px; width: 2px; height: 12px; background: var(--c-ink); inset-inline-start: calc(var(--at) * 100% - 1px); }
+.nd-tick-mark { position: absolute; top: -5px; width: 2px; height: 12px; background: var(--c-ink); inset-inline-start: calc(var(--at) * 100% - 1px); }
 .nd-ends { display: flex; justify-content: space-between; margin-top: .75rem; }
 .nd-notes { list-style: none; padding: 0; margin: 1.75rem 0 0; display: grid; gap: .5rem; }
 .nd-note b { color: var(--c-ink); font-weight: 500; }
 
-@keyframes nd-rested { 0%, 5% { opacity: 0; } 100% { opacity: 1; } }
-@keyframes nd-haze { 0%, 5% { opacity: .85; } 60%, 100% { opacity: 0; } }
-@keyframes nd-glow { 0% { opacity: .15; transform: scale(.85); } 100% { opacity: .75; transform: scale(1); } }
+/* One day: dark, the light comes in from the left, crosses, and goes. The shadow swings the other way. */
+@keyframes nd-sun-shadow { 0% { opacity: 0; transform: translateX(30px) scaleX(2.2); } 15%, 85% { opacity: 1; } 50% { transform: translateX(0) scaleX(1); } 100% { opacity: 0; transform: translateX(-30px) scaleX(2.2); } }
+@keyframes nd-sun-glint { 0% { opacity: 0; transform: translateX(-26px); } 15%, 85% { opacity: .6; } 100% { opacity: 0; transform: translateX(34px); } }
+/* The cap is lifted aside, held for the smell, and put back. */
+@keyframes nd-lift { 0%, 100% { transform: none; } 25%, 70% { transform: translate(10px, -18px) rotate(14deg); } }
+@keyframes nd-wisp { 0% { opacity: 0; stroke-dashoffset: 1; transform: none; } 20% { opacity: 1; } 60% { opacity: 1; stroke-dashoffset: 0; } 100% { opacity: 0; stroke-dashoffset: 0; transform: translateY(-10px); } }
+@keyframes nd-write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes nd-write-rtl { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
 @keyframes nd-fill { 0%, 5% { transform: scaleX(0); } 95%, 100% { transform: scaleX(1); } }
 /* In late, out early: two notes are never on screen at once. */
 @keyframes nd-note { 0%, 4% { opacity: 0; transform: translateY(10px); } 14%, 86% { opacity: 1; transform: translateY(0); } 96%, 100% { opacity: 0; transform: translateY(-10px); } }
@@ -91,22 +109,28 @@
     html:not([data-mo-level]) [data-compounding] .nd-stage { position: sticky; top: 0; height: 100svh; padding-block: 0; }
     html:not([data-mo-level]) [data-compounding] .nd-notes { grid-template-areas: "x"; gap: 0; }
     html:not([data-mo-level]) [data-compounding] .nd-note { grid-area: x; }
-    html:not([data-mo-level]) [data-compounding] .nd :is(.nd-rested, .nd-haze, .nd-glow, .nd-fill, .nd-note, .nd-tick) { animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --nd; }
-    html:not([data-mo-level]) [data-compounding] .nd :is(.nd-rested, .nd-haze, .nd-glow, .nd-fill) { animation-range: contain 0% contain 100%; }
-    html:not([data-mo-level]) [data-compounding] .nd .nd-rested { animation-name: nd-rested; }
-    html:not([data-mo-level]) [data-compounding] .nd .nd-haze { animation-name: nd-haze; }
-    html:not([data-mo-level]) [data-compounding] .nd .nd-glow { animation-name: nd-glow; }
-    html:not([data-mo-level]) [data-compounding] .nd .nd-fill { animation-name: nd-fill; }
+    html:not([data-mo-level]) [data-compounding] .nd :is(.nd-shadow, .nd-glint, .nd-lift, .nd-wisp, .nd-line, .nd-fill, .nd-note, .nd-tick-mark) { animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --nd; }
+    /* Nine days of light over the rail's stretch (one sweep stands for about ten). */
+    html:not([data-mo-level]) [data-compounding] .nd :is(.nd-shadow, .nd-glint) { animation-range: contain 5% contain 95%; animation-iteration-count: 9; }
+    html:not([data-mo-level]) [data-compounding] .nd .nd-shadow { animation-name: nd-sun-shadow; }
+    html:not([data-mo-level]) [data-compounding] .nd .nd-glint { animation-name: nd-sun-glint; }
+    /* At each mark (5 % + 90 % × --at): lift and smell, then write. */
+    html:not([data-mo-level]) [data-compounding] .nd .nd-lift { animation-name: nd-lift; animation-range: contain calc(var(--at) * 90% + 1%) contain calc(var(--at) * 90% + 7%); }
+    html:not([data-mo-level]) [data-compounding] .nd .nd-wisp { animation-name: nd-wisp; animation-range: contain calc(var(--at) * 90% + 2%) contain calc(var(--at) * 90% + 8%); }
+    html:not([data-mo-level]) [data-compounding] .nd .nd-line { animation-name: nd-write; animation-range: contain calc(var(--at) * 90% + 4%) contain calc(var(--at) * 90% + 9%); }
+    html:not([data-mo-level])[dir="rtl"] [data-compounding] .nd .nd-line { animation-name: nd-write-rtl; }
+    html:not([data-mo-level]) [data-compounding] .nd .nd-fill { animation-name: nd-fill; animation-range: contain 0% contain 100%; }
     html:not([data-mo-level]) [data-compounding] .nd .nd-note { animation-name: nd-note; animation-range: contain calc(var(--s) * 100%) contain calc(var(--e) * 100%); }
     html:not([data-mo-level]) [data-compounding] .nd .nd-note:last-child { animation-name: nd-last; }
-    html:not([data-mo-level]) [data-compounding] .nd .nd-tick { animation-name: nd-tick; animation-range: contain calc(var(--at) * 90% + 4%) contain calc(var(--at) * 90% + 6%); }
+    html:not([data-mo-level]) [data-compounding] .nd .nd-tick-mark { animation-name: nd-tick; animation-range: contain calc(var(--at) * 90% + 4%) contain calc(var(--at) * 90% + 6%); }
   }
-  /* No scroll timelines: the bottle and rail follow --pp; the notes stay listed (each needs its own range). */
+  /* No scroll timelines: the light and the rail follow --pp; the cap stays closed, the label and notes stay full. */
   html:not([data-mo-level]) [data-compounding][data-fallback] .nd { height: 300svh; }
   html:not([data-mo-level]) [data-compounding][data-fallback] .nd-stage { position: sticky; top: 0; height: 100svh; padding-block: 0; }
-  html:not([data-mo-level]) [data-compounding][data-fallback] .nd :is(.nd-rested, .nd-haze, .nd-glow, .nd-fill) { animation-duration: 1s; animation-timing-function: linear; animation-fill-mode: both; animation-play-state: paused; animation-delay: calc(-1s * var(--pp, 0)); }
-  html:not([data-mo-level]) [data-compounding][data-fallback] .nd .nd-rested { animation-name: nd-rested; }
-  html:not([data-mo-level]) [data-compounding][data-fallback] .nd .nd-haze { animation-name: nd-haze; }
-  html:not([data-mo-level]) [data-compounding][data-fallback] .nd .nd-glow { animation-name: nd-glow; }
+  html:not([data-mo-level]) [data-compounding][data-fallback] .nd :is(.nd-shadow, .nd-glint, .nd-fill) { animation-timing-function: linear; animation-fill-mode: both; animation-play-state: paused; animation-delay: calc(-1s * var(--pp, 0)); }
+  html:not([data-mo-level]) [data-compounding][data-fallback] .nd :is(.nd-shadow, .nd-glint) { animation-duration: calc(1s / 9); animation-iteration-count: 9; }
+  html:not([data-mo-level]) [data-compounding][data-fallback] .nd .nd-fill { animation-duration: 1s; }
+  html:not([data-mo-level]) [data-compounding][data-fallback] .nd .nd-shadow { animation-name: nd-sun-shadow; }
+  html:not([data-mo-level]) [data-compounding][data-fallback] .nd .nd-glint { animation-name: nd-sun-glint; }
   html:not([data-mo-level]) [data-compounding][data-fallback] .nd .nd-fill { animation-name: nd-fill; }
 }

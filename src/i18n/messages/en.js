@@ -1735,6 +1735,7 @@ export default {
       days: {
         step: "Then",
         title: "Then you wait.",
+        ready: "Ready.",
         lead: "Ninety days of rest, a note at each mark. The Journal keeps them.",
         notes: { d1: "Logged. The bottle starts its rest.", w1: "First note due. Smell it and write a line.", w2: "Second note.", m1: "Compare it with week one.", m3: "Ready. Your notes show where it peaked." },
       },

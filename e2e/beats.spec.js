@@ -31,6 +31,9 @@ test("reduced motion: both beats are plain blocks, every line readable", async (
   await page.goto("/ar");
   await page.locator('[data-stage="days"]').scrollIntoViewIfNeeded();
   expect(await opacities(page)).toEqual([1, 1, 1, 1, 1]);
+  // The bottle at rest: the label written in full, the cap closed.
+  expect(await page.locator(".nd-line").evaluateAll((els) => els.map((e) => getComputedStyle(e).clipPath))).toEqual(Array(5).fill("none"));
+  expect(await page.locator(".nd-lift").evaluateAll((els) => els.every((e) => getComputedStyle(e).transform === "none"))).toBe(true);
   const origin = page.locator('[data-stage="origin"]');
   await expect(origin.locator(".og-a")).toBeVisible();
   await expect(origin.locator(".og-b")).toBeVisible();
