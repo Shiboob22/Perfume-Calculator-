@@ -28,9 +28,12 @@ export function RatioBar({ oilG, ethanolG, caption, className = "" }) {
   const r = weightRatio(oilG, ethanolG);
   return (
     <div className={className}>
-      <div className="flex h-3 w-full overflow-hidden" style={{ border: `1px solid ${COLORS.ink}` }} aria-hidden="true">
-        <span className="fill-anim block h-full" style={{ width: `${share * 100}%`, background: COLORS.oil }} />
-        <span className="block h-full flex-1" style={{ background: COLORS.mist }} />
+      {/* Oil fills by transform from the start edge (mirrored in Arabic), the
+          meniscus rides its edge; the figure below never animates. */}
+      <div className="relative h-3 w-full overflow-hidden" style={{ border: `1px solid ${COLORS.ink}`, background: COLORS.mist }} aria-hidden="true">
+        <span className="fill-anim absolute inset-0 origin-left rtl:origin-right" style={{ background: COLORS.oil, transform: `scaleX(${share})` }} />
+        <span className="fill-anim absolute inset-0" data-meniscus
+          style={{ borderInlineStart: `1px solid ${COLORS.ink}`, transform: `translateX(calc(var(--mo-dir, 1) * ${share * 100}%))`, opacity: share > 0 && share < 1 ? 1 : 0 }} />
       </div>
       <p className="mt-2 flex justify-between gap-3 text-xs" style={{ color: COLORS.dim }}>
         <span dir="ltr" className="font-mono">{r === null ? "—" : `1 : ${fmt2(r)}`}</span>
