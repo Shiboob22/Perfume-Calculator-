@@ -1828,6 +1828,7 @@ export default {
       ],
     },
     pricing: {
+      firstNo: "Your first batch will be No. {no}.",
       
       waitlistLead: "Join the waitlist from your account. You will hear first when Pro goes on sale; no payment details are asked for.",
       

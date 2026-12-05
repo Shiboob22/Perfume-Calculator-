@@ -338,8 +338,14 @@ html:not([data-mo-level]) [data-compounding] .cmp-live[data-sync] .cmp-tickbox {
     .kv-grow { transform-origin: left center; animation: kGrow both var(--ease-out); animation-timeline: view(); animation-range: entry 0% entry 60%; }
     [dir="rtl"] .kv-grow { transform-origin: right center; }
     .kv-fade { animation: kFade both linear; animation-timeline: view(); animation-range: entry 20% entry 70%; }
+    /* A label written in: revealed from the reading edge (Pricing's "No. 001"), over the first
+       quarter of its pass up the screen. Inset 0: the phones' scroll padding must not shorten it. */
+    html:not([data-mo-level]) .kx-write { animation: kWrite both linear; animation-timeline: view(block 0px); animation-range: cover 0% cover 25%; }
+    html:not([data-mo-level])[dir="rtl"] .kx-write { animation-name: kWriteRtl; }
   }
 }
+@keyframes kWrite { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes kWriteRtl { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
 
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
