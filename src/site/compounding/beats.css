@@ -1,0 +1,112 @@
+/* Two beats of the home scroll scene (docs/redesign/MOTION-BRAINSTORM.md):
+   Origin (smoke rises from kyphi, after the reading) and Ninety days (the
+   rest made visible, after the weighing). Like weigh.css, each is a pure
+   function of scroll position:
+   · with scroll timelines, the marks run on the beat's own view timeline,
+     over its pinned stretch (contain 0% to 100%), on linear timing;
+   · elsewhere scrollFallback() writes --pp (0 to 1) on the [data-pin] and the
+     same keyframes are held paused at that point;
+   · under reduced motion, Calm or Off, nothing is pinned: plain blocks, the
+     end state, every line readable.
+   Only transform, opacity, filter and clip-path move. */
+
+/* ---------------------------------------------------------------- Origin */
+.og { position: relative; background: var(--c-paper); color: var(--c-ink); }
+.og-stage { position: relative; display: grid; align-items: center; overflow: clip; padding-block: 5rem; min-height: 88svh; }
+.og-film { position: absolute; inset: 0; opacity: .5; }
+.og-veil { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 80% at 50% 115%, transparent 30%, var(--c-paper) 80%); }
+.og-copy { position: relative; display: grid; gap: 3rem; }
+.og-big { font-size: clamp(3.25rem, 11vw, 8rem); line-height: .95; letter-spacing: -.035em; }
+:root[dir="rtl"] .og-big { letter-spacing: 0; line-height: 1.3; }
+.og-meter { display: none; height: 1px; background: var(--c-line); margin-top: 2.5rem; }
+.og-meter i { display: block; height: 100%; background: var(--c-action-text); transform-origin: 0 50%; transform: scaleX(0); }
+:root[dir="rtl"] .og-meter i { transform-origin: 100% 50%; }
+.og-film > :is(button, a) { z-index: 1; }
+
+@keyframes og-film { from { transform: scale(1); opacity: .4; } to { transform: scale(1.14) translateY(-4%); opacity: .85; } }
+/* The first line is eaten from below by the rising smoke, lifts and blurs. */
+@keyframes og-out { 0%, 18% { clip-path: inset(0 0 0 0); transform: translateY(0); filter: blur(0); } 48%, 100% { clip-path: inset(0 0 100% 0); transform: translateY(calc(-1 * var(--mo-d-l))); filter: blur(10px); } }
+/* The second rises out of it, bottom edge first, sharpening as it comes. */
+@keyframes og-in { 0%, 46% { clip-path: inset(100% 0 0 0); transform: translateY(var(--mo-d-l)); filter: blur(10px); } 70% { filter: blur(0); } 76%, 100% { clip-path: inset(0 0 0 0); transform: translateY(0); filter: blur(0); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    html:not([data-mo-level]) [data-compounding] .og { view-timeline: --og block; view-timeline-inset: 0; height: 240svh; }
+    html:not([data-mo-level]) [data-compounding] .og-stage { position: sticky; top: 0; height: 100svh; padding-block: 0; }
+    html:not([data-mo-level]) [data-compounding] .og-copy { grid-template-areas: "x"; }
+    html:not([data-mo-level]) [data-compounding] .og-copy > * { grid-area: x; align-self: center; }
+    html:not([data-mo-level]) [data-compounding] .og-meter { display: block; }
+    html:not([data-mo-level]) [data-compounding] .og :is(.og-film, .og-a, .og-b, .og-meter i) { animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --og; animation-range: contain 0% contain 100%; }
+    html:not([data-mo-level]) [data-compounding] .og .og-film { animation-name: og-film; }
+    html:not([data-mo-level]) [data-compounding] .og .og-a { animation-name: og-out; }
+    html:not([data-mo-level]) [data-compounding] .og .og-b { animation-name: og-in; }
+    html:not([data-mo-level]) [data-compounding] .og .og-meter i { animation-name: mo-progress; }
+  }
+  html:not([data-mo-level]) [data-compounding][data-fallback] .og { height: 240svh; }
+  html:not([data-mo-level]) [data-compounding][data-fallback] .og-stage { position: sticky; top: 0; height: 100svh; padding-block: 0; }
+  html:not([data-mo-level]) [data-compounding][data-fallback] .og-copy { grid-template-areas: "x"; }
+  html:not([data-mo-level]) [data-compounding][data-fallback] .og-copy > * { grid-area: x; align-self: center; }
+  html:not([data-mo-level]) [data-compounding][data-fallback] .og-meter { display: block; }
+  html:not([data-mo-level]) [data-compounding][data-fallback] .og :is(.og-film, .og-a, .og-b, .og-meter i) { animation-duration: 1s; animation-timing-function: linear; animation-fill-mode: both; animation-play-state: paused; animation-delay: calc(-1s * var(--pp, 0)); }
+  html:not([data-mo-level]) [data-compounding][data-fallback] .og .og-film { animation-name: og-film; }
+  html:not([data-mo-level]) [data-compounding][data-fallback] .og .og-a { animation-name: og-out; }
+  html:not([data-mo-level]) [data-compounding][data-fallback] .og .og-b { animation-name: og-in; }
+  html:not([data-mo-level]) [data-compounding][data-fallback] .og .og-meter i { animation-name: mo-progress; }
+}
+
+/* ------------------------------------------------------------ Ninety days
+   The rail runs from 5 % to 95 % of the pin; a milestone of d days sits at
+   5 + 90 × d / 90 % (--at = d / 90). At rest: the bottle at day 90 and every note. */
+.nd { position: relative; background: var(--c-paper); color: var(--c-ink); border-top: 1px solid var(--c-line); }
+.nd-stage { position: relative; display: grid; align-items: center; padding-block: 4rem; }
+.nd-grid { display: grid; gap: 2.5rem; align-items: center; }
+@media (min-width: 768px) { .nd-grid { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 4rem; } }
+.nd-figure { position: relative; }
+.nd-bottle { position: relative; display: block; width: min(30vw, 14rem); margin-inline: auto; }
+.nd-fresh { fill: #E9D9B4; }
+.nd-rested { fill: #B8762F; }
+.nd-haze { opacity: 0; }
+.nd-glow { position: absolute; inset: 0; margin: auto; width: 80%; aspect-ratio: 1; border-radius: 50%; pointer-events: none; opacity: .7;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--c-oil) 40%, transparent), transparent 72%); }
+.nd-rail { position: relative; height: 2px; margin-top: 2rem; background: var(--c-line); }
+.nd-fill { position: absolute; inset: 0; background: var(--c-action-text); transform-origin: 0 50%; }
+:root[dir="rtl"] .nd-fill { transform-origin: 100% 50%; }
+.nd-tick { position: absolute; top: -5px; width: 2px; height: 12px; background: var(--c-ink); inset-inline-start: calc(var(--at) * 100% - 1px); }
+.nd-ends { display: flex; justify-content: space-between; margin-top: .75rem; }
+.nd-notes { list-style: none; padding: 0; margin: 1.75rem 0 0; display: grid; gap: .5rem; }
+.nd-note b { color: var(--c-ink); font-weight: 500; }
+
+@keyframes nd-rested { 0%, 5% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes nd-haze { 0%, 5% { opacity: .85; } 60%, 100% { opacity: 0; } }
+@keyframes nd-glow { 0% { opacity: .15; transform: scale(.85); } 100% { opacity: .75; transform: scale(1); } }
+@keyframes nd-fill { 0%, 5% { transform: scaleX(0); } 95%, 100% { transform: scaleX(1); } }
+/* In late, out early: two notes are never on screen at once. */
+@keyframes nd-note { 0%, 4% { opacity: 0; transform: translateY(10px); } 14%, 86% { opacity: 1; transform: translateY(0); } 96%, 100% { opacity: 0; transform: translateY(-10px); } }
+@keyframes nd-last { 0%, 4% { opacity: 0; transform: translateY(10px); } 14%, 100% { opacity: 1; transform: translateY(0); } }
+@keyframes nd-tick { from { opacity: .3; transform: scaleY(.5); } to { opacity: 1; transform: scaleY(1); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    html:not([data-mo-level]) [data-compounding] .nd { view-timeline: --nd block; view-timeline-inset: 0; height: 300svh; }
+    html:not([data-mo-level]) [data-compounding] .nd-stage { position: sticky; top: 0; height: 100svh; padding-block: 0; }
+    html:not([data-mo-level]) [data-compounding] .nd-notes { grid-template-areas: "x"; gap: 0; }
+    html:not([data-mo-level]) [data-compounding] .nd-note { grid-area: x; }
+    html:not([data-mo-level]) [data-compounding] .nd :is(.nd-rested, .nd-haze, .nd-glow, .nd-fill, .nd-note, .nd-tick) { animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --nd; }
+    html:not([data-mo-level]) [data-compounding] .nd :is(.nd-rested, .nd-haze, .nd-glow, .nd-fill) { animation-range: contain 0% contain 100%; }
+    html:not([data-mo-level]) [data-compounding] .nd .nd-rested { animation-name: nd-rested; }
+    html:not([data-mo-level]) [data-compounding] .nd .nd-haze { animation-name: nd-haze; }
+    html:not([data-mo-level]) [data-compounding] .nd .nd-glow { animation-name: nd-glow; }
+    html:not([data-mo-level]) [data-compounding] .nd .nd-fill { animation-name: nd-fill; }
+    html:not([data-mo-level]) [data-compounding] .nd .nd-note { animation-name: nd-note; animation-range: contain calc(var(--s) * 100%) contain calc(var(--e) * 100%); }
+    html:not([data-mo-level]) [data-compounding] .nd .nd-note:last-child { animation-name: nd-last; }
+    html:not([data-mo-level]) [data-compounding] .nd .nd-tick { animation-name: nd-tick; animation-range: contain calc(var(--at) * 90% + 4%) contain calc(var(--at) * 90% + 6%); }
+  }
+  /* No scroll timelines: the bottle and rail follow --pp; the notes stay listed (each needs its own range). */
+  html:not([data-mo-level]) [data-compounding][data-fallback] .nd { height: 300svh; }
+  html:not([data-mo-level]) [data-compounding][data-fallback] .nd-stage { position: sticky; top: 0; height: 100svh; padding-block: 0; }
+  html:not([data-mo-level]) [data-compounding][data-fallback] .nd :is(.nd-rested, .nd-haze, .nd-glow, .nd-fill) { animation-duration: 1s; animation-timing-function: linear; animation-fill-mode: both; animation-play-state: paused; animation-delay: calc(-1s * var(--pp, 0)); }
+  html:not([data-mo-level]) [data-compounding][data-fallback] .nd .nd-rested { animation-name: nd-rested; }
+  html:not([data-mo-level]) [data-compounding][data-fallback] .nd .nd-haze { animation-name: nd-haze; }
+  html:not([data-mo-level]) [data-compounding][data-fallback] .nd .nd-glow { animation-name: nd-glow; }
+  html:not([data-mo-level]) [data-compounding][data-fallback] .nd .nd-fill { animation-name: nd-fill; }
+}
