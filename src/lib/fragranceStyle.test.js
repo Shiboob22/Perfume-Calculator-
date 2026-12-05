@@ -81,3 +81,14 @@ group("accord and note colours", () => {
     expect(mute("#E8216E")).toMatch(/^#[0-9A-F]{6}$/);
   });
 });
+
+group("accordsIn", () => {
+  it("finds the accords a question names, in its order, longest first", async () => {
+    const { accordsIn } = await import("./fragranceStyle");
+    expect(accordsIn("Something smoky with vanilla and white floral, not citrus.")).toEqual(["smoky", "vanilla", "white floral", "citrus"]);
+    expect(accordsIn("white floral")).toEqual(["white floral"]);
+    expect(accordsIn("woody woody amber", 1)).toEqual(["woody"]);
+    expect(accordsIn("عطر خشبي دافئ")).toEqual([]);
+    expect(accordsIn("")).toEqual([]);
+  });
+});
