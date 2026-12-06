@@ -19,6 +19,11 @@ export function dueNow(batches, now = new Date()) {
 /** A milestone counts on the nav badge for this many days after it opens (owner, 2026-11-20). */
 export const BADGE_WINDOW_DAYS = 7;
 
+/** Batch states (0046): set aside = it did not work; it stops asking for notes. */
+export const setAside = (batch) => batch?.state === "set_aside";
+/** Ready by its days (`daysReady`, D1: 90) or marked ready by smelling it. */
+export const isReady = (batch, daysReady) => batch?.state === "ready" || Boolean(daysReady);
+
 /**
  * Batches owing a note in the Journal room (the milestone they have reached
  * has no note) whose milestone opened in the last BADGE_WINDOW_DAYS: what the
@@ -27,7 +32,7 @@ export const BADGE_WINDOW_DAYS = 7;
  */
 export function notesDue(batches, now = new Date()) {
   return batches.filter((b) => {
-    if (!batchStartedAt(b)) return false;
+    if (!batchStartedAt(b) || setAside(b)) return false;
     const day = todayFor(b, now);
     const owed = needsNote(b.batch_checkins, day);
     return owed && day - MILESTONES.find((m) => m.k === owed.k).days < BADGE_WINDOW_DAYS;
@@ -92,7 +97,7 @@ export function nextReady(batches, now = new Date()) {
   let best = null;
   for (const batch of batches) {
     const tl = restTimeline(batch, now);
-    if (!tl || tl.target == null || tl.ready) continue;
+    if (!tl || tl.target == null || tl.ready || (batch.state && batch.state !== "resting")) continue;
     const left = tl.target - tl.day;
     if (!best || left < best.left) best = { batch, day: tl.day, target: tl.target, left };
   }

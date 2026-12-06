@@ -84,6 +84,7 @@ export function toBottlingOrder(row) {
     batchId: row.batch_id ?? null,
     blendDate: row.batches?.blend_date ?? null,
     batchNo: row.batches?.batch_no ?? null,
+    readyAt: row.batches?.state === "ready" && row.batches?.state_at ? String(row.batches.state_at).slice(0, 10) : null,
     scentName: row.scent_text,
     strengthPct: Number(row.strength_pct) || 0,
   };

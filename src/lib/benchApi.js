@@ -17,4 +17,5 @@ export const deleteFormula = (id) => data.deleteFormula(supabase, id);
 export const logBatch = (batch) => data.logBatch(api, batch);
 export const upsertNote = (note) => data.upsertNote(api, note);
 export const toggleRemind = (batchId, remind) => data.toggleRemind(api, batchId, remind);
+export const setBatchState = (batchId, state) => data.setBatchState(api, batchId, state);
 export const startTrial = () => data.startTrial(api);

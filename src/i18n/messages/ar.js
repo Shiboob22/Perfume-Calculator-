@@ -806,6 +806,7 @@ export default {
       no: "رقم {no}",
       poured: "سُكبت في {date}",
       tagSep: "، ",
+      state: { label: "هذه الدفعة", markReady: "علّمها جاهزة", setAside: "ضعها جانبًا", resting: "أعِدها إلى الراحة", readyOn: "عُلّمت جاهزة في {date}", asideOn: "وُضعت جانبًا في {date}", asideLabel: "موضوعة جانبًا", failed: "تعذّر التغيير. حاول مرة أخرى." },
       readyOn: "جاهزة في {date}",
       remind: "ذكّرني عند الجاهزية",
       reminded: "التذكير مفعّل",

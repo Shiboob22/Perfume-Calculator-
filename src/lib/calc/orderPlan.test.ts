@@ -168,6 +168,12 @@ describe("bottling groups", () => {
     expect(groups[2].batchNo).toBeNull();
     expect(orphaned.map((o) => o.id)).toEqual(["lost", "gone"]);
   });
+  it("a batch marked ready early (0046) is ready from that day; a later mark changes nothing", () => {
+    const { groups } = bottlingGroups([b("a", { readyAt: "2026-11-10" })], "2026-11-13");
+    expect(groups[0]).toMatchObject({ ready: true, rest: { readyFrom: "2026-11-10" } });
+    const late = bottlingGroups([b("a", { readyAt: "2027-06-01" })], "2026-11-13");
+    expect(late.groups[0].rest.readyFrom).toBe(restWindow("woody", "2026-11-01").readyFrom);
+  });
   it("orders equal ready-from dates stably", () => {
     const { groups } = bottlingGroups([b("a", { batchId: "X" }), b("c", { batchId: "Y" })], "2026-11-02");
     expect(groups.map((g) => g.batchId)).toEqual(["X", "Y"]);

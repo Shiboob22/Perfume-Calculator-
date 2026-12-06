@@ -59,7 +59,8 @@ describe("weighLink", () => {
 describe("toBottlingOrder", () => {
   it("takes the batch's number and blend date from the join", () => {
     expect(toBottlingOrder({ id: "o", status: "resting", batch_id: "b", family: "fresh", scent_text: "Neroli", strength_pct: "20", batches: { batch_no: 7, blend_date: "2026-11-01" } }))
-      .toEqual({ id: "o", status: "resting", family: "fresh", batchId: "b", blendDate: "2026-11-01", batchNo: 7, scentName: "Neroli", strengthPct: 20 });
+      .toEqual({ id: "o", status: "resting", family: "fresh", batchId: "b", blendDate: "2026-11-01", batchNo: 7, scentName: "Neroli", strengthPct: 20, readyAt: null });
+    expect(toBottlingOrder({ id: "o", status: "resting", batch_id: "b", batches: { batch_no: 7, blend_date: "2026-11-01", state: "ready", state_at: "2026-11-20T09:00:00Z" } }).readyAt).toBe("2026-11-20");
     expect(toBottlingOrder({ id: "o", status: "resting", scent_text: "N", strength_pct: null })).toMatchObject({ batchId: null, blendDate: null, batchNo: null, family: null, strengthPct: 0 });
   });
 });

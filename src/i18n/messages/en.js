@@ -807,6 +807,7 @@ export default {
       no: "No. {no}",
       poured: "Poured {date}",
       tagSep: ", ",
+      state: { label: "This batch", markReady: "Mark ready", setAside: "Set aside", resting: "Back to resting", readyOn: "Marked ready {date}", asideOn: "Set aside {date}", asideLabel: "Set aside", failed: "Couldn't change it. Try again." },
       readyOn: "Ready {date}",
       remind: "Remind me when ready",
       reminded: "Reminder on",

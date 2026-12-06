@@ -12,6 +12,7 @@ vi.mock('./http.js', () => {
     const q: any = {
       select: () => q,
       eq: (k: string, v: any) => { filters.push((r) => r[k] === v); return q; },
+      neq: (k: string, v: any) => { filters.push((r) => r[k] !== v); return q; },
       limit: () => q,
       maybeSingle: async () => ({ data: rows.filter((r) => filters.every((f) => f(r)))[0] ?? null, error: null }),
       upsert: async (v: any) => { db.upserts.push({ table, rows: v }); return { error: null }; },
@@ -76,6 +77,13 @@ describe('the reminder job: web push', () => {
     const again = res();
     await runReminders(req({ dry: '1' }), again);
     expect(again.body.users).toBe(1); // the same batch is due when nothing was recorded
+  });
+  it('never reminds about a batch set aside (0046)', async () => {
+    db.tables.batches[0].state = 'set_aside';
+    const r = res();
+    await runReminders(req(), r);
+    expect(r.body.users).toBe(0);
+    expect(fetch).not.toHaveBeenCalled();
   });
   it('does not record a push nobody received', async () => {
     db.tables.push_subscriptions = [{ user_id: 'u1', endpoint: 'https://push.test/gone' }];

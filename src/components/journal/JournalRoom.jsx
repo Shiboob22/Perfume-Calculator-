@@ -5,12 +5,12 @@ import { COLORS } from "../../lib/theme";
 import { useI18n } from "../../i18n/I18nProvider";
 import { listBatches } from "../../lib/fragranceApi";
 import { loadFailure, recall, remember } from "../../lib/lastLoaded";
-import { toggleRemind } from "../../lib/benchApi";
+import { toggleRemind, setBatchState } from "../../lib/benchApi";
 import { saveNote, TAGS } from "../../lib/journalNotes";
 import { useEntitlements } from "../../lib/useEntitlements";
 import { can, journalOpen } from "../../lib/entitlements";
 import { batchStartedAt } from "../../lib/batchTiming";
-import { notesDue, todayFor, JOURNAL_CHANGED, READY_SEEN_KEY, readyMomentDue, markReadySeen } from "../../lib/journal";
+import { notesDue, todayFor, JOURNAL_CHANGED, READY_SEEN_KEY, readyMomentDue, markReadySeen, isReady, setAside } from "../../lib/journal";
 import { makeAgainHref } from "../../lib/oilHistory";
 import { useProfile } from "../../lib/useProfile";
 import { flagOn } from "../../lib/flags";
@@ -163,7 +163,7 @@ export default function JournalRoom() {
   const sorted = useMemo(() => journalSort(visible.map((x) => ({
     b: x, day: todayFor(x, now), no: Number(x.batch_no) || 0, ml: Number(x.total_ml),
     start: batchStartedAt(x)?.getTime() ?? NaN, checkins: x.batch_checkins,
-  })), sort, dir).map((r) => r.b), [visible, sort, dir, now]);
+  })), sort, dir).map((r) => r.b).sort((a, z) => (sort === "note" ? Number(setAside(a)) - Number(setAside(z)) : 0)), [visible, sort, dir, now]);
   useFlip(listRef, sorted.map((x) => x.id).join(","));
   const pickSort = (k) => {
     store(SORT_KEY, k);
@@ -282,7 +282,7 @@ export default function JournalRoom() {
       )}
 
       {batches && visible.length > 0 && (
-        <div className={phoneList}><TodayStrip items={visible.map((x) => ({
+        <div className={phoneList}><TodayStrip items={visible.filter((x) => !setAside(x)).map((x) => ({
           b: x, day: dayOf(x), no: Number(x.batch_no) || 0, start: batchStartedAt(x)?.getTime() ?? NaN, checkins: x.batch_checkins,
         }))} onSaved={(batch, checkin) => setBatches((list) => list.map((x) => (x.id === batch.id
           ? { ...x, batch_checkins: [...(x.batch_checkins ?? []).filter((c) => c.id !== checkin.id), checkin] } : x)))}
@@ -314,7 +314,9 @@ export default function JournalRoom() {
                   const day = dayOf(x);
                   const dots = milestoneDots(x.batch_checkins, day);
                   const p = restProgress(day);
-                  const due = sort === "note" ? needsNote(x.batch_checkins, day) : null;
+                  const ready = isReady(x, p.ready);
+                  const aside = setAside(x);
+                  const due = sort === "note" && !aside ? needsNote(x.batch_checkins, day) : null;
                   return (
                     <li key={x.id} data-flip={x.id}>
                       <button type="button" onClick={(e) => pick(x.id, e.currentTarget)} aria-pressed={on} data-batch={x.id}
@@ -332,11 +334,11 @@ export default function JournalRoom() {
                             {t("journal.page.rowLine", { no: noOf(x), ...sizeOf(x), pct: x.concentration_pct })}
                           </span>
                           <span aria-hidden="true" className="relative block h-1.5 mt-2" style={{ background: COLORS.line }}>
-                            <span className="absolute inset-y-0 start-0" style={{ width: `${p.fraction * 100}%`, background: p.ready ? COLORS.verdigris : COLORS.amber }} />
+                            <span className="absolute inset-y-0 start-0" style={{ width: `${ready ? 100 : p.fraction * 100}%`, background: aside ? COLORS.field : ready ? COLORS.verdigris : COLORS.amber }} />
                           </span>
                           <span className="mt-1 flex items-baseline justify-between gap-2 text-xs">
-                            <span data-ready className="font-medium" style={{ color: p.ready ? (COLORS.verdigrisText ?? COLORS.verdigris) : COLORS.ink }}>
-                              {p.ready ? t("journal.page.ready") : t("journal.page.readyIn", { count: p.left })}
+                            <span data-ready data-state={x.state ?? "resting"} className="font-medium" style={{ color: aside ? COLORS.inkSoft : ready ? (COLORS.verdigrisText ?? COLORS.verdigris) : COLORS.ink }}>
+                              {aside ? t("journal.page.state.asideLabel") : ready ? t("journal.page.ready") : t("journal.page.readyIn", { count: p.left })}
                             </span>
                             <span className="tabular-nums" style={{ color: COLORS.dim }}>{t("journal.page.progress", { n: p.day })}</span>
                           </span>
@@ -376,13 +378,19 @@ export default function JournalRoom() {
   );
 }
 
-function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised, dateAt, metaOf, onChange, onDeleted, t }) {
+function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised, dateAt, metaOf, onChange, onDeleted, t, locale }) {
   const notes = notesByMilestone(b.batch_checkins);
   const fold = !useMinWidth(1024);
   const reachedAt = MILESTONES[milestoneIndex(day)].k;
   const [ms, setMs] = useState(reachedAt);
   const m = MILESTONES.find((x) => x.k === ms) ?? MILESTONES[0];
   const p = restProgress(day);
+  // Batch states (0046): marked ready early by smell, or set aside; day 90 still means ready.
+  const ready = isReady(b, p.ready);
+  const aside = setAside(b);
+  const stateDate = b.state_at ? new Date(b.state_at).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric", numberingSystem: "latn" }) : "";
+  const [stateBusy, setStateBusy] = useState(false);
+  const [stateMsg, setStateMsg] = useState("");
   const pos = trackPosition(day);
   const [askPro, setAskPro] = useState(false);
   const [remindBusy, setRemindBusy] = useState(false);
@@ -392,13 +400,13 @@ function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised,
   // is done, the track completes in verdigris and the line turns to "Ready".
   // Once per batch on this device; the words are the same either way.
   const [readyMoment] = useState(() => {
-    try { return readyMomentDue(JSON.parse(localStorage.getItem(READY_SEEN_KEY) ?? "[]"), b.id, p.ready); } catch { return false; }
+    try { return readyMomentDue(JSON.parse(localStorage.getItem(READY_SEEN_KEY) ?? "[]"), b.id, ready); } catch { return false; }
   });
   useEffect(() => { if (readyMoment) play("ready"); }, [readyMoment]);
   useEffect(() => {
-    if (!p.ready) return;
+    if (!ready) return;
     try { localStorage.setItem(READY_SEEN_KEY, JSON.stringify(markReadySeen(JSON.parse(localStorage.getItem(READY_SEEN_KEY) ?? "[]"), b.id))); } catch { /* storage off */ }
-  }, [b.id, p.ready]);
+  }, [b.id, ready]);
   const family = TIERS[b.tier] ? t(`families.${b.tier}.label`) : b.tier;
   const withNotes = MILESTONES.filter((x) => notes[x.k]);
   const [compareOn, setCompareOn] = useState(false);
@@ -418,6 +426,34 @@ function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised,
       setRemindBusy(false);
     }
   }
+
+  async function changeState(next) {
+    setStateBusy(true); setStateMsg("");
+    try {
+      const row = await setBatchState(b.id, next);
+      onChange({ id: b.id, state: row?.state ?? next, state_at: row ? row.state_at : (next === "resting" ? null : new Date().toISOString()) });
+    } catch {
+      setStateMsg(t("journal.page.state.failed"));
+    } finally {
+      setStateBusy(false);
+    }
+  }
+  const stateButton = (next, label) => (
+    <button type="button" onClick={() => changeState(next)} disabled={stateBusy} data-state-action={next}
+      className="min-h-[44px] underline underline-offset-4" style={{ color: COLORS.actionText }}>{t(`journal.page.state.${label}`)}</button>
+  );
+
+  // Phones keep the note's Save on the first screen: the state buttons go after the note, with the bell.
+  const stateRow = (
+    <>
+      <div role="group" aria-label={t("journal.page.state.label")} className="mt-1 flex flex-wrap gap-x-4 text-sm" data-batch-state={b.state ?? "resting"}>
+        {!aside && !ready && stateButton("ready", "markReady")}
+        {!aside && stateButton("set_aside", "setAside")}
+        {(aside || b.state === "ready") && stateButton("resting", "resting")}
+      </div>
+      <p role="status" className="text-xs empty:hidden" style={{ color: COLORS.danger }}>{stateMsg}</p>
+    </>
+  );
 
   function saved(checkin) {
     const list = (b.batch_checkins ?? []).filter((c) => c.id !== checkin.id);
@@ -454,10 +490,15 @@ function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised,
           <p className="mt-1 text-sm" style={{ color: COLORS.inkSoft }}>{metaOf(b)}</p>
           <p className="mt-1 text-sm" style={{ color: COLORS.inkSoft }}>
             {t("journal.page.poured", { date: dateAt(b, 0) })}.{" "}
-            {p.ready
+            {aside
+              ? <span data-state-line>{t("journal.page.state.asideOn", { date: stateDate })}</span>
+              : b.state === "ready" && !p.ready
+              ? <span data-state-line style={{ color: COLORS.verdigrisText ?? COLORS.verdigris }}>{t("journal.page.state.readyOn", { date: stateDate })}</span>
+              : p.ready
               ? <span data-ready-moment={readyMoment ? "" : undefined} className={readyMoment ? "kx-ready-word inline-block" : undefined} style={{ color: COLORS.verdigrisText ?? COLORS.verdigris }}>{t("journal.page.ready")}</span>
               : t("journal.page.readyOn", { date: dateAt(b, 90) })}
           </p>
+          {!fold && stateRow}
         </div>
         {!fold && reminder}
       </div>
@@ -469,7 +510,7 @@ function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised,
         <div className="relative">
           <div aria-hidden="true" className="absolute top-[18px] h-[3px]" style={{ insetInlineStart: "10%", insetInlineEnd: "10%", background: COLORS.line }}>
             <div data-track-fill className="kx-track-fill absolute inset-y-0 start-0" style={{ width: `${pos * 100}%`, background: COLORS.amber }} />
-            {p.ready && <div data-ready-fill className={`absolute inset-0${readyMoment ? " kx-ready-fill" : ""}`} style={{ background: COLORS.verdigris }} />}
+            {ready && <div data-ready-fill className={`absolute inset-0${readyMoment ? " kx-ready-fill" : ""}`} style={{ background: COLORS.verdigris }} />}
           </div>
           {pos < 1 && (
             <span aria-hidden="true" data-today className="absolute top-[8px] w-[2px] h-[23px]" style={{ insetInlineStart: `calc(10% + ${pos * 80}% - 1px)`, background: COLORS.ink }} />
@@ -518,7 +559,7 @@ function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised,
           <Compare notes={notes} withNotes={withNotes} b={b} dateAt={dateAt} t={t} />
         )}
       </div>
-      {fold && <div data-reminder className="mt-5">{reminder}{reminderNote}</div>}
+      {fold && <div data-reminder className="mt-5">{reminder}{reminderNote}{stateRow}</div>}
 
       {/* On phones the rest folds away under its titles. */}
       <MaturationCurve checkins={b.batch_checkins} fold={fold} t={t} />

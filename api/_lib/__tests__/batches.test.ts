@@ -271,6 +271,29 @@ describe('PATCH /api/batches (share)', () => {
   });
 });
 
+describe('PATCH /api/batches (state, 0046)', () => {
+  it('marks a batch ready or set aside with the date, and back to resting clears it, on Free too', async () => {
+    db = dbFor('free', { batches: [{ id: ID, user_id: USER, ...BATCH, state: 'resting', state_at: null }] });
+    let res = await call('PATCH', { body: { id: ID, state: 'ready' } });
+    expect(res.statusCode).toBe(200);
+    expect(res.body.batch.state).toBe('ready');
+    expect(Date.parse(res.body.batch.state_at)).toBeGreaterThan(0);
+    res = await call('PATCH', { body: { id: ID, state: 'set_aside' } });
+    expect(res.body.batch.state).toBe('set_aside');
+    res = await call('PATCH', { body: { id: ID, state: 'resting' } });
+    expect(res.body.batch).toMatchObject({ state: 'resting', state_at: null });
+  });
+  it("refuses an unknown state and another user's batch", async () => {
+    db = dbFor('pro', { batches: [{ id: ID, user_id: OTHER, ...BATCH, state: 'resting', state_at: null }] });
+    let res = await call('PATCH', { body: { id: ID, state: 'bottled' } });
+    expect(res.statusCode).toBe(400);
+    expect(res.body.code).toBe('invalid_edit');
+    res = await call('PATCH', { body: { id: ID, state: 'ready' } });
+    expect(res.statusCode).toBe(404);
+    expect(db.rows('batches')[0].state).toBe('resting');
+  });
+});
+
 describe('PATCH /api/batches (edit)', () => {
   it('changes only the record fields sent, for the owner', async () => {
     db = dbFor('pro', { batches: [{ id: ID, user_id: USER, ...BATCH, notes: 'old' }] });

@@ -257,6 +257,8 @@ export interface BottlingOrder {
   batchNo?: number | null;
   scentName: string;
   strengthPct: number;
+  /** The day the batch was marked ready by smelling it (0046), YYYY-MM-DD; overrides an earlier-day rest. */
+  readyAt?: string | null;
 }
 
 export interface BottlingGroup {
@@ -286,7 +288,8 @@ export function bottlingGroups(orders: BottlingOrder[], today: string): { groups
   }
   const groups: BottlingGroup[] = [...byBatch].map(([batchId, list]) => {
     const first = list[0];
-    const rest = restWindow(list.find((o) => o.family)?.family ?? null, first.blendDate as string);
+    const window = restWindow(list.find((o) => o.family)?.family ?? null, first.blendDate as string);
+    const rest = first.readyAt && first.readyAt < window.readyFrom ? { ...window, readyFrom: first.readyAt } : window;
     return {
       batchId,
       batchNo: first.batchNo ?? null,

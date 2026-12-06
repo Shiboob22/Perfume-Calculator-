@@ -173,6 +173,12 @@ export async function toggleRemind(api: Api, batchId: string, remind: boolean): 
   return body.batch;
 }
 
+/** Batch states (0046, Free): "resting" undoes "ready" or "set_aside". */
+export async function setBatchState(api: Api, batchId: string, state: "resting" | "ready" | "set_aside"): Promise<BatchRow> {
+  const body = await json<{ batch: BatchRow }>(await api("/api/batches", { method: "PATCH", body: { id: batchId, state } }));
+  return body.batch;
+}
+
 /* --------------------------------------------------------------- trial */
 
 /** Starts the 14-day Pro trial. Throws ApiError with code trial_used / already_pro. */
