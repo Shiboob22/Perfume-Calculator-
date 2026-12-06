@@ -198,14 +198,16 @@ export function batchRow(b: any): { row: Record<string, unknown> } | { error: st
 // never throws: it answers how the stock step went.
 //   deducted | not_tracked | locked | failed | client (STOCK_ON_LOG=client:
 //   the kill switch, the app deducts the old way)
-async function deductOnLog(supabase: any, userId: string, entitlements: any, fragranceId: unknown, grams: unknown) {
+// move_stock() writes the stock history row in the same transaction (0044);
+// the batch's id is the movement's id, so a replay can never deduct twice.
+async function deductOnLog(supabase: any, userId: string, entitlements: any, fragranceId: unknown, grams: unknown, batchId: string) {
   if (grams == null) return undefined;
   if (process.env.STOCK_ON_LOG === 'client') return 'client';
   if (!can(entitlements, 'inventory')) return 'locked';
   const g = Number(grams);
   if (typeof fragranceId !== 'string' || !UUID.test(fragranceId) || !(g > 0 && g <= 100000)) return 'not_tracked';
   try {
-    const { data, error } = await supabase.rpc('restock_inventory', { p_user_id: userId, p_fragrance_id: fragranceId, p_delta: -g });
+    const { data, error } = await supabase.rpc('move_stock', { p_user: userId, p_fragrance: fragranceId, p_kind: 'batch', p_grams: g, p_batch: batchId, p_id: batchId });
     if (error) throw error;
     // No inventory row: null, or an object of nulls (see api/inventory.ts).
     return !data || data.fragrance_id == null ? 'not_tracked' : 'deducted';
@@ -315,7 +317,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
       if (error) throw error;
 
-      const stock = await deductOnLog(supabase, userId, entitlements, row.fragrance_id, b.deduct_oil_g);
+      const stock = await deductOnLog(supabase, userId, entitlements, row.fragrance_id, b.deduct_oil_g, data[0].id);
       const linked = await linkOrders(supabase, userId, data[0].id, b.order_ids, entitlements);
       const invite = await claimInvite(supabase, userId);
       return res.status(201).json({ success: true, batch: data[0], ...(stock ? { stock } : {}), ...linked, ...(invite === 'both' || invite === 'friend_only' ? { invite } : {}) });

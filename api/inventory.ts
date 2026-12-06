@@ -3,6 +3,9 @@ import { loadEntitlements, can, lockedFeature } from './_lib/entitlements.js';
 import { overLimit } from './_lib/rateLimit.js';
 import { setCors, serviceClient, requireUser, isTimeout, SLOW_READ, SLOW_WRITE, UUID } from './_lib/http.js';
 
+const MOVE_KINDS = ['bought', 'lost', 'counted', 'batch'];
+const HISTORY_LIMIT = 50;
+
 // Same answer shape as api/batches.ts: a code the app translates, and a 500
 // never carries database text (the detail goes to the server log).
 function fail(res: VercelResponse, status: number, code: string, error: string) {
@@ -37,6 +40,24 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   // Writes are rate limited; reads are not.
   if (req.method !== 'GET' && req.method !== 'OPTIONS' && await overLimit(supabase, res, 'inventory', userId)) return;
+
+  if (req.method === 'GET' && req.query.history !== undefined) {
+    const oil = String(req.query.history);
+    if (!UUID.test(oil)) return fail(res, 400, 'invalid_id', 'Invalid fragrance ID.');
+    try {
+      const { data, error } = await supabase
+        .from('inventory_movements')
+        .select('id, kind, delta_g, stock_after_g, batch_id, created_at')
+        .eq('user_id', userId)
+        .eq('fragrance_id', oil)
+        .order('created_at', { ascending: false })
+        .limit(HISTORY_LIMIT);
+      if (error) throw error;
+      return res.status(200).json({ movements: data || [] });
+    } catch (err: any) {
+      return failFrom(res, err, false, 'history');
+    }
+  }
 
   if (req.method === 'GET') {
     try {
@@ -107,21 +128,32 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   if (req.method === 'PATCH') {
     try {
-      const { id, restock_g } = req.body || {};
-      const targetId = id || req.body?.fragrance_id;
-
+      const body = req.body || {};
+      const targetId = body.id || body.fragrance_id;
       if (typeof targetId !== 'string' || !UUID.test(targetId)) return fail(res, 400, 'invalid_id', 'Invalid fragrance ID.');
-      if (typeof restock_g !== 'number' || !Number.isFinite(restock_g) || Math.abs(restock_g) > 1_000_000) {
+
+      // { kind, grams, move_id } since 0044; the older { restock_g } (signed) still works.
+      let { kind, grams } = body;
+      if (kind === undefined && typeof body.restock_g === 'number') {
+        kind = body.restock_g < 0 ? 'lost' : 'bought';
+        grams = Math.abs(body.restock_g);
+      }
+      const moveId = body.move_id;
+      if (!MOVE_KINDS.includes(kind)
+        || typeof grams !== 'number' || !Number.isFinite(grams) || grams < 0 || grams > 1_000_000
+        || (moveId !== undefined && (typeof moveId !== 'string' || !UUID.test(moveId)))) {
         return fail(res, 400, 'invalid_payload', 'Invalid payload');
       }
 
-      // Atomic increment via the restock_inventory() DB function: the add
-      // happens inside one UPDATE under a row lock, so concurrent restocks
-      // cannot lose each other's writes (the old read-modify-write here could).
-      const { data, error } = await supabase.rpc('restock_inventory', {
-        p_user_id: userId,
-        p_fragrance_id: targetId,
-        p_delta: restock_g,
+      // move_stock() changes the stock and writes its history row in one
+      // transaction, under the row's lock, never below 0 (0044). A move_id
+      // sent twice is applied once.
+      const { data, error } = await supabase.rpc('move_stock', {
+        p_user: userId,
+        p_fragrance: targetId,
+        p_kind: kind,
+        p_grams: grams,
+        p_id: moveId ?? null,
       });
 
       if (error) throw error;

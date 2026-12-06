@@ -128,15 +128,16 @@ describe('POST /api/batches recipe link', () => {
 
 describe('POST /api/batches stock deduction', () => {
   const FRAG = '22222222-2222-4222-8222-222222222222';
-  const tracked = () => { db.rpcHandlers.restock_inventory = (a: any) => ({ data: { fragrance_id: a.p_fragrance_id, stock_g: 76.25 }, error: null }); };
-  const deducts = () => db.rpcs.filter((r) => r.name === 'restock_inventory');
+  const tracked = () => { db.rpcHandlers.move_stock = (a: any) => ({ data: { fragrance_id: a.p_fragrance, stock_g: 76.25 }, error: null }); };
+  const deducts = () => db.rpcs.filter((r) => r.name === 'move_stock');
 
   it('deducts the oil for a Pro user on a fresh log', async () => {
     tracked();
     const res = await call('POST', { body: { ...BATCH, id: ID, fragrance_id: FRAG, deduct_oil_g: 23.75 } });
     expect(res.statusCode).toBe(201);
     expect(res.body.stock).toBe('deducted');
-    expect(deducts()).toEqual([{ name: 'restock_inventory', args: { p_user_id: USER, p_fragrance_id: FRAG, p_delta: -23.75 } }]);
+    // The batch id is the movement id, so the history row links to the batch and a replay is a no-op.
+    expect(deducts()).toEqual([{ name: 'move_stock', args: { p_user: USER, p_fragrance: FRAG, p_kind: 'batch', p_grams: 23.75, p_batch: ID, p_id: ID } }]);
   });
 
   it('never deducts twice for a re-sent batch', async () => {
@@ -159,7 +160,7 @@ describe('POST /api/batches stock deduction', () => {
   });
 
   it('keeps the batch when the stock step fails', async () => {
-    db.rpcHandlers.restock_inventory = () => ({ data: null, error: { message: 'boom' } });
+    db.rpcHandlers.move_stock = () => ({ data: null, error: { message: 'boom' } });
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
     const res = await call('POST', { body: { ...BATCH, fragrance_id: FRAG, deduct_oil_g: 10 } });
     spy.mockRestore();
