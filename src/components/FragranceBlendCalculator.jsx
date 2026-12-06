@@ -28,6 +28,7 @@ import OilHistory from "./calc/OilHistory";
 import WaitlistButton from "./WaitlistButton";
 import Source from "./calc/Source";
 import RestingLine from "./journal/RestingLine";
+import { NotesDueLine, LowStockLine } from "./BenchNeeds";
 import { useMinWidth } from "../lib/useMinWidth";
 import { useBenchTour, TourLayer, TakeTour } from "./tour/BenchTour";
 import { COUNT_UP_MS, countUp, tourStrength } from "../lib/tour";
@@ -243,7 +244,7 @@ export default function FragranceBlendCalculator(props) {
 // Pour along inside the Bench, for the tour's fourth stop (BenchMode's demo).
 const BenchModeDemo = lazy(() => import("./BenchMode"));
 
-function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver }) {
+function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, dueCount = 0 }) {
   const { t, locale } = useI18n();
   const navigate = useNavigate();
   const entitlements = useEntitlements();
@@ -947,6 +948,8 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver }) {
               formulas from 1280 px. */}
           <nav aria-label={t("calc.onBench")} data-bench-lines className="mb-5 border-t" style={{ borderColor: COLORS.line }}>
             <RestingLine row />
+            <NotesDueLine count={dueCount} />
+            <LowStockLine />
             {orderIds.length === 0 && <OrdersCard row />}
             <div className="xl:hidden"><FormulasButton f={formulas} entitlements={entitlements} t={t} row /></div>
           </nav>

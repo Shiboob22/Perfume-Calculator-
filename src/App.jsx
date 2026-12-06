@@ -184,6 +184,7 @@ export default function App() {
           <FragranceBlendCalculator
             selectedPerfume={selectedPerfume}
             onClearSelection={() => setSelectedPerfume(null)}
+            dueCount={dueCount}
           />
         )}
         {activeTab === "journal" && <JournalRoom />}

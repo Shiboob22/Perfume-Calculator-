@@ -1332,6 +1332,8 @@ export default {
     batchSize: "Total batch size",
     otherSize: "Other size",
     onBench: "On the bench",
+    // "Needs you" lines in the Bench's row (V2 audit item 2).
+    needs: { notesTitle: "Journal", notes: { one: "{count} note due", other: "{count} notes due" }, lowTitle: "Low on" },
     scaleSaid: "What the scale said",
     details: { title: "Add details", hint: "Supplier, price, who blended it, notes", hintPro: "Supplier, who blended it, notes", saved: "Saved to your account with the batch." },
     selling: { title: "Selling these?", hint: "Recorded on the batch: its cost per bottle, profit and margin show in the readout and the Journal." },
