@@ -564,6 +564,7 @@ export function PerfumeSearch({ onSelectPerfume }) {
       .then((d) => { if (!cancelled) setRelated({ loading: false, basis: d.basis, similar: d.similar || [], sameBrand: d.sameBrand || [], error: '' }); })
       .catch((e) => { if (!cancelled) setRelated({ loading: false, basis: 'accords', similar: [], sameBrand: [], error: errorText(t, e, 'search.similarFailed') }); });
     return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- t only words the error; a language switch must not refetch
   }, [selectedId]);
 
   const p = selectedPerfume;

@@ -66,7 +66,7 @@ export default function Inventory() {
     }
   }
 
-  useEffect(() => { refresh(); }, []);
+  useEffect(() => { refresh(); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- load once; refresh is rebuilt every render
 
   async function loadHistory(fragranceId) {
     try {

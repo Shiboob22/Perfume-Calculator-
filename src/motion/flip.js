@@ -1,4 +1,7 @@
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
+
+// The prerender runs this too, where layout effects never run and React warns.
+const useClientLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 import { TOKENS } from "./config.js";
 import { calm, motionOn } from "./env.js";
 
@@ -53,7 +56,7 @@ export function useFlip(ref, order) {
   if (typeof window !== "undefined" && ref.current && last.current !== null && last.current !== order && places.current.size === 0) {
     for (const el of ref.current.querySelectorAll("[data-flip]")) places.current.set(el.getAttribute("data-flip"), place(el));
   }
-  useLayoutEffect(() => {
+  useClientLayoutEffect(() => {
     const root = ref.current;
     const before = places.current;
     places.current = new Map();

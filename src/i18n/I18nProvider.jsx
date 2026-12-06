@@ -63,6 +63,7 @@ export function I18nProvider({ children, locale: forced }) {
       locale, dir, setLocale, digits,
       t: createTranslator(locale, CATALOGS, undefined, { numberingSystem: digits }),
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loaded: CATALOGS fills in place, so a new translator is built when the catalog arrives
   }, [locale, dir, digits, loaded]);
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

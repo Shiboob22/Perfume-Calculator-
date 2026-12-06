@@ -252,7 +252,7 @@ export default function Batches() {
     }
   }
 
-  useEffect(() => { refresh(); }, []);
+  useEffect(() => { refresh(); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- load once; refresh is rebuilt every render
   useEffect(() => {
     const update = () => setRefused(refusedBatches());
     window.addEventListener("sh-outbox-refused", update);
