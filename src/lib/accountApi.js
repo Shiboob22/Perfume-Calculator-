@@ -42,7 +42,7 @@ export async function joinWaitlist(locale, source) {
 }
 
 // Tables keyed by a catalog id also fetch the fragrance's name.
-const SELECT = { inventory: "*, fragrances(name)", fragrance_notes: "*, fragrances(name)" };
+const SELECT = { inventory: "*, fragrances(name)", inventory_movements: "*, fragrances(name)", fragrance_notes: "*, fragrances(name)" };
 // The hosted API returns at most 1000 rows per request; page through, in a
 // stable order (a unique column) so no row moves between pages.
 const PAGE = 1000;
