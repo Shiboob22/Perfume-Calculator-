@@ -628,6 +628,29 @@ begin
   if not ok then raise exception 'RLS_ISOLATION FAILED: anon can read invite codes'; end if; checks := checks + 1;
   perform set_config('role', 'none', true);
 
+  -- Stock history (0044): each user reads only their own movements; only
+  -- move_stock() (service role) writes; anon reads nothing.
+  perform public.move_stock(a, f_shared, 'bought', 5);
+  perform set_config('request.jwt.claims', json_build_object('sub', b, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claim.sub', b::text, true);
+  perform set_config('role', 'authenticated', true);
+  select count(*) into n from public.inventory_movements;
+  if n <> 0 then raise exception 'RLS_ISOLATION FAILED: B sees % of A''s stock movements', n; end if; checks := checks + 1;
+  ok := false;
+  begin insert into public.inventory_movements (user_id, fragrance_id, kind, delta_g, stock_after_g) values (b, f_shared, 'bought', 1, 51);
+  exception when insufficient_privilege then ok := true; end;
+  if not ok then raise exception 'RLS_ISOLATION FAILED: B wrote a stock movement around the API'; end if; checks := checks + 1;
+  ok := false;
+  begin perform public.move_stock(b, f_shared, 'bought', 1);
+  exception when insufficient_privilege then ok := true; end;
+  if not ok then raise exception 'RLS_ISOLATION FAILED: B ran move_stock'; end if; checks := checks + 1;
+  perform set_config('role', 'anon', true);
+  ok := false;
+  begin perform 1 from public.inventory_movements limit 1;
+  exception when insufficient_privilege then ok := true; end;
+  if not ok then raise exception 'RLS_ISOLATION FAILED: anon can read stock movements'; end if; checks := checks + 1;
+  perform set_config('role', 'none', true);
+
   raise exception 'RLS_ISOLATION PASSED: % checks (rolled back, nothing kept)', checks;
 end
 $$;
