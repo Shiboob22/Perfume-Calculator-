@@ -1,0 +1,10 @@
+{
+  "mcp": {
+    "servers": {
+      "supabase-staging": {
+        "type": "remote",
+        "url": "https://mcp.supabase.com/mcp?project_ref=eiqgsvqisuhinmbgxuop&read_only=true"
+      }
+    }
+  }
+}
