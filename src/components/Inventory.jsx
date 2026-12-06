@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { COLORS } from "../lib/theme";
 import { TIERS } from "../lib/tiers";
-import { listInventory, adjustInventory, setLowStockThreshold } from "../lib/fragranceApi";
+import { listInventory, moveStock, listStockHistory, setLowStockThreshold } from "../lib/fragranceApi";
 import { useI18n } from "../i18n/I18nProvider";
 import { errorText } from "../i18n/errorText";
 import ErrorState from "./kx/ErrorState";
@@ -16,6 +16,29 @@ function round2(n) {
   return (Math.round(n * 100) / 100).toFixed(2);
 }
 
+// One oil's last changes, newest first: date, what happened, the change, what was left.
+function StockHistory({ state }) {
+  const { t, locale } = useI18n();
+  if (!state) return <ListSkeleton label={t("app.loading")} rows={2} />;
+  if (state.failed) return <p className="text-sm" style={{ color: COLORS.danger }}>{t("inventory.historyFailed")}</p>;
+  if (state.rows.length === 0) return <p className="text-sm" style={{ color: COLORS.inkSoft }}>{t("inventory.historyEmpty")}</p>;
+  const day = new Intl.DateTimeFormat(locale === "ar" ? "ar-u-nu-latn" : locale, { day: "numeric", month: "short", year: "numeric" });
+  return (
+    <ul className="text-sm divide-y" style={{ borderColor: COLORS.line }}>
+      {state.rows.map((m) => {
+        const d = Number(m.delta_g);
+        const change = `${d > 0 ? "+" : d < 0 ? "−" : ""}${round2(Math.abs(d))}`;
+        return (
+          <li key={m.id} className="py-2 flex flex-wrap justify-between gap-x-4" style={{ borderColor: COLORS.line }}>
+            <span>{t(`inventory.historyKinds.${m.kind}`)} <time dateTime={m.created_at} className="ms-2" style={{ color: COLORS.inkSoft }}>{day.format(new Date(m.created_at))}</time></span>
+            <span className="font-mono">{t("inventory.historyLine", { change, after: round2(Number(m.stock_after_g)) })}</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 export default function Inventory() {
   const { t } = useI18n();
   const [rows, setRows] = useState([]);
@@ -23,6 +46,9 @@ export default function Inventory() {
   const [error, setError] = useState(null);
   const [loadError, setLoadError] = useState(null); // the list itself could not load
   const [restockAmounts, setRestockAmounts] = useState({});
+  const [kinds, setKinds] = useState({}); // what happened, per oil: bought | lost | counted
+  const [busy, setBusy] = useState(null); // the oil whose change is being sent (no double send)
+  const [history, setHistory] = useState({}); // per oil: { rows } | { failed } once opened
   // A row added or removed: the others slide to their places (motion M3).
   const listRef = useRef(null);
   useFlip(listRef, rows.map((r) => r.fragrance_id).join(","));
@@ -42,15 +68,31 @@ export default function Inventory() {
 
   useEffect(() => { refresh(); }, []);
 
-  async function handleRestock(fragranceId) {
-    const amount = parseFloat(restockAmounts[fragranceId]);
-    if (!amount || amount <= 0) return;
+  async function loadHistory(fragranceId) {
     try {
-      await adjustInventory(fragranceId, amount);
-      setRestockAmounts({ ...restockAmounts, [fragranceId]: "" });
-      refresh();
+      const rows = await listStockHistory(fragranceId);
+      setHistory((h) => ({ ...h, [fragranceId]: { rows } }));
+    } catch {
+      setHistory((h) => ({ ...h, [fragranceId]: { failed: true } }));
+    }
+  }
+
+  async function handleMove(fragranceId) {
+    const kind = kinds[fragranceId] || "bought";
+    const amount = parseFloat(restockAmounts[fragranceId]);
+    // Weighed can be 0 (the bottle is empty); adding or losing nothing is no change.
+    if (!Number.isFinite(amount) || amount < 0 || (amount === 0 && kind !== "counted")) return;
+    setBusy(fragranceId);
+    setError(null);
+    try {
+      const item = await moveStock(fragranceId, kind, amount);
+      setRestockAmounts((a) => ({ ...a, [fragranceId]: "" }));
+      setRows((prev) => prev.map((r) => (r.fragrance_id === fragranceId ? { ...r, stock_g: Number(item.stock_g) } : r)));
+      if (history[fragranceId]) loadHistory(fragranceId);
     } catch (e) {
-      setError(errorText(t, e, "inventory.restockFailed"));
+      setError(errorText(t, e, "inventory.moveFailed"));
+    } finally {
+      setBusy(null);
     }
   }
 
@@ -122,13 +164,26 @@ export default function Inventory() {
                 </div>
               </div>
 
-              {/* Both boxes carry a visible label (audit M11); the oil's name joins it for screen readers. */}
+              {/* Every box carries a visible label (audit M11); the oil's name joins it for screen readers. */}
               <div className="mt-3 flex flex-wrap gap-x-3 gap-y-2 items-end">
+                <label className="w-44">
+                  <span id={`inv-kind-${r.fragrance_id}`} className="block text-xs mb-1" style={{ color: COLORS.inkSoft }}>{t("inventory.kindField")}</span>
+                  <select
+                    data-move-kind
+                    aria-labelledby={`inv-kind-${r.fragrance_id} inv-name-${r.fragrance_id}`}
+                    value={kinds[r.fragrance_id] || "bought"}
+                    onChange={(e) => setKinds({ ...kinds, [r.fragrance_id]: e.target.value })}
+                    className="w-full px-2 min-h-[44px] text-sm border rounded"
+                    style={{ borderColor: COLORS.field, backgroundColor: COLORS.cardHi, color: COLORS.ink }}
+                  >
+                    {["bought", "lost", "counted"].map((k) => <option key={k} value={k}>{t(`inventory.kinds.${k}`)}</option>)}
+                  </select>
+                </label>
                 <div className="flex-1 min-w-[9rem]">
-                  <span id={`inv-add-${r.fragrance_id}`} className="block text-xs mb-1" style={{ color: COLORS.inkSoft }}>{t("inventory.stockField")}</span>
+                  <span id={`inv-add-${r.fragrance_id}`} className="block text-xs mb-1" style={{ color: COLORS.inkSoft }}>{t(`inventory.amountField.${kinds[r.fragrance_id] || "bought"}`)}</span>
                   <span className="flex gap-2">
                     <input
-                      type="number" step="0.1" inputMode="decimal"
+                      type="number" step="0.1" min="0" inputMode="decimal"
                       aria-labelledby={`inv-add-${r.fragrance_id} inv-name-${r.fragrance_id}`}
                       value={restockAmounts[r.fragrance_id] || ""}
                       onChange={(e) => setRestockAmounts({ ...restockAmounts, [r.fragrance_id]: e.target.value })}
@@ -137,10 +192,12 @@ export default function Inventory() {
                     />
                     <button
                       type="button"
-                      onClick={() => handleRestock(r.fragrance_id)}
+                      data-move-record
+                      disabled={busy === r.fragrance_id}
+                      onClick={() => handleMove(r.fragrance_id)}
                       className="kx-primary px-3 min-h-[44px] text-sm font-semibold rounded"
                     >
-                      {t("inventory.addStock")}
+                      {t("inventory.record")}
                     </button>
                   </span>
                 </div>
@@ -156,6 +213,13 @@ export default function Inventory() {
                   />
                 </label>
               </div>
+
+              <details data-stock-history className="mt-3" onToggle={(e) => { if (e.currentTarget.open && !history[r.fragrance_id]) loadHistory(r.fragrance_id); }}>
+                <summary className="cursor-pointer inline-flex items-center min-h-[44px] text-sm underline underline-offset-4" style={{ color: COLORS.actionText }}>
+                  {t("inventory.history")}
+                </summary>
+                <StockHistory state={history[r.fragrance_id]} />
+              </details>
             </div>
           );
         })}

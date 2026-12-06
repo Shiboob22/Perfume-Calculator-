@@ -45,7 +45,7 @@ import {
   getFragranceNotes,
   saveFragranceNotes,
   logBatch,
-  adjustInventory,
+  moveStock,
   listBatches,
 } from "../lib/fragranceApi";
 import { useI18n } from "../i18n/I18nProvider";
@@ -664,7 +664,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver }) {
     // An untracked oil stays untracked: creating a row here would start it at
     // 0 g, and a stock figure the user never entered is worse than none.
     try {
-      await adjustInventory(fragranceId, -grams);
+      await moveStock(fragranceId, "batch", grams);
     } catch (e) {
       setLogNote(e.code === "not_tracked"
         ? t("calculator.log.untracked")
