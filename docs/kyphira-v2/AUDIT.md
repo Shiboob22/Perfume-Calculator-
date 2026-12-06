@@ -49,7 +49,7 @@ Priority: P0 data/security/correctness, P1 major product, P2 refinement, P3 late
 | 16 | Catalog search, Atlas, related, family | VERIFIED (code) / UNVERIFIED (relevance) | `PerfumeSearch.jsx`, `atlas/*`, `api/search.ts` | Fuzzy ranking in the database | — |
 | 16 | Favourites | MISSING | — | Wardrobe holds owned bottles; no "saved" list | P3 |
 | 17 | Selector, Nose with reasons | VERIFIED | `src/lib/selector/`, `nose/` | Golden tests on real rows | — |
-| 10 | Dashboard of what needs attention | PARTIAL | Bench cards (resting, orders, formulas), Journal "Smell today", nav badge | Spread across rooms; no single overview. Owner-only admin dashboard exists (0043) | P1 |
+| 10 | Dashboard of what needs attention | PARTIAL | Bench cards (resting, orders, formulas), Journal "Smell today", nav badge | Notes due and low stock joined the Bench's row 2026-12-06 (candidate 2) | — |
 | 18 | Analytics | PARTIAL | Journal patterns (Pro), order History profit and discounts | No production or consumption reports | P2 |
 | 09 | App shell | VERIFIED | `AppNav.jsx` | Phone bar + wide row (owner's H3). Sidebar not adopted | — |
 | 06 | Design tokens, contrast tests | VERIFIED | `theme.js`, `tailwind.config.js`, contrast unit tests | Brief's palette not adopted (owner) | — |
