@@ -651,6 +651,24 @@ begin
   if not ok then raise exception 'RLS_ISOLATION FAILED: anon can read stock movements'; end if; checks := checks + 1;
   perform set_config('role', 'none', true);
 
+  -- Research notes (0045): each user reads and writes only their own; anon nothing.
+  insert into public.research_notes (user_id, body) values (a, 'A''s research note');
+  perform set_config('request.jwt.claims', json_build_object('sub', b, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claim.sub', b::text, true);
+  perform set_config('role', 'authenticated', true);
+  select count(*) into n from public.research_notes;
+  if n <> 0 then raise exception 'RLS_ISOLATION FAILED: B sees % of A''s research notes', n; end if; checks := checks + 1;
+  ok := false;
+  begin insert into public.research_notes (user_id, body) values (a, 'Forged');
+  exception when insufficient_privilege then ok := true; end;
+  if not ok then raise exception 'RLS_ISOLATION FAILED: B wrote a research note as A'; end if; checks := checks + 1;
+  perform set_config('role', 'anon', true);
+  ok := false;
+  begin perform 1 from public.research_notes limit 1;
+  exception when insufficient_privilege then ok := true; end;
+  if not ok then raise exception 'RLS_ISOLATION FAILED: anon can read research notes'; end if; checks := checks + 1;
+  perform set_config('role', 'none', true);
+
   raise exception 'RLS_ISOLATION PASSED: % checks (rolled back, nothing kept)', checks;
 end
 $$;
