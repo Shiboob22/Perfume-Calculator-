@@ -6,7 +6,8 @@ import { editBatch } from "../lib/fragranceApi";
 
 // The record around a logged batch, editable: name, date, lot, who, the
 // supplier, the actual pours and notes. Not the recipe (Make again is for
-// a different blend). Only changed fields are sent.
+// a different blend). Only changed fields are sent. The yield (0047) is
+// filled in after bottling.
 const FIELDS = [
   ["fragrance_name", "name", "text"],
   ["blend_date", "date", "date"],
@@ -15,6 +16,7 @@ const FIELDS = [
   ["oil_type", "supplier", "text"],
   ["actual_oil_g", "actualOil", "number"],
   ["actual_ethanol_g", "actualAlcohol", "number"],
+  ["yield_ml", "yield", "number"],
 ];
 
 const asText = (v) => (v == null ? "" : String(v));
@@ -70,6 +72,7 @@ export default function BatchEdit({ batch, onSaved, onStatus }) {
             required={k === "fragrance_name" || k === "blend_date"} maxLength={k === "lot" ? 60 : 120}
             className={field} style={fieldStyle} />
           {k === "blend_date" && <span>{t("batches.edit.dateNote")}</span>}
+          {k === "yield_ml" && <span>{t("batches.edit.yieldNote")}</span>}
         </label>
       ))}
       <label className="sm:col-span-2 text-xs grid gap-1" style={{ color: COLORS.inkSoft }}>

@@ -7,7 +7,7 @@ import { useEntitlements } from "../../lib/useEntitlements";
 import { can } from "../../lib/entitlements";
 import { deleteBatch } from "../../lib/fragranceApi";
 import { downloadBatchCard } from "../../lib/batchCard";
-import { batchEconomics, fmt2, shownTotal } from "../../lib/calc";
+import { batchEconomics, batchYield, fmt2, shownTotal } from "../../lib/calc";
 import { makeAgainHref } from "../../lib/oilHistory";
 import { currencyLabel } from "../../lib/currencies";
 import BatchEdit from "../BatchEdit";
@@ -38,6 +38,8 @@ export default function BatchRecord({ b, onChange, onDeleted, promised = 0, read
     econ ? [t("batches.costPerBottle"), money(econ.perBottle), null] : null,
     econ && econ.profit != null ? [t(econ.profit < 0 ? "batches.loss" : "batches.profit"), money(Math.abs(econ.profit)), `${fmt2(econ.marginPct)}%`] : null,
   ].filter(Boolean);
+  const yld = batchYield(b);
+  const yieldKey = !yld ? null : yld.lossPct == null ? "only" : yld.lossPct > 0 ? "less" : yld.lossPct < 0 ? "more" : "same";
   const link = "text-sm underline underline-offset-4 min-h-[44px] inline-flex items-center";
 
   async function remove() {
@@ -67,6 +69,11 @@ export default function BatchRecord({ b, onChange, onDeleted, promised = 0, read
           </div>
         ))}
       </dl>
+      {yld && (
+        <p data-yield className="mt-2 text-sm">
+          {t(`journal.page.record.yield.${yieldKey}`, { yield: fmt2(yld.yieldMl), made: fmt2(yld.madeMl ?? 0), pct: fmt2(Math.abs(yld.lossPct ?? 0)), ml })}
+        </p>
+      )}
       {(b.lot || b.oil_type || b.blended_by) && (
         <p className="mt-2 text-xs font-mono" style={{ color: COLORS.inkSoft }}>
           {b.lot && <span className="me-4">{t("batches.lot", { lot: b.lot })}</span>}

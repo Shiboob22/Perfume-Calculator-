@@ -138,7 +138,8 @@ export function editRow(edit: any): { row: Record<string, unknown> } | { error: 
     return null;
   };
   const bad = textField('fragrance_name', 120, true) || textField('notes', 2000) || textField('blended_by', 120)
-    || textField('oil_type', 120) || textField('lot', 60) || gramsField('actual_oil_g') || gramsField('actual_ethanol_g');
+    || textField('oil_type', 120) || textField('lot', 60) || gramsField('actual_oil_g') || gramsField('actual_ethanol_g')
+    || gramsField('yield_ml'); // 0047: what the batch gave once bottled, mL (same bounds)
   if (bad) return { error: `Check ${bad}.`, field: bad };
   if ('blend_date' in edit) {
     const d = String(edit.blend_date ?? '');
@@ -492,7 +493,7 @@ async function orders(req: VercelRequest, res: VercelResponse, supabase: ReturnT
       // rest window counts from the day it was really mixed, and (P1a) the
       // grams weighed and prices, for the short-mix check and the order's cost.
       const { data, error } = await supabase
-        .from('seller_orders').select('*, batches ( batch_no, blend_date, state, state_at, total_ml, oil_g, actual_oil_g, actual_ethanol_g, ethanol_ml, oil_density, ethanol_density, price_per_gram, ethanol_price_per_l, bottle_cost, packaging_cost, labour_minutes, labour_rate_per_hour, currency ), order_feedback ( rating, note, lasts, tags, created_at, updated_at )').eq('user_id', userId)
+        .from('seller_orders').select('*, batches ( batch_no, blend_date, state, state_at, total_ml, yield_ml, oil_g, actual_oil_g, actual_ethanol_g, ethanol_ml, oil_density, ethanol_density, price_per_gram, ethanol_price_per_l, bottle_cost, packaging_cost, labour_minutes, labour_rate_per_hour, currency ), order_feedback ( rating, note, lasts, tags, created_at, updated_at )').eq('user_id', userId)
         .order('created_at', { ascending: false }).limit(ORDER_CAP);
       if (error) throw error;
       return res.status(200).json({ orders: data ?? [] });

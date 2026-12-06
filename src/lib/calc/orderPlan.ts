@@ -352,13 +352,33 @@ export function orderCost(batch: Record<string, any> | null | undefined, sizeMl:
  * grams the planned volume stands. Short only beyond POUR_BAND (1 %), the
  * Bench's own tolerance. It informs; it never proposes a correction.
  */
-export function shortMix(batch: Record<string, any>, sizesMl: number[]): { madeMl: number; neededMl: number; shortMl: number } {
-  const neededMl = round2(sizesMl.reduce((n, x) => n + (Number(x) || 0), 0));
+/** The volume a batch's mix came to: from the grams weighed and its densities, else the planned volume (0 when unknown). */
+export function mixMl(batch: Record<string, any>): number {
   const oilG = pos(batch.actual_oil_g);
   const ethG = pos(batch.actual_ethanol_g);
-  const madeMl = round2(oilG && ethG
+  return round2(oilG && ethG
     ? oilG / (pos(batch.oil_density) ?? REFERENCE.oilDensity) + ethG / (pos(batch.ethanol_density) ?? ETHANOL_DENSITY)
     : Number(batch.total_ml) || 0);
+}
+
+/**
+ * What a batch gave against what its mix came to (0047 yield_ml). Null when
+ * no yield is recorded. lossMl / lossPct are null when the mix volume is
+ * unknown; a negative loss means more came out than the estimate.
+ */
+export function batchYield(batch: Record<string, any>): { yieldMl: number; madeMl: number | null; lossMl: number | null; lossPct: number | null } | null {
+  const yieldMl = pos(batch.yield_ml);
+  if (!yieldMl) return null;
+  const made = mixMl(batch);
+  if (!(made > 0)) return { yieldMl: round2(yieldMl), madeMl: null, lossMl: null, lossPct: null };
+  const lossMl = round2(made - yieldMl);
+  return { yieldMl: round2(yieldMl), madeMl: made, lossMl, lossPct: round2((lossMl / made) * 100) };
+}
+
+export function shortMix(batch: Record<string, any>, sizesMl: number[]): { madeMl: number; neededMl: number; shortMl: number } {
+  const neededMl = round2(sizesMl.reduce((n, x) => n + (Number(x) || 0), 0));
+  // A recorded yield is what really came out; else the estimate from the mix.
+  const madeMl = pos(batch.yield_ml) ? round2(Number(batch.yield_ml)) : mixMl(batch);
   const gap = neededMl - madeMl;
   // Nothing known about what was made (no grams, no volume): no check, never "short".
   if (!(madeMl > 0)) return { madeMl: 0, neededMl, shortMl: 0 };

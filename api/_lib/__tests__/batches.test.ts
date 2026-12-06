@@ -301,6 +301,14 @@ describe('PATCH /api/batches (edit)', () => {
     expect(res.statusCode).toBe(200);
     expect(res.body.batch).toMatchObject({ fragrance_name: 'Oud II', lot: 'L2', notes: null, actual_oil_g: 24.1, blend_date: '2026-09-30', oil_g: 23.75, user_id: USER });
   });
+  it('records and clears the yield (0047), on Free too', async () => {
+    db = dbFor('free', { batches: [{ id: ID, user_id: USER, ...BATCH }] });
+    let res = await call('PATCH', { body: { id: ID, edit: { yield_ml: '96.5' } } });
+    expect(res.statusCode).toBe(200);
+    expect(res.body.batch.yield_ml).toBe(96.5);
+    res = await call('PATCH', { body: { id: ID, edit: { yield_ml: '' } } });
+    expect(res.body.batch.yield_ml).toBeNull();
+  });
   it("answers 404 for another user's batch and changes nothing", async () => {
     db = dbFor('pro', { batches: [{ id: ID, user_id: OTHER, ...BATCH }] });
     const res = await call('PATCH', { body: { id: ID, edit: { fragrance_name: 'Mine now' } } });
@@ -308,7 +316,7 @@ describe('PATCH /api/batches (edit)', () => {
     expect(db.rows('batches')[0].fragrance_name).toBe('Oud Nights');
   });
   it('refuses a bad value with the field', async () => {
-    for (const edit of [{ fragrance_name: '' }, { blend_date: '2026-13-45' }, { blend_date: '2999-01-01' }, { actual_oil_g: -1 }, { lot: 'x'.repeat(61) }, {}, [1]]) {
+    for (const edit of [{ fragrance_name: '' }, { blend_date: '2026-13-45' }, { blend_date: '2999-01-01' }, { actual_oil_g: -1 }, { yield_ml: 0 }, { yield_ml: 100001 }, { lot: 'x'.repeat(61) }, {}, [1]]) {
       const res = await call('PATCH', { body: { id: ID, edit } });
       expect(res.statusCode).toBe(400);
       expect(res.body.code).toBe('invalid_edit');
