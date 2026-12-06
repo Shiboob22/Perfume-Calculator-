@@ -32,6 +32,7 @@ import { useSceneCtx } from "../../motion/gsap/index.js";
 import { noteSaved } from "./scene.js";
 import ListSkeleton from "../kx/ListSkeleton";
 import TodayStrip from "./TodayStrip";
+import ResearchNotes from "./ResearchNotes";
 import MaturationCurve from "./MaturationCurve";
 import OilOverlay from "./OilOverlay";
 import BatchCompare from "./BatchCompare";
@@ -182,7 +183,9 @@ export default function JournalRoom() {
     window.dispatchEvent(new CustomEvent(JOURNAL_CHANGED, { detail: { due: notesDue(visible) } }));
   }, [batches, visible]);
 
-  const selId = params.get("batch");
+  const view = params.get("view") === "notes" ? "notes" : "batches";
+  const pickView = (v) => setParams((p) => { const q = new URLSearchParams(p); q.delete("batch"); if (v === "notes") q.set("view", "notes"); else q.delete("view"); return q; }, { replace: true });
+  const selId = view === "notes" ? null : params.get("batch");
   const chosen = visible.find((x) => x.id === selId) ?? null;
   const b = chosen ?? sorted[0] ?? null;
   // Phones (below lg) show the list, or one batch's record on its own screen
@@ -218,8 +221,22 @@ export default function JournalRoom() {
       <div className={chosen ? "max-lg:sr-only" : ""}><RoomHeader name={t("journal.page.room")} title={t("journal.page.title")} className="!mb-0" /></div>
       <p className={`${phoneList} mt-2 max-w-[52ch]`} style={{ color: COLORS.inkSoft }}>{t("journal.page.lead")}</p>
       {!loadError && can(entitlements, "reminders") && <div className={`${phoneList} mt-3`}><PushToggle t={t} /></div>}
+      {/* Batches or research notes (V2 audit item 3): notes work with no batches too. */}
+      <div role="group" aria-label={t("journal.notes.viewLabel")} onKeyDown={onChoiceKeys} className={`${phoneList} mt-4 flex gap-2`}>
+        {["batches", "notes"].map((v) => (
+          <Chip key={v} pressed={view === v} onToggle={() => pickView(v)}>{t(`journal.notes.view.${v}`)}</Chip>
+        ))}
+      </div>
     </div>
   );
+  if (view === "notes") {
+    return (
+      <div className="max-w-6xl mx-auto px-4 sm:px-8 pt-6 sm:pt-10 flex flex-col gap-6 sm:gap-9 min-h-[100svh]">
+        {header}
+        <ResearchNotes t={t} locale={locale} />
+      </div>
+    );
+  }
   const retry = <button type="button" onClick={load} className="min-h-[44px] underline" style={{ color: COLORS.actionText }}>{t("journal.page.retry")}</button>;
 
   if (loadError) {

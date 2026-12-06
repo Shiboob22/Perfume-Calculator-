@@ -772,6 +772,14 @@ export default {
     benchCard: { title: "الطلبات", line: { zero: "لا طلبات مفتوحة.", one: "طلب مفتوح واحد.", two: "طلبان مفتوحان.", few: "{count} طلبات مفتوحة.", many: "{count} طلبًا مفتوحًا.", other: "{count} طلب مفتوح." }, open: "افتح قائمة الطلبات" },
   },
   journal: {
+    notes: {
+      viewLabel: "عرض", view: { batches: "الدفعات", notes: "الملاحظات" },
+      title: "ملاحظات البحث", lead: "ملاحظات لا تتبع أي دفعة: زيت شممته، أو تجربة، أو فكرة.",
+      about: "عن ماذا (اختياري)", body: "الملاحظة", save: "احفظ الملاحظة", update: "احفظ التعديلات", cancel: "إلغاء",
+      edit: "تعديل", delete: "حذف", confirmDelete: "اضغط مرة أخرى للحذف",
+      empty: "لا ملاحظات بعد.", loadFailed: "تعذّر تحميل ملاحظاتك.",
+      saveFailed: "تعذّر حفظ الملاحظة. كلماتك ما زالت هنا.", tooMany: "لديك 500 ملاحظة، وهو الحد الأقصى. احذف واحدة لتضيف أخرى.",
+    },
     // The Journal room (Bench SaaS Phase 5). Drafts for review.
     page: {
       room: "الدفتر",
@@ -1655,7 +1663,7 @@ export default {
     waitlist: { title: "قائمة انتظار Pro", lead: "خطة Pro ليست معروضة للبيع بعد. انضم إلى القائمة لتكون أول من يعلم عند إطلاقها. لن نطلب أي بيانات دفع.", join: "انضم إلى قائمة انتظار Pro", joined: "أنت في القائمة.", failed: "تعذّر الانضمام. حاول مرة أخرى." },
     prefs: { title: "التفضيلات", language: "اللغة", unit: "وحدة القياس", bottle: "حجم الزجاجة المعتاد", sells: "أبيع ما أخلطه", currency: "عملة الأسعار", shop: "اسم المتجر", shopHint: "يظهر للمشترين في الصفحة التي يفتحها رمز QR على زجاجتهم.", saved: "تم الحفظ.", saveFailed: "تعذّر الحفظ." },
     data: { title: "بياناتك", lead: "نزّل كل ما حفظته: الدفعات والمخزون والملاحظات والإعدادات المحفوظة والتفضيلات.", json: "تنزيل الكل (JSON)", csv: "تنزيل {table} (CSV)", empty: "لا شيء محفوظ بعد.", failed: "تعذّر تجهيز التنزيل.",
-      tables: { batches: "الدفعات", batch_checkins: "ملاحظات الدفتر", shared_recipes: "الوصفات المشتركة", inventory: "المخزون", inventory_movements: "سجل المخزون", fragrance_notes: "الملاحظات", calc_presets: "الإعدادات المحفوظة", recipes: "الوصفات", recipe_versions: "إصدارات الوصفات", recipe_ingredients: "مكوّنات الوصفات", push_subscriptions: "اشتراكات الإشعارات", reminder_sends: "التذكيرات المرسلة", seller_orders: "طلبات الزبائن", order_feedback: "ردود المشترين", wardrobe_bottles: "زجاجات الخزانة", wear_log: "سجل الارتداء", salon_profiles: "ملف الصالون", salon_posts: "منشورات الصالون", salon_likes: "إعجابات الصالون", salon_follows: "متابعات الصالون", salon_reports: "البلاغات التي أرسلتها", profiles: "التفضيلات", pro_waitlist: "قائمة الانتظار", user_plans: "الخطة", invite_codes: "رمز الدعوة", referrals: "الأصدقاء الذين دعوتهم", fragrances: "العطور التي أضفتها" } },
+      tables: { batches: "الدفعات", batch_checkins: "ملاحظات الدفتر", research_notes: "ملاحظات البحث", shared_recipes: "الوصفات المشتركة", inventory: "المخزون", inventory_movements: "سجل المخزون", fragrance_notes: "الملاحظات", calc_presets: "الإعدادات المحفوظة", recipes: "الوصفات", recipe_versions: "إصدارات الوصفات", recipe_ingredients: "مكوّنات الوصفات", push_subscriptions: "اشتراكات الإشعارات", reminder_sends: "التذكيرات المرسلة", seller_orders: "طلبات الزبائن", order_feedback: "ردود المشترين", wardrobe_bottles: "زجاجات الخزانة", wear_log: "سجل الارتداء", salon_profiles: "ملف الصالون", salon_posts: "منشورات الصالون", salon_likes: "إعجابات الصالون", salon_follows: "متابعات الصالون", salon_reports: "البلاغات التي أرسلتها", profiles: "التفضيلات", pro_waitlist: "قائمة الانتظار", user_plans: "الخطة", invite_codes: "رمز الدعوة", referrals: "الأصدقاء الذين دعوتهم", fragrances: "العطور التي أضفتها" } },
     invite: { title: "ادعُ صديقًا", lead: "شارك رابطك. عندما ينضم صديقك عبره ويسجّل أول دفعة، يحصل كلٌّ منكما على شهر من Pro.", copy: "انسخ الرابط", copied: "نُسخ الرابط", earned: "الأشهر التي حصلت عليها: {earned} من {cap}", until: "يستمر Pro المُهدى لك حتى {date}.", failed: "تعذّر تحميل رابط الدعوة." },
     reminderTest: { title: "تجربة التذكير", lead: "يظهر هذا للمشرفين فقط. يرسل إليك تذكيرًا واحدًا من الدفتر الآن، إلى بريدك وإلى كل جهاز فعّلت عليه الإشعارات، لترى ما يصل. لا يغيّر ما يرسله التذكير اليومي.", button: "أرسل لي تجربة", working: "جارٍ الإرسال…",
       email: { sent: "أُرسلت الرسالة. افحص صندوق الوارد ومجلد الرسائل غير المرغوب فيها.", failed: "لم تُرسل الرسالة. تحقّق من مفتاح Resend وعنوان الإرسال.", off: "رسائل التذكير متوقفة." },
