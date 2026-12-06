@@ -34,7 +34,7 @@ Priority: P0 data/security/correctness, P1 major product, P2 refinement, P3 late
 | 15 | Overhead, wastage, break-even | MISSING | — | Labour exists; overhead and wastage do not | P2 |
 | 15 | Cost snapshot on the batch | VERIFIED | `0022_batch_seller_costs`, `batches` columns | Prices stored per batch, so history keeps its costs | — |
 | 12 | Batch notes by milestone, tags, rating, curve, compare | VERIFIED | `components/journal/*`, `restTracker.ts`, `curve.ts` | | — |
-| 12 | Free-form research notes not tied to a batch (entry types) | MISSING | — | Every note is a `batch_checkins` row | P1 |
+| 12 | Free-form research notes not tied to a batch (entry types) | BUILT 2026-12-06 | `0045_research_notes`, Journal → Notes | Candidate 3, Free | — |
 | 12 | Photos / attachments | MISSING | — | Owner's D5: needs a yes and storage cost | P2 |
 | 12 | Detailed sensory fields (opening, heart, dry-down, projection, sillage, longevity) | PARTIAL | `TAGS`, `RatingRow` | Rating + seven tags + one line; no structured fields | P2 |
 | 13 | Batch record, number, pours, lot, supplier | VERIFIED | `0015_batch_record`, `0031`, `0032` | | — |
