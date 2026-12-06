@@ -28,7 +28,7 @@ Priority: P0 data/security/correctness, P1 major product, P2 refinement, P3 late
 | 11 | Multi-bottle run, overfill | VERIFIED | `solveRun` | | — |
 | 11 | Multi-ingredient blend | VERIFIED | `mixture.ts`, `calc/BlendEditor.jsx` | Free 3 materials, Pro unlimited | — |
 | 11 | Independent oracle tests | VERIFIED | `oracle.test.ts` | Incl. seeded property tests | — |
-| 11 | Production loss / yield estimate | PARTIAL | `shortMix()` in `orderPlan.ts` | Short-volume check per order only; no yield field on a batch | P2 |
+| 11 | Production loss / yield estimate | BUILT 2026-12-06 | `0047_batch_yield`, `batchYield()` in `orderPlan.ts`, batch Edit form | Free; yield vs the mix in the Journal record, used by the short-mix check | — |
 | 11 | IFRA limits per ingredient | MISSING | — | Not in the handbooks; needs a licensed data source and owner's yes | P3 |
 | 15 | Cost, per bottle, margin, markup, retail, friend price | VERIFIED | `src/lib/calc/cost.ts`, `calc/CostCard.jsx` | Pro, in the Bench; no separate Costing room (owner's layout) | — |
 | 15 | Overhead, wastage, break-even | MISSING | — | Labour exists; overhead and wastage do not | P2 |
