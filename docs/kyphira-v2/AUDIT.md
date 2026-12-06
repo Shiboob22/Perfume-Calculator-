@@ -38,8 +38,8 @@ Priority: P0 data/security/correctness, P1 major product, P2 refinement, P3 late
 | 12 | Photos / attachments | MISSING | — | Owner's D5: needs a yes and storage cost | P2 |
 | 12 | Detailed sensory fields (opening, heart, dry-down, projection, sillage, longevity) | PARTIAL | `TAGS`, `RatingRow` | Rating + seven tags + one line; no structured fields | P2 |
 | 13 | Batch record, number, pours, lot, supplier | VERIFIED | `0015_batch_record`, `0031`, `0032` | | — |
-| 13 | Batch lifecycle states (blended → maturing → approved → bottled) | PARTIAL | `seller_orders.status` | Orders have states; a batch has none. "Ready" = 90 days (owner's rule D1) | P1 |
-| 13 | Release by evaluation, not days | MISSING | — | Changes owner's D1; needs a decision | P1 |
+| 13 | Batch lifecycle states (blended → maturing → approved → bottled) | BUILT 2026-12-06 | `0046_batch_states`, Journal batch page | Candidate 4, Free: Resting / Ready / Set aside; bottling stays on orders | — |
+| 13 | Release by evaluation, not days | BUILT 2026-12-06 | "Mark ready" in the Journal | Owner kept D1 (day 90 = ready) and added an early mark by smelling | — |
 | 13 | Idempotent logs, no duplicate deduction | VERIFIED | client ids in `outbox.js`, API idempotent on id, `deduct_oil_g` on fresh log only | | — |
 | 14 | Oil stock, low-stock threshold, restock, no negative stock | VERIFIED | `inventory`, `0019_inventory_non_negative`, `api/inventory.ts` | | — |
 | 14 | Stock movement history (purchase, use, waste, correction) | BUILT 2026-12-06 | `0044_inventory_movements`, `move_stock()`, Inventory History | Candidate 1, shipped after this audit | — |
@@ -62,12 +62,14 @@ Priority: P0 data/security/correctness, P1 major product, P2 refinement, P3 late
 
 ## What the brief asks for that conflicts with owner decisions
 
-Green palette and Cormorant/Inter/Plex Mono (declined 2026-12-06), desktop sidebar (declined), "ready by evaluation not days" (owner's D1), a separate Costing room (owner placed cost in the Bench), photos (D5, storage cost), IFRA and numerical olfactory scores (not in the handbooks), "proceed without approval" (owner's rules: plan first).
+Green palette and Cormorant/Inter/Plex Mono (declined 2026-12-06), desktop sidebar (declined), a separate Costing room (owner placed cost in the Bench), photos (D5, storage cost), IFRA and numerical olfactory scores (not in the handbooks), "proceed without approval" (owner's rules: plan first).
 
 ## Candidates for the next build (owner to pick)
 
 1. **Stock movement ledger (P1).** New `inventory_movements` table (purchase, log use, waste, correction; owner RLS; API-only writes), written in the same transaction as every stock change, history shown in Inventory. Additive migration, no data rewritten.
 2. **Bench overview (P1).** One "Needs you" block on the Bench from data already loaded: notes due, low stock, orders to bottle. No migration.
 3. **Research notes (P1).** Journal notes not tied to a batch (an oil, a test, an idea). Additive table.
-4. **Batch states + release by tasting (P1).** Needs the owner to change D1 first.
-5. **Lint warnings and SSR noise (P2).** Small, safe.
+4. **Batch states + release by tasting (P1).** Built 2026-12-06 (0046): D1 kept, plus Mark ready early and Set aside.
+5. **Lint warnings and SSR noise (P2).** Built 2026-12-06: lint 0 warnings, no SSR `useLayoutEffect` warning.
+
+Candidates 1–3 were also built on 2026-12-06 (see the table).
