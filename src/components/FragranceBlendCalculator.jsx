@@ -948,10 +948,11 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
               formulas from 1280 px. */}
           <nav aria-label={t("calc.onBench")} data-bench-lines className="mb-5 border-t" style={{ borderColor: COLORS.line }}>
             <RestingLine row />
-            <NotesDueLine count={dueCount} />
-            <LowStockLine />
             {orderIds.length === 0 && <OrdersCard row />}
             <div className="xl:hidden"><FormulasButton f={formulas} entitlements={entitlements} t={t} row /></div>
+            {/* Last: they arrive with the batch and stock lists, so the lines above never move. */}
+            <NotesDueLine count={dueCount} />
+            <LowStockLine />
           </nav>
 
           <p data-density-line className="mt-2 mb-2 text-sm" style={{ color: COLORS.ink }}>
