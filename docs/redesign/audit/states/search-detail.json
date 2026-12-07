@@ -1,0 +1,72 @@
+[
+ {
+  "theme": "light",
+  "sz": "375",
+  "ax": [
+   {
+    "id": "color-contrast",
+    "n": 14,
+    "t": [
+     ".space-y-10 > .leading-relaxed ::   Element has insufficient color contrast of 1.46 (foreground color: #dccfb2, background color: #fbf9f4, font size: 12.8pt (17px), font weight: normal). Expected contrast ratio of 4.5:1",
+     ".transition-opacity.hover\\:opacity-90.w-full:nth-child(3) > .px-3 > .whitespace-nowrap.font-mono ::   Element has insufficient color contrast of 4.47 (foreground color: #f5eedd, background color: #c8391a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+     ".transition-opacity.hover\\:opacity-90.w-full:nth-child(4) > .px-3 > .whitespace-nowrap.font-mono ::   Element has insufficient color contrast of 2.65 (foreground color: #f5eedd, background color: #3fa38c, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+     ".transition-opacity.hover\\:opacity-90.w-full:nth-child(6) > .px-3 > .whitespace-nowrap.font-mono ::   Element has insufficient color contrast of 4.01 (foreground color: #f5eedd, background color: #9b6a3c, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "button[title=\"Perfumes with a amber accord\"] > .px-3 > .whitespace-nowrap.font-mono ::   Element has insufficient color contrast of 3.93 (foreground color: #f5eedd, background color: #bc5a17, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "button[title=\"Perfumes with a sweet accord\"] > .px-3 > .whitespace-nowrap.font-mono ::   Element has insufficient color contrast of 3.5 (foreground color: #f5eedd, background color: #e0474c, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+    ]
+   }
+  ]
+ },
+ {
+  "theme": "light",
+  "sz": "1280",
+  "ax": [
+   {
+    "id": "color-contrast",
+    "n": 14,
+    "t": [
+     ".space-y-10 > .leading-relaxed ::   Element has insufficient color contrast of 1.46 (foreground color: #dccfb2, background color: #fbf9f4, font size: 12.8pt (17px), font weight: normal). Expected contrast ratio of 4.5:1",
+     ".transition-opacity.hover\\:opacity-90.w-full:nth-child(3) > .px-3 > .whitespace-nowrap.font-mono ::   Element has insufficient color contrast of 4.47 (foreground color: #f5eedd, background color: #c8391a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+     ".transition-opacity.hover\\:opacity-90.w-full:nth-child(4) > .px-3 > .whitespace-nowrap.font-mono ::   Element has insufficient color contrast of 2.65 (foreground color: #f5eedd, background color: #3fa38c, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+     ".transition-opacity.hover\\:opacity-90.w-full:nth-child(6) > .px-3 > .whitespace-nowrap.font-mono ::   Element has insufficient color contrast of 4.01 (foreground color: #f5eedd, background color: #9b6a3c, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "button[title=\"Perfumes with a amber accord\"] > .px-3 > .whitespace-nowrap.font-mono ::   Element has insufficient color contrast of 3.93 (foreground color: #f5eedd, background color: #bc5a17, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "button[title=\"Perfumes with a sweet accord\"] > .px-3 > .whitespace-nowrap.font-mono ::   Element has insufficient color contrast of 3.5 (foreground color: #f5eedd, background color: #e0474c, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+    ]
+   }
+  ]
+ },
+ {
+  "theme": "dark",
+  "sz": "375",
+  "ax": [
+   {
+    "id": "color-contrast",
+    "n": 5,
+    "t": [
+     ".transition-opacity.hover\\:opacity-90.w-full:nth-child(3) > .px-3 > .whitespace-nowrap.font-mono ::   Element has insufficient color contrast of 4.47 (foreground color: #f5eedd, background color: #c8391a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+     ".transition-opacity.hover\\:opacity-90.w-full:nth-child(4) > .px-3 > .whitespace-nowrap.font-mono ::   Element has insufficient color contrast of 2.65 (foreground color: #f5eedd, background color: #3fa38c, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+     ".transition-opacity.hover\\:opacity-90.w-full:nth-child(6) > .px-3 > .whitespace-nowrap.font-mono ::   Element has insufficient color contrast of 4.01 (foreground color: #f5eedd, background color: #9b6a3c, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "button[title=\"Perfumes with a amber accord\"] > .px-3 > .whitespace-nowrap.font-mono ::   Element has insufficient color contrast of 3.93 (foreground color: #f5eedd, background color: #bc5a17, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "button[title=\"Perfumes with a sweet accord\"] > .px-3 > .whitespace-nowrap.font-mono ::   Element has insufficient color contrast of 3.5 (foreground color: #f5eedd, background color: #e0474c, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+    ]
+   }
+  ]
+ },
+ {
+  "theme": "dark",
+  "sz": "1280",
+  "ax": [
+   {
+    "id": "color-contrast",
+    "n": 5,
+    "t": [
+     ".transition-opacity.hover\\:opacity-90.w-full:nth-child(3) > .px-3 > .whitespace-nowrap.font-mono ::   Element has insufficient color contrast of 4.47 (foreground color: #f5eedd, background color: #c8391a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+     ".transition-opacity.hover\\:opacity-90.w-full:nth-child(4) > .px-3 > .whitespace-nowrap.font-mono ::   Element has insufficient color contrast of 2.65 (foreground color: #f5eedd, background color: #3fa38c, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+     ".transition-opacity.hover\\:opacity-90.w-full:nth-child(6) > .px-3 > .whitespace-nowrap.font-mono ::   Element has insufficient color contrast of 4.01 (foreground color: #f5eedd, background color: #9b6a3c, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "button[title=\"Perfumes with a amber accord\"] > .px-3 > .whitespace-nowrap.font-mono ::   Element has insufficient color contrast of 3.93 (foreground color: #f5eedd, background color: #bc5a17, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "button[title=\"Perfumes with a sweet accord\"] > .px-3 > .whitespace-nowrap.font-mono ::   Element has insufficient color contrast of 3.5 (foreground color: #f5eedd, background color: #e0474c, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+    ]
+   }
+  ]
+ }
+]

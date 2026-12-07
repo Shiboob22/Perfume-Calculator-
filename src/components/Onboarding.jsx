@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "../motion";
-import { COLORS, SHAPE } from "../lib/theme";
+import { COLORS, SHAPE, choice as choiceStyle } from "../lib/theme";
 import { useI18n } from "../i18n/I18nProvider";
 import { useProfile } from "../lib/useProfile";
 import { UNIT_LABELS, afterOnboardingPath, refFrom } from "../lib/calcPrefill";
@@ -52,11 +52,7 @@ export default function Onboarding() {
     navigate(afterOnboardingPath(window.location.search, skipped ? {} : answers), { replace: true });
   }
 
-  const choice = (selected) => ({
-    background: selected ? COLORS.amber : COLORS.cardHi,
-    color: selected ? COLORS.onAmber : COLORS.ink,
-    border: `1px solid ${selected ? COLORS.actionText : COLORS.field}`,
-  });
+  const choice = (selected) => ({ ...choiceStyle(selected), borderWidth: 1, borderStyle: "solid" });
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: COLORS.paper }}>
@@ -97,7 +93,7 @@ export default function Onboarding() {
               <div className="flex flex-wrap gap-2">
                 {SIZES[unit].map((s) => (
                   <button key={s} type="button" aria-pressed={!custom && bottle === s} onClick={() => { setBottle(s); setCustom(""); }}
-                    className={`px-4 py-2 text-sm font-mono ${SHAPE.control}`} style={choice(!custom && bottle === s)}>
+                    className={`px-4 min-h-[44px] text-sm font-mono ${SHAPE.control}`} style={choice(!custom && bottle === s)}>
                     {t("onboarding.bottle.size", { size: s, unit: UNIT_LABELS[unit] })}
                   </button>
                 ))}
@@ -152,9 +148,9 @@ export default function Onboarding() {
             : <button type="button" disabled={saving} onClick={() => finish(true)} className="text-sm underline" style={{ color: COLORS.inkSoft }}>{t("onboarding.skip")}</button>}
           {step < 4
             ? <button type="button" disabled={step === 2 && !sizeValid} onClick={() => setStep(step + 1)}
-                className="px-5 py-2 rounded text-sm font-semibold disabled:opacity-50" style={{ background: COLORS.amber, color: COLORS.onAmber }}>{t("onboarding.next")}</button>
+                className="kx-primary px-5 py-2 rounded text-sm font-semibold">{t("onboarding.next")}</button>
             : <button type="button" disabled={saving} onClick={() => finish(false)}
-                className="px-5 py-2 rounded text-sm font-semibold disabled:opacity-50" style={{ background: COLORS.amber, color: COLORS.onAmber }}>{t("onboarding.finish")}</button>}
+                className="kx-primary px-5 py-2 rounded text-sm font-semibold">{t("onboarding.finish")}</button>}
         </div>
       </div>
       </div>

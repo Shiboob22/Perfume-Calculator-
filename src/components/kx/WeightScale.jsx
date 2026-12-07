@@ -36,7 +36,7 @@ export default function WeightScale({ label, value, max, unit = "g", digits = 2,
           <span key={i} aria-hidden="true" className="absolute top-0 bottom-0 w-px" style={{ insetInlineStart: `${((i + 1) / ticks) * 100}%`, background: COLORS.paper, opacity: 0.8 }} />
         ))}
       </div>
-      <div aria-hidden="true" className="mt-1 flex justify-between font-mono tabular-nums text-[11px]" style={{ color: COLORS.dim }}>
+      <div aria-hidden="true" className="mt-1 flex justify-between font-mono tabular-nums text-micro" style={{ color: COLORS.dim }}>
         {Array.from({ length: ticks + 1 }, (_, i) => <span key={i} dir="ltr">{fmt((m * i) / ticks)}</span>)}
       </div>
     </div>

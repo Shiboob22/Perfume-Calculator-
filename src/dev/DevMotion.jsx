@@ -113,7 +113,7 @@ export default function DevMotion() {
 
   return (
     <div>
-      <aside data-dev-motion dir="ltr" className="fixed z-50 bottom-2 right-2 w-[248px] p-3 text-[11px] leading-snug font-mono bg-black/85 text-white" style={{ fontVariantNumeric: "tabular-nums" }}>
+      <aside data-dev-motion dir="ltr" className="fixed z-50 bottom-2 right-2 w-[248px] p-3 text-micro leading-snug font-mono bg-black/85 text-white" style={{ fontVariantNumeric: "tabular-nums" }}>
         <div className="flex gap-1 mb-2">
           {["primitives", "scene"].map((v) => (
             <button key={v} type="button" onClick={() => setView(v)} aria-pressed={view === v}
@@ -136,7 +136,7 @@ export default function DevMotion() {
           ))}
           <span className="absolute top-[-2px] bottom-[-2px] w-0.5 bg-amber-400" style={{ left: `${read.p * 100}%` }} />
         </div>
-        <div className="flex flex-wrap gap-x-2 text-[10px] opacity-80">{STAGES.map((s) => <span key={s.id}>{s.id} {s.from}</span>)}</div>
+        <div className="flex flex-wrap gap-x-2 text-micro opacity-80">{STAGES.map((s) => <span key={s.id}>{s.id} {s.from}</span>)}</div>
         {PIN_MARKS.map(([key, sel, marks]) => (
           <div key={key} className="mt-2">
             <div className="flex justify-between"><span>{key === "wg" ? "weighing pin" : "rooms pin"}</span><b data-readout={`pin-${key}`}>{read[key].toFixed(3)}</b></div>

@@ -11,6 +11,7 @@ import LiveBench from "../LiveBench";
 import { IconArrow, IconBook } from "../../components/icons";
 import { Gauge, LiveGauge } from "./parts";
 import Weigh from "./Weigh";
+import { Origin, NinetyDays } from "./Beats";
 import { useHero3D } from "./hero3d/gate";
 import "./rooms.css";
 import { HeroPhoto, Photo, useImagery } from "../Imagery";
@@ -129,7 +130,7 @@ export default function Compounding() {
               <div>
                 <p className={`measure ${TYPE.lead}`} style={{ color: COLORS.inkSoft }}>{t("site.home.lead")}</p>
                 <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
-                  <Magnetic as="a" href="/bench?ref=home" className="inline-flex items-center gap-2 px-6 min-h-[52px] font-medium" style={{ background: COLORS.amber, color: COLORS.onAmber }}>
+                  <Magnetic as="a" href="/bench?ref=home" className="kx-primary inline-flex items-center gap-2 px-6 min-h-[52px] font-medium">
                     {t("site.home.ctaApp")} <IconArrow size={18} />
                   </Magnetic>
                   <Link to={to("/library")} className="inline-flex items-center gap-2 min-h-[44px] underline underline-offset-4" style={{ color: COLORS.ink }}>
@@ -157,8 +158,14 @@ export default function Compounding() {
       </Stage>
       )}
 
+      {/* The origin: smoke rises from kyphi, and the name's story rises out of it */}
+      <Origin />
+
       {/* II to III · The pinned weighing: oil, dusk, alcohol, the total (the 3D pour already tells it) */}
       {!pour && <Weigh oil={oil} alcohol={alcohol} total={total} oilShare={oilShare} />}
+
+      {/* Then the rest: ninety days, a note at each of the Journal's milestones */}
+      <NinetyDays />
 
       {/* IV · Six rooms, each known by a number. Sideways across a pinned stage on wide screens (once), a plain grid elsewhere. */}
       <section data-stage="rooms" data-pin aria-labelledby="st-rooms" className="rs relative overflow-clip" style={{ background: COLORS.paper, color: COLORS.ink }}>
@@ -206,7 +213,7 @@ export default function Compounding() {
               <TextReveal as="h2" id={h} className={TYPE.title} text={t("site.compounding.handoff.title")} />
               <p className="mt-4 font-serif text-lg measure" style={{ color: COLORS.inkSoft }}>{t("site.compounding.handoff.text", nums)}</p>
               <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
-                <Magnetic as="a" href="/bench?ref=home" className="inline-flex items-center gap-2 px-6 min-h-[52px] font-medium" style={{ background: COLORS.amber, color: COLORS.onAmber }}>
+                <Magnetic as="a" href="/bench?ref=home" className="kx-primary inline-flex items-center gap-2 px-6 min-h-[52px] font-medium">
                   {t("site.compounding.handoff.cta", nums)} <IconArrow size={18} />
                 </Magnetic>
               </div>

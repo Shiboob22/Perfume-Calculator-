@@ -50,8 +50,7 @@ export default function Home() {
           </h1>
           <p className={`mt-7 measure ${TYPE.lead}`} style={{ color: COLORS.inkSoft }}>{t("site.home.lead")}</p>
           <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-3">
-            <a href="/bench?ref=home" className="inline-flex items-center gap-2 px-6 min-h-[52px] font-medium"
-              style={{ background: COLORS.amber, color: COLORS.onAmber }}>
+            <a href="/bench?ref=home" className="kx-primary inline-flex items-center gap-2 px-6 min-h-[52px] font-medium">
               {t("site.home.ctaApp")} <IconArrow size={18} />
             </a>
             <Link to={to("/library")} className="inline-flex items-center gap-2 min-h-[44px] underline underline-offset-4" style={{ color: COLORS.ink }}>
@@ -107,8 +106,8 @@ export default function Home() {
         </Link>
       </Reveal>
 
-      {/* The name: kyphi (src/brand.js) */}
-      {imagery && (
+      {/* The name: kyphi (src/brand.js). With the scroll scene on, its Origin beat tells it near the top. */}
+      {imagery && !compounding && (
         <Reveal as="section" aria-labelledby="kyphi-h" className={`${WRAP} reveal py-14 grid lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] gap-10 lg:gap-16 items-center`} style={{ borderTop: `1px solid ${COLORS.line}` }}>
           <Film name="sandstone" ratio="16 / 9" />
           <div>

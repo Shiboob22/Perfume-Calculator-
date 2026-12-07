@@ -2,7 +2,8 @@ import React, { useLayoutEffect, useRef } from "react";
 import { useSceneCtx } from "../../motion/gsap/index.js";
 import { motionOk } from "../../motion/gsap/scene.js";
 import { tierRing, placeRing } from "./scene.js";
-import { COLORS } from "../../lib/theme";
+import { COLORS, choiceCell } from "../../lib/theme";
+import { onChoiceKeys } from "../kx/choiceKeys";
 import { STRENGTH_TIERS, tierFor } from "../../lib/calc";
 
 // The strength presets as one segmented row (Bench SaaS, prototype's layout):
@@ -28,7 +29,7 @@ export default function StrengthTiers({ pct, onPick, label, t }) {
     return () => window.removeEventListener("resize", refit);
   }, [scene, at]);
   return (
-    <div ref={root} role="group" aria-label={label} dir="ltr" className="grid grid-cols-4 rounded relative" style={{ border: `1px solid ${COLORS.ink}` }}>
+    <div ref={root} role="group" aria-label={label} onKeyDown={onChoiceKeys} dir="ltr" className="grid grid-cols-4 rounded relative" style={{ border: `1px solid ${COLORS.ink}` }}>
       {scene && <span ref={ring} aria-hidden="true" className="absolute top-0 bottom-0 left-0 w-1/4 pointer-events-none" style={{ outline: `2px solid ${COLORS.ink}`, outlineOffset: -3 }} />}
       {STRENGTH_TIERS.map((tier, i) => {
         const on = tier === current;
@@ -37,9 +38,9 @@ export default function StrengthTiers({ pct, onPick, label, t }) {
           <button key={tier.name} type="button" aria-pressed={on} onClick={() => onPick(tier.pct)}
             aria-label={t("calc.tiers.pick", { name: tier.name, range })}
             className="min-h-[60px] px-1 py-1.5 flex flex-col items-center justify-center gap-0.5 text-center"
-            style={{ borderInlineStart: i ? `1px solid ${COLORS.line}` : 0, background: on ? COLORS.amber : "transparent", color: on ? COLORS.onAmber : COLORS.ink }}>
-            <span className="text-[13px] sm:text-sm leading-tight" style={{ fontWeight: on ? 600 : 500 }}>{tier.name}</span>
-            <span className="text-[11px] tabular-nums" style={{ opacity: 0.85 }}>{range}</span>
+            style={{ borderInlineStart: i ? `1px solid ${COLORS.line}` : 0, ...choiceCell(on) }}>
+            <span className="text-caption sm:text-sm leading-tight" style={{ fontWeight: on ? 600 : 500 }}>{tier.name}</span>
+            <span className="text-xs tabular-nums">{range}</span>
           </button>
         );
       })}

@@ -6,6 +6,7 @@ import { useI18n } from "../../i18n/I18nProvider";
 import { getFragrance, getRelated, getWearStats } from "../../lib/atlasApi";
 import { addBottle } from "../../lib/wardrobeApi";
 import { flagOn } from "../../lib/flags";
+import { TIERS } from "../../lib/tiers";
 import { localDay } from "../../lib/wardrobe/day";
 import { bottleRow } from "../../lib/wardrobe/validate";
 import { entityHref, termName } from "../../lib/atlas/entities";
@@ -82,7 +83,10 @@ export default function FragrancePage({ id, terms }) {
       </p>
       <ul className="mt-3 flex flex-wrap gap-2 list-none p-0">
         {f.tier && <li><Chip>{t(`families.${f.tier}.label`)}</Chip></li>}
-        {f.olfactory_family && <li><Chip>{f.olfactory_family}</Chip></li>}
+        {/* Catalog text; a bare family key ("gourmand") reads through families.* and is not shown twice (F28). */}
+        {f.olfactory_family && f.olfactory_family.trim().toLowerCase() !== f.tier && (
+          <li><Chip>{TIERS[f.olfactory_family.trim().toLowerCase()] ? t(`families.${f.olfactory_family.trim().toLowerCase()}.label`) : f.olfactory_family}</Chip></li>
+        )}
         {f.gender && <li><Chip>{t(`atlas.genders.${f.gender}`)}</Chip></li>}
         {f.country && <li><Chip>{f.country}</Chip></li>}
         {f.rating && <li><Chip><span className="font-mono tabular-nums" dir="ltr">{t("atlas.fragrance.rating", { rating: Number(f.rating).toFixed(2) })}</span></Chip></li>}

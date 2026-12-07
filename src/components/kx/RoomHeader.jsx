@@ -13,7 +13,7 @@ import { TextReveal } from "../../motion";
 // numeral: just the large h1 and the rule (audit M4). `headingRef` makes the
 // h1 a focus target (tabIndex -1) for pages that move focus to their title.
 export default function RoomHeader({ numeral, name, title, headline, headingRef, children, compact = false, className = "" }) {
-  const size = compact ? "text-[clamp(2.25rem,5vw,3.5rem)] lg:text-[2.5rem]" : "text-[clamp(2.25rem,5vw,3.5rem)]";
+  const size = compact ? "text-[1.875rem] sm:text-[clamp(2.25rem,5vw,3.5rem)] lg:text-[2.5rem]" : "text-[clamp(2.25rem,5vw,3.5rem)]";
   const big = `font-serif font-light ${size} leading-[1.1] rtl:leading-[1.5] tracking-[-0.01em] rtl:tracking-normal`;
   const cap = "uppercase tracking-[0.14em] rtl:tracking-normal text-xs font-normal";
   const num = (

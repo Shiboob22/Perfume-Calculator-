@@ -128,15 +128,16 @@ describe('POST /api/batches recipe link', () => {
 
 describe('POST /api/batches stock deduction', () => {
   const FRAG = '22222222-2222-4222-8222-222222222222';
-  const tracked = () => { db.rpcHandlers.restock_inventory = (a: any) => ({ data: { fragrance_id: a.p_fragrance_id, stock_g: 76.25 }, error: null }); };
-  const deducts = () => db.rpcs.filter((r) => r.name === 'restock_inventory');
+  const tracked = () => { db.rpcHandlers.move_stock = (a: any) => ({ data: { fragrance_id: a.p_fragrance, stock_g: 76.25 }, error: null }); };
+  const deducts = () => db.rpcs.filter((r) => r.name === 'move_stock');
 
   it('deducts the oil for a Pro user on a fresh log', async () => {
     tracked();
     const res = await call('POST', { body: { ...BATCH, id: ID, fragrance_id: FRAG, deduct_oil_g: 23.75 } });
     expect(res.statusCode).toBe(201);
     expect(res.body.stock).toBe('deducted');
-    expect(deducts()).toEqual([{ name: 'restock_inventory', args: { p_user_id: USER, p_fragrance_id: FRAG, p_delta: -23.75 } }]);
+    // The batch id is the movement id, so the history row links to the batch and a replay is a no-op.
+    expect(deducts()).toEqual([{ name: 'move_stock', args: { p_user: USER, p_fragrance: FRAG, p_kind: 'batch', p_grams: 23.75, p_batch: ID, p_id: ID } }]);
   });
 
   it('never deducts twice for a re-sent batch', async () => {
@@ -159,7 +160,7 @@ describe('POST /api/batches stock deduction', () => {
   });
 
   it('keeps the batch when the stock step fails', async () => {
-    db.rpcHandlers.restock_inventory = () => ({ data: null, error: { message: 'boom' } });
+    db.rpcHandlers.move_stock = () => ({ data: null, error: { message: 'boom' } });
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
     const res = await call('POST', { body: { ...BATCH, fragrance_id: FRAG, deduct_oil_g: 10 } });
     spy.mockRestore();
@@ -270,12 +271,43 @@ describe('PATCH /api/batches (share)', () => {
   });
 });
 
+describe('PATCH /api/batches (state, 0046)', () => {
+  it('marks a batch ready or set aside with the date, and back to resting clears it, on Free too', async () => {
+    db = dbFor('free', { batches: [{ id: ID, user_id: USER, ...BATCH, state: 'resting', state_at: null }] });
+    let res = await call('PATCH', { body: { id: ID, state: 'ready' } });
+    expect(res.statusCode).toBe(200);
+    expect(res.body.batch.state).toBe('ready');
+    expect(Date.parse(res.body.batch.state_at)).toBeGreaterThan(0);
+    res = await call('PATCH', { body: { id: ID, state: 'set_aside' } });
+    expect(res.body.batch.state).toBe('set_aside');
+    res = await call('PATCH', { body: { id: ID, state: 'resting' } });
+    expect(res.body.batch).toMatchObject({ state: 'resting', state_at: null });
+  });
+  it("refuses an unknown state and another user's batch", async () => {
+    db = dbFor('pro', { batches: [{ id: ID, user_id: OTHER, ...BATCH, state: 'resting', state_at: null }] });
+    let res = await call('PATCH', { body: { id: ID, state: 'bottled' } });
+    expect(res.statusCode).toBe(400);
+    expect(res.body.code).toBe('invalid_edit');
+    res = await call('PATCH', { body: { id: ID, state: 'ready' } });
+    expect(res.statusCode).toBe(404);
+    expect(db.rows('batches')[0].state).toBe('resting');
+  });
+});
+
 describe('PATCH /api/batches (edit)', () => {
   it('changes only the record fields sent, for the owner', async () => {
     db = dbFor('pro', { batches: [{ id: ID, user_id: USER, ...BATCH, notes: 'old' }] });
     const res = await call('PATCH', { body: { id: ID, edit: { fragrance_name: ' Oud II ', lot: 'L2', notes: '', actual_oil_g: '24.1', blend_date: '2026-09-30', oil_g: 1, user_id: OTHER } } });
     expect(res.statusCode).toBe(200);
     expect(res.body.batch).toMatchObject({ fragrance_name: 'Oud II', lot: 'L2', notes: null, actual_oil_g: 24.1, blend_date: '2026-09-30', oil_g: 23.75, user_id: USER });
+  });
+  it('records and clears the yield (0047), on Free too', async () => {
+    db = dbFor('free', { batches: [{ id: ID, user_id: USER, ...BATCH }] });
+    let res = await call('PATCH', { body: { id: ID, edit: { yield_ml: '96.5' } } });
+    expect(res.statusCode).toBe(200);
+    expect(res.body.batch.yield_ml).toBe(96.5);
+    res = await call('PATCH', { body: { id: ID, edit: { yield_ml: '' } } });
+    expect(res.body.batch.yield_ml).toBeNull();
   });
   it("answers 404 for another user's batch and changes nothing", async () => {
     db = dbFor('pro', { batches: [{ id: ID, user_id: OTHER, ...BATCH }] });
@@ -284,7 +316,7 @@ describe('PATCH /api/batches (edit)', () => {
     expect(db.rows('batches')[0].fragrance_name).toBe('Oud Nights');
   });
   it('refuses a bad value with the field', async () => {
-    for (const edit of [{ fragrance_name: '' }, { blend_date: '2026-13-45' }, { blend_date: '2999-01-01' }, { actual_oil_g: -1 }, { lot: 'x'.repeat(61) }, {}, [1]]) {
+    for (const edit of [{ fragrance_name: '' }, { blend_date: '2026-13-45' }, { blend_date: '2999-01-01' }, { actual_oil_g: -1 }, { yield_ml: 0 }, { yield_ml: 100001 }, { lot: 'x'.repeat(61) }, {}, [1]]) {
       const res = await call('PATCH', { body: { id: ID, edit } });
       expect(res.statusCode).toBe(400);
       expect(res.body.code).toBe('invalid_edit');

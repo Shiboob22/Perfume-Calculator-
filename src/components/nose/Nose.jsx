@@ -8,6 +8,7 @@ import { fragranceHref } from "../../lib/atlas/entities.js";
 import { Button, Chip, FragranceCard, Notice } from "../kx";
 import { inputClass, inputStyle } from "../wardrobe/ui";
 import RoomShell from "../kx/RoomShell";
+import { accordColor, accordsIn, inkOn } from "../../lib/fragranceStyle";
 
 const STARTERS = ["warm", "fresh", "office", "sweet"];
 const MAX = 500;
@@ -25,6 +26,7 @@ export default function Nose() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
+  const [gathering, setGathering] = useState([]);
   const atlasOn = flagOn("atlas");
   const wardrobeOn = flagOn("wardrobe");
 
@@ -32,7 +34,7 @@ export default function Nose() {
     const q = text.trim();
     if (busy) return;
     if (q.length < 3) return setError(t("nose.errors.short"));
-    setError(""); setResult(null); setBusy(true);
+    setError(""); setResult(null); setGathering(accordsIn(q)); setBusy(true);
     try {
       setResult(await askNose(q, locale === "ar" ? "ar" : "en"));
     } catch (e) {
@@ -43,7 +45,7 @@ export default function Nose() {
 
   return (
     <RoomShell wide numeral="VI" name={t("nose.title")} headline={t("nose.headline")} lead={t("nose.lead")}
-      notice={<Notice tone="info" className="mt-4">{t("nose.safety")}</Notice>}>
+      notice={<SafetyNotice text={t("nose.safety")} more={t("nose.howWorks")} />}>
       <form onSubmit={(e) => { e.preventDefault(); ask(question); }} noValidate className="grid gap-3 max-w-3xl">
         <div>
           <label htmlFor="nose-q" className="block text-sm mb-1.5" style={{ color: COLORS.inkSoft }}>{t("nose.label")}</label>
@@ -73,6 +75,16 @@ export default function Nose() {
         {busy && (
           <p className="flex items-center gap-3 text-sm" style={{ color: COLORS.inkSoft }}>
             <span aria-hidden="true" className="cmp-breath block w-2.5 h-2.5 rounded-full" style={{ background: COLORS.oil, boxShadow: "0 0 14px 4px color-mix(in srgb, var(--c-oil) 45%, transparent)" }} /><span aria-hidden="true" className="kx-think inline-flex gap-1"><i /><i /><i /></span>{t("nose.thinking")}
+          </p>
+        )}
+        {/* The accords the question named rise and gather while the catalog is searched.
+            Decoration only (the live region reads "thinking"); still under reduced motion. */}
+        {busy && gathering.length > 0 && (
+          <p aria-hidden="true" data-gathering className="kx-gather mt-3 flex flex-wrap gap-2">
+            {gathering.map((a, i) => {
+              const bg = accordColor(a);
+              return <span key={a} className="px-2.5 py-1 text-xs" style={{ "--i": i, background: bg, color: inkOn(bg) }}>{a}</span>;
+            })}
           </p>
         )}
         {error && <p role="alert" className="text-sm" style={{ color: COLORS.danger }}><Reveal as="span" eager key={error}>{error}</Reveal></p>}
@@ -127,5 +139,23 @@ function Shelf({ shelf, wardrobeOn, t }) {
       </ul>
       {wardrobeOn && <Link to="/wardrobe" className="inline-flex items-center mt-3 text-sm underline underline-offset-4 min-h-[44px]" style={{ color: COLORS.ink }}>{t("nose.shelf.open")}</Link>}
     </Reveal>
+  );
+}
+
+// The AI notice in one line, the rest under "How the Nose works", so the
+// question box stays on a phone's first screen (F29). Wording unchanged:
+// the first sentence shows, the others open below it.
+function SafetyNotice({ text, more }) {
+  const [first, ...rest] = text.split(/(?<=\.)\s+/);
+  return (
+    <Notice tone="info" className="mt-4">
+      <p>{first}</p>
+      {rest.length > 0 && (
+        <details data-nose-how>
+          <summary className="cursor-pointer min-h-[44px] -mb-3 inline-flex items-center underline underline-offset-4" style={{ color: COLORS.forestDeep }}>{more}</summary>
+          <p className="pb-3">{rest.join(" ")}</p>
+        </details>
+      )}
+    </Notice>
   );
 }

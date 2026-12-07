@@ -28,6 +28,7 @@ import OilHistory from "./calc/OilHistory";
 import WaitlistButton from "./WaitlistButton";
 import Source from "./calc/Source";
 import RestingLine from "./journal/RestingLine";
+import { NotesDueLine, LowStockLine } from "./BenchNeeds";
 import { useMinWidth } from "../lib/useMinWidth";
 import { useBenchTour, TourLayer, TakeTour } from "./tour/BenchTour";
 import { COUNT_UP_MS, countUp, tourStrength } from "../lib/tour";
@@ -35,7 +36,8 @@ import { reduced } from "../motion/env.js";
 import { useSceneCtx } from "../motion/gsap/index.js";
 import { stamp } from "./calc/scene.js";
 import { FromOil, Adjust, Run } from "./calc/Modes";
-import { COLORS } from "../lib/theme";
+import { COLORS, choice, choiceCell } from "../lib/theme";
+import { onChoiceKeys } from "./kx/choiceKeys";
 import { TIERS, ETHANOL_DENSITY_DEFAULT } from "../lib/tiers";
 import {
   searchFragrances,
@@ -44,7 +46,7 @@ import {
   getFragranceNotes,
   saveFragranceNotes,
   logBatch,
-  adjustInventory,
+  moveStock,
   listBatches,
 } from "../lib/fragranceApi";
 import { useI18n } from "../i18n/I18nProvider";
@@ -126,7 +128,7 @@ function AmountWithUnit({ id, label, unitLabel, value, onChange, unit, onUnitCha
   return (
     <>
       <div className="flex items-center justify-between gap-3 mb-1">
-        <span aria-hidden="true" className="text-[13px]" style={{ color: COLORS.inkSoft }}>{caption}</span>
+        <span aria-hidden="true" className="text-caption" style={{ color: COLORS.inkSoft }}>{caption}</span>
         <select aria-label={unitLabel} value={unit} onChange={(e) => onUnitChange(e.target.value)}
           className="px-3 min-h-[44px] text-base border" style={{ borderColor: COLORS.field, color: COLORS.ink, backgroundColor: COLORS.cardHi }}>
           {units.map((u) => <option key={u.value} value={u.value}>{u.label}</option>)}
@@ -139,17 +141,18 @@ function AmountWithUnit({ id, label, unitLabel, value, onChange, unit, onUnitCha
 }
 
 // On a phone the full readout sits below every input. This strip keeps the
-// three figures in view while the inputs scroll: pinned above the bottom bar,
-// it stops at the end of the bench sheet. Wide screens show the readout beside
-// the inputs, so it is hidden there. A display only, not a control (nothing
+// three figures in view while the inputs scroll: pinned above the bottom bar
+// (tablets, 768-1023 px, have no bar: it sits at the foot of the screen), it
+// stops at the end of the bench sheet. From 1024 px the readout stands beside
+// the inputs, so it is hidden there (audit F9). A display only, not a control (nothing
 // to tap over the fields it passes), and hidden from screen readers, who have
 // the full readout and its live region.
 function QuickResult({ clock, shown, t }) {
   const f = useBenchFrame(clock, benchTarget(shown));
   return (
     <div aria-hidden="true" data-quick-result
-      className="md:hidden sticky z-30 -mx-4 -mb-4 sm:-mx-6 sm:-mb-6 mt-6 flex px-4 py-2"
-      style={{ bottom: "calc(60px + env(safe-area-inset-bottom))", background: COLORS.inkBand, color: COLORS.onInk }}>
+      className="lg:hidden sticky z-30 -mx-4 -mb-4 sm:-mx-6 sm:-mb-6 mt-6 flex px-4 py-2 bottom-[calc(60px+env(safe-area-inset-bottom))] md:bottom-[env(safe-area-inset-bottom)]"
+      style={{ background: COLORS.inkBand, color: COLORS.onInk }}>
       <ScaleDisplay variant="bar" decorative rows={[
         { key: "oil", label: t("calc.quick.oil"), grams: f.values[0] },
         { key: "ethanol", label: t("calc.quick.ethanol"), grams: f.values[1] },
@@ -241,7 +244,7 @@ export default function FragranceBlendCalculator(props) {
 // Pour along inside the Bench, for the tour's fourth stop (BenchMode's demo).
 const BenchModeDemo = lazy(() => import("./BenchMode"));
 
-function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver }) {
+function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, dueCount = 0 }) {
   const { t, locale } = useI18n();
   const navigate = useNavigate();
   const entitlements = useEntitlements();
@@ -662,7 +665,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver }) {
     // An untracked oil stays untracked: creating a row here would start it at
     // 0 g, and a stock figure the user never entered is worse than none.
     try {
-      await adjustInventory(fragranceId, -grams);
+      await moveStock(fragranceId, "batch", grams);
     } catch (e) {
       setLogNote(e.code === "not_tracked"
         ? t("calculator.log.untracked")
@@ -730,15 +733,15 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver }) {
     modeSeen.current = mode;
   }, [mode, wide]);
   const modesRow = (
-    <div role="group" aria-label={t("calc.modes.label")} className="flex flex-wrap gap-2 mb-6">
+    <div role="group" aria-label={t("calc.modes.label")} onKeyDown={onChoiceKeys} className="flex flex-wrap gap-2 mb-6">
       {MODES.map((m) => (
         <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}
-          className="px-3 py-1.5 text-sm border rounded min-h-[32px]"
-          style={{ borderColor: mode === m ? COLORS.actionText : COLORS.field, color: mode === m ? COLORS.actionText : COLORS.inkSoft }}>
+          className="px-3 text-sm border rounded min-h-[44px]"
+          style={choice(mode === m)}>
           {t(`calc.modes.tabs.${m}`)}
         </button>
       ))}
-      <button type="button" onClick={onStartOver} className="ms-auto px-3 py-1.5 text-sm underline min-h-[32px]" style={{ color: COLORS.inkSoft }}>
+      <button type="button" onClick={onStartOver} className="ms-auto px-3 text-sm underline min-h-[44px]" style={{ color: COLORS.inkSoft }}>
         {t("calculator.draft.startOver")}
       </button>
     </div>
@@ -746,34 +749,32 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver }) {
 
   return (
     <div className="w-full max-w-6xl xl:max-w-7xl mx-auto px-4 py-5 sm:p-8" style={{ backgroundColor: COLORS.paper, color: COLORS.ink }}>
-      <RoomBeam at={0} className="mb-4 lg:mb-8" />
-      <RoomHeader numeral="I" name={t("site.compounding.rooms.bench.name")} title={t("calc.heading")}>
+      <RoomBeam at={0} className="mb-3 lg:mb-4" />
+      <RoomHeader compact numeral="I" name={t("site.compounding.rooms.bench.name")} title={t("calc.heading")} className="!mb-4">
         {/* Until the tour is seen or a first batch is logged; then it lives in the More sheet and Account. */}
         {!tour.seen && !(entitlements.batchesUsed > 0) && <TakeTour onStart={tour.start} t={t} />}
       </RoomHeader>
-      {wide && <RestingLine />}
       {prefill.best && (
         <p data-best-from className="mb-6 text-sm" style={{ color: COLORS.inkSoft }}>
           {t("journal.page.bestFrom", { no: String(prefill.best.no).padStart(3, "0"), day: prefill.best.day, count: Number(prefill.best.day) })}
         </p>
       )}
-      {orderIds.length > 0 ? <OrdersFor count={orderIds.length} linked={ordersLinked} /> : wide && <OrdersCard />}
+      {orderIds.length > 0 && <OrdersFor count={orderIds.length} linked={ordersLinked} />}
       <div className="xl:grid xl:grid-cols-[15rem_minmax(0,1fr)] xl:gap-10 xl:items-start">
       {/* Saved formulas: in the rail on wide screens, a bottom sheet below that. */}
       <aside className="hidden xl:block xl:sticky xl:top-6">
         <FormulaLibrary f={formulas} entitlements={entitlements} t={t} />
       </aside>
       <div className="min-w-0">
-      {wide && <div className="xl:hidden"><FormulasButton f={formulas} entitlements={entitlements} t={t} /></div>}
       {selectedPerfume && (
         <div className="mb-6 px-4 py-3 border flex items-center justify-between" style={{ borderColor: COLORS.line, backgroundColor: COLORS.card }}>
           <div>
             <span className="text-xs font-semibold" style={{ color: COLORS.ink }}>{t("calc.fromSearch")}</span>
-            <div className="text-sm font-serif" style={{ color: COLORS.forestDeep }}>
+            <div className="text-lg font-serif" style={{ color: COLORS.forestDeep }}>
               {selectedPerfume.name}{selectedPerfume.brand ? ` — ${selectedPerfume.brand}` : ""}
             </div>
           </div>
-          <button type="button" onClick={onClearSelection} className="text-xs font-mono underline" style={{ color: COLORS.ink }}>
+          <button type="button" onClick={onClearSelection} className="text-xs underline min-h-[44px] px-2" style={{ color: COLORS.ink }}>
             {t("calc.clear")}
           </button>
         </div>
@@ -782,17 +783,17 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver }) {
       {(wide || mode !== "bottle") && modesRow}
 
       {mode !== "bottle" ? (
-        <div className="p-6 border max-w-xl" style={{ backgroundColor: COLORS.card, borderColor: COLORS.line }}>
+        <div className="p-4 sm:p-6 border max-w-xl" style={{ backgroundColor: COLORS.card, borderColor: COLORS.line }}>
           <Field label={t("calc.family")} htmlFor="calc-family-mode">
             <select id="calc-family-mode" value={tierKey} onChange={(e) => { chosen.current.family = true; setTierKey(e.target.value); }}
-              className="w-full px-3 py-2 font-mono text-sm border focus:outline-none focus:ring-2"
+              className="w-full px-3 min-h-[48px] text-base border focus:outline-none focus:ring-2"
               style={{ borderColor: COLORS.field, color: COLORS.ink, backgroundColor: COLORS.cardHi }}>
               {Object.keys(TIERS).map((key) => (
                 <option key={key} value={key}>{t(`families.${key}.label`)}</option>
               ))}
             </select>
           </Field>
-          <p className="text-[11px] font-mono mb-5" style={{ color: COLORS.inkSoft }}>
+          <p className="text-micro font-mono mb-5" style={{ color: COLORS.inkSoft }}>
             {t(measuredDensityValue != null ? "calc.densitiesUsedMeasured" : "calc.densitiesUsed", { oil: result.densities.oil, ethanol: result.densities.ethanol })}
           </p>
           {mode === "fromOil" && <FromOil densities={result.densities} defaultPct={concPct}
@@ -806,12 +807,12 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver }) {
       ) : (
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] gap-8 items-start">
         <div data-tour="sheet" className="kx-grain p-4 sm:p-6 border" style={{ backgroundColor: COLORS.card, borderColor: COLORS.line }}>
-          <h2 className="sr-only lg:not-sr-only text-base font-serif font-semibold lg:mb-3" style={{ color: COLORS.forestDeep }}>{t("calc.benchSheet")}</h2>
-          <div role="group" aria-label={t("calc.blend.mode")} className="inline-flex mb-3 lg:mb-5 rounded" style={{ border: `1px solid ${COLORS.ink}` }}>
+          <h2 className="sr-only lg:not-sr-only text-xl font-serif lg:mb-3" style={{ color: COLORS.forestDeep }}>{t("calc.benchSheet")}</h2>
+          <div role="group" aria-label={t("calc.blend.mode")} onKeyDown={onChoiceKeys} className="inline-flex mb-3 lg:mb-5 rounded" style={{ border: `1px solid ${COLORS.ink}` }}>
             {["simple", "blend"].map((k) => (
               <button key={k} type="button" aria-pressed={(k === "blend") === blendOn} onClick={() => switchType(k)}
                 className="min-h-[44px] px-4 text-sm"
-                style={{ background: (k === "blend") === blendOn ? COLORS.ink : "transparent", color: (k === "blend") === blendOn ? COLORS.paper : COLORS.ink }}>
+                style={choiceCell((k === "blend") === blendOn)}>
                 {t(`calc.blend.${k}`)}
               </button>
             ))}
@@ -882,7 +883,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver }) {
               value={tierKey}
               onChange={(e) => { chosen.current.family = true; setTierKey(e.target.value); setConcPct(TIERS[e.target.value].defaultConc); }}
               aria-describedby="calc-family-sub"
-              className="w-full px-3 py-2 font-mono text-sm border focus:outline-none focus:ring-2"
+              className="w-full px-3 min-h-[48px] text-base border focus:outline-none focus:ring-2"
               style={{ borderColor: COLORS.field, color: COLORS.ink, backgroundColor: COLORS.cardHi }}
             >
               {Object.keys(TIERS).map((key) => (
@@ -905,7 +906,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver }) {
 
           <Field label={t("calc.batchSize")} htmlFor="calc-size">
             {/* The handbook's four sizes; any other size is typed or stepped below, or saved as a preset. */}
-            <div className="grid grid-cols-4 gap-2 mb-2">
+            <div role="group" aria-label={t("calc.batchSize")} onKeyDown={onChoiceKeys} className="grid grid-cols-4 gap-2 mb-2">
               {BOTTLE_SIZES.map((amt) => (
                 <button
                   key={amt}
@@ -914,11 +915,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver }) {
                   onClick={() => { setBatchSize(amt); }}
                   dir="ltr"
                   className="px-1 min-h-[44px] text-sm font-mono tabular-nums border"
-                  style={{ 
-                    borderColor: Number(batchSize) === amt ? COLORS.actionText : COLORS.line,
-                    color: Number(batchSize) === amt ? COLORS.onAmber : COLORS.ink,
-                    backgroundColor: Number(batchSize) === amt ? COLORS.amber : COLORS.cardHi
-                  }}
+                  style={choice(Number(batchSize) === amt)}
                 >
                   {amt} {UNIT_LABELS[batchUnit]}
                 </button>
@@ -946,13 +943,17 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver }) {
             onApply={({ amount, unit, concPct: c }) => { chosen.current.conc = true; setBatchSize(amount); setBatchUnit(unit); setConcPct(c); }}
           />
 
-          {!wide && (
-            <nav aria-label={t("calc.onBench")} data-bench-lines className="mb-5 border-t" style={{ borderColor: COLORS.line }}>
-              <RestingLine row />
-              {orderIds.length === 0 && <OrdersCard row />}
-              <FormulasButton f={formulas} entitlements={entitlements} t={t} row />
-            </nav>
-          )}
+          {/* The resting batch, orders and formulas as short lines at every width, so the
+              inputs start on the first screen on desktop too (audit F8); the rail holds the
+              formulas from 1280 px. */}
+          <nav aria-label={t("calc.onBench")} data-bench-lines className="mb-5 border-t" style={{ borderColor: COLORS.line }}>
+            <RestingLine row />
+            {orderIds.length === 0 && <OrdersCard row />}
+            <div className="xl:hidden"><FormulasButton f={formulas} entitlements={entitlements} t={t} row /></div>
+            {/* Last: they arrive with the batch and stock lists, so the lines above never move. */}
+            <NotesDueLine count={dueCount} />
+            <LowStockLine />
+          </nav>
 
           <p data-density-line className="mt-2 mb-2 text-sm" style={{ color: COLORS.ink }}>
             {blendOn && mix?.density
@@ -960,17 +961,17 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver }) {
               : t(measuredDensityValue != null ? "calc.densityLineMeasured" : "calc.densityLineFamily", { d: fmt2(oilDensity) })}
           </p>
           <details className="mb-5">
-            <summary className="text-xs font-semibold cursor-pointer" style={{ color: COLORS.forestDeep }}>{t("calc.densities")}</summary>
+            <summary className="min-h-[44px] inline-flex items-center text-caption font-semibold cursor-pointer" style={{ color: COLORS.forestDeep }}>{t("calc.densities")}</summary>
             <div className="grid grid-cols-2 gap-3 items-end mt-3">
               {Object.keys(TIERS).map((key) => (
                 <div key={key}>
-                  <label htmlFor={`calc-density-${key}`} className="flex items-center gap-1.5 text-[13px] mb-1" style={{ color: COLORS.ink }}><IconDrop size={18} />{t(`families.${key}.label`)} (g/mL)</label>
+                  <label htmlFor={`calc-density-${key}`} className="flex items-center gap-1.5 text-caption mb-1" style={{ color: COLORS.ink }}><IconDrop size={18} />{t(`families.${key}.label`)} (g/mL)</label>
                   <TextInput id={`calc-density-${key}`} type="number" step="0.01" value={densities[key]}
                     onChange={(e) => setDensities({ ...densities, [key]: parseFloat(e.target.value) || 0 })} />
                 </div>
               ))}
               <div>
-                <label htmlFor="calc-density-ethanol" className="flex items-center gap-1.5 text-[13px] mb-1" style={{ color: COLORS.ink }}><IconDrop mist size={18} />{t("calc.ethanol96")} (g/mL)</label>
+                <label htmlFor="calc-density-ethanol" className="flex items-center gap-1.5 text-caption mb-1" style={{ color: COLORS.ink }}><IconDrop mist size={18} />{t("calc.ethanol96")} (g/mL)</label>
                 <TextInput id="calc-density-ethanol" type="number" step="0.01" value={densities.ethanol}
                   onChange={(e) => setDensities({ ...densities, ethanol: parseFloat(e.target.value) || 0 })} />
               </div>
@@ -983,8 +984,8 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver }) {
         </div>
 
         <div id="calc-readout" className="kx-grain p-6 border scroll-mt-4 lg:sticky lg:top-6" style={{ backgroundColor: COLORS.card, borderColor: COLORS.ink }}>
-          <h2 className="text-[11px] uppercase tracking-[0.15em] rtl:tracking-normal mb-5" style={{ color: COLORS.dim }}>{t("calc.readout")}</h2>
-          <p className="mb-1 text-[11px] uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.dim }}>{t("calc.total")}</p>
+          <h2 className="text-micro uppercase tracking-[0.15em] rtl:tracking-normal mb-5" style={{ color: COLORS.dim }}>{t("calc.readout")}</h2>
+          <p className="mb-1 text-micro uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.dim }}>{t("calc.total")}</p>
           <p dir="ltr" className="font-serif font-light leading-none tracking-[-0.02em] tabular-nums mb-5" style={{ fontSize: "clamp(3.5rem, 9vw, 5rem)" }}>
             {fmt2(result.shown.totalG)}<span className="text-2xl ms-2" style={{ color: COLORS.dim }}>g</span>
           </p>
@@ -992,9 +993,9 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver }) {
             label={t(blendOn ? "calc.blend.concentrate" : "calc.oil")} />
           <RatioBar oilG={result.shown.oilG} ethanolG={result.shown.ethanolG} caption={t("calc.byWeight")} className="mb-4" />
 
-          <p className="text-xs font-mono mb-2" style={{ color: COLORS.inkSoft }}>
+          <p className="text-xs mb-2" style={{ color: COLORS.inkSoft }}>
             {t(result.basis === "volume" ? "calc.basisVolume" : "calc.basisWeight", { pct: Number(concPct) })}
-            {" · "}
+            {" "}
             {t(result.basis === "volume" ? "calc.otherBasisWeight" : "calc.otherBasisVolume", { pct: fmt2(result.otherBasisPct) })}
           </p>
           <ReadoutRow label={<>{t(blendOn ? "calc.blend.concentrate" : "calc.oil")}<Source id="oil" /></>} weight={result.shown.oilG} volume={result.shown.oilMl} />
@@ -1007,11 +1008,11 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver }) {
               <li key={w.code} className="text-xs" style={{ color: COLORS.danger }}>{t(`calc.warnings.${w.code}`, w)}</li>
             ))}
           </ul>
-          <p className="text-[11px] font-mono mt-2" style={{ color: COLORS.inkSoft }}>
+          <p className="text-micro font-mono mt-2" style={{ color: COLORS.inkSoft }}>
             {t(measuredDensityValue != null ? "calc.densitiesUsedMeasured" : "calc.densitiesUsed", { oil: result.densities.oil, ethanol: result.densities.ethanol })}
             <Source id="densities" />
           </p>
-          <p className="text-[11px] mt-1" style={{ color: COLORS.dim }}>{t("calc.onAccuracy")}</p>
+          <p className="text-micro mt-1" style={{ color: COLORS.dim }}>{t("calc.onAccuracy")}</p>
 
           {result.oilCost !== null && (
             <div className="flex items-center justify-between py-2 mt-2 text-sm font-mono">
@@ -1025,7 +1026,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver }) {
               <div>{t("calc.cost.total", { cost: money(result.cost.total) })}</div>
               {result.cost.perBottle != null && <div>{t("calc.cost.perBottle", { cost: money(result.cost.perBottle) })}</div>}
               {result.cost.perMl != null && <div>{t("calc.cost.perMl", { cost: money(result.cost.perMl, 3) })}</div>}
-              {result.cost.bottles === 0 && <div className="font-sans text-[11px]" style={{ color: COLORS.dim }}>{t("calc.cost.needBottles")}</div>}
+              {result.cost.bottles === 0 && <div className="font-sans text-micro" style={{ color: COLORS.dim }}>{t("calc.cost.needBottles")}</div>}
               {result.cost.profit != null && (
                 <>
                   <div>{t("calc.cost.revenue", { cost: money(result.cost.revenue) })}</div>
@@ -1051,7 +1052,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver }) {
           {tips && (
             <div className="mt-3 p-3 text-sm whitespace-pre-wrap border rounded" style={{ borderColor: COLORS.line, backgroundColor: COLORS.cardHi, color: COLORS.ink }}>
               {tips}
-              <div className="text-[10px] font-mono mt-2" style={{ color: COLORS.dim }}>{t("calc.aiCaveat")}</div>
+              <div className="text-micro font-mono mt-2" style={{ color: COLORS.dim }}>{t("calc.aiCaveat")}</div>
             </div>
           )}
           {tipsError && <p className="text-xs mt-2" style={{ color: COLORS.danger }}>{tipsError}</p>}
@@ -1061,11 +1062,11 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver }) {
             <h3 id="calc-scale-said" className="text-sm font-semibold mb-3" style={{ color: COLORS.ink }}>{t("calc.scaleSaid")}</h3>
             <div className="grid grid-cols-2 gap-3 items-end mb-1">
               <div>
-                <label htmlFor="calc-actual-oil" className="block text-[13px] mb-1" style={{ color: COLORS.ink }}>{t("calc.actualOil")}</label>
+                <label htmlFor="calc-actual-oil" className="block text-caption mb-1" style={{ color: COLORS.ink }}>{t("calc.actualOil")}</label>
                 <TextInput id="calc-actual-oil" type="number" step="0.01" min="0" value={actualOilG} onChange={(e) => setActualOilG(e.target.value)} placeholder={fmt2(result.shown.oilG)} />
               </div>
               <div>
-                <label htmlFor="calc-actual-ethanol" className="block text-[13px] mb-1" style={{ color: COLORS.ink }}>{t("calc.actualEthanol")}</label>
+                <label htmlFor="calc-actual-ethanol" className="block text-caption mb-1" style={{ color: COLORS.ink }}>{t("calc.actualEthanol")}</label>
                 <TextInput id="calc-actual-ethanol" type="number" step="0.01" min="0" value={actualEthG} onChange={(e) => setActualEthG(e.target.value)} placeholder={fmt2(result.shown.ethanolG)} />
               </div>
             </div>
@@ -1081,7 +1082,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver }) {
             </p>
           </section>
           <div className="mt-1">
-            <label htmlFor="calc-date" className="block text-[13px] mb-1" style={{ color: COLORS.ink }}>{t("calc.date")}</label>
+            <label htmlFor="calc-date" className="block text-caption mb-1" style={{ color: COLORS.ink }}>{t("calc.date")}</label>
             <div className="flex flex-wrap gap-2 mb-2">
               <Chip onToggle={() => { setBlendDate(todayISO()); setCustomDate(false); }} pressed={!customDate && blendDate === todayISO()}>{t("calc.dateToday")}</Chip>
               <Chip onToggle={() => { setBlendDate(addDays(todayISO(), -1)); setCustomDate(false); }} pressed={!customDate && blendDate === addDays(todayISO(), -1)}>{t("calc.dateYesterday")}</Chip>
@@ -1100,7 +1101,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver }) {
             </summary>
             <div className="grid grid-cols-2 gap-3 items-end mt-2 mb-3">
               <div>
-                <label htmlFor="calc-oil-type" className="block text-[13px] mb-1" style={{ color: COLORS.ink }}>{t("calc.oilType")}</label>
+                <label htmlFor="calc-oil-type" className="block text-caption mb-1" style={{ color: COLORS.ink }}>{t("calc.oilType")}</label>
                 <input id="calc-oil-type" list="oilTypeOptions" value={oilType} onChange={(e) => setOilType(e.target.value)}
                   className="w-full px-3 py-2 font-mono text-sm border" style={{ borderColor: COLORS.field, backgroundColor: COLORS.cardHi, color: COLORS.ink }} />
                 <datalist id="oilTypeOptions">
@@ -1109,24 +1110,24 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver }) {
               </div>
               {!sellerOn && (
                 <div>
-                  <label htmlFor="calc-price" className="block text-[13px] mb-1" style={{ color: COLORS.ink }}>{t("calc.pricePerGram")}</label>
+                  <label htmlFor="calc-price" className="block text-caption mb-1" style={{ color: COLORS.ink }}>{t("calc.pricePerGram")}</label>
                   <TextInput id="calc-price" type="number" step="0.01" min="0" value={blendOn ? fmt2(Number(priceUsed) || 0) : pricePerGram} readOnly={blendOn}
-                    onChange={(e) => setPricePerGram(e.target.value)} placeholder="0.00" />
+                    onChange={(e) => setPricePerGram(e.target.value)} placeholder="—" />
                 </div>
               )}
               <div>
-                <label htmlFor="calc-blended-by" className="block text-[13px] mb-1" style={{ color: COLORS.ink }}>{t("calc.blendedBy")}</label>
+                <label htmlFor="calc-blended-by" className="block text-caption mb-1" style={{ color: COLORS.ink }}>{t("calc.blendedBy")}</label>
                 <TextInput id="calc-blended-by" value={blendedBy} onChange={(e) => setBlendedBy(e.target.value)} />
               </div>
             </div>
-            <label htmlFor="calc-notes" className="block text-[13px] mb-1" style={{ color: COLORS.ink }}>{t("calc.notes")}</label>
+            <label htmlFor="calc-notes" className="block text-caption mb-1" style={{ color: COLORS.ink }}>{t("calc.notes")}</label>
             <textarea dir="auto"
               id="calc-notes"
               value={notes} onChange={(e) => setNotes(e.target.value)} rows={3}
               className="w-full px-3 py-2 font-mono text-base border resize-y"
               style={{ borderColor: COLORS.field, backgroundColor: COLORS.cardHi, color: COLORS.ink }}
             />
-            <p className="text-[11px] mt-1 mb-2" style={{ color: COLORS.dim }}>{t("calc.details.saved")}</p>
+            <p className="text-micro mt-1 mb-2" style={{ color: COLORS.dim }}>{t("calc.details.saved")}</p>
           </details>
 
           <button
@@ -1159,8 +1160,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver }) {
               </button>
             ) : (
               <button ref={logBtn} type="button" onClick={handleLogBatch} aria-describedby={fragName.trim() ? undefined : "log-needs-name"} disabled={!fragName.trim() || logStatus === "saving" || !(Number(batchSize) > 0 && Number(concPct) > 0 && Number(concPct) < 100)}
-                className="inline-flex items-center justify-center gap-2 px-4 min-h-[52px] text-sm font-medium disabled:opacity-50"
-                style={{ backgroundColor: COLORS.amber, color: COLORS.onAmber }}>
+                className="kx-primary inline-flex items-center justify-center gap-2 px-4 min-h-[52px] text-sm font-medium">
                 <IconBookmark size={18} /> {logStatus === "saving" ? t("calc.saving") : t("calc.log")}
               </button>
             )}
@@ -1226,7 +1226,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver }) {
           {/* What a seller records on the batch (Pro): open for people who sell, folded for everyone else.
               Ethanol and the bottle-and-packaging prices are the card's own fields above. */}
           <div data-selling className="pt-4 border-t" style={{ borderColor: COLORS.line }}>
-            <label htmlFor="calc-currency" className="block text-[13px] mb-1" style={{ color: COLORS.inkSoft }}>{t("calc.cost.currency")}</label>
+            <label htmlFor="calc-currency" className="block text-caption mb-1" style={{ color: COLORS.inkSoft }}>{t("calc.cost.currency")}</label>
             <select id="calc-currency" value={currency} onChange={(e) => setCurrency(e.target.value)}
               className="w-full sm:w-40 px-3 py-2 font-mono text-sm border min-h-[44px]" style={{ borderColor: COLORS.field, backgroundColor: COLORS.cardHi, color: COLORS.ink }}>
               {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
@@ -1242,8 +1242,8 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver }) {
                   ["calc-sale-price", "salePrice", salePrice, setSalePrice, "0.01"],
                 ].map(([id, key, value, set, step]) => (
                   <div key={id}>
-                    <label htmlFor={id} className="block text-[13px] mb-1" style={{ color: COLORS.ink }}>{t(`calc.cost.${key}`)}</label>
-                    <TextInput id={id} type="number" inputMode="decimal" step={step} min="0" value={value} onChange={(e) => set(e.target.value)} placeholder={key === "bottles" ? "1" : "0.00"} />
+                    <label htmlFor={id} className="block text-caption mb-1" style={{ color: COLORS.ink }}>{t(`calc.cost.${key}`)}</label>
+                    <TextInput id={id} type="number" inputMode="decimal" step={step} min="0" value={value} onChange={(e) => set(e.target.value)} placeholder={key === "bottles" ? "1" : "—"} />
                   </div>
                 ))}
               </div>

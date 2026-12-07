@@ -27,14 +27,14 @@ export default function MeasuredDensity({ value, onChange, referenceDensity }) {
       ) : (
         <p className="text-xs mb-2" style={{ color: COLORS.inkSoft }}>{t("calc.measured.reference", { density: referenceDensity })}</p>
       )}
-      <p className="text-[11px] mb-2" style={{ color: COLORS.inkSoft }}>{t("calc.measured.how")}</p>
+      <p className="text-micro mb-2" style={{ color: COLORS.inkSoft }}>{t("calc.measured.how")}</p>
       <div className="grid grid-cols-2 gap-2">
         <div>
-          <label htmlFor="md-grams" className="block text-[11px] mb-1" style={{ color: COLORS.ink }}>{t("calc.measured.grams")}</label>
+          <label htmlFor="md-grams" className="block text-micro mb-1" style={{ color: COLORS.ink }}>{t("calc.measured.grams")}</label>
           <input id="md-grams" type="number" inputMode="decimal" step="0.01" min="0" value={grams} onChange={(e) => setGrams(e.target.value)} className={input} style={inputStyle} />
         </div>
         <div>
-          <label htmlFor="md-ml" className="block text-[11px] mb-1" style={{ color: COLORS.ink }}>{t("calc.measured.ml")}</label>
+          <label htmlFor="md-ml" className="block text-micro mb-1" style={{ color: COLORS.ink }}>{t("calc.measured.ml")}</label>
           <input id="md-ml" type="number" inputMode="decimal" step="0.1" min="0" value={ml} onChange={(e) => setMl(e.target.value)} className={input} style={inputStyle} />
         </div>
       </div>
@@ -42,12 +42,12 @@ export default function MeasuredDensity({ value, onChange, referenceDensity }) {
         <div className="mt-2 flex items-center justify-between gap-2 text-xs font-mono" style={{ color: COLORS.ink }}>
           <span>{t("calc.measured.result", { density: m.density.toFixed(3), pm: m.plusMinus.toFixed(3) })}</span>
           <button type="button" onClick={() => { onChange(Number(m.density.toFixed(3))); setGrams(""); setMl(""); }}
-            className="px-2 py-1 rounded font-semibold" style={{ background: COLORS.amber, color: COLORS.onAmber }}>
+            className="kx-primary px-2 py-1 rounded font-semibold">
             {t("calc.measured.use")}
           </button>
         </div>
       )}
-      {m && Number(ml) < 10 && <p className="mt-1 text-[11px]" style={{ color: COLORS.inkSoft }}>{t("calc.measured.small")}</p>}
+      {m && Number(ml) < 10 && <p className="mt-1 text-micro" style={{ color: COLORS.inkSoft }}>{t("calc.measured.small")}</p>}
     </div>
   );
 }

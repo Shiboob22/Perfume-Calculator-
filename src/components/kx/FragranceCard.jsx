@@ -31,7 +31,7 @@ export default function FragranceCard({ name, href, facts = [], accords = [], ma
           {accords.map((a, n) => (
             <li key={a}>
               {hit.has(a.toLowerCase())
-                ? <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[13px] border" style={{ borderColor: COLORS.actionText, color: COLORS.ink }}>
+                ? <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-caption border" style={{ borderColor: COLORS.actionText, color: COLORS.ink }}>
                     <span aria-hidden="true" className="mo-ember w-1.5 h-1.5" style={{ "--i": n, background: COLORS.resin }} />{a}
                   </span>
                 : <Chip>{a}</Chip>}

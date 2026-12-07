@@ -52,3 +52,43 @@ group("describe()", () => {
     expect(text).toContain("للنساء والرجال");
   });
 });
+
+import { ACCORD_COLORS, NOTE_CATEGORIES, accordColor, inkOn, mute } from "./fragranceStyle";
+import { contrastRatio } from "./contrast.js";
+
+group("accord and note colours", () => {
+  it("every accord bar's label passes 4.5:1", () => {
+    for (const name of [...Object.keys(ACCORD_COLORS), "unknown accord", "zzz"]) {
+      const bg = accordColor(name);
+      expect(contrastRatio(bg, inkOn(bg)), name).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+  it("every note category's initial passes 4.5:1", () => {
+    for (const [k, c] of Object.entries(NOTE_CATEGORIES)) {
+      expect(contrastRatio(c.color, inkOn(c.color)), k).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+  it("inkOn picks the ink with the higher contrast", () => {
+    expect(inkOn("#FFFFFF")).toBe("#1A1207");
+    expect(inkOn("#000000")).toBe("#F5EEDD");
+  });
+  it("mute keeps a colour's hue family but lowers its saturation", () => {
+    const sat = (hex) => {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+      return Math.max(r, g, b) - Math.min(r, g, b);
+    };
+    expect(sat(mute("#8CC63F"))).toBeLessThan(sat("#8CC63F"));
+    expect(mute("#E8216E")).toMatch(/^#[0-9A-F]{6}$/);
+  });
+});
+
+group("accordsIn", () => {
+  it("finds the accords a question names, in its order, longest first", async () => {
+    const { accordsIn } = await import("./fragranceStyle");
+    expect(accordsIn("Something smoky with vanilla and white floral, not citrus.")).toEqual(["smoky", "vanilla", "white floral", "citrus"]);
+    expect(accordsIn("white floral")).toEqual(["white floral"]);
+    expect(accordsIn("woody woody amber", 1)).toEqual(["woody"]);
+    expect(accordsIn("عطر خشبي دافئ")).toEqual([]);
+    expect(accordsIn("")).toEqual([]);
+  });
+});

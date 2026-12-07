@@ -168,6 +168,12 @@ describe("bottling groups", () => {
     expect(groups[2].batchNo).toBeNull();
     expect(orphaned.map((o) => o.id)).toEqual(["lost", "gone"]);
   });
+  it("a batch marked ready early (0046) is ready from that day; a later mark changes nothing", () => {
+    const { groups } = bottlingGroups([b("a", { readyAt: "2026-11-10" })], "2026-11-13");
+    expect(groups[0]).toMatchObject({ ready: true, rest: { readyFrom: "2026-11-10" } });
+    const late = bottlingGroups([b("a", { readyAt: "2027-06-01" })], "2026-11-13");
+    expect(late.groups[0].rest.readyFrom).toBe(restWindow("woody", "2026-11-01").readyFrom);
+  });
   it("orders equal ready-from dates stably", () => {
     const { groups } = bottlingGroups([b("a", { batchId: "X" }), b("c", { batchId: "Y" })], "2026-11-02");
     expect(groups.map((g) => g.batchId)).toEqual(["X", "Y"]);
@@ -218,6 +224,34 @@ describe("short mix", () => {
     expect(shortMix({ total_ml: 99.5 }, [50, 50]).shortMl).toBe(0);
     expect(shortMix({ total_ml: 90 }, [50, 50]).shortMl).toBe(10);
     expect(shortMix({}, [50, null as any])).toEqual({ madeMl: 0, neededMl: 50, shortMl: 0 });
+  });
+  it("a recorded yield is what came out, over the grams' estimate", () => {
+    expect(shortMix({ actual_oil_g: 24.94, actual_ethanol_g: 63.79, total_ml: 105, yield_ml: 95 }, [50, 50]))
+      .toEqual({ madeMl: 95, neededMl: 100, shortMl: 5 });
+    expect(shortMix({ total_ml: 90, yield_ml: "100" }, [50, 50]).shortMl).toBe(0);
+  });
+});
+
+import { batchYield, mixMl } from "./index";
+
+describe("batch yield", () => {
+  it("none recorded: null", () => {
+    expect(batchYield({ total_ml: 100 })).toBeNull();
+    expect(batchYield({ total_ml: 100, yield_ml: null })).toBeNull();
+    expect(batchYield({ total_ml: 100, yield_ml: 0 })).toBeNull();
+  });
+  it("against the planned volume when no grams were weighed", () => {
+    expect(batchYield({ total_ml: 100, yield_ml: 96 })).toEqual({ yieldMl: 96, madeMl: 100, lossMl: 4, lossPct: 4 });
+  });
+  it("against the grams weighed and the densities", () => {
+    // 24.94/0.95 + 63.79/0.81 = 105.01
+    expect(batchYield({ actual_oil_g: 24.94, actual_ethanol_g: 63.79, oil_density: 0.95, ethanol_density: 0.81, total_ml: 100, yield_ml: "101.5" }))
+      .toEqual({ yieldMl: 101.5, madeMl: 105.01, lossMl: 3.51, lossPct: 3.34 });
+  });
+  it("more than the estimate reads as a negative loss; unknown mix has no loss", () => {
+    expect(batchYield({ total_ml: 50, yield_ml: 51 })).toEqual({ yieldMl: 51, madeMl: 50, lossMl: -1, lossPct: -2 });
+    expect(batchYield({ yield_ml: 30 })).toEqual({ yieldMl: 30, madeMl: null, lossMl: null, lossPct: null });
+    expect(mixMl({})).toBe(0);
   });
 });
 

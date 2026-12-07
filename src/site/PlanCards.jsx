@@ -37,7 +37,7 @@ export default function PlanCards() {
   const pro = plans.find((p) => p.id === "pro");
   const cur = priceCurrency({ locale });
   const offer = activeOffer(cur);
-  const label = "text-[11px] uppercase tracking-[0.15em] rtl:tracking-normal";
+  const label = "text-micro uppercase tracking-[0.15em] rtl:tracking-normal";
   // Free's limits from the plans table (the same numbers the app enforces).
   const freeLimits = { batches: free?.batch_cap ?? 25, ingredients: free?.ingredient_cap ?? 3, journal: free?.journal_window ?? 3 };
 
@@ -50,10 +50,13 @@ export default function PlanCards() {
               <IconTile icon={IconBalance} size={52} />
               <span className={label} style={{ color: COLORS.forest }}>{t("site.pricing.current")}</span>
             </div>
+            <div aria-hidden="true" className="kv-grow h-px" style={{ background: COLORS.ink }} />
             <h2 className="text-3xl font-medium tracking-[-0.03em] rtl:tracking-normal">{t("plan.names.free")}</h2>
             <p dir="ltr" className="font-mono text-6xl tracking-[-0.04em] text-start rtl:text-end" data-free-price>{priceText(0, locale, cur)}</p>
             <p className="font-serif" style={{ color: COLORS.inkSoft }}>{t("site.pricing.core")}</p>
-            <a href="/bench?ref=pricing" className="mo-press mt-auto inline-flex items-center justify-center gap-2 min-h-[52px] font-medium" style={{ background: COLORS.amber, color: COLORS.onAmber }}>
+            {/* The invitation: the label of the first batch you will log, written in the reading direction. */}
+            <p className="kx-write font-serif italic text-xl" data-first-no>{t("site.pricing.firstNo", { no: "001" })}</p>
+            <a href="/bench?ref=pricing" className="mo-press kx-primary mt-auto inline-flex items-center justify-center gap-2 min-h-[52px] font-medium">
               {t("site.home.ctaApp")} <IconArrow size={18} />
             </a>
           </section>
@@ -64,6 +67,7 @@ export default function PlanCards() {
               <IconTile icon={IconNotebook} size={52} border={COLORS.onInk} background="transparent" style={{ color: COLORS.onInk }} />
               <span className={`${label} px-2 py-1`} style={{ background: COLORS.oil, color: "#100E0A" }}>{t("site.pricing.notOnSale")}</span>
             </div>
+            <div aria-hidden="true" className="kv-grow h-px" style={{ background: COLORS.onInk }} />
             <h2 className="text-3xl font-medium tracking-[-0.03em] rtl:tracking-normal">{t("plan.names.pro")}</h2>
             <div data-pro-price>
               <p className="text-lg">{t("site.pricing.proPrice", { monthly: priceText(PRICES[cur].monthly, locale, cur), yearly: priceText(PRICES[cur].yearly, locale, cur), pct: yearlySavingPct(cur) })}</p>
@@ -75,8 +79,7 @@ export default function PlanCards() {
             <p className="text-sm" style={{ opacity: 0.85 }}>{t("site.pricing.waitlistLead")}</p>
             {/* A plain link: the public site never loads the auth client. The app
                 asks the visitor to sign in, then opens Account's Pro section (trial and waitlist). */}
-            <a href="/app/account#pro" hrefLang={locale} data-trial-link className="mo-press mt-auto inline-flex items-center justify-center gap-2 min-h-[52px] font-medium"
-              style={{ background: COLORS.amber, color: COLORS.onAmber }}>
+            <a href="/app/account#pro" hrefLang={locale} data-trial-link className="mo-press kx-primary mt-auto inline-flex items-center justify-center gap-2 min-h-[52px] font-medium">
               {t("plan.trial.start")} <IconArrow size={18} />
             </a>
           </section>

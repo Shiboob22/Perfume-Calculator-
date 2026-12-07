@@ -37,7 +37,7 @@ export default function OilHistory({ fragranceId, name, onUse }) {
         {rows.map((h) => (
           <li key={h.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs" style={{ color: COLORS.ink }}>
             <span>{formatDay(h.date, locale)}</span>
-            <span dir="ltr" className="font-mono">{h.settings.conc}% · {h.settings.size} {UNIT_LABELS[h.settings.unit]}</span>
+            <span dir="ltr" className="font-mono">{h.settings.size} {UNIT_LABELS[h.settings.unit]}, {h.settings.conc}%</span>
             {h.poured != null && <span style={{ color: COLORS.inkSoft }}>{t("calc.history.poured", { pct: Math.round(h.poured * 10) / 10 })}</span>}
             {h.peak != null && <span style={{ color: COLORS.inkSoft }}>{t("calc.history.peak", { day: h.peak })}</span>}
             <button type="button" onClick={() => onUse(h.settings)} className="ms-auto underline min-h-[24px]" style={{ color: COLORS.forest }}>

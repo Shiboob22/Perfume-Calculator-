@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Link, Stagger } from "../../motion";
-import { COLORS } from "../../lib/theme";
+import { COLORS, choice } from "../../lib/theme";
+import { onChoiceKeys } from "../kx/choiceKeys";
 import { useI18n } from "../../i18n/I18nProvider";
 import { getFeed } from "../../lib/salonApi";
 import Button from "../kx/Button";
@@ -50,11 +51,11 @@ export default function Feed({ handle = null, emptyKey = "salon.feed.empty" }) {
     <section ref={ref} aria-labelledby="salon-feed-h">
       <h2 id="salon-feed-h" className="sr-only">{t("salon.feed.label")}</h2>
       {!handle && (
-        <div role="group" aria-label={t("salon.feed.tabsLabel")} className="flex flex-wrap gap-2 mb-5">
+        <div role="group" aria-label={t("salon.feed.tabsLabel")} onKeyDown={onChoiceKeys} className="flex flex-wrap gap-2 mb-5">
           {TABS.map((id) => (
             <button key={id} type="button" aria-pressed={tab === id}
               onClick={() => setParams(id === "all" ? {} : { tab: id }, { replace: true })}
-              className="px-3 min-h-[44px] text-sm border" style={{ borderColor: tab === id ? COLORS.forest : COLORS.field, color: tab === id ? COLORS.forestDeep : COLORS.inkSoft, background: tab === id ? COLORS.cardHi : "transparent" }}>
+              className="px-3 min-h-[44px] text-sm border rounded" style={choice(tab === id)}>
               {t(`salon.feed.${id}`)}
             </button>
           ))}

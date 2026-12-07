@@ -46,7 +46,11 @@ export default function Search() {
     <section aria-labelledby="atlas-search-h">
       <h2 id="atlas-search-h" className="sr-only">{t("atlas.search.label")}</h2>
       <form onSubmit={submit} role="search" aria-label={t("atlas.search.label")} className="grid gap-4">
-        <Field label={t("atlas.search.label")} type="search" value={draft.q} onChange={(e) => set({ q: e.target.value })} placeholder={t("atlas.search.placeholder")} autoComplete="off" maxLength={120} />
+        {/* The button sits beside the field, not after the filters (F27). */}
+        <div className="flex items-end gap-2">
+          <Field className="flex-1 min-w-0" label={t("atlas.search.label")} type="search" value={draft.q} onChange={(e) => set({ q: e.target.value })} placeholder={t("atlas.search.placeholder")} autoComplete="off" maxLength={120} />
+          <Button type="submit" className="min-h-[48px] shrink-0">{t("atlas.search.submit")}</Button>
+        </div>
         <div role="group" aria-label={t("atlas.search.family")}>
           <p className="text-sm mb-2" style={{ color: COLORS.inkSoft }}>{t("atlas.search.family")}</p>
           <div className="flex flex-wrap gap-2">
@@ -75,10 +79,7 @@ export default function Search() {
             </div>
           </div>
         </details>
-        <div className="flex flex-wrap gap-3">
-          <Button type="submit">{t("atlas.search.submit")}</Button>
-          {!isEmpty(applied) && <Button variant="ghost" onClick={() => setParams({})}>{t("atlas.search.clear")}</Button>}
-        </div>
+        {!isEmpty(applied) && <div><Button variant="ghost" onClick={() => setParams({})}>{t("atlas.search.clear")}</Button></div>}
       </form>
 
       <div className="mt-8">

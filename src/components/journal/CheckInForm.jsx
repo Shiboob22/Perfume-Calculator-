@@ -60,8 +60,7 @@ export default function CheckInForm({ batch, scheduledDay = null, onDone, onCanc
       {error && <p role="alert" className="text-xs font-mono" style={{ color: COLORS.danger }}>{error}</p>}
       <div className="flex items-center gap-3">
         <button type="submit" disabled={busy || empty}
-          className="px-4 py-1.5 rounded text-sm font-semibold disabled:opacity-40 focus:outline-none focus:ring-2"
-          style={{ background: COLORS.amber, color: COLORS.onAmber }}>
+          className="kx-primary px-4 py-1.5 rounded text-sm font-semibold focus:outline-none focus:ring-2">
           {busy ? t("journal.saving") : t("journal.save")}
         </button>
         {scheduledDay != null && (

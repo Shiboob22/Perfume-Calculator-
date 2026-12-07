@@ -101,7 +101,7 @@ html[dir="rtl"] .print-label-name { font-style: normal; }
 /* Drop caps are a Latin book convention; Arabic gets an ornament instead. */
 html[lang="en"] .dropcap::first-letter, html[lang="en"] .guide-body > p:first-of-type::first-letter {
   float: left; font-family: "Instrument Serif", "Instrument Serif Fallback", Georgia, serif;
-  font-size: 4.2em; line-height: 0.8; padding: 0.06em 0.12em 0 0; color: var(--c-amber);
+  font-size: 4.2em; line-height: 0.8; padding: 0.06em 0.12em 0 0; color: var(--c-action-text);
 }
 html[dir="rtl"] .dropcap::before, html[dir="rtl"] .guide-body > p:first-of-type::before { content: "۞ "; color: var(--c-brass); }
 
@@ -162,9 +162,23 @@ a, button, summary { transition: color var(--dur-fast) var(--ease-out), backgrou
 .fill-anim { transition: height var(--dur-base) var(--ease-out), width var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out), y var(--dur-base) var(--ease-out); }
 *:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 /* On a resin fill the ring is the text colour (board: 2 px text outline on resin). */
-.kx-fill:focus-visible { outline-color: var(--c-ink); }
+/* Touch targets (audit F18): .tap gives a control 44 px at least; .hit-44 keeps
+   a small icon its size and widens only the area that takes the tap. */
+.tap { min-height: 44px; min-width: 44px; }
+.hit-44 { position: relative; }
+.hit-44::after { content: ""; position: absolute; inset-block-start: 50%; inset-inline-start: 50%; width: 44px; height: 44px; translate: -50% -50%; }
+[dir="rtl"] .hit-44::after { translate: 50% -50%; }
+/* Instrument Serif has one weight (and a real italic): never fake a bold from it. */
+.font-serif { font-synthesis: style; }
+/* The primary action, wherever it is not a kx/Button (same look): resin fill,
+   actionHover on hover (opacity would lower the text's contrast), and the one
+   disabled look, sand with dim text. 44 px at least. */
+.kx-primary { background: var(--c-amber); color: var(--c-on-amber); border: 1px solid var(--c-amber); min-height: 44px; }
+.kx-primary:hover:not(:disabled, [aria-disabled="true"]) { background: var(--c-action-hover); border-color: var(--c-action-hover); }
+.kx-primary:disabled, .kx-primary[aria-disabled="true"] { background: var(--c-sand); color: var(--c-dim); border-color: transparent; cursor: not-allowed; }
+.kx-primary:focus-visible, .kx-fill:focus-visible { outline-color: var(--c-ink); }
 /* Arabic captions: 13 px, no tracking (board). */
-html[dir="rtl"] .running-head, html[dir="rtl"] .text-\[11px\].uppercase { font-size: 13px; letter-spacing: 0; }
+html[dir="rtl"] .running-head, html[dir="rtl"] .text-micro { font-size: 13px; line-height: 20px; letter-spacing: 0; }
 summary::-webkit-details-marker { display: none; }
 
 /* Kyphira smoke line: a slow horizontal drift (a divider is still; a loading line moves). */
@@ -302,6 +316,13 @@ html:not([data-mo-level]) [data-compounding] .cmp-live[data-sync] .cmp-tickbox {
   .kx-think i { animation: kx-think var(--dur-ambient) var(--ease-in-out) infinite alternate; }
   .kx-think i:nth-child(2) { animation-delay: calc(var(--dur-ambient) / 8); } .kx-think i:nth-child(3) { animation-delay: calc(var(--dur-ambient) / 4); }
 }
+/* The accords a Nose question named rise one by one and gather by the dots, then
+   breathe with them. Words whole and still under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .kx-gather span { animation: kx-gather var(--dur-slow) var(--ease-out) calc(var(--i) * var(--dur-base)) both, kx-gather-breath var(--dur-ambient) var(--ease-in-out) calc(var(--dur-slow) + var(--i) * var(--dur-base)) infinite alternate; }
+}
+@keyframes kx-gather { from { opacity: 0; transform: translateY(var(--mo-d-l, 32px)); filter: blur(4px); } to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes kx-gather-breath { from { opacity: 1; } to { opacity: .7; } }
 @keyframes kx-think { from { opacity: .25; } to { opacity: 1; } }
 @keyframes cmp-breath { from { opacity: .7; transform: scale(.94); } to { opacity: 1; transform: scale(1.08); } }
 
@@ -317,8 +338,14 @@ html:not([data-mo-level]) [data-compounding] .cmp-live[data-sync] .cmp-tickbox {
     .kv-grow { transform-origin: left center; animation: kGrow both var(--ease-out); animation-timeline: view(); animation-range: entry 0% entry 60%; }
     [dir="rtl"] .kv-grow { transform-origin: right center; }
     .kv-fade { animation: kFade both linear; animation-timeline: view(); animation-range: entry 20% entry 70%; }
+    /* A label written in: revealed from the reading edge (Pricing's "No. 001"), over the first
+       quarter of its pass up the screen. Inset 0: the phones' scroll padding must not shorten it. */
+    html:not([data-mo-level]) .kx-write { animation: kWrite both linear; animation-timeline: view(block 0px); animation-range: cover 0% cover 25%; }
+    html:not([data-mo-level])[dir="rtl"] .kx-write { animation-name: kWriteRtl; }
   }
 }
+@keyframes kWrite { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes kWriteRtl { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
 
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {

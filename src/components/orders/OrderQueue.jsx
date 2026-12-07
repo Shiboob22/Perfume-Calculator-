@@ -9,6 +9,8 @@ import RoomHeader from "../kx/RoomHeader";
 import Card from "../kx/Card";
 import Sheet from "../kx/Sheet";
 import Chip from "../kx/Chip";
+import ErrorState from "../kx/ErrorState";
+import { onChoiceKeys } from "../kx/choiceKeys";
 import Button from "../kx/Button";
 import { fmt2, fmtMoney, planMixes, restWindow, bottlingGroups, orderCost, shortMix, profitTotals, discountTotals, MIX_ALLOWANCE_PCT, STRENGTH_TIERS } from "../../lib/calc";
 import { Link } from "../../motion";
@@ -59,6 +61,7 @@ export default function OrderQueue() {
   // A friend price sent from the Bench's cost card opens a new order filled in (never saved by itself).
   const [editing, setEditing] = useState(() => orderFromQuery(searchParams)); // null = closed, {} = new, row = edit
   const [busy, setBusy] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(null); // the first load failed and nothing earlier is kept
   useEffect(() => {
     if (searchParams.get("new") === "1") setSearchParams({}, { replace: true }); // a reload doesn't open it again
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -66,12 +69,13 @@ export default function OrderQueue() {
   // A failed load says "No connection" when offline and keeps the list from
   // earlier in this visit if there is one (audit M5); back online, it tries again.
   const loadOrders = useCallback(() => {
+    setLoadFailed(null);
     listOrders().then((list) => { remember("orders", list); setRows(list); setError(null); }).catch((e) => {
       const why = loadFailure();
       const earlier = recall("orders");
       if (earlier) { setRows((cur) => cur ?? earlier); setError(t(why === "offline" ? "app.load.staleOffline" : "app.load.staleFailed")); return; }
-      setRows([]);
-      setError(why === "offline" ? t("app.load.offline") : errorText(t, e));
+      // No list at all: unknown, not empty (audit F21), so rows stay null.
+      setLoadFailed({ offline: why === "offline", text: errorText(t, e) });
     });
   }, [t]);
   useEffect(() => {
@@ -130,7 +134,7 @@ export default function OrderQueue() {
 
   return (
     <div className="w-full max-w-3xl mx-auto px-4 sm:px-8 py-6">
-      <RoomHeader numeral="VII" name={t("orders.title")} headline={rows === null ? t("orders.loading") : t("orders.headline", { count: open })}>
+      <RoomHeader name={t("orders.title")} headline={rows === null ? (loadFailed ? t("orders.title") : t("orders.loading")) : t("orders.headline", { count: open })}>
         <p className="max-w-[60ch] mt-2" style={{ color: COLORS.inkSoft }}>{t("orders.lead")}</p>
       </RoomHeader>
 
@@ -138,7 +142,8 @@ export default function OrderQueue() {
         <Button onClick={() => setEditing({})} disabled={rows === null}>{t("orders.add")}</Button>
       </div>
       {error && <p role="alert" className="mb-4 text-sm" style={{ color: COLORS.danger }}>{error}</p>}
-      {rows === null && !error && <ListSkeleton label={t("orders.loading")} rows={3} framed className="mb-8" />}
+      {rows === null && loadFailed && <ErrorState className="mb-8" offline={loadFailed.offline} text={loadFailed.text} onRetry={loadOrders} />}
+      {rows === null && !error && !loadFailed && <ListSkeleton label={t("orders.loading")} rows={3} framed className="mb-8" />}
 
       {requested.length > 0 && (
         <section aria-labelledby="orders-requested" className="mb-8" data-orders-requested>
@@ -271,7 +276,7 @@ export default function OrderQueue() {
               return (
                 <Card key={g.key} as="article" title={t("orders.mix.group", { scent: g.scentName, pct: g.strengthPct })}>
                   {g.orders.length > 1 && (
-                    <div role="group" aria-label={t("orders.mix.modeLabel")} className="flex flex-wrap gap-2 mb-4">
+                    <div role="group" aria-label={t("orders.mix.modeLabel")} onKeyDown={onChoiceKeys} className="flex flex-wrap gap-2 mb-4">
                       {["mix", "separate"].map((m) => (
                         <Chip key={m} pressed={g.mode === m} onToggle={() => g.mode !== m && !busy && run(() => setGroupMode(g.orders.map((o) => o.id), m))}>
                           {t(`orders.mix.mode.${m}`)}

@@ -75,7 +75,7 @@ for (const locale of ["en", "ar"]) {
     await page.goto("/app/inventory"); // the app follows the profile's language
     await expect(page.getByText("Oud Nights").first()).toBeVisible();
     for (const name of ["Oud Nights", "Neroli Bay"]) {
-      await expect(page.getByRole("spinbutton", { name: `${m.inventory.stockField} ${name}` })).toBeVisible();
+      await expect(page.getByRole("spinbutton", { name: `${m.inventory.amountField.bought} ${name}` })).toBeVisible();
       await expect(page.getByRole("spinbutton", { name: `${m.inventory.warnField} ${name}` })).toBeVisible();
     }
     await expect(page.getByText(m.inventory.warnField, { exact: true })).toHaveCount(2);

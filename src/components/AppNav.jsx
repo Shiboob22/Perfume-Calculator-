@@ -69,7 +69,7 @@ function DueBadge({ count, t, label = "journal.tabBadge" }) {
   if (!count) return null;
   return (
     // Keyed by the count: a new number settles in (kx-settle, motion M3) instead of swapping.
-    <span key={count} data-badge={count} className="kx-settle inline-flex items-center justify-center min-w-[1.1rem] h-[1.1rem] px-1 text-[10px] font-semibold leading-none"
+    <span key={count} data-badge={count} className="kx-settle inline-flex items-center justify-center min-w-[1.1rem] h-[1.1rem] px-1 text-micro font-semibold leading-none"
       style={{ background: COLORS.amber, color: COLORS.onAmber }}>
       <span aria-hidden="true">{count}</span>
       <span className="sr-only">{t(label, { count })}</span>
@@ -137,7 +137,7 @@ export default function AppNav({ active, dueCount, flags: baseFlags, onSignOut }
               <DropMenu label={t("app.more")} icon={IconMore} current={rowMore.some((d) => d.id === active)} data-more>
                 {(close) => grouped(rowMore).map(([g, list], i) => (
                   <section key={g} aria-labelledby={`more-${g}`} className={i ? "mt-1 pt-1" : undefined} style={i ? { borderTop: `1px solid ${COLORS.line}` } : undefined}>
-                    <h3 id={`more-${g}`} className="px-4 pt-2 pb-1 text-[12px] uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.dim }}>{t(`app.groups.${g}`)}</h3>
+                    <h3 id={`more-${g}`} className="px-4 pt-2 pb-1 text-micro uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.dim }}>{t(`app.groups.${g}`)}</h3>
                     <ul>
                       {list.map((d) => {
                         const I = d.icon;
@@ -207,7 +207,7 @@ const BarButton = React.forwardRef(function BarButton({ d, to, on, current, expa
     : { d, to, current: on };
   return (
     <Tag {...own}
-      className="mo-press relative w-full min-h-[60px] pt-2 pb-1.5 flex flex-col items-center justify-center gap-1 text-[11px] leading-none"
+      className="mo-press relative w-full min-h-[60px] pt-2 pb-1.5 flex flex-col items-center justify-center gap-1 text-micro leading-none"
       style={{ color: on ? COLORS.ink : COLORS.inkSoft, fontWeight: on ? 600 : 400 }}>
       {/* The room you are in: a tinted plate under the icon (the bar's sliding rule marks it too). */}
       <span className="relative inline-flex items-center justify-center w-12 h-7 transition-colors duration-fast"
@@ -252,7 +252,7 @@ function MoreSheet({ items, active, to, onGo, onSignOut, onClose: close }) {
         </div>
         {grouped(items).map(([g, list]) => (
           <section key={g} aria-labelledby={`${titleId}-${g}`} className="mx-4 mb-3">
-            <h3 id={`${titleId}-${g}`} className="mb-1.5 text-[12px] uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.dim }}>{t(`app.groups.${g}`)}</h3>
+            <h3 id={`${titleId}-${g}`} className="mb-1.5 text-micro uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.dim }}>{t(`app.groups.${g}`)}</h3>
             <ul className="grid grid-cols-3 gap-px" style={{ background: COLORS.line, border: `1px solid ${COLORS.line}` }}>
               {list.map((d) => {
                 const I = d.icon;

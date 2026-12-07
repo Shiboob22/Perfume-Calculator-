@@ -69,7 +69,7 @@ export default function ScaleDisplay({ label, caption, grams, rows, target = nul
         <div className="flex justify-between gap-3 px-2.5 py-1.5 rounded-sm" style={windowStyle}>
           {(rows || []).map((r) => (
             <span key={r.key} className="min-w-0 flex flex-col">
-              <span dir="auto" className="text-[10px] uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: DIM, opacity: 0.75 }}>{r.label}</span>
+              <span dir="auto" className="text-micro uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: DIM, opacity: 0.75 }}>{r.label}</span>
               <span className="whitespace-nowrap leading-tight tabular-nums" style={{ fontFamily: LCD_FONT, fontSize: 20, color: LIT, textShadow: GLOW }}>{fmt(clean(r.grams))}<span className="text-sm ms-0.5">{unit}</span></span>
             </span>
           ))}
@@ -84,13 +84,13 @@ export default function ScaleDisplay({ label, caption, grams, rows, target = nul
       <div dir="ltr" data-scale="rows" role={decorative ? undefined : "group"} aria-label={decorative ? undefined : label} aria-hidden={decorative || undefined}
         className="p-1.5 rounded-[5px]" style={bezel}>
         <div className="px-3.5 pt-2.5 pb-3 rounded-sm flex flex-col gap-2.5" style={windowStyle}>
-          <div aria-hidden="true" className="flex items-center justify-between text-[11px] tracking-[0.12em]" style={{ fontFamily: LCD_FONT }}>
+          <div aria-hidden="true" className="flex items-center justify-between text-micro tracking-[0.12em]" style={{ fontFamily: LCD_FONT }}>
             <Stable lit={stable ?? true} />
             <Lamp unit={unit} />
           </div>
           {rows.map((r) => (
             <div key={r.key} data-row={r.key}>
-              <span dir="auto" className="block text-[10px] uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: DIM, opacity: 0.75 }}>{r.label}</span>
+              <span dir="auto" className="block text-micro uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: DIM, opacity: 0.75 }}>{r.label}</span>
               <Digits shown={fmt(clean(r.grams))} size="clamp(30px, 9vw, 40px)" />
             </div>
           ))}
@@ -113,11 +113,11 @@ export default function ScaleDisplay({ label, caption, grams, rows, target = nul
       className="p-5 rounded" style={{ background: COLORS.inkBand, color: COLORS.onInk, border: `1px solid ${COLORS.line}` }}>
       <div className="flex items-start justify-between gap-4">
         <span className="text-xs uppercase tracking-[0.15em] rtl:tracking-normal" style={{ opacity: 0.8 }}>{caption || label}</span>
-        {p && <span dir="ltr" className="text-[13px] tabular-nums" style={{ opacity: 0.8 }}>{fmt(target)} {unit}</span>}
+        {p && <span dir="ltr" className="text-caption tabular-nums" style={{ opacity: 0.8 }}>{fmt(target)} {unit}</span>}
       </div>
       <div dir="ltr" className="mt-3 p-1.5 rounded-[5px]" style={bezel}>
         <div className="px-3.5 pt-2.5 pb-3 rounded-sm flex flex-col gap-2.5" style={windowStyle}>
-          <div aria-hidden="true" className="flex items-center justify-between text-[11px] tracking-[0.12em]" style={{ fontFamily: LCD_FONT }}>
+          <div aria-hidden="true" className="flex items-center justify-between text-micro tracking-[0.12em]" style={{ fontFamily: LCD_FONT }}>
             <Stable lit={lit} />
             <Lamp unit={unit} />
           </div>

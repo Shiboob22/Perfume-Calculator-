@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { COLORS } from "../../lib/theme";
+import { COLORS, choice } from "../../lib/theme";
 import { dueToday, nextUp } from "../../lib/calc";
 import { BADGE_WINDOW_DAYS } from "../../lib/journal";
 import { saveNote, TAGS } from "../../lib/journalNotes";
@@ -42,7 +42,7 @@ export default function TodayStrip({ items, onSaved, onUndo, onOpen, noOf, local
                 </span>
               </button>
               <button type="button" onClick={() => { setDone(null); setTarget({ item, k }); }}
-                className="min-h-[44px] px-4 text-sm font-medium rounded" style={{ background: COLORS.amber, color: COLORS.onAmber }}>
+                className="kx-primary min-h-[44px] px-4 text-sm font-medium rounded">
                 {t("journal.page.todayStrip.add")}
               </button>
             </li>
@@ -94,7 +94,7 @@ function QuickNote({ target, initial, onSubmit, t }) {
   const [tags, setTags] = useState(initial?.tags ?? []);
   const [text, setText] = useState(initial?.text ?? "");
   const [status, setStatus] = useState(null);
-  const chip = (on) => ({ border: `1px solid ${on ? COLORS.ink : COLORS.line}`, background: on ? COLORS.ink : "transparent", color: on ? COLORS.paper : COLORS.inkSoft });
+  const chip = (on) => ({ ...choice(on), borderWidth: 1, borderStyle: "solid" });
   const days = { d1: 0, w1: 7, w2: 14, m1: 30, m3: 90 }[k];
 
   function save() {
@@ -113,7 +113,7 @@ function QuickNote({ target, initial, onSubmit, t }) {
           const on = tags.includes(g);
           return (
             <button key={g} type="button" aria-pressed={on} onClick={() => setTags(on ? tags.filter((x) => x !== g) : [...tags, g])}
-              className="min-h-[44px] px-3 text-[14px] rounded" style={chip(on)}>{t(`journal.page.tag.${g}`)}</button>
+              className="min-h-[44px] px-3 text-sm rounded" style={chip(on)}>{t(`journal.page.tag.${g}`)}</button>
           );
         })}
       </div>
@@ -127,7 +127,7 @@ function QuickNote({ target, initial, onSubmit, t }) {
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" onClick={save}
-          className="min-h-[48px] px-5 text-[15px] font-medium rounded" style={{ background: COLORS.amber, color: COLORS.onAmber }}>
+          className="kx-primary min-h-[48px] px-5 text-base font-medium rounded">
           {t("journal.page.save")}
         </button>
         <p role="status" className="text-sm empty:hidden" style={{ color: COLORS.danger }}>

@@ -75,7 +75,7 @@
 /* Pinned: native scroll timelines. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    html:not([data-mo-level]) [data-compounding] .wg { view-timeline: --wg block; height: var(--wg-h, 360svh); }
+    html:not([data-mo-level]) [data-compounding] .wg { view-timeline: --wg block; view-timeline-inset: 0; height: var(--wg-h, 360svh); } /* inset 0: the phone scroll-padding (index.css) must not shorten the pin */
     html:not([data-mo-level]) [data-compounding] .wg-stage { position: sticky; top: 0; height: 100svh; padding-block: 0; display: flex; align-items: center; }
     html:not([data-mo-level]) [data-compounding] .wg-stage > div { width: 100%; }
     html:not([data-mo-level]) [data-compounding] .wg-copy { position: relative; min-height: 17rem; }

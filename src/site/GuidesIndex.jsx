@@ -111,7 +111,7 @@ export default function GuidesIndex() {
       <div className="mt-8 border-b" style={{ borderColor: COLORS.line }}>
         <div role="group" aria-label={t("site.guides.tabs.label")} className="relative inline-grid grid-cols-[1fr_1fr]">
           {TABS.map((k) => (
-            <button key={k} type="button" aria-pressed={tab === k} onClick={() => { if (k !== tab) setSwitched(true); setTab(k); }} className="px-4 min-h-[48px] text-[15px]"
+            <button key={k} type="button" aria-pressed={tab === k} onClick={() => { if (k !== tab) setSwitched(true); setTab(k); }} className="px-4 min-h-[48px] text-base"
               style={{ color: tab === k ? COLORS.ink : COLORS.inkSoft }}>
               {t(`site.guides.tabs.${k}`)}
             </button>

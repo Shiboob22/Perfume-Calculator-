@@ -23,7 +23,7 @@ export default function Pyramid({ fragrance, terms = [] }) {
           {/* The light: as wide as the band's reach, as strong as its weight. Start edge in both directions. */}
           <span aria-hidden="true" className="mo-band absolute inset-y-0 start-0 origin-left rtl:origin-right" style={{ "--i": bands.length - 1 - i, width: `${b.width}%`, background: COLORS.resin, opacity: b.opacity * 0.3 }} />
           <div className="relative">
-            <h3 className="text-xs uppercase tracking-[0.15em] rtl:tracking-normal mb-1" style={{ color: COLORS.inkSoft }}>{t(`atlas.fragrance.layers.${b.layer}`)}</h3>
+            <h3 className="text-xs uppercase tracking-[0.15em] rtl:tracking-normal mb-1" style={{ color: COLORS.ink }}>{t(`atlas.fragrance.layers.${b.layer}`)}</h3>
             <ul className="flex flex-wrap gap-x-4 gap-y-1 list-none p-0 m-0">
               {b.notes.map((n) => (
                 <li key={n}>

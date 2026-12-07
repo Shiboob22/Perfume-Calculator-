@@ -34,8 +34,12 @@ export function playFlip(Flip, state, tokens = TOKENS, prev, ok = motionOk()) {
   prev?.progress?.(1); // land it first so the next measure sees real positions
   prev?.kill?.();
   if (!ok) return null;
-  return Flip.from(state, { duration: tokens.duration.base / 1000, ease: "kx.out", absolute: false, nested: true });
+  // A row caught mid-entrance (a CSS animation) gets that animation's transform measured into its end state, and Flip
+  // leaves it inline; clearing the transforms when the Flip lands hands the row back to its stylesheet.
+  const land = () => (state.targets ?? []).forEach((el) => FLIP_PROPS.forEach((p) => el.style?.removeProperty(p)));
+  return Flip.from(state, { duration: tokens.duration.base / 1000, ease: "kx.out", absolute: false, nested: true, onComplete: land });
 }
+const FLIP_PROPS = ["transform", "translate", "rotate", "scale"];
 
 /** The hook's guard as a pure function: no GSAP or no element means no build and nothing to revert. */
 export function startScene(mods, root, build, dir) {

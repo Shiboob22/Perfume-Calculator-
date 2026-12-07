@@ -9,11 +9,11 @@ export default function ProLocked({ feature }) {
   return (
     <div className="w-full max-w-3xl mx-auto p-6 sm:p-8">
       <div className="p-6 border rounded" style={{ borderColor: COLORS.amberDeep, backgroundColor: COLORS.card }}>
-        <p className="text-[11px] font-mono uppercase tracking-wider rtl:tracking-normal mb-2" style={{ color: COLORS.amberDeep }}>
+        <p className="text-micro font-mono uppercase tracking-wider rtl:tracking-normal mb-2" style={{ color: COLORS.amberDeep }}>
           {t("plan.pro")}
         </p>
         {/* The whole page when a feature is locked, so its heading is the page's h1. */}
-        <h1 className="text-lg font-serif font-semibold mb-2" style={{ color: COLORS.forestDeep }}>
+        <h1 className="text-xl font-serif mb-2" style={{ color: COLORS.forestDeep }}>
           {t(`plan.locked.${feature}`)}
         </h1>
         <p className="text-sm" style={{ color: COLORS.inkSoft }}>{t("plan.earlyAccess")}</p>

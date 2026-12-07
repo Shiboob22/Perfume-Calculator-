@@ -30,7 +30,7 @@ export default function RoomShell({ numeral, name, title, headline, lead, notice
           {nav && (
             <nav aria-label={navLabel} className="flex gap-1 overflow-x-auto mt-5 mb-6 lg:mb-0 lg:mt-8 lg:flex-col lg:overflow-visible border-b lg:border-b-0 lg:border-s" style={{ borderColor: COLORS.line }}>
               {nav.map((n) => {
-                const cls = "px-4 text-[15px] min-h-[48px] inline-flex items-center whitespace-nowrap -mb-px border-b-2 lg:mb-0 lg:-ms-px lg:border-b-0 lg:border-s-2 lg:px-4 text-start";
+                const cls = "px-4 text-base min-h-[48px] inline-flex items-center whitespace-nowrap -mb-px border-b-2 lg:mb-0 lg:-ms-px lg:border-b-0 lg:border-s-2 lg:px-4 text-start";
                 const style = { borderColor: n.active ? COLORS.amber : "transparent", color: n.active ? COLORS.ink : COLORS.inkSoft, fontWeight: n.active ? 600 : 400 };
                 return n.to ? (
                   <Link key={n.id} to={n.to} aria-current={n.active ? "page" : undefined} className={cls} style={style}>{n.label}</Link>

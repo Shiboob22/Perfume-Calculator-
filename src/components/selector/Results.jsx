@@ -166,7 +166,7 @@ export default function Results({ answers, known, onEdit, onRestart, onSelectPer
               {m.reasons.length > 0 && (
                 <div className="mt-4">
                   <h4 className="text-xs uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.dim }}>{t("selector.results.why")}</h4>
-                  <ul className="mt-1 text-[15px] list-disc ps-5" style={{ color: COLORS.inkSoft }}>{m.reasons.map((r, k) => <li key={k}>{reasonText(r)}</li>)}</ul>
+                  <ul className="mt-1 text-base list-disc ps-5" style={{ color: COLORS.inkSoft }}>{m.reasons.map((r, k) => <li key={k}>{reasonText(r)}</li>)}</ul>
                 </div>
               )}
               {m.cautions.length > 0 && (

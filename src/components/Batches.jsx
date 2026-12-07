@@ -10,6 +10,7 @@ import { batchInsights } from "../lib/aiApi";
 import { batchStartedAt, batchReadyAt, formatDay, formatExact, readyCountdown } from "../lib/batchTiming";
 import { useI18n } from "../i18n/I18nProvider";
 import { errorText } from "../i18n/errorText";
+import ErrorState from "./kx/ErrorState";
 import { useEntitlements } from "../lib/useEntitlements";
 import EmptyState from "./EmptyState";
 import { refusedBatches, dismissRefused } from "../lib/outbox";
@@ -69,7 +70,7 @@ function BatchList({ batches, selectedId, onSelect }) {
   return (
     <nav ref={ref} aria-label={t("journal.listTitle")} style={{ border: `1px solid ${COLORS.ink}`, background: COLORS.card }}>
       <div className="flex items-center justify-between px-4 py-3" style={{ borderBottom: `1px solid ${COLORS.ink}` }}>
-        <span className="text-[11px] uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.dim }}>{t("journal.listTitle")}</span>
+        <span className="text-micro uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.dim }}>{t("journal.listTitle")}</span>
         <span dir="ltr" className="font-mono text-xs" style={{ color: COLORS.dim }}>{batches.length}</span>
       </div>
       <Stagger as="ul" eager>
@@ -87,12 +88,12 @@ function BatchList({ batches, selectedId, onSelect }) {
                 <span className="min-w-0">
                   <span className="block truncate font-medium">{b.fragrance_name}</span>
                   <span dir="ltr" className="block font-mono text-xs text-start rtl:text-end" style={{ color: COLORS.dim }}>
-                    {Number(b.concentration_pct)}% · {totalOf(b)} g
+                    {Number(b.concentration_pct)}%, {totalOf(b)} g
                   </span>
                 </span>
                 <span className="text-end">
                   {tl && <span dir="ltr" className="block font-mono text-xs">{tl.target ? t("journal.dayOf", { day: tl.day, target: tl.target }) : t("journal.dayOnly", { day: tl.day })}</span>}
-                  <span className="block text-[11px] uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: tl?.ready ? COLORS.verdigrisText : COLORS.dim }}>
+                  <span className="block text-micro uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: tl?.ready ? COLORS.verdigrisText : COLORS.dim }}>
                     {t(tl?.ready ? "journal.ready" : "journal.resting")}
                   </span>
                 </span>
@@ -120,7 +121,7 @@ function RestPanel({ batch }) {
         <div>
           <h3 className="text-2xl font-medium tracking-[-0.03em] rtl:tracking-normal">{batch.fragrance_name}</h3>
           <p dir="ltr" className="mt-1 font-mono text-sm text-start rtl:text-end" style={{ color: COLORS.inkSoft }}>
-            {Number(batch.concentration_pct)}% · {round2(batch.oil_g)} g + {round2(batch.ethanol_g)} g
+            {Number(batch.concentration_pct)}%, {round2(batch.oil_g)} g + {round2(batch.ethanol_g)} g
           </p>
         </div>
         {tl && (
@@ -173,6 +174,7 @@ export default function Batches() {
   const [batches, setBatches] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [loadError, setLoadError] = useState(null); // the list itself could not load
   const [insights, setInsights] = useState("");
   const [insightsLoading, setInsightsLoading] = useState(false);
   const [insightsError, setInsightsError] = useState("");
@@ -192,7 +194,7 @@ export default function Batches() {
 
   // The nav badge counts what the Journal room counts (notesDue: milestones in
   // the last week), not this page's older check-in schedule; keep it in step.
-  const badge = loading || error ? null : notesDue(batches.filter((b) => journalIds.has(b.id)));
+  const badge = loading || error || loadError ? null : notesDue(batches.filter((b) => journalIds.has(b.id)));
   useEffect(() => {
     if (badge !== null) window.dispatchEvent(new CustomEvent(JOURNAL_CHANGED, { detail: { due: badge } }));
   }, [badge]);
@@ -239,17 +241,18 @@ export default function Batches() {
   async function refresh() {
     setLoading(true);
     setError(null);
+    setLoadError(null);
     try {
       const data = await listBatches(100);
       setBatches(data);
     } catch (e) {
-      setError(errorText(t, e, "batches.loadFailed"));
+      setLoadError({ offline: typeof navigator !== "undefined" && navigator.onLine === false, text: errorText(t, e, "batches.loadFailed") });
     } finally {
       setLoading(false);
     }
   }
 
-  useEffect(() => { refresh(); }, []);
+  useEffect(() => { refresh(); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- load once; refresh is rebuilt every render
   useEffect(() => {
     const update = () => setRefused(refusedBatches());
     window.addEventListener("sh-outbox-refused", update);
@@ -277,7 +280,7 @@ export default function Batches() {
           <div key={b.id} className="p-4 border" style={{ borderColor: COLORS.line, backgroundColor: COLORS.card }}>
             <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
               <div>
-                <div className="text-sm font-serif font-semibold" style={{ color: COLORS.forestDeep }}>{b.fragrance_name}</div>
+                <div className="text-sm font-medium" style={{ color: COLORS.forestDeep }}>{b.fragrance_name}</div>
                 <div className="text-xs mt-0.5" style={{ color: COLORS.inkSoft }}>
                   {t("batches.meta", { family: TIERS[b.tier] ? t(`families.${b.tier}.label`) : b.tier, pct: b.concentration_pct, date: formatDay(b.blend_date, locale) })}
                 </div>
@@ -442,8 +445,9 @@ export default function Batches() {
       {!loading && batches.length > 0 && <JournalPatterns version={patternsVersion} />}
 
       {loading && <ListSkeleton label={t("app.loading")} rows={5} bar className="max-w-[22rem]" />}
-      {error && <p className="text-sm font-mono" style={{ color: COLORS.danger }}>{error}</p>}
-      {!loading && !error && batches.length === 0 && (
+      {loadError && <ErrorState offline={loadError.offline} text={loadError.text} onRetry={refresh} />}
+      {error && <p className="text-sm" style={{ color: COLORS.danger }}>{error}</p>}
+      {!loading && !error && !loadError && batches.length === 0 && (
         <EmptyState text={t("batches.empty")} action={t("batches.emptyAction")} to="/bench" />
       )}
 

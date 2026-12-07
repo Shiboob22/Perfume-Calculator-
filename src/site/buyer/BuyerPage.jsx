@@ -3,7 +3,7 @@ import { Navigate, useParams } from "react-router-dom";
 import { Link } from "../../motion";
 import { Button } from "../../components/kx";
 import SaveState from "../../components/kx/SaveState";
-import { COLORS, TYPE } from "../../lib/theme";
+import { COLORS, TYPE, choice } from "../../lib/theme";
 import { useI18n } from "../../i18n/I18nProvider";
 import { brandName } from "../../brand";
 import { BUYER_TAGS, LASTS } from "../../lib/noteTags";
@@ -105,7 +105,7 @@ function Feedback({ code, bottle, onSaved, t }) {
   const [tags, setTags] = useState(prev?.tags ?? []);
   const [note, setNote] = useState(prev?.note ?? "");
   const [state, setState] = useState(null); // { kind, text }
-  const chip = (on) => ({ border: `1px solid ${on ? COLORS.actionText : COLORS.line}`, background: on ? COLORS.sand : "transparent", color: on ? COLORS.ink : COLORS.inkSoft });
+  const chip = (on) => ({ ...choice(on), borderWidth: 1, borderStyle: "solid" });
 
   if (!bottle.can_edit) {
     return <p className="mt-10 p-4 rounded" style={{ border: `1px solid ${COLORS.line}` }}>{t("buyer.closed")}</p>;
@@ -136,7 +136,7 @@ function Feedback({ code, bottle, onSaved, t }) {
         <div className="flex flex-wrap gap-2">
           {LASTS.map((k) => (
             <button key={k} type="button" aria-pressed={lasts === k} onClick={() => { setLasts(lasts === k ? null : k); setState(null); }}
-              className="min-h-[44px] px-3.5 text-[14px] rounded" style={chip(lasts === k)}>{t(`buyer.lasts.${k}`)}</button>
+              className="min-h-[44px] px-3.5 text-sm rounded" style={chip(lasts === k)}>{t(`buyer.lasts.${k}`)}</button>
           ))}
         </div>
       </fieldset>
@@ -147,7 +147,7 @@ function Feedback({ code, bottle, onSaved, t }) {
             const on = tags.includes(g);
             return (
               <button key={g} type="button" aria-pressed={on} onClick={() => { setTags(on ? tags.filter((x) => x !== g) : [...tags, g]); setState(null); }}
-                className="min-h-[44px] px-3 text-[14px] rounded" style={chip(on)}>{t(`buyer.tag.${g}`)}</button>
+                className="min-h-[44px] px-3 text-sm rounded" style={chip(on)}>{t(`buyer.tag.${g}`)}</button>
             );
           })}
         </div>

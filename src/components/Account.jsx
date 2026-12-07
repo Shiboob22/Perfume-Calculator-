@@ -133,7 +133,7 @@ function Waitlist() {
       {/* The trial first, the waitlist after (audit H8: the Pricing page sends visitors here). */}
       <div data-trial className="mb-6">
         <button type="button" onClick={start} disabled={trialBusy || trialUsed}
-          className="px-5 min-h-[48px] rounded text-sm font-semibold disabled:opacity-50" style={{ background: COLORS.amber, color: COLORS.onAmber }}>
+          className="kx-primary px-5 min-h-[48px] rounded text-sm font-semibold">
           {trialUsed ? t("plan.trial.used") : trialBusy ? t("upgrade.starting") : t("plan.trial.start")}
         </button>
         <p className="text-sm mt-2" style={{ color: COLORS.inkSoft }}>{t("plan.trial.terms")}</p>
@@ -143,7 +143,7 @@ function Waitlist() {
       {joined
         ? <p role="status" className="text-sm font-semibold" style={{ color: COLORS.actionText }}>✓ {t("account.waitlist.joined")}</p>
         : <button type="button" disabled={busy || joined === null} onClick={join}
-            className="px-5 py-2 rounded text-sm font-semibold disabled:opacity-50" style={{ background: COLORS.amber, color: COLORS.onAmber }}>
+            className="kx-primary px-5 py-2 rounded text-sm font-semibold">
             {t("account.waitlist.join")}
           </button>}
       {error && <p role="alert" className="text-sm mt-3" style={{ color: COLORS.danger }}>{error}</p>}
@@ -173,7 +173,7 @@ function Invite() {
           <div className="flex flex-wrap items-center gap-2">
             <input readOnly value={link} dir="ltr" aria-label={t("account.invite.title")} onFocus={(e) => e.target.select()}
               className="flex-1 min-w-0 min-h-[44px] px-3 rounded text-sm font-mono" style={inputStyle} />
-            <button type="button" onClick={copy} className="min-h-[44px] px-5 rounded text-sm font-semibold" style={{ background: COLORS.amber, color: COLORS.onAmber }}>{t("account.invite.copy")}</button>
+            <button type="button" onClick={copy} className="kx-primary min-h-[44px] px-5 rounded text-sm font-semibold">{t("account.invite.copy")}</button>
           </div>
           <p role="status" className="text-sm" style={{ color: COLORS.actionText }}>{copied ? t("account.invite.copied") : ""}</p>
           {Number.isFinite(info.earned) && Number.isFinite(info.cap) && <p className="text-sm" style={{ color: COLORS.ink }} data-invite-earned>{t("account.invite.earned", { earned: info.earned, cap: info.cap })}</p>}
@@ -327,7 +327,7 @@ function ExportData() {
       {tables.length > 0 && (
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={() => download(`scent-handbook-${stamp()}.json`, toJson(data), "application/json")}
-            className="px-4 py-2 rounded text-sm font-semibold" style={{ background: COLORS.amber, color: COLORS.onAmber }}>
+            className="kx-primary px-4 py-2 rounded text-sm font-semibold">
             {t("account.data.json")}
           </button>
           {tables.map((table) => (

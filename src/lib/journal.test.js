@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { restWindow, addDays } from "./calc";
 import { FAMILIES } from "./formulation";
-import { dueNow, notesDue, todayFor, restingBatch, suggestedRestDays, shareOf, restTimeline, nextReady, readyMomentDue, markReadySeen } from "./journal";
+import { dueNow, notesDue, todayFor, restingBatch, suggestedRestDays, shareOf, restTimeline, nextReady, readyMomentDue, markReadySeen, setAside, isReady } from "./journal";
 
 const made = new Date(2026, 8, 1, 10, 0);
 const batch = (extra = {}) => ({ id: "b1", tier: "woody", created_at: made.toISOString(), blend_date: "2026-09-01", ...extra });
@@ -132,5 +132,24 @@ describe("Ready day (motion M4)", () => {
     expect(next).toHaveLength(200);
     expect(next[0]).toBe("x1");
     expect(next.at(-1)).toBe("new");
+  });
+});
+
+describe("batch states (0046)", () => {
+  it("a batch marked ready reads ready before day 90; days alone still make it ready", () => {
+    expect(isReady(batch({ state: "ready" }), false)).toBe(true);
+    expect(isReady(batch(), true)).toBe(true);
+    expect(isReady(batch(), false)).toBe(false);
+    expect(isReady(batch({ state: "set_aside" }), false)).toBe(false);
+  });
+  it("a batch set aside asks for no notes and leaves the resting line; a ready one leaves the line only", () => {
+    // Week 1 opened at day 7, unnoted: due on day 8.
+    expect(notesDue([batch()], day(8))).toBe(1);
+    expect(notesDue([batch({ state: "set_aside" })], day(8))).toBe(0);
+    expect(notesDue([batch({ state: "ready" })], day(8))).toBe(1);
+    expect(setAside(batch({ state: "set_aside" }))).toBe(true);
+    expect(nextReady([batch({ state: "ready" })], day(20))).toBeNull();
+    expect(nextReady([batch({ state: "set_aside" })], day(20))).toBeNull();
+    expect(nextReady([batch({ state: "resting" })], day(20))).toMatchObject({ left: 70 });
   });
 });

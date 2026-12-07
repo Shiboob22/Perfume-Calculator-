@@ -53,7 +53,8 @@ export function SiteHeader({ zone, active, language, extra, badge, wardrobe = fa
         {badge && <div className="md:order-last">{badge}</div>}
         {/* In the app the rooms are AppNav's row; the header keeps the account menu (audit H3). */}
         {inApp ? <div className="hidden md:flex items-center">{extra}</div> : (
-        <nav aria-label={t("site.nav.main")} className="flex items-center gap-x-6 gap-y-1 flex-wrap -mx-1 px-1">
+        // Under 640 px the links run in one row that scrolls sideways instead of wrapping to two (F31).
+        <nav aria-label={t("site.nav.main")} className="flex items-center gap-x-6 gap-y-1 flex-wrap max-sm:flex-nowrap max-sm:w-full max-sm:overflow-x-auto max-sm:gap-x-5 whitespace-nowrap -mx-1 px-1">
           <NavLink to={site(locale, "/library")} cross={inApp} active={active === "guides"} icon={IconBook}>{t("site.nav.guides")}</NavLink>
           <NavLink to="/bench" cross={!inApp} active={active === "calculator"} icon={IconBalance}>{t("site.nav.calculator")}</NavLink>
           <NavLink to={locale === "ar" ? "/ar/journal" : "/journal"} cross={!inApp} active={active === "journal"} icon={IconHourglass}>{t("site.nav.journal")}</NavLink>
@@ -64,7 +65,7 @@ export function SiteHeader({ zone, active, language, extra, badge, wardrobe = fa
           {shop && (
             <NavLink to={site(locale, "/shop")} cross={inApp} active={active === "shop"} icon={IconCart}>
               {t("site.nav.shop")}
-              {inCart > 0 && <span className="ms-2 inline-flex items-center justify-center min-w-[1.1rem] h-[1.1rem] px-1 text-[10px] font-semibold leading-none" style={{ background: COLORS.amber, color: COLORS.onAmber }}>
+              {inCart > 0 && <span className="ms-2 inline-flex items-center justify-center min-w-[1.1rem] h-[1.1rem] px-1 text-micro font-semibold leading-none" style={{ background: COLORS.amber, color: COLORS.onAmber }}>
                 <span aria-hidden="true">{inCart}</span><span className="sr-only">{t("shop.cart.count", { count: inCart })}</span>
               </span>}
             </NavLink>

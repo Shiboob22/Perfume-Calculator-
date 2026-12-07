@@ -82,7 +82,7 @@ export default function PerfumerChat() {
                 type="button"
                 onClick={() => send(t(`chat.starters.${key}`))}
                 disabled={sending}
-                className="text-start px-4 py-2 text-sm font-serif italic border rounded disabled:opacity-50"
+                className="text-start px-4 py-2 min-h-[44px] text-sm border rounded disabled:opacity-50"
                 style={{ borderColor: COLORS.line, backgroundColor: COLORS.card, color: COLORS.ink }}
               >
                 {t(`chat.starters.${key}`)}
@@ -131,8 +131,7 @@ export default function PerfumerChat() {
           type="button"
           onClick={() => send(draft)}
           disabled={sending || !draft.trim()}
-          className="px-5 py-3 text-sm font-semibold rounded disabled:opacity-50"
-          style={{ backgroundColor: COLORS.amber, color: COLORS.onAmber }}
+          className="kx-primary px-5 py-3 text-sm font-semibold rounded"
         >
           {t("chat.send")}
         </button>

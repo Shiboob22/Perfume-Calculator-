@@ -128,10 +128,10 @@ function Scale({ label, value, target, onChange, overText }) {
         labels={{ under: t("bench.scale.under"), ok: t("bench.scale.ok"), over: t("bench.scale.over") }}
         states={{ under: t("bench.pour.under"), ok: t("bench.pour.ok"), over: overText }}>
         <div role="group" aria-label={t("bench.pour.sim")} className="flex flex-wrap gap-2">
-          <span className="w-full text-[11px] uppercase tracking-[0.15em] rtl:tracking-normal" style={{ opacity: 0.8 }} aria-hidden="true">{t("bench.pour.sim")}</span>
+          <span className="w-full text-micro uppercase tracking-[0.15em] rtl:tracking-normal" style={{ opacity: 0.8 }} aria-hidden="true">{t("bench.pour.sim")}</span>
           <button type="button" onPointerDown={start} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop}
             onKeyDown={(e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); set(reading.current + step(4)); } }}
-            className="flex-[1_1_180px] px-5 rounded text-base font-medium select-none" style={{ minHeight: 56, background: COLORS.amber, color: COLORS.onAmber, touchAction: "none" }}>
+            className="kx-primary flex-[1_1_180px] px-5 rounded text-base font-medium select-none" style={{ minHeight: 56, touchAction: "none" }}>
             {t("bench.pour.hold")}
           </button>
           <button type="button" dir="ltr" onClick={() => set(reading.current + 1)} className="px-4 rounded border text-sm" style={btn}>{t("bench.pour.coarse")}</button>
@@ -153,7 +153,7 @@ function StepTabs({ steps, at, name, t }) {
         const label = name(s);
         const here = n === at;
         return (
-          <li key={n} title={label} aria-current={here ? "step" : undefined} className="flex gap-1.5 items-baseline min-w-0 py-3 text-[13px] -mb-px"
+          <li key={n} title={label} aria-current={here ? "step" : undefined} className="flex gap-1.5 items-baseline min-w-0 py-3 text-caption -mb-px"
             style={{ borderBottom: `2px solid ${here ? COLORS.amber : "transparent"}`, color: n <= at ? COLORS.ink : COLORS.dim, fontWeight: here ? 600 : 400 }}>
             <span dir="ltr" className="tabular-nums flex-none">{String(n + 1).padStart(2, "0")}</span>
             <span className={`min-w-0 truncate ${here ? "" : "sr-only sm:not-sr-only"}`}>{label}</span>
@@ -252,7 +252,7 @@ export default function BenchMode({ demo = null }) {
       <div className="w-full max-w-3xl mx-auto p-6 sm:p-8" data-bench-empty>
         <RoomHeader name={t("bench.title")} />
         <p style={{ color: COLORS.inkSoft }}>{t("bench.noPlan")}</p>
-        <button type="button" onClick={() => navigate("/bench")} className="mt-4 px-4 min-h-[44px] rounded text-sm font-semibold" style={{ background: COLORS.amber, color: COLORS.onAmber }}>{t("app.tabs.calculator")}</button>
+        <button type="button" onClick={() => navigate("/bench")} className="kx-primary mt-4 px-4 min-h-[44px] rounded text-sm font-semibold">{t("app.tabs.calculator")}</button>
       </div>
     );
   }
@@ -379,7 +379,7 @@ export default function BenchMode({ demo = null }) {
           <>
             <Big label={isBlend ? t("bench.pour.target") : t("bench.oil.target")} grams={fmt2(ps.targets[step.index])} />
             {ps.scales[step.index] > 1.0005 && (
-              <p role="note" className="mb-3 px-3 py-2.5 text-[13px]" style={{ border: `1px solid ${COLORS.line}`, background: COLORS.card, color: COLORS.verdigrisText ?? COLORS.verdigris }}>
+              <p role="note" className="mb-3 px-3 py-2.5 text-caption" style={{ border: `1px solid ${COLORS.line}`, background: COLORS.card, color: COLORS.verdigrisText ?? COLORS.verdigris }}>
                 {t("bench.pour.scaled", { x: ps.scales[step.index].toFixed(3) })}
               </p>
             )}
@@ -401,7 +401,7 @@ export default function BenchMode({ demo = null }) {
           <>
             <Big label={t("bench.alcohol.target")} grams={fmt2(ps.ethanolTarget)} />
             {ps.ethanolAdjusted && (
-              <p role="note" className="mb-3 px-3 py-2.5 text-[13px]" style={{ border: `1px solid ${COLORS.line}`, background: COLORS.card, color: COLORS.verdigrisText ?? COLORS.verdigris }}>
+              <p role="note" className="mb-3 px-3 py-2.5 text-caption" style={{ border: `1px solid ${COLORS.line}`, background: COLORS.card, color: COLORS.verdigrisText ?? COLORS.verdigris }}>
                 {isBlend ? t("bench.pour.adjustedBlend", { g: fmt2(concentrateG), pct }) : t("bench.alcohol.adjusted", { oil: fmt2(concentrateG), pct })}
               </p>
             )}
@@ -463,8 +463,8 @@ export default function BenchMode({ demo = null }) {
             <dl data-pour-summary className="mt-3 grid grid-cols-3" style={{ border: `1px solid ${COLORS.ink}` }}>
               {[[isBlend ? "concentrate" : "oil", summary.concentrateG], ["ethanol", summary.ethanolG], ["total", summary.totalG]].map(([k, g], n) => (
                 <div key={k} data-summary={k} className="p-3.5 min-w-0" style={{ borderInlineStart: n ? `1px solid ${COLORS.line}` : 0 }}>
-                  <dt className="text-[11px] uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.dim }}>{t(`bench.pour.${k}`)}</dt>
-                  <dd dir="ltr" className="mt-1.5 text-[22px] tabular-nums text-start">{fmt2(g)} g</dd>
+                  <dt className="text-micro uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.dim }}>{t(`bench.pour.${k}`)}</dt>
+                  <dd dir="ltr" className="mt-1.5 text-title-s tabular-nums text-start">{fmt2(g)} g</dd>
                 </div>
               ))}
             </dl>
@@ -477,7 +477,7 @@ export default function BenchMode({ demo = null }) {
               <table className="mt-4 w-full text-sm">
                 <caption className="sr-only">{t("bench.pour.summary")}</caption>
                 <thead>
-                  <tr className="text-[11px] uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.dim }}>
+                  <tr className="text-micro uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.dim }}>
                     <th scope="col" className="pb-2 text-start font-normal"><span className="sr-only">{t("bench.pour.ingredient")}</span></th>
                     <th scope="col" className="pb-2 text-end font-normal">{t("bench.pour.target")}</th>
                     <th scope="col" className="pb-2 text-end font-normal">{t("bench.pour.poured")}</th>
@@ -509,7 +509,7 @@ export default function BenchMode({ demo = null }) {
               <dd dir="ltr" className="text-start font-mono">{fmt2(labelled.total)} g</dd>
             </dl>
             <button ref={logBtn} type="button" onClick={handleLog} disabled={Boolean(demo) || status === "saving" || status === "saved" || status === "queued"}
-              className="mt-6 w-full py-4 rounded text-lg font-semibold disabled:opacity-60" style={{ background: COLORS.amber, color: COLORS.onAmber }}>
+              className="kx-primary mt-6 w-full py-4 rounded text-lg font-semibold">
               {status === "saving" ? t("bench.label.saving") : t("bench.label.log")}
             </button>
             <p className="mt-3 text-sm" role="status" style={{ color: status === "error" ? COLORS.danger : COLORS.actionText }}>
@@ -554,7 +554,7 @@ export default function BenchMode({ demo = null }) {
         )}
 
         <Rules at={rulesAt} />
-        {!demo && <p className="mt-6 text-[11px]" style={{ color: COLORS.dim }}>{supported && held ? t("bench.awake") : t("bench.awakeUnsupported")}</p>}
+        {!demo && <p className="mt-6 text-micro" style={{ color: COLORS.dim }}>{supported && held ? t("bench.awake") : t("bench.awakeUnsupported")}</p>}
       </main>
 
       <footer className="sticky bottom-0 px-4 py-3 flex gap-3" style={{ background: COLORS.paper, borderTop: `1px solid ${COLORS.line}` }}>
@@ -564,7 +564,7 @@ export default function BenchMode({ demo = null }) {
         </button>
         {/* Kept on the last step (disabled) so focus has somewhere to stay. */}
         <button type="button" onClick={() => setI(Math.min(at + 1, steps.length - 1))} disabled={!canNext || last}
-          className="flex-1 py-4 rounded text-lg font-semibold disabled:opacity-40" style={{ background: COLORS.amber, color: COLORS.onAmber }}>
+          className="kx-primary flex-1 py-4 rounded text-lg font-semibold">
           {t("bench.next")}
         </button>
       </footer>

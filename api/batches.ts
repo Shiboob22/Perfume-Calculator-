@@ -138,7 +138,8 @@ export function editRow(edit: any): { row: Record<string, unknown> } | { error: 
     return null;
   };
   const bad = textField('fragrance_name', 120, true) || textField('notes', 2000) || textField('blended_by', 120)
-    || textField('oil_type', 120) || textField('lot', 60) || gramsField('actual_oil_g') || gramsField('actual_ethanol_g');
+    || textField('oil_type', 120) || textField('lot', 60) || gramsField('actual_oil_g') || gramsField('actual_ethanol_g')
+    || gramsField('yield_ml'); // 0047: what the batch gave once bottled, mL (same bounds)
   if (bad) return { error: `Check ${bad}.`, field: bad };
   if ('blend_date' in edit) {
     const d = String(edit.blend_date ?? '');
@@ -198,14 +199,16 @@ export function batchRow(b: any): { row: Record<string, unknown> } | { error: st
 // never throws: it answers how the stock step went.
 //   deducted | not_tracked | locked | failed | client (STOCK_ON_LOG=client:
 //   the kill switch, the app deducts the old way)
-async function deductOnLog(supabase: any, userId: string, entitlements: any, fragranceId: unknown, grams: unknown) {
+// move_stock() writes the stock history row in the same transaction (0044);
+// the batch's id is the movement's id, so a replay can never deduct twice.
+async function deductOnLog(supabase: any, userId: string, entitlements: any, fragranceId: unknown, grams: unknown, batchId: string) {
   if (grams == null) return undefined;
   if (process.env.STOCK_ON_LOG === 'client') return 'client';
   if (!can(entitlements, 'inventory')) return 'locked';
   const g = Number(grams);
   if (typeof fragranceId !== 'string' || !UUID.test(fragranceId) || !(g > 0 && g <= 100000)) return 'not_tracked';
   try {
-    const { data, error } = await supabase.rpc('restock_inventory', { p_user_id: userId, p_fragrance_id: fragranceId, p_delta: -g });
+    const { data, error } = await supabase.rpc('move_stock', { p_user: userId, p_fragrance: fragranceId, p_kind: 'batch', p_grams: g, p_batch: batchId, p_id: batchId });
     if (error) throw error;
     // No inventory row: null, or an object of nulls (see api/inventory.ts).
     return !data || data.fragrance_id == null ? 'not_tracked' : 'deducted';
@@ -315,7 +318,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
       if (error) throw error;
 
-      const stock = await deductOnLog(supabase, userId, entitlements, row.fragrance_id, b.deduct_oil_g);
+      const stock = await deductOnLog(supabase, userId, entitlements, row.fragrance_id, b.deduct_oil_g, data[0].id);
       const linked = await linkOrders(supabase, userId, data[0].id, b.order_ids, entitlements);
       const invite = await claimInvite(supabase, userId);
       return res.status(201).json({ success: true, batch: data[0], ...(stock ? { stock } : {}), ...linked, ...(invite === 'both' || invite === 'friend_only' ? { invite } : {}) });
@@ -366,7 +369,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     try {
       const b = req.body || {};
       const id = typeof b.id === 'string' ? b.id : '';
-      if (!UUID.test(id) || (b.share === undefined && b.edit === undefined && b.remind === undefined)) return fail(res, 400, 'invalid_id', 'Missing batch ID, share, edit or remind.');
+      if (!UUID.test(id) || (b.share === undefined && b.edit === undefined && b.remind === undefined && b.state === undefined)) return fail(res, 400, 'invalid_id', 'Missing batch ID, share, edit, remind or state.');
+
+      // PATCH /api/batches { id, state: 'resting' | 'ready' | 'set_aside' } (0046,
+      // Free): marked ready by smelling it, or set aside; 'resting' undoes either.
+      if (b.state !== undefined) {
+        if (!['resting', 'ready', 'set_aside'].includes(b.state)) return fail(res, 400, 'invalid_edit', 'state must be resting, ready or set_aside.', { field: 'state' });
+        if (await overLimit(supabase, res, 'batch', userId)) return;
+        const { data, error } = await supabase
+          .from('batches').update({ state: b.state, state_at: b.state === 'resting' ? null : new Date().toISOString() })
+          .eq('id', id).eq('user_id', userId).select('*').maybeSingle();
+        if (error) throw error;
+        if (!data) return fail(res, 404, 'not_found', 'Batch not found.');
+        return res.status(200).json({ batch: data });
+      }
 
       // PATCH /api/batches { id, remind: true | false } — rest reminders are
       // Pro (journal.reminders). Turning one off is always allowed, so a
@@ -477,7 +493,7 @@ async function orders(req: VercelRequest, res: VercelResponse, supabase: ReturnT
       // rest window counts from the day it was really mixed, and (P1a) the
       // grams weighed and prices, for the short-mix check and the order's cost.
       const { data, error } = await supabase
-        .from('seller_orders').select('*, batches ( batch_no, blend_date, total_ml, oil_g, actual_oil_g, actual_ethanol_g, ethanol_ml, oil_density, ethanol_density, price_per_gram, ethanol_price_per_l, bottle_cost, packaging_cost, labour_minutes, labour_rate_per_hour, currency ), order_feedback ( rating, note, lasts, tags, created_at, updated_at )').eq('user_id', userId)
+        .from('seller_orders').select('*, batches ( batch_no, blend_date, state, state_at, total_ml, yield_ml, oil_g, actual_oil_g, actual_ethanol_g, ethanol_ml, oil_density, ethanol_density, price_per_gram, ethanol_price_per_l, bottle_cost, packaging_cost, labour_minutes, labour_rate_per_hour, currency ), order_feedback ( rating, note, lasts, tags, created_at, updated_at )').eq('user_id', userId)
         .order('created_at', { ascending: false }).limit(ORDER_CAP);
       if (error) throw error;
       return res.status(200).json({ orders: data ?? [] });

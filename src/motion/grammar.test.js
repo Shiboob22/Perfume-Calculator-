@@ -11,6 +11,7 @@ const SHEETS = {
   "motion.css": read("./motion.css"),
   "rooms.css": read("../site/compounding/rooms.css"),
   "weigh.css": read("../site/compounding/weigh.css"),
+  "beats.css": read("../site/compounding/beats.css"),
   "hero3d.css": read("../site/compounding/hero3d/hero3d.css"),
 };
 

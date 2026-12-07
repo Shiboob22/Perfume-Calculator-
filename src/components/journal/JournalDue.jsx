@@ -18,7 +18,7 @@ export default function JournalDue({ due, onDone }) {
       <ul className="mt-3 divide-y" style={{ borderColor: COLORS.line }}>
         {due.map((d) => (
           <li key={`${d.batchId}:${d.scheduledDay}`} className="py-3" style={{ borderColor: COLORS.line }}>
-            <div className="text-sm font-serif font-semibold" style={{ color: COLORS.forestDeep }}>
+            <div className="text-sm font-medium" style={{ color: COLORS.forestDeep }}>
               <bdi>{d.batch.fragrance_name}</bdi>
             </div>
             <div className="text-xs" style={{ color: COLORS.inkSoft }}>

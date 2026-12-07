@@ -308,16 +308,26 @@ export async function listInventory() {
   }));
 }
 
-export async function adjustInventory(fragranceId, deltaGrams) {
+// One stock change (0044): kind is bought | lost | counted | batch. The move
+// id makes a re-sent request count once; the server keeps the history row.
+export async function moveStock(fragranceId, kind, grams) {
   const headers = await authHeaders();
   const res = await fetch('/api/inventory', {
     method: 'PATCH',
     headers,
-    body: JSON.stringify({ fragrance_id: fragranceId, restock_g: deltaGrams }),
+    body: JSON.stringify({ fragrance_id: fragranceId, kind, grams, move_id: crypto.randomUUID() }),
   });
   if (!res.ok) throw await apiError(res);
   const data = await res.json();
   return data.item;
+}
+
+// The last 50 changes of one oil, newest first.
+export async function listStockHistory(fragranceId) {
+  const headers = await authHeaders();
+  const res = await fetch(`/api/inventory?history=${encodeURIComponent(fragranceId)}`, { headers });
+  if (!res.ok) throw await apiError(res);
+  return (await res.json()).movements || [];
 }
 
 // POST writes only the fields given: an existing row keeps the rest, a new

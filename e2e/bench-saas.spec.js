@@ -126,7 +126,7 @@ for (const [locale, m] of [["en", en], ["ar", ar]]) {
     await expect(formulasRow.nth(1)).toHaveText("✓");
     // Monthly / yearly.
     await upgrade.getByRole("button", { name: m.upgrade.monthly, exact: true }).click();
-    await expect(upgrade.getByText(m.upgrade.perMonth)).toBeVisible();
+    await expect(upgrade.getByRole("table").getByText(m.upgrade.perMonth)).toBeVisible();
     await upgrade.getByRole("button", { name: new RegExp(m.upgrade.yearly) }).click();
     await expect(upgrade.getByText(m.upgrade.billedYearly.split("{price}")[1].trim())).toBeVisible();
     // The owner's prices: USD in English, EGP in Arabic, with the founding offer.
@@ -285,6 +285,7 @@ for (const [locale, m] of [["en", en], ["ar", ar]]) {
 test("blend rows with room motion: add a material, then remove it", async ({ page }) => {
   await signIn(page);
   await fakeApi(page, "en");
+  await page.addInitScript(() => Object.defineProperty(navigator, "hardwareConcurrency", { get: () => 8 })); // 4 cores read as low power: no GSAP, no tween
   await page.goto("/bench?flag=motion&flag=roommotion");
   await page.getByRole("button", { name: en.calc.blend.blend, exact: true }).click();
   const name = (n) => page.getByRole("textbox", { name: en.calc.blend.nameN.replace("{n}", String(n)) });
@@ -299,6 +300,7 @@ test("blend rows with room motion: add a material, then remove it", async ({ pag
 test("blend rows: removing both of two rows at once leaves exactly one", async ({ page }) => {
   await signIn(page);
   await fakeApi(page, "en");
+  await page.addInitScript(() => Object.defineProperty(navigator, "hardwareConcurrency", { get: () => 8 })); // 4 cores read as low power: no GSAP, no tween
   await page.goto("/bench?flag=motion&flag=roommotion");
   await page.getByRole("button", { name: en.calc.blend.blend, exact: true }).click();
   await page.getByRole("button", { name: new RegExp(en.calc.blend.add) }).click();

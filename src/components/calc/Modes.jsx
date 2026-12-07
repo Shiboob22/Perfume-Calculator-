@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { COLORS } from "../../lib/theme";
+import { COLORS, choice } from "../../lib/theme";
+import { onChoiceKeys } from "../kx/choiceKeys";
 import { useI18n } from "../../i18n/I18nProvider";
 import { solveFromOil, adjustConcentration, solveRun, solveBottle, weightToVolumeFraction, fmt2 } from "../../lib/calc";
 import { STRENGTHS } from "../../lib/formulation";
@@ -14,7 +15,7 @@ const inputStyle = { borderColor: COLORS.field, color: COLORS.ink, backgroundCol
 function Num({ id, label, value, onChange, step = "0.01", placeholder }) {
   return (
     <div>
-      <label htmlFor={id} className="block text-[11px] mb-1" style={{ color: COLORS.ink }}>{label}</label>
+      <label htmlFor={id} className="block text-micro mb-1" style={{ color: COLORS.ink }}>{label}</label>
       <input id={id} type="number" inputMode="decimal" min="0" step={step} value={value} placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)} className={inputCls} style={inputStyle} />
     </div>
@@ -24,12 +25,12 @@ function Num({ id, label, value, onChange, step = "0.01", placeholder }) {
 function Strength({ id, label, value, onChange }) {
   return (
     <div>
-      <label htmlFor={id} className="block text-[11px] mb-1" style={{ color: COLORS.ink }}>{label}</label>
-      <div className="flex flex-wrap gap-1.5 mb-2">
+      <label htmlFor={id} className="block text-micro mb-1" style={{ color: COLORS.ink }}>{label}</label>
+      <div role="group" aria-label={label} onKeyDown={onChoiceKeys} className="flex flex-wrap gap-1.5 mb-2">
         {STRENGTHS.map(({ pct, name }) => (
           <button key={pct} type="button" onClick={() => onChange(pct)} aria-pressed={Number(value) === pct}
-            className="px-2 py-1 text-[11px] font-mono border"
-            style={{ borderColor: Number(value) === pct ? COLORS.actionText : COLORS.line, background: Number(value) === pct ? COLORS.amber : COLORS.cardHi, color: Number(value) === pct ? COLORS.onAmber : COLORS.ink }}>
+            className="px-2.5 min-h-[44px] text-caption font-mono border rounded"
+            style={choice(Number(value) === pct)}>
             {pct}% {name}
           </button>
         ))}
@@ -43,11 +44,11 @@ function Strength({ id, label, value, onChange }) {
 function BasisToggle({ value, onChange }) {
   const { t } = useI18n();
   return (
-    <div role="group" aria-label={t("calc.modes.basis")} className="flex gap-2">
+    <div role="group" aria-label={t("calc.modes.basis")} onKeyDown={onChoiceKeys} className="flex gap-2">
       {["volume", "weight"].map((b) => (
         <button key={b} type="button" aria-pressed={value === b} onClick={() => onChange(b)}
-          className="px-2 py-1 text-[11px] font-mono border"
-          style={{ borderColor: value === b ? COLORS.actionText : COLORS.line, color: value === b ? COLORS.actionText : COLORS.ink }}>
+          className="px-3 min-h-[44px] text-caption font-mono border rounded"
+          style={choice(value === b)}>
           {t(`calc.modes.by.${b}`)}
         </button>
       ))}
@@ -152,7 +153,7 @@ export function Adjust({ densities, defaultPct, defaultBasis = "volume" }) {
                 : t(`calc.modes.adjust.limited.${r.limit}`, { target: Number(toPct), closest: fmt2(r.closest) })}
             </p>
           )}
-          <p className="mt-2 text-[11px]" style={{ color: COLORS.inkSoft }}>{t("calc.modes.adjust.addOnly")}</p>
+          <p className="mt-2 text-micro" style={{ color: COLORS.inkSoft }}>{t("calc.modes.adjust.addOnly")}</p>
         </div>
       )}
     </div>
@@ -182,7 +183,7 @@ export function Run({ densities, defaultPct, defaultBasis = "volume" }) {
         </div>
       ))}
       <button type="button" onClick={() => setLines((ls) => [...ls, { sizeMl: "", count: "1" }])}
-        className="text-[11px] font-mono underline" style={{ color: COLORS.actionText }}>{t("calc.modes.run.addLine")}</button>
+        className="text-micro font-mono underline" style={{ color: COLORS.actionText }}>{t("calc.modes.run.addLine")}</button>
       <BasisToggle value={basis} onChange={setBasis} />
       <Strength id="d-pct" label={t("calc.modes.strength")} value={pct} onChange={setPct} />
       <Num id="d-over" label={t("calc.modes.run.overfill")} value={overfill} onChange={setOverfill} step="1" />

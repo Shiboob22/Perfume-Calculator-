@@ -5,12 +5,12 @@ import { COLORS } from "../../lib/theme";
 import { useI18n } from "../../i18n/I18nProvider";
 import { listBatches } from "../../lib/fragranceApi";
 import { loadFailure, recall, remember } from "../../lib/lastLoaded";
-import { toggleRemind } from "../../lib/benchApi";
+import { toggleRemind, setBatchState } from "../../lib/benchApi";
 import { saveNote, TAGS } from "../../lib/journalNotes";
 import { useEntitlements } from "../../lib/useEntitlements";
 import { can, journalOpen } from "../../lib/entitlements";
 import { batchStartedAt } from "../../lib/batchTiming";
-import { notesDue, todayFor, JOURNAL_CHANGED, READY_SEEN_KEY, readyMomentDue, markReadySeen } from "../../lib/journal";
+import { notesDue, todayFor, JOURNAL_CHANGED, READY_SEEN_KEY, readyMomentDue, markReadySeen, isReady, setAside } from "../../lib/journal";
 import { makeAgainHref } from "../../lib/oilHistory";
 import { useProfile } from "../../lib/useProfile";
 import { flagOn } from "../../lib/flags";
@@ -25,10 +25,14 @@ import {
 import { useStartTrial } from "../plan/Upgrade";
 import { IconBell } from "../icons";
 import Chip from "../kx/Chip";
+import ErrorState from "../kx/ErrorState";
+import RoomHeader from "../kx/RoomHeader";
+import { onChoiceKeys } from "../kx/choiceKeys";
 import { useSceneCtx } from "../../motion/gsap/index.js";
 import { noteSaved } from "./scene.js";
 import ListSkeleton from "../kx/ListSkeleton";
 import TodayStrip from "./TodayStrip";
+import ResearchNotes from "./ResearchNotes";
 import MaturationCurve from "./MaturationCurve";
 import OilOverlay from "./OilOverlay";
 import BatchCompare from "./BatchCompare";
@@ -87,7 +91,7 @@ function ProCard({ title, body, t }) {
       <p className="flex items-center gap-2 font-medium"><Lock />{title}</p>
       <p className="text-sm" style={{ color: COLORS.inkSoft }}>{body}</p>
       <button type="button" onClick={start} disabled={busy || used}
-        className="self-start min-h-[44px] px-4 text-sm font-medium rounded disabled:opacity-60" style={{ background: COLORS.amber, color: COLORS.onAmber }}>
+        className="kx-primary self-start min-h-[44px] px-4 text-sm font-medium rounded">
         {used ? t("plan.trial.used") : busy ? t("upgrade.starting") : t("plan.trial.start")}
       </button>
       <p role="status" className="text-xs empty:hidden" style={{ color: COLORS.inkSoft }}>{message}</p>
@@ -159,7 +163,7 @@ export default function JournalRoom() {
   const sorted = useMemo(() => journalSort(visible.map((x) => ({
     b: x, day: todayFor(x, now), no: Number(x.batch_no) || 0, ml: Number(x.total_ml),
     start: batchStartedAt(x)?.getTime() ?? NaN, checkins: x.batch_checkins,
-  })), sort, dir).map((r) => r.b), [visible, sort, dir, now]);
+  })), sort, dir).map((r) => r.b).sort((a, z) => (sort === "note" ? Number(setAside(a)) - Number(setAside(z)) : 0)), [visible, sort, dir, now]);
   useFlip(listRef, sorted.map((x) => x.id).join(","));
   const pickSort = (k) => {
     store(SORT_KEY, k);
@@ -179,7 +183,9 @@ export default function JournalRoom() {
     window.dispatchEvent(new CustomEvent(JOURNAL_CHANGED, { detail: { due: notesDue(visible) } }));
   }, [batches, visible]);
 
-  const selId = params.get("batch");
+  const view = params.get("view") === "notes" ? "notes" : "batches";
+  const pickView = (v) => setParams((p) => { const q = new URLSearchParams(p); q.delete("batch"); if (v === "notes") q.set("view", "notes"); else q.delete("view"); return q; }, { replace: true });
+  const selId = view === "notes" ? null : params.get("batch");
   const chosen = visible.find((x) => x.id === selId) ?? null;
   const b = chosen ?? sorted[0] ?? null;
   // Phones (below lg) show the list, or one batch's record on its own screen
@@ -208,26 +214,36 @@ export default function JournalRoom() {
   // The room's header, the same whether or not the list loaded (audit M5, M16).
   // A batch open on a phone hides it but keeps the page's h1 for screen readers;
   // `contents` so the hidden header takes no gap in the column.
+  // The shared room header (audit F16, F17): a caption and the title, no
+  // numeral (the Journal is the Bench's record, not one of the six rooms).
   const header = (
     <div className={chosen ? "max-lg:contents" : ""}>
-      <p className={`${phoneList} flex items-center gap-3 text-[12px] uppercase tracking-[0.18em] rtl:tracking-normal`} style={{ color: COLORS.actionText }}>
-        <span dir="ltr" className="tabular-nums">II</span><span>{t("journal.page.room")}</span>
-      </p>
-      <h1 className={`${chosen ? "max-lg:sr-only " : ""}mt-2 font-serif text-[clamp(2.25rem,7vw,3.5rem)] leading-[1.05]`}>{t("journal.page.title")}</h1>
+      <div className={chosen ? "max-lg:sr-only" : ""}><RoomHeader name={t("journal.page.room")} title={t("journal.page.title")} className="!mb-0" /></div>
       <p className={`${phoneList} mt-2 max-w-[52ch]`} style={{ color: COLORS.inkSoft }}>{t("journal.page.lead")}</p>
       {!loadError && can(entitlements, "reminders") && <div className={`${phoneList} mt-3`}><PushToggle t={t} /></div>}
+      {/* Batches or research notes (V2 audit item 3): notes work with no batches too. */}
+      <div role="group" aria-label={t("journal.notes.viewLabel")} onKeyDown={onChoiceKeys} className={`${phoneList} mt-4 flex gap-2`}>
+        {["batches", "notes"].map((v) => (
+          <Chip key={v} pressed={view === v} onToggle={() => pickView(v)}>{t(`journal.notes.view.${v}`)}</Chip>
+        ))}
+      </div>
     </div>
   );
+  if (view === "notes") {
+    return (
+      <div className="max-w-6xl mx-auto px-4 sm:px-8 pt-6 sm:pt-10 flex flex-col gap-6 sm:gap-9 min-h-[100svh]">
+        {header}
+        <ResearchNotes t={t} locale={locale} />
+      </div>
+    );
+  }
   const retry = <button type="button" onClick={load} className="min-h-[44px] underline" style={{ color: COLORS.actionText }}>{t("journal.page.retry")}</button>;
 
   if (loadError) {
     return (
       <div className="max-w-6xl mx-auto px-4 sm:px-8 pt-6 sm:pt-10 flex flex-col gap-6 sm:gap-9 min-h-[100svh]">
         {header}
-        <div data-load-error={loadError}>
-          <p role="alert">{loadError === "offline" ? t("app.load.offline") : t("journal.page.loadFailed")}</p>
-          <div className="mt-2">{retry}</div>
-        </div>
+        <ErrorState offline={loadError === "offline"} text={t("journal.page.loadFailed")} onRetry={load} />
       </div>
     );
   }
@@ -266,7 +282,7 @@ export default function JournalRoom() {
       )}
 
       {batches && visible.length > 0 && (
-        <div className={phoneList}><TodayStrip items={visible.map((x) => ({
+        <div className={phoneList}><TodayStrip items={visible.filter((x) => !setAside(x)).map((x) => ({
           b: x, day: dayOf(x), no: Number(x.batch_no) || 0, start: batchStartedAt(x)?.getTime() ?? NaN, checkins: x.batch_checkins,
         }))} onSaved={(batch, checkin) => setBatches((list) => list.map((x) => (x.id === batch.id
           ? { ...x, batch_checkins: [...(x.batch_checkins ?? []).filter((c) => c.id !== checkin.id), checkin] } : x)))}
@@ -280,7 +296,7 @@ export default function JournalRoom() {
           <div className="flex flex-wrap gap-6 sm:gap-8 items-start">
             <aside className={`flex-[1_1_100%] lg:flex-[0_0_300px] min-w-0 ${phoneList}`}>
               <h2 id="journal-batches" className="font-serif text-2xl">{t("journal.page.batches")}</h2>
-              <div role="group" aria-label={t("journal.page.sort.label")} className="mt-3 flex flex-wrap gap-2">
+              <div role="group" aria-label={t("journal.page.sort.label")} onKeyDown={onChoiceKeys} className="mt-3 flex gap-2 overflow-x-auto pb-1">
                 {JOURNAL_SORTS.map((k) => (
                   <Chip key={k} pressed={sort === k} onToggle={() => pickSort(k)} className="whitespace-nowrap">{t(`journal.page.sort.${k}`)}</Chip>
                 ))}
@@ -298,7 +314,9 @@ export default function JournalRoom() {
                   const day = dayOf(x);
                   const dots = milestoneDots(x.batch_checkins, day);
                   const p = restProgress(day);
-                  const due = sort === "note" ? needsNote(x.batch_checkins, day) : null;
+                  const ready = isReady(x, p.ready);
+                  const aside = setAside(x);
+                  const due = sort === "note" && !aside ? needsNote(x.batch_checkins, day) : null;
                   return (
                     <li key={x.id} data-flip={x.id}>
                       <button type="button" onClick={(e) => pick(x.id, e.currentTarget)} aria-pressed={on} data-batch={x.id}
@@ -309,18 +327,18 @@ export default function JournalRoom() {
                           <span className="flex items-center gap-2 min-w-0">
                             <span data-mo-share={`batch-${x.id}`} className="truncate font-medium">{x.fragrance_name}</span>
                             {isFresh(x.created_at, x.batch_checkins, now) && (
-                              <span className="flex-none px-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] rtl:tracking-normal" style={{ background: COLORS.amber, color: COLORS.onAmber }}>{t("journal.page.newBadge")}</span>
+                              <span className="flex-none px-1.5 text-micro font-semibold uppercase tracking-[0.12em] rtl:tracking-normal" style={{ background: COLORS.amber, color: COLORS.onAmber }}>{t("journal.page.newBadge")}</span>
                             )}
                           </span>
                           <span className="text-xs break-words" style={{ color: COLORS.dim }} data-row-line>
                             {t("journal.page.rowLine", { no: noOf(x), ...sizeOf(x), pct: x.concentration_pct })}
                           </span>
                           <span aria-hidden="true" className="relative block h-1.5 mt-2" style={{ background: COLORS.line }}>
-                            <span className="absolute inset-y-0 start-0" style={{ width: `${p.fraction * 100}%`, background: p.ready ? COLORS.verdigris : COLORS.amber }} />
+                            <span className="absolute inset-y-0 start-0" style={{ width: `${ready ? 100 : p.fraction * 100}%`, background: aside ? COLORS.field : ready ? COLORS.verdigris : COLORS.amber }} />
                           </span>
                           <span className="mt-1 flex items-baseline justify-between gap-2 text-xs">
-                            <span data-ready className="font-medium" style={{ color: p.ready ? (COLORS.verdigrisText ?? COLORS.verdigris) : COLORS.ink }}>
-                              {p.ready ? t("journal.page.ready") : t("journal.page.readyIn", { count: p.left })}
+                            <span data-ready data-state={x.state ?? "resting"} className="font-medium" style={{ color: aside ? COLORS.inkSoft : ready ? (COLORS.verdigrisText ?? COLORS.verdigris) : COLORS.ink }}>
+                              {aside ? t("journal.page.state.asideLabel") : ready ? t("journal.page.ready") : t("journal.page.readyIn", { count: p.left })}
                             </span>
                             <span className="tabular-nums" style={{ color: COLORS.dim }}>{t("journal.page.progress", { n: p.day })}</span>
                           </span>
@@ -330,7 +348,7 @@ export default function JournalRoom() {
                             </span>
                           )}
                         </span>
-                        <span dir="ltr" role="img" className="flex-none text-[11px] tracking-[0.05em]" style={{ color: COLORS.actionText }}
+                        <span dir="ltr" role="img" className="flex-none text-micro tracking-[0.05em]" style={{ color: COLORS.actionText }}
                           aria-label={t("journal.page.dotsLabel", { list: MILESTONES.map((m, i) => `${t(`journal.page.milestones.${m.k}`)} ${t(`journal.page.dots.${dots[i]}`)}`).join(", ") })}>
                           <span aria-hidden="true">{dots.map((d) => DOT_GLYPH[d]).join(" ")}</span>
                         </span>
@@ -360,13 +378,19 @@ export default function JournalRoom() {
   );
 }
 
-function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised, dateAt, metaOf, onChange, onDeleted, t }) {
+function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised, dateAt, metaOf, onChange, onDeleted, t, locale }) {
   const notes = notesByMilestone(b.batch_checkins);
   const fold = !useMinWidth(1024);
   const reachedAt = MILESTONES[milestoneIndex(day)].k;
   const [ms, setMs] = useState(reachedAt);
   const m = MILESTONES.find((x) => x.k === ms) ?? MILESTONES[0];
   const p = restProgress(day);
+  // Batch states (0046): marked ready early by smell, or set aside; day 90 still means ready.
+  const ready = isReady(b, p.ready);
+  const aside = setAside(b);
+  const stateDate = b.state_at ? new Date(b.state_at).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric", numberingSystem: "latn" }) : "";
+  const [stateBusy, setStateBusy] = useState(false);
+  const [stateMsg, setStateMsg] = useState("");
   const pos = trackPosition(day);
   const [askPro, setAskPro] = useState(false);
   const [remindBusy, setRemindBusy] = useState(false);
@@ -376,13 +400,13 @@ function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised,
   // is done, the track completes in verdigris and the line turns to "Ready".
   // Once per batch on this device; the words are the same either way.
   const [readyMoment] = useState(() => {
-    try { return readyMomentDue(JSON.parse(localStorage.getItem(READY_SEEN_KEY) ?? "[]"), b.id, p.ready); } catch { return false; }
+    try { return readyMomentDue(JSON.parse(localStorage.getItem(READY_SEEN_KEY) ?? "[]"), b.id, ready); } catch { return false; }
   });
   useEffect(() => { if (readyMoment) play("ready"); }, [readyMoment]);
   useEffect(() => {
-    if (!p.ready) return;
+    if (!ready) return;
     try { localStorage.setItem(READY_SEEN_KEY, JSON.stringify(markReadySeen(JSON.parse(localStorage.getItem(READY_SEEN_KEY) ?? "[]"), b.id))); } catch { /* storage off */ }
-  }, [b.id, p.ready]);
+  }, [b.id, ready]);
   const family = TIERS[b.tier] ? t(`families.${b.tier}.label`) : b.tier;
   const withNotes = MILESTONES.filter((x) => notes[x.k]);
   const [compareOn, setCompareOn] = useState(false);
@@ -402,6 +426,34 @@ function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised,
       setRemindBusy(false);
     }
   }
+
+  async function changeState(next) {
+    setStateBusy(true); setStateMsg("");
+    try {
+      const row = await setBatchState(b.id, next);
+      onChange({ id: b.id, state: row?.state ?? next, state_at: row ? row.state_at : (next === "resting" ? null : new Date().toISOString()) });
+    } catch {
+      setStateMsg(t("journal.page.state.failed"));
+    } finally {
+      setStateBusy(false);
+    }
+  }
+  const stateButton = (next, label) => (
+    <button type="button" onClick={() => changeState(next)} disabled={stateBusy} data-state-action={next}
+      className="min-h-[44px] underline underline-offset-4" style={{ color: COLORS.actionText }}>{t(`journal.page.state.${label}`)}</button>
+  );
+
+  // Phones keep the note's Save on the first screen: the state buttons go after the note, with the bell.
+  const stateRow = (
+    <>
+      <div role="group" aria-label={t("journal.page.state.label")} className="mt-1 flex flex-wrap gap-x-4 text-sm" data-batch-state={b.state ?? "resting"}>
+        {!aside && !ready && stateButton("ready", "markReady")}
+        {!aside && stateButton("set_aside", "setAside")}
+        {(aside || b.state === "ready") && stateButton("resting", "resting")}
+      </div>
+      <p role="status" className="text-xs empty:hidden" style={{ color: COLORS.danger }}>{stateMsg}</p>
+    </>
+  );
 
   function saved(checkin) {
     const list = (b.batch_checkins ?? []).filter((c) => c.id !== checkin.id);
@@ -431,17 +483,22 @@ function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised,
     <section ref={rootRef} aria-labelledby="journal-batch" className="min-w-0 p-[18px] sm:p-7 rounded" style={{ background: COLORS.card, border: `1px solid ${COLORS.ink}` }}>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-[12px] uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.actionText }}>
-            <span dir="ltr">{t("journal.page.no", { no: noOf(b) })}</span> · {family}
+          <p className="flex flex-wrap gap-x-3 text-micro uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.actionText }}>
+            <span dir="ltr">{t("journal.page.no", { no: noOf(b) })}</span><span>{family}</span>
           </p>
-          <h2 id="journal-batch" data-mo-share-to={`batch-${b.id}`} className="mt-1 font-serif text-[32px] leading-tight break-words">{b.fragrance_name}</h2>
+          <h2 id="journal-batch" data-mo-share-to={`batch-${b.id}`} className="mt-1 font-serif text-figure leading-tight break-words">{b.fragrance_name}</h2>
           <p className="mt-1 text-sm" style={{ color: COLORS.inkSoft }}>{metaOf(b)}</p>
           <p className="mt-1 text-sm" style={{ color: COLORS.inkSoft }}>
-            {t("journal.page.poured", { date: dateAt(b, 0) })} ·{" "}
-            {p.ready
+            {t("journal.page.poured", { date: dateAt(b, 0) })}.{" "}
+            {aside
+              ? <span data-state-line>{t("journal.page.state.asideOn", { date: stateDate })}</span>
+              : b.state === "ready" && !p.ready
+              ? <span data-state-line style={{ color: COLORS.verdigrisText ?? COLORS.verdigris }}>{t("journal.page.state.readyOn", { date: stateDate })}</span>
+              : p.ready
               ? <span data-ready-moment={readyMoment ? "" : undefined} className={readyMoment ? "kx-ready-word inline-block" : undefined} style={{ color: COLORS.verdigrisText ?? COLORS.verdigris }}>{t("journal.page.ready")}</span>
               : t("journal.page.readyOn", { date: dateAt(b, 90) })}
           </p>
+          {!fold && stateRow}
         </div>
         {!fold && reminder}
       </div>
@@ -453,7 +510,7 @@ function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised,
         <div className="relative">
           <div aria-hidden="true" className="absolute top-[18px] h-[3px]" style={{ insetInlineStart: "10%", insetInlineEnd: "10%", background: COLORS.line }}>
             <div data-track-fill className="kx-track-fill absolute inset-y-0 start-0" style={{ width: `${pos * 100}%`, background: COLORS.amber }} />
-            {p.ready && <div data-ready-fill className={`absolute inset-0${readyMoment ? " kx-ready-fill" : ""}`} style={{ background: COLORS.verdigris }} />}
+            {ready && <div data-ready-fill className={`absolute inset-0${readyMoment ? " kx-ready-fill" : ""}`} style={{ background: COLORS.verdigris }} />}
           </div>
           {pos < 1 && (
             <span aria-hidden="true" data-today className="absolute top-[8px] w-[2px] h-[23px]" style={{ insetInlineStart: `calc(10% + ${pos * 80}% - 1px)`, background: COLORS.ink }} />
@@ -469,7 +526,7 @@ function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised,
                 <li key={x.k} className="flex flex-col items-center gap-1.5 text-center min-w-0">
                   <button type="button" onClick={() => setMs(x.k)} aria-pressed={on} data-node={x.k}
                     aria-label={t("journal.page.nodeLabel", { name, date: dateAt(b, x.days), state })}
-                    className="w-9 h-9 rounded-full inline-flex items-center justify-center text-xs"
+                    className="hit-44 relative w-9 h-9 rounded-full inline-flex items-center justify-center text-xs"
                     style={{
                       color: COLORS.onAmber, background: has ? COLORS.amber : COLORS.card,
                       border: `1.5px ${past ? "solid" : "dashed"} ${has ? COLORS.amber : past ? COLORS.ink : COLORS.field}`,
@@ -477,8 +534,8 @@ function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised,
                     }}>
                     <span aria-hidden="true">{has ? "●" : ""}</span>
                   </button>
-                  <span aria-hidden="true" className="text-[13px] leading-tight" style={{ fontWeight: on ? 600 : 400, color: past ? COLORS.ink : COLORS.dim }}>{name}</span>
-                  <span aria-hidden="true" className="text-[11px] leading-tight hidden sm:block" style={{ color: COLORS.dim }}>{dateAt(b, x.days)}</span>
+                  <span aria-hidden="true" className="text-caption leading-tight" style={{ fontWeight: on ? 600 : 400, color: past ? COLORS.ink : COLORS.dim }}>{name}</span>
+                  <span aria-hidden="true" className="text-micro leading-tight hidden sm:block" style={{ color: COLORS.dim }}>{dateAt(b, x.days)}</span>
                 </li>
               );
             })}
@@ -487,11 +544,11 @@ function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised,
       </div>
 
       {/* The milestone's note first: the reminder, the badge and Smell today all send people here to write it (audit H5). */}
-      <div data-note-block className="mt-5 pt-4 lg:mt-7 lg:pt-5" style={{ borderTop: `1px solid ${COLORS.line}` }}>
+      <div data-note-block className="mt-3 pt-3 lg:mt-7 lg:pt-5" style={{ borderTop: `1px solid ${COLORS.line}` }}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="font-serif text-xl">{t(`journal.page.milestones.${m.k}`)} · {dateAt(b, m.days)}</h3>
+          <h3 className="font-serif text-xl">{t(`journal.page.milestones.${m.k}`)} <span className="font-sans text-sm" style={{ color: COLORS.dim }}>{dateAt(b, m.days)}</span></h3>
           <button type="button" onClick={() => setCompareOn((v) => !v)} aria-expanded={compareOn}
-            className="min-h-[40px] px-3 text-sm rounded" style={{ border: `1px solid ${COLORS.ink}` }}>
+            className="min-h-[44px] px-3 text-sm rounded hover:bg-[var(--c-sand)]" style={{ border: `1px solid ${COLORS.ink}` }}>
             {compareOn ? t("journal.page.compareOff") : t("journal.page.compare")}
           </button>
         </div>
@@ -502,7 +559,7 @@ function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised,
           <Compare notes={notes} withNotes={withNotes} b={b} dateAt={dateAt} t={t} />
         )}
       </div>
-      {fold && <div data-reminder className="mt-5">{reminder}{reminderNote}</div>}
+      {fold && <div data-reminder className="mt-5">{reminder}{reminderNote}{stateRow}</div>}
 
       {/* On phones the rest folds away under its titles. */}
       <MaturationCurve checkins={b.batch_checkins} fold={fold} t={t} />
@@ -541,7 +598,7 @@ function NoteEditor({ b, m, day, note, onSaved, compact = false, t }) {
 
   const id = `journal-note-${m.k}`;
   return (
-    <div className={`flex flex-col ${compact ? "mt-3 gap-2" : "mt-4 gap-4"}`}>
+    <div className={`flex flex-col ${compact ? "mt-2 gap-2" : "mt-4 gap-4"}`}>
       <div className="flex flex-col gap-1.5">
         <label htmlFor={id} className="text-sm" style={{ color: COLORS.inkSoft }}>{t("journal.page.note")}</label>
         <textarea dir="auto" id={id} rows={compact ? 2 : 3} maxLength={280} value={text} onChange={(e) => { setText(e.target.value); setStatus(null); }}
@@ -553,13 +610,13 @@ function NoteEditor({ b, m, day, note, onSaved, compact = false, t }) {
           const on = tags.includes(g);
           return (
             <button key={g} type="button" aria-pressed={on} onClick={() => { setTags(on ? tags.filter((x) => x !== g) : [...tags, g]); setStatus(null); }}
-              className="min-h-[36px] px-3 text-[13px] rounded" style={chip(on)}>{t(`journal.page.tag.${g}`)}</button>
+              className="min-h-[36px] px-3 text-caption rounded" style={chip(on)}>{t(`journal.page.tag.${g}`)}</button>
           );
         })}
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" onClick={save} disabled={status === "saving"}
-          className="min-h-[48px] px-5 text-[15px] font-medium rounded disabled:opacity-60" style={{ background: COLORS.amber, color: COLORS.onAmber }}>
+          className="kx-primary min-h-[48px] px-5 text-base font-medium rounded">
           {status === "saving" ? t("journal.page.saving") : t("journal.page.save")}
         </button>
         <SaveState state={SAVE_STATE[status]}>{SAVE_TEXT[status] && t(SAVE_TEXT[status])}</SaveState>
@@ -590,7 +647,7 @@ function Compare({ notes, withNotes, b, dateAt, t }) {
         <p className="flex justify-between gap-2 text-sm font-medium"><span>{t(`journal.page.milestones.${k}`)}</span><span style={{ color: COLORS.dim }}>{dateAt(b, m.days)}</span></p>
         {n.note && <p dir="auto">{n.note}</p>}
         {r > 0 && <p dir="ltr" className="text-start" role="img" aria-label={t("journal.page.ratingN", { count: r })} style={{ color: COLORS.actionText }}><span aria-hidden="true">{"●".repeat(r) + "○".repeat(5 - r)}</span></p>}
-        {n.tags?.length > 0 && <p className="text-sm" style={{ color: COLORS.inkSoft }}>{n.tags.map((g) => t(`journal.page.tag.${g}`)).join(" · ")}</p>}
+        {n.tags?.length > 0 && <p className="text-sm" style={{ color: COLORS.inkSoft }}>{n.tags.map((g) => t(`journal.page.tag.${g}`)).join(t("journal.page.tagSep"))}</p>}
       </article>
     );
   };

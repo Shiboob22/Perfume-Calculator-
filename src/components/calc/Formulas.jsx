@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { COLORS } from "../../lib/theme";
+import { COLORS, choice } from "../../lib/theme";
 import { TIERS, TIER_COLORS } from "../../lib/tiers";
 import { tierFor } from "../../lib/calc";
 import { limit, canAddFormula } from "../../lib/entitlements";
@@ -147,8 +147,8 @@ function FormulaList({ f, filter, big, t }) {
         <div role="group" aria-label={t("calc.formulas.families")} className={`flex gap-1 ${big ? "overflow-x-auto pb-0.5" : "flex-wrap"}`}>
           {["all", ...filter.families].map((k) => (
             <button key={k} type="button" aria-pressed={filter.tag === k} onClick={() => filter.setTag(k)}
-              className="shrink-0 min-h-[36px] px-2.5 text-[13px] rounded border inline-flex items-center gap-1.5"
-              style={{ borderColor: filter.tag === k ? COLORS.actionText : COLORS.line, background: filter.tag === k ? COLORS.sand : "transparent", color: COLORS.ink }}>
+              className="shrink-0 min-h-[44px] px-2.5 text-caption rounded border inline-flex items-center gap-1.5"
+              style={choice(filter.tag === k)}>
               {k !== "all" && <span aria-hidden="true" className="w-2 h-2" style={{ background: TIER_COLORS[k] }} />}
               {k === "all" ? t("calc.formulas.all") : t(`families.${k}.label`)}
             </button>
@@ -170,14 +170,14 @@ function FormulaList({ f, filter, big, t }) {
               </span>
               {confirming === r.id ? (
                 <button type="button" autoFocus onClick={() => { setConfirming(null); f.remove(r.id); }} onBlur={() => setConfirming(null)}
-                  className="min-h-[44px] px-2 text-[13px]" style={{ color: COLORS.danger }}>{t("calc.recipes.confirmDelete")}</button>
+                  className="min-h-[44px] px-2 text-caption" style={{ color: COLORS.danger }}>{t("calc.recipes.confirmDelete")}</button>
               ) : (
                 <button type="button" onClick={() => setConfirming(r.id)} aria-label={t("calc.recipes.delete", { name: r.name })}
                   className="w-9 min-h-[44px] text-lg" style={{ color: COLORS.dim }}>×</button>
               )}
               <button type="button" onClick={(e) => (big ? f.load(r, v) : carry(() => f.load(r, v), { share: "formula", from: e.currentTarget.closest("li") }))} aria-pressed={loaded}
                 aria-label={t(loaded ? "calc.formulas.loadedName" : "calc.formulas.loadName", { name: r.name })}
-                className={`${big ? "min-h-[44px] px-4" : "min-h-[40px] px-3"} text-[13px] rounded border`}
+                className={`${big ? "min-h-[44px] px-4" : "min-h-[40px] px-3"} text-caption rounded border`}
                 style={{ borderColor: loaded ? COLORS.actionText : COLORS.field, background: loaded ? COLORS.sand : "transparent", color: COLORS.ink }}>
                 {t(loaded ? "calc.formulas.loaded" : "calc.formulas.load")}
               </button>
@@ -185,7 +185,7 @@ function FormulaList({ f, filter, big, t }) {
           );
         })}
       </ul>
-      {shown.length === 0 && <p className="text-[13px]" style={{ color: COLORS.dim }}>{t(f.formulas.length ? "calc.formulas.empty" : "calc.formulas.none")}</p>}
+      {shown.length === 0 && <p className="text-caption" style={{ color: COLORS.dim }}>{t(f.formulas.length ? "calc.formulas.empty" : "calc.formulas.none")}</p>}
     </>
   );
 }
@@ -196,7 +196,7 @@ export function FormulaLibrary({ f, entitlements, t }) {
   return (
     <section aria-labelledby="calc-formulas-title" className="flex flex-col gap-2.5">
       <div className="flex items-baseline justify-between gap-2">
-        <h2 id="calc-formulas-title" className="text-[11px] font-normal uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.dim }}>{t("calc.formulas.title")}</h2>
+        <h2 id="calc-formulas-title" className="text-micro font-normal uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.dim }}>{t("calc.formulas.title")}</h2>
         <Count count={f.formulas.length} entitlements={entitlements} t={t} />
       </div>
       <FormulaList f={f} filter={filter} t={t} />
@@ -213,7 +213,7 @@ export function FormulasButton({ f, entitlements, t, row = false }) {
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog"
-        className={row ? "w-full min-h-[48px] py-2 flex items-center justify-between gap-3 text-sm text-start border-b" : "w-full min-h-[52px] px-4 mb-6 flex items-center justify-between gap-3 text-[15px] rounded"}
+        className={row ? "w-full min-h-[48px] py-2 flex items-center justify-between gap-3 text-sm text-start border-b" : "w-full min-h-[52px] px-4 mb-6 flex items-center justify-between gap-3 text-base rounded"}
         style={row ? { borderColor: COLORS.line, color: COLORS.ink } : { border: `1px solid ${COLORS.ink}`, color: COLORS.ink }}>
         <span>{t("calc.formulas.open")}</span>
         <Count count={f.formulas.length} entitlements={entitlements} t={t} />

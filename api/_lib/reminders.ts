@@ -148,7 +148,7 @@ export async function runReminders(req: VercelRequest, res: VercelResponse) {
     const { data: rows, error } = await supabase
       .from('batches')
       .select('id, user_id, batch_no, fragrance_name, blend_date, created_at, batch_checkins ( id, day, scheduled_day, skipped, created_at )')
-      .eq('remind', true).limit(2000);
+      .eq('remind', true).neq('state', 'set_aside').limit(2000);
     if (error) throw error;
     const byUser = new Map<string, ReminderBatch[]>();
     for (const b of (rows ?? []) as ReminderBatch[]) byUser.set(b.user_id, [...(byUser.get(b.user_id) ?? []), b]);

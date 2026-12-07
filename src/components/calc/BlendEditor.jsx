@@ -70,7 +70,7 @@ export default function BlendEditor({ rows, onChange, concentrateG, canAdd, cap,
       <legend className="w-full mb-2">
         <span className="flex items-baseline justify-between gap-3 text-sm font-semibold" style={{ color: COLORS.ink }}>
           <span>{t("calc.blend.ingredients")}</span>
-          <span data-off={off ? "true" : "false"} className="text-[13px] font-normal tabular-nums"
+          <span data-off={off ? "true" : "false"} className="text-caption font-normal tabular-nums"
             style={{ color: off ? COLORS.actionText : COLORS.dim, fontWeight: off ? 600 : 400 }}>{totalText}</span>
         </span>
       </legend>
@@ -81,12 +81,12 @@ export default function BlendEditor({ rows, onChange, concentrateG, canAdd, cap,
               <span aria-hidden="true" className="w-1.5 self-stretch shrink-0" style={{ background: INGREDIENT_SWATCH[r.type] ?? INGREDIENT_SWATCH.eo }} />
               <input type="text" value={r.name} onChange={(e) => set(i, { name: e.target.value })}
                 aria-label={t("calc.blend.nameN", { n: i + 1 })} placeholder={t("calc.blend.namePh")} maxLength={80}
-                className="flex-1 min-w-0 min-h-[44px] px-2.5 text-[15px] rounded border bg-transparent" style={field} />
+                className="flex-1 min-w-0 min-h-[44px] px-2.5 text-base rounded border bg-transparent" style={field} />
               <span dir="ltr" className="flex items-center shrink-0 min-h-[44px] rounded border" style={field}>
                 <input type="number" inputMode="decimal" min="0" max="100" step="0.1" value={r.pct}
                   onChange={(e) => set(i, { pct: e.target.value })} aria-label={t("calc.blend.shareN", { n: i + 1 })}
-                  className="w-14 ps-2 pe-1 text-[15px] text-end bg-transparent tabular-nums outline-none" style={{ color: COLORS.ink }} />
-                <span className="pe-2 text-[13px]" style={{ color: COLORS.dim }}>%</span>
+                  className="w-14 ps-2 pe-1 text-base text-end bg-transparent tabular-nums outline-none" style={{ color: COLORS.ink }} />
+                <span className="pe-2 text-caption" style={{ color: COLORS.dim }}>%</span>
               </span>
               <button type="button" onClick={(e) => removeRow(r.id, e.currentTarget.closest("li"))} disabled={lastOne}
                 aria-label={t("calc.blend.removeN", { n: i + 1 })}
@@ -96,16 +96,16 @@ export default function BlendEditor({ rows, onChange, concentrateG, canAdd, cap,
             </div>
             <div className="flex items-center gap-1.5 flex-wrap ps-3">
               <select value={r.type} onChange={(e) => set(i, { type: e.target.value })} aria-label={t("calc.blend.typeN", { n: i + 1 })}
-                className="min-h-[44px] max-w-[8.5rem] px-1.5 text-[13px] rounded border" style={{ borderColor: COLORS.line, background: COLORS.cardHi, color: COLORS.ink }}>
+                className="min-h-[44px] max-w-[8.5rem] px-1.5 text-caption rounded border" style={{ borderColor: COLORS.line, background: COLORS.cardHi, color: COLORS.ink }}>
                 {INGREDIENT_KEYS.map((k) => <option key={k} value={k}>{t(`calc.blend.types.${k}`)}</option>)}
               </select>
               <span dir="ltr" className="flex items-center min-h-[44px] rounded border" style={{ borderColor: COLORS.line }}>
                 <input type="number" inputMode="decimal" min="0" step="0.01" value={r.price} onChange={(e) => set(i, { price: e.target.value })}
                   aria-label={t("calc.blend.priceN", { n: i + 1 })} placeholder="0"
-                  className="w-11 ps-1.5 pe-1 text-[13px] text-end bg-transparent tabular-nums outline-none" style={{ color: COLORS.ink }} />
-                <span className="pe-1.5 text-[11px] whitespace-nowrap" style={{ color: COLORS.dim }}>{t("calc.blend.perG", { cur: currency })}</span>
+                  className="w-11 ps-1.5 pe-1 text-caption text-end bg-transparent tabular-nums outline-none" style={{ color: COLORS.ink }} />
+                <span className="pe-1.5 text-micro whitespace-nowrap" style={{ color: COLORS.dim }}>{t("calc.blend.perG", { cur: currency })}</span>
               </span>
-              <span dir="ltr" className="ms-auto text-[13px] tabular-nums" style={{ color: COLORS.inkSoft }}>{fmt2(grams[i]?.g ?? 0)} g</span>
+              <span dir="ltr" className="ms-auto text-caption tabular-nums" style={{ color: COLORS.inkSoft }}>{fmt2(grams[i]?.g ?? 0)} g</span>
               <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={t("calc.blend.upN", { n: i + 1 })}
                 className="w-10 h-11 inline-flex items-center justify-center rounded border disabled:opacity-40" style={{ borderColor: COLORS.line, color: COLORS.ink }}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6" /></svg>
@@ -133,7 +133,7 @@ export default function BlendEditor({ rows, onChange, concentrateG, canAdd, cap,
           </button>
         )}
       </div>
-      {!canAdd && <p id="calc-blend-limit" className="mt-1 text-[13px]" style={{ color: COLORS.dim }}>{t("plan.limit.ingredients", { cap })}</p>}
+      {!canAdd && <p id="calc-blend-limit" className="mt-1 text-caption" style={{ color: COLORS.dim }}>{t("plan.limit.ingredients", { cap })}</p>}
     </fieldset>
   );
 }
@@ -143,7 +143,7 @@ export function BlendBreakdown({ rows, concentrateG, t }) {
   const amounts = ingredientAmounts(concentrateG, rows);
   return (
     <div className="mt-3 px-3.5 py-3 rounded" style={{ border: `1px solid ${COLORS.line}` }}>
-      <h3 className="mb-1 text-[11px] uppercase tracking-[0.15em] rtl:tracking-normal font-normal" style={{ color: COLORS.dim }}>{t("calc.blend.breakdown")}</h3>
+      <h3 className="mb-1 text-micro uppercase tracking-[0.15em] rtl:tracking-normal font-normal" style={{ color: COLORS.dim }}>{t("calc.blend.breakdown")}</h3>
       <ul>
         {rows.map((r, i) => (
           <li key={r.id} className="flex items-center gap-2.5 py-1.5 text-sm" style={{ borderTop: `1px solid ${COLORS.line}` }}>

@@ -59,9 +59,9 @@ function Dial({ values, value, onChange, label, valueText, tickLabel, fill, rail
         const on = v === value, color = on ? COLORS.ink : COLORS.inkSoft;
         return (
           <div key={v} aria-hidden="true" className="absolute left-0 flex items-center pointer-events-none" style={{ top: 145 - at(v), height: 14 }}>
-            <span className="tabular-nums text-right text-[11px]" style={{ width: 30, color, fontWeight: on ? 600 : 400 }}>{v}</span>
+            <span className="tabular-nums text-right text-micro" style={{ width: 30, color, fontWeight: on ? 600 : 400 }}>{v}</span>
             <span style={{ width: 8, height: 1, marginLeft: 5, background: color }} />
-            {tickLabel && <span className="flex items-center"><span style={{ width: 34 }} /><span style={{ width: 8, height: 1, background: color }} /><span className="ms-1 text-[10px] whitespace-nowrap" style={{ color, fontWeight: on ? 600 : 400 }}>{tickLabel(v)}</span></span>}
+            {tickLabel && <span className="flex items-center"><span style={{ width: 34 }} /><span style={{ width: 8, height: 1, background: color }} /><span className="ms-1 text-micro whitespace-nowrap" style={{ color, fontWeight: on ? 600 : 400 }}>{tickLabel(v)}</span></span>}
           </div>
         );
       })}
@@ -268,13 +268,13 @@ export default function Hero3D({ createScene, onFail }) {
               {notes.slice(0, NOTE_DROPS).map((n, i) => <div key={i} className="h3-pt"><span className="font-serif">{n}</span></div>)}
             </div>
             <div ref={readPill} className="h3-read" aria-hidden="true">
-              <span ref={tare} className="text-[12px] tracking-[.14em] uppercase" style={{ opacity: 0.35 }}>{t("site.home.hero3d.tare")}</span>
+              <span ref={tare} className="text-micro tracking-[.14em] uppercase" style={{ opacity: 0.35 }}>{t("site.home.hero3d.tare")}</span>
               <span className="flex gap-1.5 items-baseline tabular-nums">
-                <span ref={readout} className="text-[22px] font-light">0.00</span>
-                <span className="text-[13px]" style={{ color: "#C9B496" }}>{t("site.home.hero3d.grams")}</span>
+                <span ref={readout} className="text-title-s font-light">0.00</span>
+                <span className="text-caption" style={{ color: "#C9B496" }}>{t("site.home.hero3d.grams")}</span>
               </span>
             </div>
-            {gl && <div ref={hint} aria-hidden="true" className="absolute end-4 top-4 text-[12px] pointer-events-none" style={{ color: COLORS.inkSoft, opacity: 0 }}>{t("site.home.hero3d.drag")}</div>}
+            {gl && <div ref={hint} aria-hidden="true" className="absolute end-4 top-4 text-micro pointer-events-none" style={{ color: COLORS.inkSoft, opacity: 0 }}>{t("site.home.hero3d.drag")}</div>}
           </div>
         </div>
 
@@ -291,25 +291,25 @@ export default function Hero3D({ createScene, onFail }) {
                   <Dial values={T.STRENGTHS} value={pct} onChange={setPct} railX={60} label={t("site.home.hero3d.strength")}
                     valueText={`${pct}% ${TIER_NAME[pct]}`} tickLabel={(v) => TIER_NAME[v]} fill={T.oilShade(pct)} />
                   <div className="h3-info flex flex-col gap-1 min-w-[96px] tabular-nums">
-                    <span className="text-[26px] leading-none">{pct}%</span>
-                    <span className="text-[11px] uppercase tracking-[.1em]" style={{ color: COLORS.inkSoft }}>{TIER_NAME[pct]}</span>
-                    <span className="mt-1.5 text-[12px]" dir={ar ? "rtl" : "ltr"}>{t("site.home.hero3d.oilMl", { ml: (size * pct / 100).toFixed(1) })}</span>
-                    <span className="text-[12px]" dir={ar ? "rtl" : "ltr"}>{t("site.home.hero3d.alcMl", { ml: (size * (1 - pct / 100)).toFixed(1) })}</span>
+                    <span className="text-figure-s leading-none">{pct}%</span>
+                    <span className="text-micro uppercase tracking-[.1em]" style={{ color: COLORS.inkSoft }}>{TIER_NAME[pct]}</span>
+                    <span className="mt-1.5 text-micro" dir={ar ? "rtl" : "ltr"}>{t("site.home.hero3d.oilMl", { ml: (size * pct / 100).toFixed(1) })}</span>
+                    <span className="text-micro" dir={ar ? "rtl" : "ltr"}>{t("site.home.hero3d.alcMl", { ml: (size * (1 - pct / 100)).toFixed(1) })}</span>
                   </div>
                 </div>
-                <p className="text-[12px]" style={{ color: COLORS.inkSoft }}>{t("site.home.hero3d.strength")}</p>
+                <p className="text-micro" style={{ color: COLORS.inkSoft }}>{t("site.home.hero3d.strength")}</p>
               </div>
               <div className="flex flex-col gap-1.5">
                 <div dir="ltr" className="flex gap-3.5 items-center">
                   <Dial values={T.SIZES} value={size} onChange={setSize} railX={56} label={t("site.home.hero3d.size")}
                     valueText={t("site.home.hero3d.sizeValue", { size })} fill="#B08D57" />
                   <div className="h3-info flex flex-col gap-1 min-w-[80px] tabular-nums">
-                    <span className="text-[26px] leading-none">{size}</span>
-                    <span className="text-[11px] uppercase tracking-[.1em]" style={{ color: COLORS.inkSoft }}>mL</span>
-                    <span className="mt-1.5 text-[12px]" dir={ar ? "rtl" : "ltr"}>{t("site.home.hero3d.batch", nums)}</span>
+                    <span className="text-figure-s leading-none">{size}</span>
+                    <span className="text-micro uppercase tracking-[.1em]" style={{ color: COLORS.inkSoft }}>mL</span>
+                    <span className="mt-1.5 text-micro" dir={ar ? "rtl" : "ltr"}>{t("site.home.hero3d.batch", nums)}</span>
                   </div>
                 </div>
-                <p className="text-[12px]" style={{ color: COLORS.inkSoft }}>{t("site.home.hero3d.size")}</p>
+                <p className="text-micro" style={{ color: COLORS.inkSoft }}>{t("site.home.hero3d.size")}</p>
               </div>
             </div>
           </div>
@@ -321,8 +321,8 @@ export default function Hero3D({ createScene, onFail }) {
             <ul className="flex flex-col gap-1.5 mt-1.5 ps-3.5" style={{ borderInlineStart: `1.5px solid ${COLORS.ink}` }}>
               {tiers.map((tr, i) => (
                 <li key={tr.id} ref={(el) => { tierEls.current[i] = el; }} className="flex gap-3 items-baseline" style={{ opacity: 0.3 }}>
-                  <span className="text-[12px] uppercase tracking-[.12em] min-w-[52px]">{t(`site.home.hero3d.tiers.${tr.id}`)}</span>
-                  <span className="font-serif italic rtl:not-italic text-[16px]" style={{ color: COLORS.inkSoft }}>{tr.notes}</span>
+                  <span className="text-micro uppercase tracking-[.12em] min-w-[52px]">{t(`site.home.hero3d.tiers.${tr.id}`)}</span>
+                  <span className="font-serif italic rtl:not-italic text-lg" style={{ color: COLORS.inkSoft }}>{tr.notes}</span>
                 </li>
               ))}
             </ul>
@@ -335,16 +335,16 @@ export default function Hero3D({ createScene, onFail }) {
           </div>
 
           <div ref={cap(3)} className="h3-cap">
-            <p dir="ltr" className="text-[14px] tabular-nums text-start" style={{ color: COLORS.inkSoft }}>{t("site.home.hero3d.sum", nums)}</p>
+            <p dir="ltr" className="text-sm tabular-nums text-start" style={{ color: COLORS.inkSoft }}>{t("site.home.hero3d.sum", nums)}</p>
             <h2 className={H2}>{t("site.home.hero3d.mixTitle", nums)}</h2>
             <p className={LEAD} style={{ color: COLORS.inkSoft }}>{t("site.home.hero3d.mixText", nums)}</p>
           </div>
 
           <div ref={cap(4)} className="h3-cap" style={{ gap: 16 }}>
-            <p className="text-[14px] tabular-nums" style={{ color: COLORS.inkSoft }}>{t("site.home.hero3d.endEyebrow", nums)}</p>
+            <p className="text-sm tabular-nums" style={{ color: COLORS.inkSoft }}>{t("site.home.hero3d.endEyebrow", nums)}</p>
             <h2 className={H2}>{t("site.home.hero3d.endTitle")}</h2>
             <label className="flex flex-col gap-1.5 max-w-[360px]">
-              <span className="text-[12px]" style={{ color: COLORS.inkSoft }}>{t("site.home.hero3d.nameLabel")}</span>
+              <span className="text-micro" style={{ color: COLORS.inkSoft }}>{t("site.home.hero3d.nameLabel")}</span>
               <input className="h3-name font-serif italic rtl:not-italic" value={name} maxLength={28} onChange={(e) => setName(e.target.value)} />
             </label>
             <div className="flex">
@@ -355,7 +355,7 @@ export default function Hero3D({ createScene, onFail }) {
 
         <div className="h3-pill">
           <div className="flex items-center gap-1 ps-[18px] pe-1 py-1">
-            <span ref={beat} aria-hidden="true" className="text-[13px] min-w-[96px] whitespace-nowrap" style={{ color: "var(--h3-pill-text)" }}>{beats[0]}</span>
+            <span ref={beat} aria-hidden="true" className="text-caption min-w-[96px] whitespace-nowrap" style={{ color: "var(--h3-pill-text)" }}>{beats[0]}</span>
             <span aria-hidden="true" style={{ width: 1, height: 20, background: "#4A3421", margin: "0 4px" }} />
             <button type="button" aria-pressed={sound} onClick={() => setSound((s) => !s)}>{t(sound ? "site.home.hero3d.soundOn" : "site.home.hero3d.soundOff")}</button>
           </div>

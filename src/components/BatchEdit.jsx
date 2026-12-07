@@ -6,7 +6,8 @@ import { editBatch } from "../lib/fragranceApi";
 
 // The record around a logged batch, editable: name, date, lot, who, the
 // supplier, the actual pours and notes. Not the recipe (Make again is for
-// a different blend). Only changed fields are sent.
+// a different blend). Only changed fields are sent. The yield (0047) is
+// filled in after bottling.
 const FIELDS = [
   ["fragrance_name", "name", "text"],
   ["blend_date", "date", "date"],
@@ -15,6 +16,7 @@ const FIELDS = [
   ["oil_type", "supplier", "text"],
   ["actual_oil_g", "actualOil", "number"],
   ["actual_ethanol_g", "actualAlcohol", "number"],
+  ["yield_ml", "yield", "number"],
 ];
 
 const asText = (v) => (v == null ? "" : String(v));
@@ -61,7 +63,7 @@ export default function BatchEdit({ batch, onSaved, onStatus }) {
   const fieldStyle = { borderColor: COLORS.field, background: COLORS.cardHi, color: COLORS.ink };
   return (
     <form onSubmit={save} className="basis-full mt-3 p-4 border rounded grid gap-3 sm:grid-cols-2" style={{ borderColor: COLORS.line, background: COLORS.card }}>
-      <h3 className="sm:col-span-2 font-serif text-base" style={{ color: COLORS.forestDeep }}>{t("batches.edit.title")}</h3>
+      <h3 className="sm:col-span-2 font-serif text-xl" style={{ color: COLORS.forestDeep }}>{t("batches.edit.title")}</h3>
       {FIELDS.map(([k, label, type]) => (
         <label key={k} className="text-xs grid gap-1" style={{ color: COLORS.inkSoft }}>
           {t(`batches.edit.${label}`)}
@@ -70,6 +72,7 @@ export default function BatchEdit({ batch, onSaved, onStatus }) {
             required={k === "fragrance_name" || k === "blend_date"} maxLength={k === "lot" ? 60 : 120}
             className={field} style={fieldStyle} />
           {k === "blend_date" && <span>{t("batches.edit.dateNote")}</span>}
+          {k === "yield_ml" && <span>{t("batches.edit.yieldNote")}</span>}
         </label>
       ))}
       <label className="sm:col-span-2 text-xs grid gap-1" style={{ color: COLORS.inkSoft }}>
@@ -79,7 +82,7 @@ export default function BatchEdit({ batch, onSaved, onStatus }) {
       <p className="sm:col-span-2 text-xs" style={{ color: COLORS.inkSoft }}>{t("batches.edit.recipeNote")}</p>
       {error && <p role="alert" className="sm:col-span-2 text-xs" style={{ color: COLORS.danger }}>{error}</p>}
       <div className="sm:col-span-2 flex gap-3">
-        <button type="submit" disabled={saving} className="px-4 py-2 text-sm font-semibold rounded disabled:opacity-50" style={{ background: COLORS.amber, color: COLORS.onAmber }}>
+        <button type="submit" disabled={saving} className="kx-primary px-4 py-2 text-sm font-semibold rounded">
           {saving ? t("batches.edit.saving") : t("batches.edit.save")}
         </button>
         <button type="button" onClick={() => setOpen(false)} className="px-4 py-2 text-sm underline" style={{ color: COLORS.inkSoft }}>

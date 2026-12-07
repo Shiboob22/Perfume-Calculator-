@@ -112,6 +112,17 @@ export const paletteVars = (palette) =>
 
 export const COLORS = Object.fromEntries(Object.keys(light).map((k) => [k, `var(${cssVar(k)})`]));
 
+// One "selected" look for every choice (aria-pressed): the resin fill with
+// ink text and an actionText edge, because the fill alone is under 3:1
+// against paper and card (WCAG 1.4.11). `choice` is for bordered buttons;
+// `choiceCell` for cells of a framed row that share their borders.
+export const choice = (on) => (on
+  ? { background: COLORS.amber, color: COLORS.onAmber, borderColor: COLORS.actionText }
+  : { background: COLORS.cardHi, color: COLORS.ink, borderColor: COLORS.line });
+export const choiceCell = (on) => (on
+  ? { background: COLORS.amber, color: COLORS.onAmber, boxShadow: `inset 0 0 0 1px ${COLORS.actionText}` }
+  : { background: "transparent", color: COLORS.ink });
+
 // Corner radius by role. Kyphira board: 2 px everywhere (Tailwind `rounded`).
 export const SHAPE = {
   control: "rounded",
@@ -125,8 +136,8 @@ export const TYPE = {
   display: "ar-display font-serif font-normal tracking-[-0.03em] leading-[1.02] rtl:leading-[1.5] text-[clamp(2.75rem,7.5vw,6.5rem)]",
   title: "ar-display font-serif font-normal tracking-[-0.02em] leading-tight rtl:leading-[1.3] text-[clamp(2rem,4.5vw,3.25rem)]",
   lead: "font-serif text-lg sm:text-xl leading-relaxed",
-  runningHead: "running-head text-[11px] font-sans uppercase",
-  label: "text-[11px] uppercase tracking-[0.15em] rtl:tracking-normal",
+  runningHead: "running-head text-micro font-sans uppercase",
+  label: "text-micro uppercase tracking-[0.15em] rtl:tracking-normal",
   numeral: "ar-display font-serif italic leading-none",
   voice: "font-serif italic",
 };

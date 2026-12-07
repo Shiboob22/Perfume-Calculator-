@@ -64,8 +64,16 @@ describe("flip helpers", () => {
     const prev = { kill: vi.fn() };
     playFlip(s.Flip, { targets: [] }, TOKENS, prev);
     expect(prev.kill).toHaveBeenCalledTimes(1);
-    expect(s.calls[0].vars).toEqual({ duration: 0.25, ease: "kx.out", absolute: false, nested: true });
+    expect(s.calls[0].vars).toEqual({ duration: 0.25, ease: "kx.out", absolute: false, nested: true, onComplete: expect.any(Function) });
     assertSceneRules(s.calls);
+  });
+
+  it("clears the rows' inline transforms when it lands (a mid-entrance matrix must not stick)", () => {
+    const s = stubGsap();
+    const style = { removeProperty: vi.fn() };
+    playFlip(s.Flip, { targets: [{ style }] }, TOKENS);
+    s.calls[0].vars.onComplete();
+    expect(style.removeProperty.mock.calls.map((c) => c[0])).toEqual(["transform", "translate", "rotate", "scale"]);
   });
 });
 
