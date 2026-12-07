@@ -24,7 +24,7 @@ import { COST_BOTTLES, COST_DEFAULTS, COST_MARGINS, COST_SAMPLE } from "../../li
 //
 // `compact` (phones): locked, the card is its title and the unlock panel, without the
 // blurred fields under it (about 750 px of page nobody can use).
-export default function CostCard({ unlocked, preview = false, countK = null, onUnlock, oilG, ethMl, totMl, oilPrice, onOilPrice, oilReadOnly, ethPrice, onEthPrice, pack, onPack, currency, orderLink, children, compact = false, t }) {
+export default function CostCard({ unlocked, preview = false, countK = null, onUnlock, oilG, ethMl, totMl, oilPrice, onOilPrice, oilReadOnly, ethPrice, onEthPrice, pack, onPack, overhead, onOverhead, wastage, onWastage, currency, orderLink, children, compact = false, t }) {
   const [bottleMl, setBottleMl] = useState(COST_DEFAULTS.bottleMl);
   const [margin, setMargin] = useState(COST_DEFAULTS.margin);
   const [friendOff, setFriendOff] = useState(0);
@@ -34,7 +34,7 @@ export default function CostCard({ unlocked, preview = false, countK = null, onU
   oilPrice = sample(oilPrice, "oilPrice");
   ethPrice = sample(ethPrice, "ethPrice");
   pack = sample(pack, "pack");
-  const c = costFor({ oilG, ethMl, totMl, bottleMl, oilPrice: Number(oilPrice) || 0, ethPrice: Number(ethPrice) || 0, pack: Number(pack) || 0, margin });
+  const c = costFor({ oilG, ethMl, totMl, bottleMl, oilPrice: Number(oilPrice) || 0, ethPrice: Number(ethPrice) || 0, pack: Number(pack) || 0, overhead: Number(overhead) || 0, wastagePct: Number(wastage) || 0, margin });
   const k = countK == null ? 1 : countK;
   const friend = unlocked ? friendPrice({ perBottle: c.perBottle, retail: c.retail, off: friendOff, price: friendTyped }) : null;
 
@@ -54,6 +54,7 @@ export default function CostCard({ unlocked, preview = false, countK = null, onU
   const results = [
     ["batch", c.batch * k, false],
     ["perBottle", c.perBottle * k, false],
+    ["breakEven", c.breakEven * k, false],
     ["retail", c.retail * k, true],
   ];
 
@@ -70,6 +71,8 @@ export default function CostCard({ unlocked, preview = false, countK = null, onU
           {price("cost-oil", t(oilReadOnly ? "calc.costCard.blendPrice" : "calc.costCard.oilPrice"), oilReadOnly ? fmt2(oilPrice) : oilPrice, onOilPrice, t("calc.costCard.perG", { cur: currency }), oilReadOnly, oilReadOnly ? t("calc.costCard.blendHint") : undefined)}
           {price("cost-eth", t("calc.costCard.ethPrice"), ethPrice, onEthPrice, t("calc.costCard.perL", { cur: currency }), false)}
           {price("cost-pack", t("calc.costCard.pack"), pack, onPack, t("calc.costCard.perBottleUnit", { cur: currency }), false)}
+          {price("cost-overhead", t("calc.costCard.overhead"), overhead, onOverhead, t("calc.costCard.perBatch", { cur: currency }), false, t("calc.costCard.overheadHint"))}
+          {price("cost-wastage", t("calc.costCard.wastage"), wastage, onWastage, "%", false, t("calc.costCard.wastageHint"))}
         </div>
         <div className="flex flex-wrap gap-6">
           <div role="group" aria-label={t("calc.costCard.bottle")} onKeyDown={onChoiceKeys}>
@@ -104,9 +107,9 @@ export default function CostCard({ unlocked, preview = false, countK = null, onU
           </div>
         </div>
         {price("cost-friend", t("calc.costCard.friend.typed"), friendTyped, setFriendTyped, t("calc.costCard.friend.unit", { cur: currency }), false)}
-        <dl className="grid grid-cols-3" style={{ border: `1px solid ${COLORS.ink}` }}>
+        <dl className="grid grid-cols-2 sm:grid-cols-4" style={{ border: `1px solid ${COLORS.ink}` }}>
           {results.map(([key, value, hi], i) => (
-            <div key={key} data-cost={key} className="p-3.5 min-w-0" style={{ borderInlineStart: i ? `1px solid ${COLORS.line}` : 0, background: hi ? COLORS.amber : "transparent", color: hi ? COLORS.onAmber : COLORS.ink }}>
+            <div key={key} data-cost={key} className="p-3.5 min-w-0" style={{ borderInlineStart: i % 2 ? `1px solid ${COLORS.line}` : i ? `1px solid ${COLORS.line}` : 0, borderTop: i >= 2 ? `1px solid ${COLORS.line}` : 0, background: hi ? COLORS.amber : "transparent", color: hi ? COLORS.onAmber : COLORS.ink }}>
               <dt className="text-micro uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: hi ? COLORS.onAmber : COLORS.dim }}>{t(`calc.costCard.${key}`)}</dt>
               <dd className="mt-2 flex flex-wrap items-baseline gap-1.5">
                 <span dir="ltr" className="tabular-nums" style={{ fontSize: hi ? 28 : 22, fontWeight: hi ? 600 : 400 }}>{fmt2(value)}</span>

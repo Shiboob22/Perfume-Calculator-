@@ -269,6 +269,14 @@ describe("density, cost and input checks", () => {
     expect(batchCost(1, 1, 1, { labourMinutes: 30 }).labour).toBe(0); // minutes without a rate cost nothing
   });
 
+  it("adds overhead and wastage on materials", () => {
+    const c = batchCost(10, 90, 2, { oilPerG: 8, ethanolPerL: 150, bottleEach: 10, overhead: 20, wastagePct: 10 });
+    // materials (80 + 13.5 + 20) * 1.1 = 124.85, + overhead 20 = 144.85
+    expect(c.overhead).toBe(20);
+    expect(c.wastagePct).toBeCloseTo(10, 9);
+    expect(c.total).toBeCloseTo(144.85, 9);
+  });
+
   it("works out a logged batch's economics from its columns", () => {
     const b = { oil_g: 23.75, ethanol_ml: 75, price_per_gram: 2, bottles: 2, ethanol_price_per_l: 40, bottle_cost: 10, sale_price: 60, currency: "SAR" };
     const e = batchEconomics(b)!;
@@ -276,9 +284,11 @@ describe("density, cost and input checks", () => {
     expect(e.total).toBeCloseTo(70.5, 10);
     expect(e.perBottle).toBeCloseTo(35.25, 10);
     expect(e.profit).toBeCloseTo(49.5, 10);
+    expect(e.breakEvenPerBottle).toBeCloseTo(35.25, 10);
     // the oil really poured is what was bought
     expect(batchEconomics({ ...b, actual_oil_g: 24 })!.total).toBeCloseTo(71, 10);
     expect(batchEconomics({ ...b, currency: null })!.currency).toBe("");
+    expect(batchEconomics({ ...b, overhead_cost: 10, wastage_pct: 10 })!.total).toBeCloseTo((70.5 * 1.1) + 10, 10);
     expect(batchEconomics({ oil_g: 23.75, ethanol_ml: 75, price_per_gram: 2 })).toBeNull(); // no seller data
     expect(batchEconomics({ ...b, bottles: null })).toBeNull();
   });

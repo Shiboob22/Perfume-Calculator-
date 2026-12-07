@@ -73,7 +73,8 @@ export function batchPours(b: any): { pours?: unknown[] } {
 // table's check constraint.
 const SELLER: [string, number, boolean][] = [
   ['ethanol_price_per_l', 1e6, false], ['bottle_cost', 1e6, false], ['bottles', 1e5, true],
-  ['packaging_cost', 1e6, false], ['labour_minutes', 1e5, false], ['labour_rate_per_hour', 1e6, false],
+  ['packaging_cost', 1e6, false], ['overhead_cost', 1e7, false], ['wastage_pct', 100, false],
+  ['labour_minutes', 1e5, false], ['labour_rate_per_hour', 1e6, false],
   ['sale_price', 1e7, false],
 ];
 export function sellerCosts(b: any, entitlements: any) {
@@ -137,9 +138,18 @@ export function editRow(edit: any): { row: Record<string, unknown> } | { error: 
     row[k] = g;
     return null;
   };
+  const numField = (k: string, min: number, max: number) => {
+    if (!(k in edit)) return null;
+    if (edit[k] === null || edit[k] === '') { row[k] = null; return null; }
+    const v = Number(edit[k]);
+    if (!(v >= min && v <= max) || !Number.isFinite(v)) return k;
+    row[k] = v;
+    return null;
+  };
   const bad = textField('fragrance_name', 120, true) || textField('notes', 2000) || textField('blended_by', 120)
     || textField('oil_type', 120) || textField('lot', 60) || gramsField('actual_oil_g') || gramsField('actual_ethanol_g')
-    || gramsField('yield_ml'); // 0047: what the batch gave once bottled, mL (same bounds)
+    || gramsField('yield_ml') // 0047: what the batch gave once bottled, mL (same bounds)
+    || numField('overhead_cost', 0, 10000000) || numField('wastage_pct', 0, 99.99); // 0048
   if (bad) return { error: `Check ${bad}.`, field: bad };
   if ('blend_date' in edit) {
     const d = String(edit.blend_date ?? '');

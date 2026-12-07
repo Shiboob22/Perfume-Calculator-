@@ -1,5 +1,6 @@
 // What a batch costs: oil by the gram, ethanol by the litre, bottles and
-// packaging per bottle, and the maker's time. Then what it earns when sold.
+// packaging per bottle, overhead per batch, wastage on materials, and the
+// maker's time. Then what it earns when sold.
 export interface Prices {
   oilPerG?: number | null;
   ethanolPerL?: number | null;
@@ -8,16 +9,26 @@ export interface Prices {
   packagingEach?: number | null;
   labourMinutes?: number | null;
   labourPerHour?: number | null;
+  /** Flat cost for the batch (rent, labels, shipping). */
+  overhead?: number | null;
+  /** Materials lost to spills, evaporation and residue, in %. */
+  wastagePct?: number | null;
 }
+
+export const MAX_WASTAGE_PCT = 99;
+
+const waste = (pct: number | null | undefined) => Math.min(Math.max(Number(pct) || 0, 0), MAX_WASTAGE_PCT) / 100;
 
 export function batchCost(oilG: number, ethanolMl: number, bottles: number, prices: Prices) {
   const oil = (prices.oilPerG ?? 0) * oilG;
   const ethanol = ((prices.ethanolPerL ?? 0) * ethanolMl) / 1000;
   const glass = (prices.bottleEach ?? 0) * bottles;
   const packaging = (prices.packagingEach ?? 0) * bottles;
+  const materials = (oil + ethanol + glass + packaging) * (1 + waste(prices.wastagePct));
+  const overhead = Math.max(Number(prices.overhead) || 0, 0);
   const labour = ((prices.labourMinutes ?? 0) / 60) * (prices.labourPerHour ?? 0);
-  const total = oil + ethanol + glass + packaging + labour;
-  return { oil, ethanol, glass, packaging, labour, total };
+  const total = materials + overhead + labour;
+  return { oil, ethanol, glass, packaging, overhead, wastagePct: waste(prices.wastagePct) * 100, labour, total };
 }
 
 export function costPer(total: number, bottles: number, totalMl: number) {
@@ -25,6 +36,11 @@ export function costPer(total: number, bottles: number, totalMl: number) {
     perBottle: bottles > 0 ? total / bottles : null,
     perMl: totalMl > 0 ? total / totalMl : null,
   };
+}
+
+/** The break-even price per bottle: the cost to recover, before any margin. */
+export function breakEven(total: number, bottles: number) {
+  return bottles > 0 ? total / bottles : null;
 }
 
 /**
@@ -54,7 +70,7 @@ export function margin(total: number, bottles: number, salePrice: number | null)
 export function batchEconomics(b: Record<string, any>) {
   const n = (v: unknown) => (Number(v) > 0 ? Number(v) : null);
   const bottles = Math.floor(Number(b.bottles)) || 0;
-  const has = [b.ethanol_price_per_l, b.bottle_cost, b.packaging_cost, b.labour_minutes, b.sale_price]
+  const has = [b.ethanol_price_per_l, b.bottle_cost, b.packaging_cost, b.overhead_cost, b.wastage_pct, b.labour_minutes, b.sale_price]
     .some((v) => n(v) !== null);
   if (!has || bottles <= 0) return null;
   const cost = batchCost(n(b.actual_oil_g) ?? Number(b.oil_g), Number(b.ethanol_ml), bottles, {
@@ -64,11 +80,16 @@ export function batchEconomics(b: Record<string, any>) {
     packagingEach: n(b.packaging_cost),
     labourMinutes: n(b.labour_minutes),
     labourPerHour: n(b.labour_rate_per_hour),
+    overhead: n(b.overhead_cost),
+    wastagePct: n(b.wastage_pct),
   });
   return {
     currency: typeof b.currency === "string" ? b.currency : "",
     total: cost.total,
     perBottle: cost.total / bottles,
+    breakEvenPerBottle: breakEven(cost.total, bottles),
+    overhead: cost.overhead,
+    wastagePct: cost.wastagePct,
     ...margin(cost.total, bottles, n(b.sale_price)),
   };
 }
@@ -90,6 +111,10 @@ export interface CostInput {
   pack: number;
   /** Margin as a share of the selling price, in %; clamped to 0–95. */
   margin: number;
+  /** Flat overhead for the batch (rent, labels, shipping). */
+  overhead?: number;
+  /** Materials lost to spills, evaporation and residue, in %. */
+  wastagePct?: number;
 }
 
 export const MAX_MARGIN_PCT = 95;
@@ -103,23 +128,24 @@ function ceilTo(x: number, step: number) {
 }
 
 /**
- * The Bench's cost panel: what the batch costs, what one bottle of it costs
- * (its share of the batch plus packaging), a retail price at the chosen
- * margin (margin = share of the selling price, so price = cost / (1 − m)),
- * rounded up to the next 5, and how many whole bottles the batch fills.
- * Negative or missing inputs count as zero; a missing bottle or batch
- * volume gives zero per bottle, zero retail and zero bottles.
+ * The Bench's cost panel: what the batch costs (materials, plus wastage on
+ * materials, plus overhead), what one bottle costs (its share of the batch plus
+ * packaging), a retail price at the chosen margin (margin = share of the
+ * selling price, so price = cost / (1 − m)), rounded up to the next 5, the
+ * break-even price per bottle (cost with no margin), and how many whole
+ * bottles the batch fills. Negative or missing inputs count as zero.
  */
 export function costFor(input: CostInput) {
   const n = (v: unknown) => Math.max(Number(v) || 0, 0);
-  const batch = n(input.oilG) * n(input.oilPrice) + (n(input.ethMl) / 1000) * n(input.ethPrice);
+  const materials = n(input.oilG) * n(input.oilPrice) + (n(input.ethMl) / 1000) * n(input.ethPrice);
+  const batch = materials * (1 + waste(input.wastagePct)) + n(input.overhead);
   const bottle = n(input.bottleMl);
   const total = n(input.totMl);
   const perBottle = total > 0 && bottle > 0 ? (batch / total) * bottle + n(input.pack) : 0;
   const m = Math.min(n(input.margin), MAX_MARGIN_PCT) / 100;
   const retail = perBottle > 0 ? ceilTo(perBottle / (1 - m), RETAIL_STEP) : 0;
   const bottles = bottle > 0 ? Math.floor(Number((total / bottle).toPrecision(12))) : 0;
-  return { batch, perBottle, retail, bottles };
+  return { batch, perBottle, retail, breakEven: perBottle, bottles };
 }
 
 /** The cost card's friend discounts, % off the suggested retail. */

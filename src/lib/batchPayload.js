@@ -14,11 +14,14 @@ const CURRENCY = /^[A-Z]{3}$/;
 function sellerFields(seller) {
   if (!seller) return {};
   const bottles = Math.floor(Number(seller.bottles));
+  const wastage = Number(seller.wastagePct);
   return {
     ethanol_price_per_l: pos(seller.ethanolPricePerL),
     bottle_cost: pos(seller.bottleCost),
     bottles: bottles > 0 ? bottles : null,
     packaging_cost: pos(seller.packagingCost),
+    overhead_cost: pos(seller.overheadCost),
+    wastage_pct: Number.isFinite(wastage) && wastage >= 0 && wastage < 100 ? wastage : null,
     labour_minutes: pos(seller.labourMinutes),
     labour_rate_per_hour: pos(seller.labourRate),
     sale_price: pos(seller.salePrice),
