@@ -30,7 +30,11 @@ export function batchReadyAt(batch) {
   const start = batchStartedAt(batch);
   const rest = TIERS[batch.tier]?.restDays;
   if (!start || !rest) return null;
-  return new Date(start.getTime() + rest[1] * DAY_MS);
+  // Add calendar days (not a fixed millisecond span) so DST does not shift
+  // the ready day by an hour.
+  const ready = new Date(start);
+  ready.setDate(ready.getDate() + rest[1]);
+  return ready;
 }
 
 // Date and time in the app's language (Western digits, as everywhere).
