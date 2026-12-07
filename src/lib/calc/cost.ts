@@ -8,6 +8,8 @@ export interface Prices {
   packagingEach?: number | null;
   labourMinutes?: number | null;
   labourPerHour?: number | null;
+  /** Per batch: rent, power, tools and the like (0048). */
+  overhead?: number | null;
 }
 
 export function batchCost(oilG: number, ethanolMl: number, bottles: number, prices: Prices) {
@@ -16,8 +18,9 @@ export function batchCost(oilG: number, ethanolMl: number, bottles: number, pric
   const glass = (prices.bottleEach ?? 0) * bottles;
   const packaging = (prices.packagingEach ?? 0) * bottles;
   const labour = ((prices.labourMinutes ?? 0) / 60) * (prices.labourPerHour ?? 0);
-  const total = oil + ethanol + glass + packaging + labour;
-  return { oil, ethanol, glass, packaging, labour, total };
+  const overhead = prices.overhead ?? 0;
+  const total = oil + ethanol + glass + packaging + labour + overhead;
+  return { oil, ethanol, glass, packaging, labour, overhead, total };
 }
 
 export function costPer(total: number, bottles: number, totalMl: number) {
@@ -30,11 +33,12 @@ export function costPer(total: number, bottles: number, totalMl: number) {
 /**
  * What selling the batch earns: `salePrice` is per bottle. Margin is profit
  * as a share of revenue, markup is profit as a share of cost; either is null
- * when its base is zero. All null without a price or any bottles.
+ * when its base is zero. breakEven is the whole bottles to sell to cover the
+ * cost. All null without a price or any bottles.
  */
 export function margin(total: number, bottles: number, salePrice: number | null) {
   if (!(bottles > 0) || !(salePrice != null && salePrice > 0)) {
-    return { revenue: null, profit: null, marginPct: null, markupPct: null };
+    return { revenue: null, profit: null, marginPct: null, markupPct: null, breakEven: null };
   }
   const revenue = salePrice * bottles;
   const profit = revenue - total;
@@ -43,6 +47,7 @@ export function margin(total: number, bottles: number, salePrice: number | null)
     profit,
     marginPct: (profit / revenue) * 100,
     markupPct: total > 0 ? (profit / total) * 100 : null,
+    breakEven: Math.ceil(Number((total / salePrice).toPrecision(12))),
   };
 }
 
@@ -54,7 +59,7 @@ export function margin(total: number, bottles: number, salePrice: number | null)
 export function batchEconomics(b: Record<string, any>) {
   const n = (v: unknown) => (Number(v) > 0 ? Number(v) : null);
   const bottles = Math.floor(Number(b.bottles)) || 0;
-  const has = [b.ethanol_price_per_l, b.bottle_cost, b.packaging_cost, b.labour_minutes, b.sale_price]
+  const has = [b.ethanol_price_per_l, b.bottle_cost, b.packaging_cost, b.labour_minutes, b.overhead_cost, b.sale_price]
     .some((v) => n(v) !== null);
   if (!has || bottles <= 0) return null;
   const cost = batchCost(n(b.actual_oil_g) ?? Number(b.oil_g), Number(b.ethanol_ml), bottles, {
@@ -64,6 +69,7 @@ export function batchEconomics(b: Record<string, any>) {
     packagingEach: n(b.packaging_cost),
     labourMinutes: n(b.labour_minutes),
     labourPerHour: n(b.labour_rate_per_hour),
+    overhead: n(b.overhead_cost),
   });
   return {
     currency: typeof b.currency === "string" ? b.currency : "",

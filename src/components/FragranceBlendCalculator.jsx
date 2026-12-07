@@ -311,6 +311,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
   });
   const [labourMinutes, setLabourMinutes] = useState(draft?.labourMinutes ?? "");
   const [labourRate, setLabourRate] = useState(draft?.labourRate ?? "");
+  const [overheadCost, setOverheadCost] = useState(draft?.overheadCost ?? "");
   const [salePrice, setSalePrice] = useState(draft?.salePrice ?? "");
   const [currency, setCurrency] = useState(CURRENCIES.includes(draft?.currency) ? draft.currency : CURRENCIES.includes(profile?.currency) ? profile.currency : "USD");
   // Cost, packaging, labour and sale price are Pro. A draft from before a
@@ -332,14 +333,14 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
   useEffect(() => {
     saveDraft({
       fragName, tierKey, batchSize, batchUnit, concPct, mode, ethanolPricePerL, bottles,
-      packagingCost, labourMinutes, labourRate, salePrice, currency,
+      packagingCost, labourMinutes, labourRate, overheadCost, salePrice, currency,
       oilType, pricePerGram, notes, actualOilG, actualEthG, blendedBy, blendDate, densities,
       measuredDensity: measuredDensityValue ?? undefined,
       chosenFamily: chosen.current.family, chosenConc: chosen.current.conc,
       formulaType, blend: blend ?? undefined,
     });
   }, [fragName, tierKey, batchSize, batchUnit, concPct, mode, ethanolPricePerL, bottles,
-    packagingCost, labourMinutes, labourRate, salePrice, currency,
+    packagingCost, labourMinutes, labourRate, overheadCost, salePrice, currency,
     oilType, pricePerGram, notes, actualOilG, actualEthG, blendedBy, blendDate, densities, measuredDensityValue, formulaType, blend]);
 
   const [logStatus, setLogStatus] = useState(null); // null | 'saving' | 'saved' | 'error'
@@ -445,9 +446,9 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
     actualOilG,
     actualEthanolG: actualEthG,
     pricePerGram: priceUsed,
-    ...(sellerOn ? { ethanolPricePerL, bottles, packagingCost, labourMinutes, labourRate, salePrice } : {}),
+    ...(sellerOn ? { ethanolPricePerL, bottles, packagingCost, labourMinutes, labourRate, overheadCost, salePrice } : {}),
   }), [batchSize, batchUnit, concPct, densities, oilDensity, priceUsed, actualOilG, actualEthG, sellerOn,
-    ethanolPricePerL, bottles, packagingCost, labourMinutes, labourRate, salePrice]);
+    ethanolPricePerL, bottles, packagingCost, labourMinutes, labourRate, overheadCost, salePrice]);
   // One animation clock for the readout's scale, the flacon and the phone's pinned bar.
   const [clock] = useState(createBenchClock);
   useEffect(() => clock.retarget(benchTarget(result.shown)), [clock, result.shown]);
@@ -529,7 +530,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
   useEffect(() => { if (toJournal && !tour.tour) navigate("/journal"); }, [toJournal, tour.tour, navigate]);
 
   const money = (v, digits = 2) => `${v.toFixed(digits)} ${currency}`;
-  const seller = sellerOn ? { ethanolPricePerL, bottles, packagingCost, labourMinutes, labourRate, salePrice, currency } : undefined;
+  const seller = sellerOn ? { ethanolPricePerL, bottles, packagingCost, labourMinutes, labourRate, overheadCost, salePrice, currency } : undefined;
 
   // "Use these settings" from an earlier batch of this oil: a user choice,
   // so a later name match won't change it.
@@ -1033,6 +1034,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
                   <div>{t(result.cost.profit < 0 ? "calc.cost.loss" : "calc.cost.profit", { cost: money(Math.abs(result.cost.profit)) })}</div>
                   <div>{t("calc.cost.margin", { pct: fmt2(result.cost.marginPct) })}</div>
                   {result.cost.markupPct != null && <div>{t("calc.cost.markup", { pct: fmt2(result.cost.markupPct) })}</div>}
+                  <div data-break-even>{t("calc.cost.breakEven", { count: result.cost.breakEven })}</div>
                 </>
               )}
             </div>
@@ -1239,6 +1241,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
                   ["calc-bottles", "bottles", bottles, setBottles, "1"],
                   ["calc-labour-min", "labourMinutes", labourMinutes, setLabourMinutes, "1"],
                   ["calc-labour-rate", "labourPerHour", labourRate, setLabourRate, "0.01"],
+                  ["calc-overhead", "overhead", overheadCost, setOverheadCost, "0.01"],
                   ["calc-sale-price", "salePrice", salePrice, setSalePrice, "0.01"],
                 ].map(([id, key, value, set, step]) => (
                   <div key={id}>

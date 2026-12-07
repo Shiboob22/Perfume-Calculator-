@@ -226,7 +226,7 @@ describe('POST /api/batches blend pours (0032)', () => {
 });
 
 describe('POST /api/batches seller costs', () => {
-  const costs = { ethanol_price_per_l: 40, bottle_cost: 10, bottles: 2, packaging_cost: 1.5, labour_minutes: 30, labour_rate_per_hour: 20, sale_price: 60, currency: 'SAR' };
+  const costs = { ethanol_price_per_l: 40, bottle_cost: 10, bottles: 2, packaging_cost: 1.5, labour_minutes: 30, labour_rate_per_hour: 20, overhead_cost: 12, sale_price: 60, currency: 'SAR' };
   it('stores them for a Pro user', async () => {
     const res = await call('POST', { body: { ...BATCH, ...costs } });
     expect(res.statusCode).toBe(201);

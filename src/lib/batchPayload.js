@@ -21,6 +21,7 @@ function sellerFields(seller) {
     packaging_cost: pos(seller.packagingCost),
     labour_minutes: pos(seller.labourMinutes),
     labour_rate_per_hour: pos(seller.labourRate),
+    overhead_cost: pos(seller.overheadCost),
     sale_price: pos(seller.salePrice),
     currency: CURRENCY.test(seller.currency) ? seller.currency : null,
   };

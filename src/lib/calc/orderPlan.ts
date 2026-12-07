@@ -330,6 +330,7 @@ export function orderCost(batch: Record<string, any> | null | undefined, sizeMl:
     packagingEach: pos(batch.packaging_cost),
     labourMinutes: pos(batch.labour_minutes),
     labourPerHour: pos(batch.labour_rate_per_hour),
+    overhead: pos(batch.overhead_cost),
   };
   if (Object.values(prices).every((v) => v === null)) return null;
   const totalMl = pos(batch.total_ml);
