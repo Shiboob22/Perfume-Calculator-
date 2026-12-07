@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { loadEntitlements, can, lockedFeature } from './_lib/entitlements.js';
 import { overLimit } from './_lib/rateLimit.js';
+import { supplies } from './_lib/supplies.js';
 import { setCors, serviceClient, requireUser, isTimeout, SLOW_READ, SLOW_WRITE, UUID } from './_lib/http.js';
 
 const MOVE_KINDS = ['bought', 'lost', 'counted', 'batch'];
@@ -40,6 +41,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   // Writes are rate limited; reads are not.
   if (req.method !== 'GET' && req.method !== 'OPTIONS' && await overLimit(supabase, res, 'inventory', userId)) return;
+
+  if (req.query.resource === 'supplies') {
+    try {
+      return await supplies(req, res, supabase, userId, fail);
+    } catch (err: any) {
+      return failFrom(res, err, req.method !== 'GET', 'supplies');
+    }
+  }
 
   if (req.method === 'GET' && req.query.history !== undefined) {
     const oil = String(req.query.history);

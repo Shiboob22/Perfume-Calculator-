@@ -4,7 +4,7 @@ import { COLORS } from "../lib/theme";
 import { useI18n } from "../i18n/I18nProvider";
 import { useEntitlements } from "../lib/useEntitlements";
 import { can } from "../lib/entitlements";
-import { listInventory } from "../lib/fragranceApi";
+import { listInventory, listSupplies, supplyLow } from "../lib/fragranceApi";
 import { tabPath } from "../routes";
 import { IconNotebook, IconShelf } from "./icons";
 
@@ -34,14 +34,17 @@ export function LowStockLine() {
   useEffect(() => {
     if (!pro) return;
     let live = true;
-    listInventory()
-      .then((rows) => { if (live) setLow(rows.filter((r) => r.stock_g <= r.low_stock_threshold_g)); })
-      .catch(() => {});
+    // Oils and supplies load apart, so one failing still shows the other.
+    const oils = listInventory()
+      .then((rows) => rows.filter((r) => r.stock_g <= r.low_stock_threshold_g).map((r) => r.fragrances?.name || ""))
+      .catch(() => []);
+    const supplies = listSupplies().then((rows) => rows.filter(supplyLow).map((s) => s.name)).catch(() => []);
+    Promise.all([oils, supplies]).then(([a, b]) => { if (live) setLow([...a, ...b]); });
     return () => { live = false; };
   }, [pro]);
 
   if (!pro || low.length === 0) return null;
-  const names = low.map((r) => r.fragrances?.name || t("journal.unnamed")).join(", ");
+  const names = low.map((n) => n || t("journal.unnamed")).join(", ");
   return (
     <Link to={tabPath("inventory")} data-bench-low className={rowBox} style={{ borderColor: COLORS.line, color: COLORS.ink }}>
       <span className="flex items-center gap-2 shrink-0"><IconShelf size={18} /><span>{t("calc.needs.lowTitle")}</span></span>

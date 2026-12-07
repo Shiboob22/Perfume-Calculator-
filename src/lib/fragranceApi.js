@@ -330,6 +330,23 @@ export async function listStockHistory(fragranceId) {
   return (await res.json()).movements || [];
 }
 
+// Supplies (bottles, caps, labels, packaging, alcohol): counted by hand.
+async function suppliesCall(method, { body, query = '' } = {}) {
+  const headers = await authHeaders();
+  const res = await fetch(`/api/inventory?resource=supplies${query}`, { method, headers, body: body && JSON.stringify(body) });
+  if (!res.ok) throw await apiError(res);
+  return res.json();
+}
+export const supplyLow = (s) => s.warn_below != null && Number(s.stock) <= Number(s.warn_below);
+export const listSupplies = async () => (await suppliesCall('GET')).supplies || [];
+export const addSupply = async (fields) => (await suppliesCall('POST', { body: fields })).supply;
+export const moveSupply = async (id, kind, amount) =>
+  (await suppliesCall('PATCH', { body: { id, kind, amount, move_id: crypto.randomUUID() } })).supply;
+export const setSupplyWarn = async (id, warn_below) => (await suppliesCall('PATCH', { body: { id, warn_below } })).supply;
+export const deleteSupply = (id) => suppliesCall('DELETE', { query: `&id=${encodeURIComponent(id)}` });
+export const listSupplyHistory = async (id) =>
+  (await suppliesCall('GET', { query: `&history=${encodeURIComponent(id)}` })).movements || [];
+
 // POST writes only the fields given: an existing row keeps the rest, a new
 // row starts from the column defaults (0 g stock, 10 g threshold).
 async function upsertInventory(fields) {

@@ -10,6 +10,7 @@ import ListSkeleton from "./kx/ListSkeleton";
 import { useFlip } from "../motion";
 import RoomHeader from "./kx/RoomHeader";
 import { Link } from "../motion";
+import Supplies from "./inventory/Supplies";
 
 function round2(n) {
   if (!Number.isFinite(n)) return "0.00";
@@ -224,6 +225,8 @@ export default function Inventory() {
           );
         })}
       </div>
+
+      <Supplies />
     </div>
   );
 }

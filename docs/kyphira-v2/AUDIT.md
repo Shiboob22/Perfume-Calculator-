@@ -43,7 +43,7 @@ Priority: P0 data/security/correctness, P1 major product, P2 refinement, P3 late
 | 13 | Idempotent logs, no duplicate deduction | VERIFIED | client ids in `outbox.js`, API idempotent on id, `deduct_oil_g` on fresh log only | | — |
 | 14 | Oil stock, low-stock threshold, restock, no negative stock | VERIFIED | `inventory`, `0019_inventory_non_negative`, `api/inventory.ts` | | — |
 | 14 | Stock movement history (purchase, use, waste, correction) | BUILT 2026-12-06 | `0044_inventory_movements`, `move_stock()`, Inventory History | Candidate 1, shipped after this audit | — |
-| 14 | Bottles, caps, labels, packaging, alcohol as stock | MISSING | — | Only fragrance oils are inventoried | P2 |
+| 14 | Bottles, caps, labels, packaging, alcohol as stock | BUILT 2026-12-07 | `supplies`, `api/_lib/supplies.ts`, `inventory/Supplies.jsx` | Counted by hand (0049); no automatic deduction | P2 |
 | 14 | Work in progress / finished bottles as stock | PARTIAL | order queue's To bottle / bottled | Tracked per order, not as stock | P2 |
 | 14 | Lots and purchase price per lot | PARTIAL | lot on the batch | Not on inventory | P2 |
 | 16 | Catalog search, Atlas, related, family | VERIFIED (code) / UNVERIFIED (relevance) | `PerfumeSearch.jsx`, `atlas/*`, `api/search.ts` | Fuzzy ranking in the database | — |
