@@ -284,16 +284,10 @@ describe("density, cost and input checks", () => {
   });
 
   it("works out revenue, profit, margin and markup per bottle price", () => {
-    expect(margin(83.5, 2, 60)).toEqual({ revenue: 120, profit: 36.5, marginPct: (36.5 / 120) * 100, markupPct: (36.5 / 83.5) * 100, breakEven: 2 });
+    expect(margin(83.5, 2, 60)).toEqual({ revenue: 120, profit: 36.5, marginPct: (36.5 / 120) * 100, markupPct: (36.5 / 83.5) * 100 });
     expect(margin(0, 2, 60)).toMatchObject({ profit: 120, marginPct: 100, markupPct: null }); // no cost entered: no markup
     expect(margin(100, 1, 80).profit).toBe(-20); // a loss shows as negative
-    expect(margin(50, 0, 60)).toEqual({ revenue: null, profit: null, marginPct: null, markupPct: null, breakEven: null });
-    expect(margin(120, 5, 40).breakEven).toBe(3); // exactly covered: no extra bottle
-    expect(margin(120.01, 5, 40).breakEven).toBe(4);
-    expect(margin(0, 2, 60).breakEven).toBe(0);
-    // overhead is a flat amount per batch
-    expect(batchCost(10, 0, 0, { oilPerG: 1, overhead: 25 })).toMatchObject({ overhead: 25, total: 35 });
-    expect(batchEconomics({ bottles: 2, oil_g: 10, ethanol_ml: 0, price_per_gram: 1, overhead_cost: 30 })).toMatchObject({ total: 40, perBottle: 20 });
+    expect(margin(50, 0, 60)).toEqual({ revenue: null, profit: null, marginPct: null, markupPct: null });
     expect(margin(50, 2, null).revenue).toBeNull();
     expect(margin(50, 2, 0).revenue).toBeNull();
   });

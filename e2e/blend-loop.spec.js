@@ -243,21 +243,15 @@ test("a Pro seller prices a batch and sees profit and margin, with no sideways s
   await page.getByLabel(en.calc.cost.salePrice).fill("60");
   await expect(page.getByText(/^Profit:/)).toBeVisible();
   await expect(page.getByText(/^Margin:/)).toBeVisible();
-  // Overhead (0048) raises the total; break-even counts the bottles that cover it.
-  const before = await page.locator("[data-break-even]").textContent();
-  await page.getByLabel(en.calc.cost.overhead).fill("500");
-  await expect(page.locator("[data-break-even]")).not.toHaveText(before);
-  await expect(page.locator("[data-break-even]")).toHaveText(/^Sell \d+ bottles to cover the cost$/);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
   expect(overflow).toBe(false);
 });
 
-test("Free plan shows no cost, packaging, overhead or sale price fields", async ({ page }) => {
+test("Free plan shows no cost, packaging or sale price fields", async ({ page }) => {
   await signIn(page);
   await fakeApi(page, { plan: "free" });
   await page.goto("/app/calculator");
   await page.locator("[data-add-details] summary").click(); // Free's price per gram is under "Add details"
   await expect(page.getByLabel(en.calc.pricePerGram)).toBeVisible();
   await expect(page.getByLabel(en.calc.cost.salePrice)).toHaveCount(0);
-  await expect(page.getByLabel(en.calc.cost.overhead)).toHaveCount(0);
 });

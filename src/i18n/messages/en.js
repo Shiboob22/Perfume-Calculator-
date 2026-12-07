@@ -1322,8 +1322,6 @@ export default {
       packagingEach: "Packaging per bottle (box, cap, label)",
       labourMinutes: "Your time (minutes)",
       labourPerHour: "Your hourly rate",
-      overhead: "Overhead per batch",
-      breakEven: { one: "Sell {count} bottle to cover the cost", other: "Sell {count} bottles to cover the cost" },
       salePrice: "Sale price per bottle",
       needBottles: "Enter how many bottles you fill to see the cost per bottle.",
       revenue: "Sales: {cost}",

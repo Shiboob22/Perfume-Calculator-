@@ -42,9 +42,9 @@ describe("buildBatch", () => {
   });
   it("sends seller fields only when given, blanks as null", () => {
     expect(buildBatch(base)).not.toHaveProperty("sale_price");
-    const seller = { ethanolPricePerL: "40", bottleCost: "10", bottles: "2.9", packagingCost: "", labourMinutes: "30", labourRate: "20", overheadCost: "15", salePrice: "60", currency: "SAR" };
+    const seller = { ethanolPricePerL: "40", bottleCost: "10", bottles: "2.9", packagingCost: "", labourMinutes: "30", labourRate: "20", salePrice: "60", currency: "SAR" };
     expect(buildBatch({ ...base, seller })).toMatchObject({
-      ethanol_price_per_l: 40, bottle_cost: 10, bottles: 2, packaging_cost: null, labour_minutes: 30, labour_rate_per_hour: 20, overhead_cost: 15, sale_price: 60, currency: "SAR",
+      ethanol_price_per_l: 40, bottle_cost: 10, bottles: 2, packaging_cost: null, labour_minutes: 30, labour_rate_per_hour: 20, sale_price: 60, currency: "SAR",
     });
     expect(buildBatch({ ...base, seller: { bottles: "", currency: "sar" } })).toMatchObject({ bottles: null, currency: null });
   });

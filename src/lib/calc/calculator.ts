@@ -28,7 +28,6 @@ export interface CalculatorInput {
   packagingCost?: number | string | null;
   labourMinutes?: number | string | null;
   labourRate?: number | string | null;
-  overheadCost?: number | string | null;
   /** Per bottle. */
   salePrice?: number | string | null;
 }
@@ -79,7 +78,6 @@ export function calculate(input: CalculatorInput) {
     packagingEach: positive(input.packagingCost),
     labourMinutes: positive(input.labourMinutes),
     labourPerHour: positive(input.labourRate),
-    overhead: positive(input.overheadCost),
   });
   // Per mL follows what was really poured, like the ethanol cost above.
   const pouredMl = actualOilG !== null && actualEthanolG !== null

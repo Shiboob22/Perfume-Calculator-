@@ -74,7 +74,6 @@ export function batchPours(b: any): { pours?: unknown[] } {
 const SELLER: [string, number, boolean][] = [
   ['ethanol_price_per_l', 1e6, false], ['bottle_cost', 1e6, false], ['bottles', 1e5, true],
   ['packaging_cost', 1e6, false], ['labour_minutes', 1e5, false], ['labour_rate_per_hour', 1e6, false],
-  ['overhead_cost', 1e6, false],
   ['sale_price', 1e7, false],
 ];
 export function sellerCosts(b: any, entitlements: any) {
@@ -494,7 +493,7 @@ async function orders(req: VercelRequest, res: VercelResponse, supabase: ReturnT
       // rest window counts from the day it was really mixed, and (P1a) the
       // grams weighed and prices, for the short-mix check and the order's cost.
       const { data, error } = await supabase
-        .from('seller_orders').select('*, batches ( batch_no, blend_date, state, state_at, total_ml, yield_ml, oil_g, actual_oil_g, actual_ethanol_g, ethanol_ml, oil_density, ethanol_density, price_per_gram, ethanol_price_per_l, bottle_cost, packaging_cost, labour_minutes, labour_rate_per_hour, overhead_cost, currency ), order_feedback ( rating, note, lasts, tags, created_at, updated_at )').eq('user_id', userId)
+        .from('seller_orders').select('*, batches ( batch_no, blend_date, state, state_at, total_ml, yield_ml, oil_g, actual_oil_g, actual_ethanol_g, ethanol_ml, oil_density, ethanol_density, price_per_gram, ethanol_price_per_l, bottle_cost, packaging_cost, labour_minutes, labour_rate_per_hour, currency ), order_feedback ( rating, note, lasts, tags, created_at, updated_at )').eq('user_id', userId)
         .order('created_at', { ascending: false }).limit(ORDER_CAP);
       if (error) throw error;
       return res.status(200).json({ orders: data ?? [] });
