@@ -2,7 +2,7 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { setCors, serviceClient, requireUser, isTimeout, SLOW_READ, SLOW_WRITE, UUID } from './_lib/http.js';
 import { overLimit } from './_lib/rateLimit.js';
 import { loadEntitlements, can, limit, journalOpen, lockedFeature } from './_lib/entitlements.js';
-import { parseCheckIn } from './_lib/checkin.js';
+import { parseCheckIn, sensoryOf } from './_lib/checkin.js';
 import { runReminders, unsubscribe, pushKey, pushSubscribe, pushUnsubscribe, sendTest } from './_lib/reminders.js';
 import { familyPatterns, MAX_CHECKINS_PER_BATCH } from '../src/lib/calc/journal.js';
 
@@ -81,7 +81,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (same) {
         const { data: edited, error: editError } = await supabase
           .from('batch_checkins')
-          .update({ day: row.day, note: row.note, rating: row.rating, tags: row.tags, skipped: false })
+          .update({ day: row.day, note: row.note, rating: row.rating, tags: row.tags, ...sensoryOf(row), skipped: false })
           .eq('id', row.id).eq('user_id', userId).select().single();
         if (editError) throw editError;
         return res.status(200).json({ checkin: edited });
@@ -109,7 +109,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         if (existing && !row.skipped && (existing.skipped || upsert)) {
           const { data: replaced, error: replaceError } = await supabase
             .from('batch_checkins')
-            .update({ day: row.day, note: row.note, rating: row.rating, tags: row.tags, skipped: false })
+            .update({ day: row.day, note: row.note, rating: row.rating, tags: row.tags, ...sensoryOf(row), skipped: false })
             .eq('id', existing.id).eq('user_id', userId).select().single();
           if (replaceError) throw replaceError;
           return res.status(200).json({ checkin: replaced });

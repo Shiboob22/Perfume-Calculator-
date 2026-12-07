@@ -847,6 +847,7 @@ export default {
       ratingN: { one: "{count} of 5", other: "{count} of 5" },
       tags: "Tags",
       tag: { harsh: "Harsh", sharp: "Sharp top", rounder: "Rounder", sweeter: "Sweeter", woodier: "Woodier", fading: "Fading", ready: "Ready" },
+      sensory: { more: "More detail", less: "Less detail", opening: "Opening", heart: "Heart", drydown: "Dry-down", projection: "Projection", sillage: "Sillage", longevity: "Longevity", strength: { soft: "Soft", moderate: "Moderate", strong: "Strong" }, line: "{name}: {value}" },
       save: "Save note",
       saving: "Saving…",
       saved: "Note saved",

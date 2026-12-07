@@ -7,6 +7,7 @@ import { listBatches } from "../../lib/fragranceApi";
 import { loadFailure, recall, remember } from "../../lib/lastLoaded";
 import { toggleRemind, setBatchState } from "../../lib/benchApi";
 import { saveNote, TAGS } from "../../lib/journalNotes";
+import { LASTS } from "../../lib/noteTags";
 import { useEntitlements } from "../../lib/useEntitlements";
 import { can, journalOpen } from "../../lib/entitlements";
 import { batchStartedAt } from "../../lib/batchTiming";
@@ -572,20 +573,31 @@ function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised,
   );
 }
 
+// Sensory fields (0050): three lines and three scales, all optional.
+const SENSE_LINES = ["opening", "heart", "drydown"];
+const STRENGTHS = ["soft", "moderate", "strong"];
+const SENSE_SCALES = [["projection", STRENGTHS], ["sillage", STRENGTHS], ["longevity", LASTS]];
+const SENSE_KEYS = [...SENSE_LINES, ...SENSE_SCALES.map(([k]) => k)];
+const senseValue = (k, v, t) => (k === "longevity" ? t(`buyer.lasts.${v}`) : STRENGTHS.includes(v) ? t(`journal.page.sensory.strength.${v}`) : v);
+
 function NoteEditor({ b, m, day, note, onSaved, compact = false, t }) {
   const [text, setText] = useState(note?.note ?? "");
   const [rating, setRating] = useState(note?.rating ?? 0);
   const [tags, setTags] = useState(() => [...(note?.tags ?? [])]);
+  const [sense, setSense] = useState(() => Object.fromEntries(SENSE_KEYS.map((k) => [k, note?.[k] ?? ""])));
+  const [more, setMore] = useState(() => SENSE_KEYS.some((k) => note?.[k]));
   const [status, setStatus] = useState(null); // null | saving | saved | error | empty
+  const setOne = (k, v) => { setSense((x) => ({ ...x, [k]: v })); setStatus(null); };
   const chip = (on) => ({ border: `1px solid ${on ? COLORS.ink : COLORS.line}`, background: on ? COLORS.ink : "transparent", color: on ? COLORS.paper : COLORS.inkSoft });
 
   async function save() {
-    if (!text.trim() && !rating) { setStatus("empty"); return; }
+    const senses = Object.fromEntries(SENSE_KEYS.map((k) => [k, sense[k].trim() || null]));
+    if (!text.trim() && !rating && !Object.values(senses).some(Boolean)) { setStatus("empty"); return; }
     setStatus("saving");
     try {
       const { checkin, queued } = await saveNote({
         id: note?.id ?? crypto.randomUUID(), batch_id: b.id, day, scheduled_day: note ? note.scheduled_day ?? null : m.days,
-        note: text.trim() || null, rating: rating || null, tags: TAGS.filter((x) => tags.includes(x)),
+        note: text.trim() || null, rating: rating || null, tags: TAGS.filter((x) => tags.includes(x)), ...senses,
       });
       onSaved(checkin);
       setStatus(queued ? "queued" : "saved");
@@ -614,10 +626,38 @@ function NoteEditor({ b, m, day, note, onSaved, compact = false, t }) {
           );
         })}
       </div>
+      {/* Opens above Save, so Save never moves while it is closed (phones keep it on the first screen). */}
+      {more && (
+        <div id={`${id}-more`} data-sensory className="flex flex-col gap-3">
+          {SENSE_LINES.map((k) => (
+            <div key={k} className="flex flex-col gap-1.5">
+              <label htmlFor={`${id}-${k}`} className="text-sm" style={{ color: COLORS.inkSoft }}>{t(`journal.page.sensory.${k}`)}</label>
+              <input dir="auto" id={`${id}-${k}`} maxLength={120} value={sense[k]} onChange={(e) => setOne(k, e.target.value)}
+                className="min-h-[44px] px-3 rounded border text-base" style={{ borderColor: COLORS.field, background: COLORS.cardHi, color: COLORS.ink }} />
+            </div>
+          ))}
+          {SENSE_SCALES.map(([k, list]) => (
+            <div key={k} role="group" aria-label={t(`journal.page.sensory.${k}`)} data-sense={k} className="flex flex-wrap items-center gap-2">
+              <span aria-hidden="true" className="text-sm w-full" style={{ color: COLORS.inkSoft }}>{t(`journal.page.sensory.${k}`)}</span>
+              {list.map((v) => {
+                const on = sense[k] === v;
+                return (
+                  <button key={v} type="button" aria-pressed={on} onClick={() => setOne(k, on ? "" : v)}
+                    className="min-h-[36px] px-3 text-caption rounded" style={chip(on)}>{senseValue(k, v, t)}</button>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+      )}
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" onClick={save} disabled={status === "saving"}
           className="kx-primary min-h-[48px] px-5 text-base font-medium rounded">
           {status === "saving" ? t("journal.page.saving") : t("journal.page.save")}
+        </button>
+        <button type="button" data-sensory-toggle aria-expanded={more} aria-controls={more ? `${id}-more` : undefined} onClick={() => setMore((v) => !v)}
+          className="min-h-[44px] px-3 text-sm rounded underline underline-offset-4" style={{ color: COLORS.inkSoft }}>
+          {more ? t("journal.page.sensory.less") : t("journal.page.sensory.more")}
         </button>
         <SaveState state={SAVE_STATE[status]}>{SAVE_TEXT[status] && t(SAVE_TEXT[status])}</SaveState>
       </div>
@@ -648,6 +688,9 @@ function Compare({ notes, withNotes, b, dateAt, t }) {
         {n.note && <p dir="auto">{n.note}</p>}
         {r > 0 && <p dir="ltr" className="text-start" role="img" aria-label={t("journal.page.ratingN", { count: r })} style={{ color: COLORS.actionText }}><span aria-hidden="true">{"●".repeat(r) + "○".repeat(5 - r)}</span></p>}
         {n.tags?.length > 0 && <p className="text-sm" style={{ color: COLORS.inkSoft }}>{n.tags.map((g) => t(`journal.page.tag.${g}`)).join(t("journal.page.tagSep"))}</p>}
+        {SENSE_KEYS.filter((s) => n[s]).map((s) => (
+          <p key={s} dir="auto" data-sense-line={s} className="text-sm">{t("journal.page.sensory.line", { name: t(`journal.page.sensory.${s}`), value: senseValue(s, n[s], t) })}</p>
+        ))}
       </article>
     );
   };

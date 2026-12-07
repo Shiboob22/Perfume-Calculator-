@@ -4,17 +4,18 @@ import { parseCheckIn } from './checkin.js';
 const id = '11111111-1111-4111-8111-111111111111';
 const batch_id = '22222222-2222-4222-8222-222222222222';
 const base = { id, batch_id, day: 21, scheduled_day: 21 };
+const S0 = { opening: null, heart: null, drydown: null, projection: null, sillage: null, longevity: null };
 
 describe('parseCheckIn', () => {
   it('accepts a line, a rating or both', () => {
-    expect(parseCheckIn({ ...base, note: ' Softer now ' })).toEqual({ row: { ...base, note: 'Softer now', rating: null, skipped: false, tags: [] } });
-    expect(parseCheckIn({ ...base, rating: 4 })).toEqual({ row: { ...base, note: null, rating: 4, skipped: false, tags: [] } });
+    expect(parseCheckIn({ ...base, note: ' Softer now ' })).toEqual({ row: { ...base, note: 'Softer now', rating: null, skipped: false, tags: [], ...S0 } });
+    expect(parseCheckIn({ ...base, rating: 4 })).toEqual({ row: { ...base, note: null, rating: 4, skipped: false, tags: [], ...S0 } });
     expect(parseCheckIn({ ...base, scheduled_day: undefined, note: 'ad hoc', rating: 5 })).toEqual({
-      row: { ...base, scheduled_day: null, note: 'ad hoc', rating: 5, skipped: false, tags: [] },
+      row: { ...base, scheduled_day: null, note: 'ad hoc', rating: 5, skipped: false, tags: [], ...S0 },
     });
   });
   it('a skip keeps nothing but the point it skips', () => {
-    expect(parseCheckIn({ ...base, skipped: true, note: 'x', rating: 3 })).toEqual({ row: { ...base, note: null, rating: null, skipped: true, tags: [] } });
+    expect(parseCheckIn({ ...base, skipped: true, note: 'x', rating: 3 })).toEqual({ row: { ...base, note: null, rating: null, skipped: true, tags: [], ...S0 } });
     expect(parseCheckIn({ ...base, scheduled_day: null, skipped: true })).toEqual({ error: 'Only a scheduled check-in can be skipped.' });
   });
   it('cleans the note and caps it at 280 characters', () => {
@@ -39,5 +40,11 @@ describe('parseCheckIn', () => {
     expect(parseCheckIn({ ...base, scheduled_day: 731, rating: 3 })).toHaveProperty('error');
     expect(parseCheckIn({ ...base, rating: 6 })).toHaveProperty('error');
     expect(parseCheckIn({ ...base, rating: '5' })).toHaveProperty('error');
+  });
+  it('keeps sensory fields, drops unknown values, counts them as content', () => {
+    const r = parseCheckIn({ ...base, opening: ' Bright <b>bergamot</b> ', heart: 'x'.repeat(130), projection: 'moderate', sillage: 'loud', longevity: 'h4to8' }) as any;
+    expect(r.row).toMatchObject({ opening: 'Bright bergamot', heart: 'x'.repeat(120), drydown: null, projection: 'moderate', sillage: null, longevity: 'h4to8', note: null, rating: null });
+    expect(parseCheckIn({ ...base, sillage: 'loud' })).toEqual({ error: 'Write a line or give a rating.' });
+    expect((parseCheckIn({ ...base, skipped: true, opening: 'x', longevity: 'over12' }) as any).row).toMatchObject(S0);
   });
 });

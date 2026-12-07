@@ -846,6 +846,7 @@ export default {
       ratingN: { zero: "{count} من 5", one: "{count} من 5", two: "{count} من 5", few: "{count} من 5", many: "{count} من 5", other: "{count} من 5" },
       tags: "الوسوم",
       tag: { harsh: "خشن", sharp: "افتتاحية حادة", rounder: "أنعم", sweeter: "أحلى", woodier: "أكثر خشبية", fading: "يخفت", ready: "جاهز" },
+      sensory: { more: "تفاصيل أكثر", less: "تفاصيل أقل", opening: "الافتتاحية", heart: "القلب", drydown: "الختام", projection: "الفوحان", sillage: "الأثر", longevity: "الثبات", strength: { soft: "خفيف", moderate: "متوسط", strong: "قوي" }, line: "{name}: {value}" },
       save: "احفظ الملاحظة",
       saving: "جارٍ الحفظ…",
       saved: "حُفظت الملاحظة",

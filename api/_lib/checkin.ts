@@ -1,5 +1,7 @@
 // @ts-ignore: plain JS shared with the browser
 import { cleanText } from '../../src/lib/publicText.js';
+// @ts-ignore: plain JS shared with the browser
+import { LASTS } from '../../src/lib/noteTags.js';
 import { UUID } from './http.js';
 
 export interface CheckInRow {
@@ -11,10 +13,34 @@ export interface CheckInRow {
   rating: number | null;
   skipped: boolean;
   tags: string[];
+  opening: string | null;
+  heart: string | null;
+  drydown: string | null;
+  projection: string | null;
+  sillage: string | null;
+  longevity: string | null;
 }
 
 // The note tags the table allows (0031), in display order.
 export const NOTE_TAGS = ['harsh', 'sharp', 'rounder', 'sweeter', 'woodier', 'fading', 'ready'] as const;
+
+// Sensory fields (0050): three lines and three scales, all optional.
+export const SENSORY_LINES = ['opening', 'heart', 'drydown'] as const;
+export const STRENGTHS = ['soft', 'moderate', 'strong'] as const;
+const pick = (v: unknown, list: readonly string[]) => (typeof v === 'string' && list.includes(v) ? v : null);
+
+/** The six sensory fields of a note; anything unknown is dropped, a skip has none. */
+export function sensoryOf(b: any, skipped = false) {
+  const none = skipped || !b;
+  return {
+    opening: none ? null : cleanText(b.opening, 120),
+    heart: none ? null : cleanText(b.heart, 120),
+    drydown: none ? null : cleanText(b.drydown, 120),
+    projection: none ? null : pick(b.projection, STRENGTHS),
+    sillage: none ? null : pick(b.sillage, STRENGTHS),
+    longevity: none ? null : pick(b.longevity, LASTS),
+  };
+}
 
 const isDay = (v: unknown) => Number.isInteger(v) && (v as number) >= 0 && (v as number) <= 730;
 
@@ -43,6 +69,8 @@ export function parseCheckIn(body: any): { row: CheckInRow } | { error: string }
   // Each tag once, in the fixed order; a skip has none.
   const tags = skipped ? [] : NOTE_TAGS.filter((t) => rawTags.includes(t));
   if (skipped && scheduled === null) return { error: 'Only a scheduled check-in can be skipped.' };
-  if (!skipped && note === null && rating === null) return { error: 'Write a line or give a rating.' };
-  return { row: { id: b.id, batch_id: b.batch_id, day: b.day, scheduled_day: scheduled, note, rating, skipped, tags } };
+  const sensory = sensoryOf(b, skipped);
+  const anySensory = Object.values(sensory).some((v) => v !== null);
+  if (!skipped && note === null && rating === null && !anySensory) return { error: 'Write a line or give a rating.' };
+  return { row: { id: b.id, batch_id: b.batch_id, day: b.day, scheduled_day: scheduled, note, rating, skipped, tags, ...sensory } };
 }
