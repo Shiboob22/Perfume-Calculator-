@@ -31,7 +31,7 @@ Priority: P0 data/security/correctness, P1 major product, P2 refinement, P3 late
 | 11 | Production loss / yield estimate | BUILT 2026-12-06 | `0047_batch_yield`, `batchYield()` in `orderPlan.ts`, batch Edit form | Free; yield vs the mix in the Journal record, used by the short-mix check | — |
 | 11 | IFRA limits per ingredient | MISSING | — | Not in the handbooks; needs a licensed data source and owner's yes | P3 |
 | 15 | Cost, per bottle, margin, markup, retail, friend price | VERIFIED | `src/lib/calc/cost.ts`, `calc/CostCard.jsx` | Pro, in the Bench; no separate Costing room (owner's layout) | — |
-| 15 | Overhead, wastage, break-even | BUILT 2026-12-07 | `0048_batch_overhead`, `batchCost()` / `margin()` in `cost.ts` | Pro; overhead per batch and break-even; wastage left out (the bottle count carries it) | — |
+| 15 | Overhead, wastage, break-even | MISSING | — | Labour exists; overhead and wastage do not | P2 |
 | 15 | Cost snapshot on the batch | VERIFIED | `0022_batch_seller_costs`, `batches` columns | Prices stored per batch, so history keeps its costs | — |
 | 12 | Batch notes by milestone, tags, rating, curve, compare | VERIFIED | `components/journal/*`, `restTracker.ts`, `curve.ts` | | — |
 | 12 | Free-form research notes not tied to a batch (entry types) | BUILT 2026-12-06 | `0045_research_notes`, Journal → Notes | Candidate 3, Free | — |
