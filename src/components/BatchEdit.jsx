@@ -17,6 +17,8 @@ const FIELDS = [
   ["actual_oil_g", "actualOil", "number"],
   ["actual_ethanol_g", "actualAlcohol", "number"],
   ["yield_ml", "yield", "number"],
+  ["overhead_cost", "overhead", "number"],
+  ["wastage_pct", "wastage", "number"],
 ];
 
 const asText = (v) => (v == null ? "" : String(v));

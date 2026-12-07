@@ -36,6 +36,9 @@ export default function BatchRecord({ b, onChange, onDeleted, promised = 0, read
     [t("batches.ethanol"), `${r2(b.ethanol_g)} ${g}`, `${r2(b.ethanol_ml)} ${ml}`],
     [t("batches.total"), `${fmt2(shownTotal(Number(b.oil_g), Number(b.ethanol_g)))} ${g}`, null],
     econ ? [t("batches.costPerBottle"), money(econ.perBottle), null] : null,
+    econ && econ.breakEvenPerBottle != null ? [t("batches.breakEven"), money(econ.breakEvenPerBottle), null] : null,
+    econ && econ.overhead ? [t("batches.overhead"), money(econ.overhead), null] : null,
+    econ && econ.wastagePct ? [t("batches.wastage"), `${fmt2(econ.wastagePct)}%`, null] : null,
     econ && econ.profit != null ? [t(econ.profit < 0 ? "batches.loss" : "batches.profit"), money(Math.abs(econ.profit)), `${fmt2(econ.marginPct)}%`] : null,
   ].filter(Boolean);
   const yld = batchYield(b);

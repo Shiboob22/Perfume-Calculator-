@@ -309,6 +309,8 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
     const glass = Number(draft?.bottleCost) || 0;
     return glass > 0 ? String(Math.round((glass + (Number(draft?.packagingCost) || 0)) * 100) / 100) : draft?.packagingCost ?? "";
   });
+  const [overheadCost, setOverheadCost] = useState(draft?.overheadCost ?? "");
+  const [wastagePct, setWastagePct] = useState(draft?.wastagePct ?? "");
   const [labourMinutes, setLabourMinutes] = useState(draft?.labourMinutes ?? "");
   const [labourRate, setLabourRate] = useState(draft?.labourRate ?? "");
   const [salePrice, setSalePrice] = useState(draft?.salePrice ?? "");
@@ -332,14 +334,14 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
   useEffect(() => {
     saveDraft({
       fragName, tierKey, batchSize, batchUnit, concPct, mode, ethanolPricePerL, bottles,
-      packagingCost, labourMinutes, labourRate, salePrice, currency,
+      packagingCost, overheadCost, wastagePct, labourMinutes, labourRate, salePrice, currency,
       oilType, pricePerGram, notes, actualOilG, actualEthG, blendedBy, blendDate, densities,
       measuredDensity: measuredDensityValue ?? undefined,
       chosenFamily: chosen.current.family, chosenConc: chosen.current.conc,
       formulaType, blend: blend ?? undefined,
     });
   }, [fragName, tierKey, batchSize, batchUnit, concPct, mode, ethanolPricePerL, bottles,
-    packagingCost, labourMinutes, labourRate, salePrice, currency,
+    packagingCost, overheadCost, wastagePct, labourMinutes, labourRate, salePrice, currency,
     oilType, pricePerGram, notes, actualOilG, actualEthG, blendedBy, blendDate, densities, measuredDensityValue, formulaType, blend]);
 
   const [logStatus, setLogStatus] = useState(null); // null | 'saving' | 'saved' | 'error'
@@ -529,7 +531,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
   useEffect(() => { if (toJournal && !tour.tour) navigate("/journal"); }, [toJournal, tour.tour, navigate]);
 
   const money = (v, digits = 2) => `${v.toFixed(digits)} ${currency}`;
-  const seller = sellerOn ? { ethanolPricePerL, bottles, packagingCost, labourMinutes, labourRate, salePrice, currency } : undefined;
+  const seller = sellerOn ? { ethanolPricePerL, bottles, packagingCost, overheadCost, wastagePct, labourMinutes, labourRate, salePrice, currency } : undefined;
 
   // "Use these settings" from an earlier batch of this oil: a user choice,
   // so a later name match won't change it.
@@ -1222,6 +1224,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
           oilG={result.shown.oilG} ethMl={result.shown.ethanolMl} totMl={result.shown.totalMl}
           oilPrice={blendOn ? Number(priceUsed) || 0 : pricePerGram} onOilPrice={setPricePerGram} oilReadOnly={blendOn}
           ethPrice={ethanolPricePerL} onEthPrice={setEthanolPricePerL} pack={packagingCost} onPack={setPackagingCost}
+          overhead={overheadCost} onOverhead={setOverheadCost} wastage={wastagePct} onWastage={setWastagePct}
           orderLink={ordersOn ? (o) => friendOrderLink({ ...o, locale, name: fragName, family: tierKey, strengthPct: concPct }) : null}>
           {/* What a seller records on the batch (Pro): open for people who sell, folded for everyone else.
               Ethanol and the bottle-and-packaging prices are the card's own fields above. */}

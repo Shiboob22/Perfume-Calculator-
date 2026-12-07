@@ -26,6 +26,10 @@ export interface CalculatorInput {
   bottleCost?: number | string | null;
   bottles?: number | string | null;
   packagingCost?: number | string | null;
+  /** Flat overhead for the batch. */
+  overheadCost?: number | string | null;
+  /** Materials lost to spills/evaporation/residue, in %. */
+  wastagePct?: number | string | null;
   labourMinutes?: number | string | null;
   labourRate?: number | string | null;
   /** Per bottle. */

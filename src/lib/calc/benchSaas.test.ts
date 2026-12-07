@@ -147,16 +147,32 @@ describe("costFor", () => {
   });
   it("gives zeros for a missing bottle or batch volume, and treats bad inputs as zero", () => {
     const c = costFor({ oilG: 10, ethMl: 90, totMl: 100, bottleMl: 0, oilPrice: 8, ethPrice: 150, pack: 45, margin: 60 });
-    expect(c).toEqual({ batch: 93.5, perBottle: 0, retail: 0, bottles: 0 });
+    expect(c).toEqual({ batch: 93.5, perBottle: 0, retail: 0, breakEven: 0, bottles: 0 });
     expect(costFor({ oilG: 10, ethMl: 90, totMl: 0, bottleMl: 50, oilPrice: 8, ethPrice: 150, pack: 45, margin: 60 }).perBottle).toBe(0);
     expect(costFor({ oilG: NaN, ethMl: -1, totMl: 100, bottleMl: 50, oilPrice: 8, ethPrice: 150, pack: -45, margin: NaN }))
-      .toEqual({ batch: 0, perBottle: 0, retail: 0, bottles: 2 });
+      .toEqual({ batch: 0, perBottle: 0, retail: 0, breakEven: 0, bottles: 2 });
   });
   it("prices a blend at its weighted price per gram", () => {
     const m = blendMix(SEED);
     const a = byVolume(100, 0.2, d(m.density!));
     const c = costFor({ oilG: a.oilG, ethMl: a.ethanolMl, totMl: a.totalMl, bottleMl: 50, oilPrice: m.avgPrice, ethPrice: 150, pack: 45, margin: 60 });
     expect(c.batch).toBeCloseTo(a.oilG * 5.4 + 0.08 * 150, 9);
+  });
+  it("adds overhead per batch and wastage on materials, and reports break-even per bottle", () => {
+    // materials = 10*8 + (90/1000)*150 + 0 = 80 + 13.5 = 93.5; wastage 10% -> 102.85; + overhead 20 = 122.85
+    const c = costFor({ oilG: 10, ethMl: 90, totMl: 100, bottleMl: 50, oilPrice: 8, ethPrice: 150, pack: 0, overhead: 20, wastagePct: 10, margin: 60 });
+    expect(c.batch).toBeCloseTo(122.85, 9);
+    expect(c.perBottle).toBeCloseTo(61.425, 9);
+    expect(c.breakEven).toBeCloseTo(61.425, 9); // no margin
+    expect(c.retail).toBe(155); // 61.425 / 0.4 = 153.5625 -> rounds up to next 5
+  });
+  it("clamps wastage and ignores bad overhead", () => {
+    const base = { oilG: 10, ethMl: 90, totMl: 100, bottleMl: 50, oilPrice: 8, ethPrice: 150, pack: 0, margin: 0 };
+    const noExtra = costFor(base);
+    expect(costFor({ ...base, overhead: -5, wastagePct: -1 }).batch).toBeCloseTo(noExtra.batch, 9);
+    const high = costFor({ ...base, wastagePct: 200 });
+    const capped = costFor({ ...base, wastagePct: 99 });
+    expect(high.batch).toBeCloseTo(capped.batch, 9);
   });
 });
 
