@@ -8,6 +8,7 @@ import {
   isVolumeUnit, gToOz, mlToFlOz, UNITS, type Unit,
 } from "./index";
 import { REFERENCE, FAMILIES } from "../formulation";
+import { breakEven } from "./cost";
 
 const H = { oil: REFERENCE.oilDensity, ethanol: REFERENCE.ethanolDensity }; // 0.95 / 0.81
 
@@ -275,6 +276,11 @@ describe("density, cost and input checks", () => {
     expect(c.overhead).toBe(20);
     expect(c.wastagePct).toBeCloseTo(10, 9);
     expect(c.total).toBeCloseTo(144.85, 9);
+  });
+
+  it("has no break-even without bottles", () => {
+    expect(breakEven(144.85, 0)).toBeNull();
+    expect(breakEven(100, 4)).toBe(25);
   });
 
   it("works out a logged batch's economics from its columns", () => {
