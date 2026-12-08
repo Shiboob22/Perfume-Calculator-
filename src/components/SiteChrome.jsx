@@ -35,9 +35,9 @@ function NavLink({ to, cross, active, icon: I, children }) {
 }
 
 /**
- * @param {{ zone: "site" | "app", active?: "guides"|"calculator"|"journal"|"pricing"|"wardrobe"|"atlas"|"salon"|"nose"|"shop", wardrobe?: boolean, atlas?: boolean, salon?: boolean, nose?: boolean, shop?: boolean, language: React.ReactNode, extra?: React.ReactNode, badge?: React.ReactNode }} p
+ * @param {{ zone: "site" | "app", active?: "guides"|"calculator"|"journal"|"pricing"|"wardrobe"|"atlas"|"salon"|"nose"|"shop", wardrobe?: boolean, atlas?: boolean, salon?: boolean, nose?: boolean, shop?: boolean, marketing?: boolean, language: React.ReactNode, extra?: React.ReactNode, badge?: React.ReactNode }} p
  */
-export function SiteHeader({ zone, active, language, extra, badge, wardrobe = false, atlas = false, salon = false, nose = false, shop = false }) {
+export function SiteHeader({ zone, active, language, extra, badge, wardrobe = false, atlas = false, salon = false, nose = false, shop = false, marketing = false }) {
   const { t, locale } = useI18n();
   const cart = useCart();
   const inCart = shop ? cartCount(cart) : 0;
@@ -48,7 +48,8 @@ export function SiteHeader({ zone, active, language, extra, badge, wardrobe = fa
       <div className="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-14 py-3 flex flex-wrap items-center gap-x-8 gap-y-1">
         {inApp
           ? <a href={site(locale, "/")} aria-label={t("site.nav.home")} className="me-auto"><BrandMark locale={locale} sub={t("brandTagline")} signature={t("brandSignature")} /></a>
-          : <Link to={site(locale, "/")} aria-label={t("site.nav.home")} className="me-auto"><BrandMark locale={locale} sub={t("brandTagline")} signature={t("brandSignature")} /></Link>}
+          : <Link to={site(locale, "/")} aria-label={t("site.nav.home")} className="me-auto"><BrandMark locale={locale} tagline={!marketing} sub={t("brandTagline")} signature={t("brandSignature")} /></Link>}
+        {marketing && <div className="sm:order-last">{language}</div>}
         {/* The plan badge stays visible on phones, where the menu is in the bottom bar. */}
         {badge && <div className="md:order-last">{badge}</div>}
         {/* In the app the rooms are AppNav's row; the header keeps the account menu (audit H3). */}
@@ -70,11 +71,11 @@ export function SiteHeader({ zone, active, language, extra, badge, wardrobe = fa
               </span>}
             </NavLink>
           )}
-          <NavLink to={site(locale, "/pricing")} cross={inApp} active={active === "pricing"} icon={IconSeal}>{t("site.nav.pricing")}</NavLink>
+          {!marketing && <NavLink to={site(locale, "/pricing")} cross={inApp} active={active === "pricing"} icon={IconSeal}>{t("site.nav.pricing")}</NavLink>}
           {/* A way back in for returning users (audit M10); the Bench shows sign-in when signed out. */}
           <span data-sign-in={signedIn ? "open" : "in"} className="contents"><NavLink to={site(locale, "/bench")} cross>{t(signedIn ? "site.nav.openBench" : "site.nav.signIn")}</NavLink></span>
           <span aria-hidden="true" className="self-stretch my-3" style={{ borderInlineStart: `1px solid ${COLORS.line}` }} />
-          {language}
+          {!marketing && language}
           <ThemeToggle />
           {extra}
         </nav>

@@ -1,13 +1,7 @@
 /* The 3D pour hero: only what inline styles can't say (sticky, svh, media
    queries, theme). Positions use logical properties so Arabic mirrors. */
-.h3 { --h3-ground: #D09A55; --h3-glow: #E8BE80; --h3-edge: #A86F35; --h3-at: 72% 42%; --h3-pill: #1C130A; --h3-pill-text: #F3E4CF; --h3-rail: #E9B46E; position: relative; background: var(--h3-ground); color: var(--c-ink); }
-/* Dark edition: soot ground with an ember glow behind the bottle (a first pass; the prototype had no dark scene). */
-:root[data-theme="dark"] .h3 { --h3-ground: #241A12; --h3-glow: #4A3220; --h3-edge: #14110E; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .h3 { --h3-ground: #241A12; --h3-glow: #4A3220; --h3-edge: #14110E; } }
-/* Text on the warm ground uses ink and ink-soft only (dim is under 4.5:1 on it). */
-
-[dir="rtl"] .h3 { --h3-at: 28% 42%; }
-.h3-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; background: radial-gradient(circle at var(--h3-at), var(--h3-glow) 0, var(--h3-ground) 38%, var(--h3-edge) 100%); }
+.h3 { --h3-pill: var(--k-cobalt); --h3-pill-text: var(--k-enamel); --h3-rail: var(--k-mustard); position: relative; background: var(--c-paper); color: var(--c-ink); }
+.h3-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; background: var(--c-paper); }
 
 /* Wide: the bottle on the end side, the captions on the start side. */
 .h3-vis { position: absolute; top: 0; bottom: 70px; inset-inline-start: 44%; inset-inline-end: 0; }
@@ -18,7 +12,6 @@
 @media (max-width: 819.98px) {
   .h3-vis { top: 30%; bottom: 76px; inset-inline: 0; }
   .h3-caps { top: 44px; inset-inline: 20px; transform: none; }
-  .h3, [dir="rtl"] .h3 { --h3-at: 50% 64%; }
 }
 
 .h3-gl { position: absolute; inset: 0; touch-action: pan-y; cursor: grab; }
@@ -37,10 +30,10 @@
 /* Phones: both dials on one row; the small figure columns give way (the steps and the readout carry the grams). */
 @media (max-width: 819.98px) { .h3-info { display: none !important; } }
 .h3-dial:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
-.h3-knob { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #EAD3A0, #B08D57 55%, #6E5426); box-shadow: 0 1px 3px rgb(28 19 10 / .35); pointer-events: none; transition: top var(--dur-fast) var(--ease-out); }
+.h3-knob { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: var(--c-action-text); box-shadow: 0 1px 3px rgb(28 19 10 / .35); pointer-events: none; transition: top var(--dur-fast) var(--ease-out); }
 
 .h3-cta { display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 22px; background: var(--h3-pill); color: var(--h3-pill-text); border-radius: 999px; font-weight: 500; text-decoration: none; }
-.h3-cta:hover { background: #3A2614; }
+.h3-cta:hover { background: var(--k-ink); }
 .h3-cta:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 :root[data-theme="dark"] .h3-cta { background: var(--c-amber); color: var(--c-on-amber); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .h3-cta { background: var(--c-amber); color: var(--c-on-amber); } }
@@ -49,8 +42,8 @@
 .h3-name:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 
 .h3-pill { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 5; display: flex; flex-direction: column; background: var(--h3-pill); border-radius: 26px; overflow: clip; box-shadow: 0 10px 30px rgb(28 19 10 / .25); }
-.h3-pill button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: transparent; color: #D8C4A8; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
+.h3-pill button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: transparent; color: var(--k-enamel); font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
 .h3-pill button:focus-visible { outline: 2px solid var(--h3-rail); outline-offset: -2px; }
-.h3-rail { height: 2px; background: #3A2614; }
+.h3-rail { height: 2px; background: var(--k-ink); }
 .h3-rail > i { display: block; height: 100%; background: var(--h3-rail); transform-origin: left; transform: scaleX(0); }
 [dir="rtl"] .h3-rail > i { transform-origin: right; }

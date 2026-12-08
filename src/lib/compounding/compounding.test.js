@@ -40,10 +40,12 @@ describe("copy and flag", () => {
     const text = JSON.stringify([en.site.compounding, en.site.home.hero]).toLowerCase();
     for (const w of ["revolutionary", "ultimate", "unlock", "elevate"]) expect(text).not.toContain(w);
   });
-  it("has the same keys in English and Arabic, and six rooms with a figure", () => {
+  it("has matching English and Arabic copy and figures for the Bench and Library", () => {
     const keys = (o, p = "") => Object.entries(o).flatMap(([k, v]) => (v && typeof v === "object" ? keys(v, `${p}${k}.`) : [`${p}${k}`]));
     expect(keys(ar.site.compounding).sort()).toEqual(keys(en.site.compounding).sort());
-    for (const id of ["bench", "wardrobe", "library", "atlas", "salon", "nose"]) expect(en.site.compounding.rooms[id].fig).toBeTruthy();
+    const { rooms } = en.site.compounding;
+    for (const id of ["bench", "wardrobe", "library", "atlas", "salon", "nose"]) expect(rooms[id].name).toBeTruthy();
+    expect(Object.entries(rooms).filter(([, room]) => room.fig).map(([id]) => id)).toEqual(["bench", "library"]);
     expect(en.site.home.hero).toHaveLength(ar.site.home.hero.length);
   });
 });

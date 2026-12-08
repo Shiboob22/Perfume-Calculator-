@@ -282,9 +282,6 @@ html:not([data-mo-level]) [data-compounding] .cmp-live[data-sync] .cmp-tickbox {
 .hb-row { display: grid; grid-template-columns: minmax(0, 1fr); padding-block: .5rem; }
 .hb-val { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; line-height: 1.15; font-size: clamp(1.125rem, 8.5cqi, 1.875rem); }
 /* The tens digit's cell: as wide as a "0" whether or not a digit shows. */
-.hb-tens { display: inline-grid; justify-items: end; }
-.hb-tens::before { content: "0"; visibility: hidden; }
-.hb-tens::before, .hb-tens > span { grid-area: 1 / 1; }
 @container (max-width: 15rem) {
   .hb-sizes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hb-figs { gap: .75rem; }

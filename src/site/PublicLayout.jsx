@@ -29,10 +29,12 @@ export default function PublicLayout({ children }) {
 
   const active = path.startsWith("/library") ? "guides" : path.startsWith("/pricing") ? "pricing" : path.startsWith("/shop") ? "shop" : undefined;
 
+  const marketing = path === "/" || path === "/about";
+
   return (
     <div className="min-h-screen flex flex-col" style={{ backgroundColor: COLORS.paper, color: COLORS.ink }}>
       <Progress />
-      <SiteHeader zone="site" active={active} shop={flagOn("shop")} language={
+      <SiteHeader zone="site" active={active} marketing={marketing} shop={flagOn("shop")} language={
         <Link to={localePath(other, path)} lang={other} hrefLang={other} title={t("site.nav.languageLabel")}
           className="text-sm min-h-[44px] inline-flex items-center hover:underline underline-offset-4" style={{ color: COLORS.ink }}>
           {t("site.nav.language")}
@@ -44,6 +46,7 @@ export default function PublicLayout({ children }) {
       {/* Only the home page (its live calculator) carries the footer's flammability line (audit M9);
           blending guides and recipe pages show their own safety notice. */}
       <SiteFooter safety={path === "/"} links={<>
+        <Link to={to("/about")} className="hover:underline underline-offset-4 min-h-[44px] inline-flex items-center">{t("site.aboutNav")}</Link>
         <Link to={to("/privacy")} className="hover:underline underline-offset-4 min-h-[44px] inline-flex items-center">{t("site.nav.privacy")}</Link>
         <Link to={to("/terms")} className="hover:underline underline-offset-4 min-h-[44px] inline-flex items-center">{t("site.nav.terms")}</Link>
       </>} />

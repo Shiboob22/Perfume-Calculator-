@@ -43,7 +43,7 @@ test("Arabic display lines: uses Lalezar with the Latin display fallback", async
     new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: "layout-shift", buffered: true });
   });
   await page.goto("/ar");
-  const stack = await page.locator(".ar-display").first().evaluate((el) => getComputedStyle(el).fontFamily);
+  const stack = await page.getByRole("heading", { level: 1 }).evaluate((el) => getComputedStyle(el).fontFamily);
   expect(stack.split(",").slice(0, 2).map((s) => s.trim().replaceAll('"', ""))).toEqual(["Lalezar", "Bricolage Grotesque"]);
   await page.waitForTimeout(800);
   expect(await page.evaluate(() => window.__cls)).toBeLessThan(0.01);

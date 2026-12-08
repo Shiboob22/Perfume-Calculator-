@@ -26,7 +26,7 @@ export function parsePath(pathname) {
 
 // Every public page, in both languages: what the prerender writes out.
 export function publicPaths() {
-  const base = ["/", "/pricing", "/library", ...GUIDES.map((g) => `/library/${g.slug}`), ...LEGAL_PAGES.map((p) => `/${p}`)];
+  const base = ["/", "/about", "/pricing", "/library", ...GUIDES.map((g) => `/library/${g.slug}`), ...LEGAL_PAGES.map((p) => `/${p}`)];
   return base.flatMap((p) => [localePath("en", p), localePath("ar", p)]);
 }
 
@@ -46,6 +46,9 @@ export function headFor(pathname) {
   if (path === "/") {
     title = t("site.home.metaTitle");
     description = t("site.home.metaDescription");
+  } else if (path === "/about") {
+    title = t("site.about.metaTitle");
+    description = t("site.about.metaDescription");
   } else if (path === "/pricing") {
     title = t("site.pricing.metaTitle");
     description = t("site.pricing.metaDescription");

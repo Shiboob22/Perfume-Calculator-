@@ -33,26 +33,6 @@ export function Photo({ name, alt = "", sizes = "100vw", ratio, className = "", 
 }
 
 /**
- * The hero's photograph, full bleed behind the headline. The section that
- * holds it carries `kx-dark` (the dark palette, contrast-tested) so the text
- * reads on the photo in both themes; the scrim darkens the reading side.
- */
-export const HERO_SIZES = "(max-width: 1023px) 215vw, 100vw";
-export const HERO_PHOTO = "hero"; // the measuring photo, lighter (scripts/make-imagery.mjs)
-export function HeroPhoto() {
-  return (
-    // Below lg the hero stacks into a tall column: covering all of it blew the
-    // landscape photo up ~3x (pixelated). There it is 120vw high (drawn ~215vw
-    // wide) and fades into the ground. HERO_SIZES must match the prerender's preload.
-    <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[120vw] lg:h-auto lg:bottom-0">
-      <Photo name={HERO_PHOTO} priority ratio="auto" sizes={HERO_SIZES} className="w-full h-full" />
-      <div className="absolute inset-0 bg-gradient-to-r rtl:bg-gradient-to-l from-[#15120F]/95 via-[#15120F]/75 to-[#15120F]/55 lg:via-[#15120F]/60 lg:to-[#15120F]/5" />
-      <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#15120F] lg:from-[#15120F]/70 to-transparent" />
-    </div>
-  );
-}
-
-/**
  * An ambient film: muted, looped, no sound track. Nothing loads until it is
  * within NEAR of the screen; it plays only while on screen and the tab is
  * visible, and has a pause button (WCAG 2.2.2: moving content over 5 s).
@@ -102,7 +82,7 @@ export function Film({ name, ratio, className = "" }) {
 
   const poster = `${BASE}${name}-poster.avif`;
   return (
-    <div ref={box} aria-hidden={still ? "true" : undefined} className={`relative overflow-hidden ${className}`} style={{ background: GROUND, aspectRatio: ratio ?? `${m.w} / ${m.h}` }}>
+    <div ref={box} data-film={name} aria-hidden={still ? "true" : undefined} className={`relative overflow-hidden ${className}`} style={{ background: GROUND, aspectRatio: ratio ?? `${m.w} / ${m.h}` }}>
       {near && (still
         ? <img src={poster} alt="" width={m.w} height={m.h} decoding="async" className="block w-full h-full object-cover" />
         : <>

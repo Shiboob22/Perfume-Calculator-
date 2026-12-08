@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import IdentityLines from "../../IdentityLines";
 import { useI18n } from "../../../i18n/I18nProvider";
 import { COLORS, TYPE } from "../../../lib/theme";
 import { fmt2 } from "../../../lib/calc";
@@ -19,7 +20,7 @@ const FONTS = {
 const KIND = { 15: "edt", 20: "edp", 25: "edpi", 30: "extrait" };
 const TIER_NAME = Object.fromEntries(NAMED.map((s) => [s.pct, s.name]));
 const NOTE_DROPS = T.DROPS.filter((d) => d.tier < 3).length; // the first drops are the named notes
-const H1 = "ar-display font-serif font-normal tracking-[-0.02em] leading-[0.98] rtl:leading-[1.35] text-[clamp(2.75rem,6.2vw,5.75rem)]";
+const H1 = "ar-display font-serif font-extrabold tracking-[-0.03em] leading-[1.04] rtl:leading-[1.25] text-[clamp(2.75rem,6.2vw,5.75rem)]";
 const H2 = "ar-display font-serif italic rtl:not-italic font-normal tracking-[-0.02em] leading-none rtl:leading-[1.3] text-[clamp(2.375rem,5vw,4.25rem)]";
 const LEAD = "text-[clamp(15px,1.3vw,17px)] leading-[1.55] max-w-[420px]";
 
@@ -271,7 +272,7 @@ export default function Hero3D({ createScene, onFail }) {
               <span ref={tare} className="text-micro tracking-[.14em] uppercase" style={{ opacity: 0.35 }}>{t("site.home.hero3d.tare")}</span>
               <span className="flex gap-1.5 items-baseline tabular-nums">
                 <span ref={readout} className="text-title-s font-light">0.00</span>
-                <span className="text-caption" style={{ color: "#C9B496" }}>{t("site.home.hero3d.grams")}</span>
+                <span className="text-caption" style={{ color: "var(--k-enamel)" }}>{t("site.home.hero3d.grams")}</span>
               </span>
             </div>
             {gl && <div ref={hint} aria-hidden="true" className="absolute end-4 top-4 text-micro pointer-events-none" style={{ color: COLORS.inkSoft, opacity: 0 }}>{t("site.home.hero3d.drag")}</div>}
@@ -280,9 +281,9 @@ export default function Hero3D({ createScene, onFail }) {
 
         <div className="h3-caps">
           <div ref={cap(0)} className="h3-cap" data-first="" style={{ gap: 16 }}>
-            <p className={label} style={{ color: COLORS.inkSoft }}>{t("site.home.hero3d.eyebrow")}</p>
+            <IdentityLines />
             <h1 id="h3-title" className={H1}>
-              {hero.map((line, i) => <span key={line} className={`block ${i === hero.length - 1 ? "italic rtl:not-italic" : ""}`}>{line}</span>)}
+              {hero.map((line, i) => <span key={line} className="block" style={i === hero.length - 1 ? { color: COLORS.actionText } : undefined}>{line}</span>)}
             </h1>
             <p className={LEAD} style={{ color: COLORS.inkSoft }}>{t("site.home.hero3d.intro")}</p>
             <div className="flex flex-wrap gap-x-4 sm:gap-x-7 gap-y-4 items-center mt-1">
@@ -302,7 +303,7 @@ export default function Hero3D({ createScene, onFail }) {
               <div className="flex flex-col gap-1.5">
                 <div dir="ltr" className="flex gap-3.5 items-center">
                   <Dial values={T.SIZES} value={size} onChange={setSize} railX={56} label={t("site.home.hero3d.size")}
-                    valueText={t("site.home.hero3d.sizeValue", { size })} fill="#B08D57" />
+                    valueText={t("site.home.hero3d.sizeValue", { size })} fill={COLORS.actionText} />
                   <div className="h3-info flex flex-col gap-1 min-w-[80px] tabular-nums">
                     <span className="text-figure-s leading-none">{size}</span>
                     <span className="text-micro uppercase tracking-[.1em]" style={{ color: COLORS.inkSoft }}>mL</span>

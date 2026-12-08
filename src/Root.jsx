@@ -3,6 +3,7 @@ import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { I18nProvider } from "./i18n/I18nProvider";
 import PublicLayout from "./site/PublicLayout";
 import Home from "./site/Home";
+import About from "./site/About";
 import Pricing from "./site/Pricing";
 import GuidesIndex from "./site/GuidesIndex";
 import GuidePage from "./site/GuidePage";
@@ -44,6 +45,7 @@ function PublicRoutes() {
     <PublicLayout>
       <Routes>
         <Route index element={<Home />} />
+        <Route path="about" element={<About />} />
         <Route path="pricing" element={<Pricing />} />
         <Route path="library" element={<GuidesIndex />} />
         <Route path="library/:slug" element={<GuidePage />} />

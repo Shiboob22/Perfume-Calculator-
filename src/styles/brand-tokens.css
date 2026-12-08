@@ -1,5 +1,6 @@
 :root {
   --k-font-display: "Bricolage Grotesque", "Almarai", system-ui, sans-serif;
+  --k-font-ar-body: "Almarai", "Bricolage Grotesque", system-ui, sans-serif;
   --k-font-body: "Bricolage Grotesque", "Almarai", system-ui, sans-serif;
   --k-font-figures: "Courier Prime", "Almarai", ui-monospace, monospace;
   --k-display-size: 56px;
@@ -29,7 +30,7 @@
 
 html[lang="ar"] {
   --k-font-display: "Lalezar", "Bricolage Grotesque", "Almarai", system-ui, sans-serif;
-  --k-font-body: "Almarai", "Bricolage Grotesque", system-ui, sans-serif;
+  --k-font-body: var(--k-font-ar-body);
   --k-display-tracking: normal;
   --k-heading-tracking: normal;
   --k-body-leading: 1.7;

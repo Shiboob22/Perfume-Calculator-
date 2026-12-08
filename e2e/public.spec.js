@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import en from "../src/i18n/messages/en.js";
 import ar from "../src/i18n/messages/ar.js";
 import { GUIDES } from "../src/content/guides.js";
+import { BRAND } from "../src/brand.js";
 
 // Console errors (hydration mismatches show up here) fail the page.
 function watchErrors(page) {
@@ -30,6 +31,36 @@ test("home: Arabic, right to left", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toContainText(ar.site.home.hero[0]);
   await page.waitForLoadState("networkidle");
   expect(errors).toEqual([]);
+});
+
+for (const [locale, messages, root] of [["en", en, ""], ["ar", ar, "/ar"]]) {
+  test(`${locale} public pages carry both taglines and link to the localized About page`, async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto(root || "/");
+    const taglines = page.locator("main .k-identity-lines");
+    await expect(taglines.locator('[lang="en"]')).toHaveText(BRAND.identityTagline.en);
+    await expect(taglines.locator('[lang="ar"]')).toHaveText(BRAND.identityTagline.ar);
+    await expect(page.locator('a[href$="/pricing"]')).toHaveCount(0);
+    await page.getByRole("contentinfo").getByRole("link", { name: messages.site.aboutNav }).click();
+    await expect(page).toHaveURL(new RegExp(`${root}/about$`));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(messages.site.about.title);
+    await expect(page.locator("html")).toHaveAttribute("dir", locale === "ar" ? "rtl" : "ltr");
+    await expect(page.getByRole("main").getByRole("link", { name: messages.site.home.ctaApp })).toHaveAttribute("href", `${root}/bench?ref=about`);
+    expect(errors).toEqual([]);
+  });
+}
+
+test.describe("About without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+  test("both About addresses serve their localized HTML and alternate links", async ({ page }) => {
+    for (const [root, messages] of [["", en], ["/ar", ar]]) {
+      const response = await page.goto(`${root}/about`);
+      expect(response.status()).toBe(200);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(messages.site.about.title);
+      await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute("href", /\/about$/);
+      await expect(page.locator('link[rel="alternate"][hreflang="ar"]')).toHaveAttribute("href", /\/ar\/about$/);
+    }
+  });
 });
 
 test("the language link keeps you on the same page", async ({ page }) => {

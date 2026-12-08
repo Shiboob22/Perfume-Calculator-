@@ -8,13 +8,13 @@ import { fmt2 } from "../../lib/calc";
 import { GUIDES } from "../../content/guides";
 import { benchFigures, BENCH_DEFAULT } from "../benchFigures";
 import LiveBench from "../LiveBench";
+import IdentityLines from "../IdentityLines";
 import { IconArrow, IconBook } from "../../components/icons";
 import { Gauge, LiveGauge } from "./parts";
 import Weigh from "./Weigh";
 import { Origin, NinetyDays } from "./Beats";
 import { useHero3D } from "./hero3d/gate";
 import "./rooms.css";
-import { HeroPhoto, Photo, useImagery } from "../Imagery";
 import { M, V, sceneVars, useScrollFallback } from "./motion";
 
 const WRAP = "max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-14";
@@ -33,15 +33,12 @@ const ROOMS = [
   { id: "salon", href: "/salon", flag: "salon" },
   { id: "nose", href: "/nose", flag: "nose" },
 ];
-// One brand photograph per room (imagery flag).
-const ROOM_PHOTOS = { bench: "lab-table", wardrobe: "cellar", library: "books", atlas: "materials-map", salon: "strip-candle", nose: "raw-slate" };
 
 // One stage: a section that is its own timeline box, with the gauge's static reading.
-function Stage({ id, children, className = "", bg = COLORS.paper, grams, behind = null }) {
+function Stage({ id, children, className = "", bg = COLORS.paper, grams }) {
   return (
     <section data-stage={id} data-vt="" aria-labelledby={`st-${id}`} className={`relative overflow-clip ${className}`}
-      style={{ background: bg, color: COLORS.ink, ...(behind ? { "--st-accent": "var(--c-action-text)" } : null) }}>
-      {behind}
+      style={{ background: bg, color: COLORS.ink }}>
       <Gauge stage={id} grams={grams} />
       <div className={`${BODY} relative`}>{children(`st-${id}`)}</div>
     </section>
@@ -53,7 +50,7 @@ function RoomLink({ room, href, children, ...rest }) {
   return room.lib ? <Link to={href} {...rest}>{children}</Link> : <a href={href} {...rest}>{children}</a>;
 }
 
-const HERO_H1 = "ar-display font-serif font-normal tracking-[-0.035em] leading-[0.95] rtl:leading-[1.35] text-[clamp(3.25rem,10.5vw,10rem)]";
+const HERO_H1 = "k-public-display";
 
 const Step = ({ children }) => (
   <p className={`mb-4 ${TYPE.label}`} style={{ color: COLORS.dim }}>{children}</p>
@@ -103,7 +100,6 @@ export default function Compounding() {
   const scene = useRef(null);
   useScrollFallback(scene);
   const pour = usePour();
-  const imagery = useImagery();
   // The bench card's total once a visitor changes it: the handoff's still gauge reads it.
   const [benchTotal, setBenchTotal] = useState(null);
   const nums = { oil: fmt2(oil), alcohol: fmt2(alcohol), total: fmt2(total) };
@@ -117,13 +113,14 @@ export default function Compounding() {
       {/* I · The reading. The headline never fades or moves (it is the LCP); light and depth sit behind it.
           Where the 3D pour may run, it takes this stage's place once its first frame is ready. */}
       {pour ? <pour.Hero3D createScene={pour.createScene} onFail={pour.fail} /> : (
-      <Stage id="reading" behind={imagery ? <HeroPhoto /> : null} className={`${imagery ? "kx-dark" : "mo-grain"} pt-10 pb-14 lg:pt-14 lg:pb-20 min-h-[88svh] flex items-center`}>
+      <Stage id="reading" className="mo-grain pt-10 pb-14 lg:pt-14 lg:pb-20 min-h-[88svh] flex items-center">
         {(h) => (
           <div className="w-full">
             <Light />
+            <IdentityLines />
             <h1 id={h} className={HERO_H1}>
               {hero.map((line, i) => (
-                <span key={line} className={`block ${i === hero.length - 1 ? "italic lg:ps-[11vw]" : ""}`} style={i === hero.length - 1 ? { color: "var(--st-accent)" } : undefined}>{line}</span>
+                <span key={line} className="block" style={i === hero.length - 1 ? { color: "var(--st-accent)" } : undefined}>{line}</span>
               ))}
             </h1>
             <div className="mt-10 lg:mt-14 grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-10 lg:gap-16 items-end">
@@ -181,8 +178,7 @@ export default function Compounding() {
                 const open = !room.flag || flagOn(room.flag);
                 const body = (
                   <>
-                    {imagery && <Photo name={ROOM_PHOTOS[room.id]} ratio="16 / 9" sizes="(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw" className="mb-5" />}
-                    <span className="block font-serif ar-display text-[clamp(2rem,4vw,3rem)] leading-none tabular-nums rs-fig">{fig(room.id)}</span>
+                    {(room.id === "bench" || room.id === "library") && <span className="block font-mono text-[clamp(2rem,4vw,3rem)] leading-none tabular-nums rs-fig">{fig(room.id)}</span>}
                     <span className="block mt-4 text-lg font-medium">{t(`site.compounding.rooms.${room.id}.name`)}</span>
                     <span className="block mt-1 text-sm" style={{ color: COLORS.dim }}>{open ? t(`site.compounding.rooms.${room.id}.line`) : t("site.compounding.closed")}</span>
                   </>

@@ -35,19 +35,11 @@ const arabicHead = assets
   .map((file) => `<link rel="modulepreload" href="/assets/${file}" crossorigin />`)
   .join("\n    ");
 
-// The photo hero (imagery flag, src/site/Imagery.jsx) is the home page's largest
-// paint: start it from the head, before the fonts, at the width the page will pick.
-const heroMedia = JSON.parse(readFileSync("src/site/media.json", "utf8")).photos.hero;
-const heroPreload = heroMedia
-  ? `<link rel="preload" as="image" type="image/avif" fetchpriority="high" imagesizes="(max-width: 1023px) 215vw, 100vw" imagesrcset="${heroMedia.widths.map((w) => `/media/hero-${w}.avif ${w}w`).join(", ")}" />\n    `
-  : "";
-
 function page(url, head) {
   const body = render(url);
-  const hero = heroPreload && body.includes("/media/hero-") ? heroPreload : "";
   return template
     .replace('<html lang="en" dir="ltr">', `<html lang="${head.locale}" dir="${head.dir}">`)
-    .replace("<title>Kyphira</title>", `${hero}${displayPreload(head.locale)}\n    ${head.locale === "ar" ? `${arabicHead}\n    ` : ""}${headHtml(head)}`)
+    .replace("<title>Kyphira</title>", `${displayPreload(head.locale)}\n    ${head.locale === "ar" ? `${arabicHead}\n    ` : ""}${headHtml(head)}`)
     .replace('<div id="root"></div>', `<div id="root">${body}</div>`);
 }
 

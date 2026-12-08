@@ -1,7 +1,8 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
-import { COLORS, OFFSET_SHADOW, TYPE } from "../lib/theme";
+import { COLORS, TYPE } from "../lib/theme";
 import { useI18n } from "../i18n/I18nProvider";
 import { fmt2 } from "../lib/calc";
+import { ReceiptReading } from "../components/kx/ScaleDisplay";
 import { Segmented } from "../components/Bottle";
 import { createBenchClock, useBenchFrame, useThemeName } from "../components/kx/benchClock";
 import { reduced } from "../motion/env.js";
@@ -16,15 +17,8 @@ import {
 // whole without JavaScript; hydration turns the choices on. "Full bench"
 // opens the calculator at the same bottle and strength.
 //
-// Section I: the Bench's glass flacon (kx/Flacon, without its weighing pan)
-// and the Bench's pour. One clock (kx/benchClock) drives the bottle, the
-// three figures and the scroll scene's side gauge: a change of bottle or
-// strength pours (cap up, stream, ripple, wobble) while the figures roll
-// (350 ms, a little overshoot, the last decimal settling last). The first
-// time the card comes into view it pours once from empty, at half speed.
-// Off screen the clock jumps to rest, so nothing moves in the background;
-// reduced motion jumps everywhere. The figures in the live region are the
-// text of record and never roll; the rolling ones are decoration.
+// The bottle pours when the choices change. The figures print the final
+// weights, and the live region announces those same weights once.
 
 // Once per page load: a later visit to the home page in the same tab (the
 // public router) shows the figures at rest.
@@ -33,34 +27,18 @@ let introPlayed = false;
 const ROWS = [["exampleOil", 0, COLORS.oil], ["exampleAlcohol", 1, COLORS.mist], ["exampleTotal", 2, null]];
 const rowStyle = (i) => ({ borderTop: i === 2 ? `1px solid ${COLORS.ink}` : "none", borderBottom: i === 0 ? `1px solid ${COLORS.line}` : "none" });
 
-/**
- * One rolling figure. The tens digit has a cell of its own, one digit wide
- * whether it shows or not, so the rest of the number ("3.75 g") never moves
- * when a figure crosses 10 g: no layout shift while it rolls. Every figure
- * here is under 100 g (a 100 mL bottle weighs at most 85.20 g).
- */
-function Fig({ k, grams }) {
-  const s = fmt2(Math.min(99.99, Math.max(0, grams)));
-  const two = s.length === 5;
+function PrintedWeights({ target, t }) {
   return (
-    <span dir="ltr" data-fig={k} className="hb-val font-mono">
-      <span className="hb-tens"><span>{two ? s[0] : ""}</span></span>{two ? s.slice(1) : s} g
-    </span>
-  );
-}
-
-/** The figures as they roll. Decoration: the live region beside them reads the final ones. */
-function Rolling({ clock, target, t }) {
-  const f = useBenchFrame(clock, target);
-  return (
-    <div aria-hidden="true" className="min-w-0" data-hb-rolling>
+    <div aria-hidden="true" className="min-w-0">
       {ROWS.map(([key, n, swatch], i) => (
         <div key={key} className="hb-row" style={rowStyle(i)}>
           <span className={`${TYPE.label} inline-flex items-center gap-2 min-w-0`} style={{ color: COLORS.dim }}>
             {swatch && <span className="w-2.5 h-2.5 shrink-0" style={{ background: swatch, border: `1px solid ${COLORS.ink}` }} />}
             {t(`site.home.${key}`)}
           </span>
-          <Fig k={key} grams={f.values[n]} />
+          <span dir="ltr" data-fig={key} className="hb-val font-mono">
+            <ReceiptReading value={fmt2(target[n])} print /> g
+          </span>
         </div>
       ))}
     </div>
@@ -166,10 +144,9 @@ export default function LiveBench({ onTotal }) {
   }, [clock]);
 
   return (
-    <figure ref={ref} data-home-bench style={{ background: COLORS.card, border: `1px solid ${COLORS.ink}`, boxShadow: OFFSET_SHADOW }}>
+    <figure ref={ref} data-home-bench className="k-room-receipt min-w-0">
       <figcaption className="flex items-center justify-between gap-3 px-5 py-3" style={{ borderBottom: `1px solid ${COLORS.line}` }}>
         <span className="inline-flex items-center gap-2 text-sm font-medium"><IconBalance size={24} />{t("site.home.bench.label")}</span>
-        <span dir="ltr" className="font-mono text-xs" style={{ color: COLORS.dim }}>{t("site.home.bench.no")}</span>
       </figcaption>
 
       <div className="hb p-5 grid gap-4">
@@ -180,7 +157,7 @@ export default function LiveBench({ onTotal }) {
 
         <div className="hb-figs mt-2">
           <Bottle clock={clock} target={target} pct={pct} size={size} />
-          <Rolling clock={clock} target={target} t={t} />
+          <PrintedWeights target={target} t={t} />
           {/* The text of record: final figures, announced once per change. */}
           <div role="status" aria-live="polite" className="sr-only">
             {ROWS.map(([key, n]) => (

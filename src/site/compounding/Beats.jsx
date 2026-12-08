@@ -3,7 +3,6 @@ import { TYPE, COLORS } from "../../lib/theme";
 import { useI18n } from "../../i18n/I18nProvider";
 import { MILESTONES } from "../../lib/calc/restTracker";
 import { ETHANOL_TINT, mixHex, oilShade } from "../../lib/calc/flacon";
-import { Film, useImagery } from "../Imagery";
 import SmokeField from "../../components/kx/SmokeField";
 import Ambient, { useAmbient } from "../Ambient";
 import "./beats.css";
@@ -14,17 +13,16 @@ const BODY = "max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-14 ps-14 sm:ps-16 lg:ps-
 /**
  * Origin: smoke rises from kyphi. "Kyphi." is eaten by the rising smoke and the
  * name's story rises out of it. At rest (reduced motion, Calm, Off) both are
- * plain blocks over the still film. The kyphi band's text and its Listen button
+ * plain blocks over the backdrop. The kyphi band's text and its Listen button
  * live here while the scene is on (Home.jsx drops the band).
  */
 export function Origin() {
   const { t } = useI18n();
-  const imagery = useImagery();
   const ambient = useAmbient();
   return (
-    <section data-stage="origin" data-pin aria-labelledby="og-h" className={`og ${imagery ? "kx-dark" : ""}`}>
+    <section data-stage="origin" data-pin aria-labelledby="og-h" className="og">
       <div className="og-stage">
-        {imagery ? <Film name="incense" className="og-film !absolute inset-0" /> : <SmokeField className="og-film absolute inset-0 w-full h-full" />}
+        <SmokeField className="og-film absolute inset-0 w-full h-full" />
         <div aria-hidden="true" className="og-veil" />
         <div className={BODY}>
           <div className="og-copy">

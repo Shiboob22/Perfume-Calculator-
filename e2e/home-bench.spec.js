@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import en from "../src/i18n/messages/en.js";
 
 // Section I: the home page's bench card. The Bench's glass flacon (no pan)
-// pours on every change of bottle or strength while the three figures roll;
+// pours on every change of bottle or strength while the final figures print;
 // the card keeps its height; four strengths sit in one row on a wide card
 // and two by two on a phone (never three and one); the first view pours once
 // from empty; reduced motion jumps. In the scroll scene (?flag=compounding)
@@ -25,7 +25,7 @@ async function strengthRows(page) {
   return [...rows.values()];
 }
 
-// Records each new text the rolling total shows, and every state of the cap, from the first paint.
+// Records each new total the receipt shows, and every state of the cap, from the first paint.
 async function recordFigures(page) {
   await page.addInitScript(() => {
     window.__figs = [];
@@ -45,7 +45,7 @@ async function recordFigures(page) {
 
 for (const lang of ["en", "ar"]) {
   for (const scheme of ["light", "dark"]) {
-    test(`${lang} ${scheme}: a new bottle or strength pours and rolls, and the card keeps its height`, async ({ page }, info) => {
+    test(`${lang} ${scheme}: a new bottle or strength pours and prints, and the card keeps its height`, async ({ page }, info) => {
       await page.emulateMedia({ colorScheme: scheme });
       await page.goto(lang === "ar" ? "/ar" : "/");
       await card(page).scrollIntoViewIfNeeded();
@@ -56,7 +56,7 @@ for (const lang of ["en", "ar"]) {
       const height = (await card(page).boundingBox()).height;
 
       await choose(page, "50 mL");
-      await expect(cap(page)).toHaveAttribute("data-cap", "up"); // the pour runs
+      await expect(figs(page).last().locator("[data-print]")).toHaveCSS("animation-name", "k-receipt-print");
       await choose(page, "30 Extrait");
       await expect(figs(page)).toHaveText(["14.25 g", "28.35 g", "42.60 g"]);
       await expect(cap(page)).toHaveAttribute("data-cap", "down");
@@ -81,8 +81,8 @@ test("the first view pours once from empty, and not again on the way back", asyn
   await expect(figs(page).last()).toHaveText("84.50 g");
   await expect(cap(page)).toHaveAttribute("data-cap", "down");
   const figsSeen = await page.evaluate(() => window.__figs);
-  expect(figsSeen.filter((t) => t === "0.00 g").length).toBe(1); // poured from empty, once
-  expect(figsSeen.some((t) => t !== "0.00 g" && t !== "84.50 g")).toBe(true); // it rolled through values on the way
+  expect(figsSeen).toEqual(["84.50 g"]);
+  await expect(figs(page).last().locator("[data-print]")).toHaveCSS("animation-name", "k-receipt-print");
   expect(await page.evaluate(() => window.__caps)).toContain("up");
   const seen = figsSeen.length;
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
