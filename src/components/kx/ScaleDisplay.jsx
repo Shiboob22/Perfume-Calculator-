@@ -1,12 +1,11 @@
 import React from "react";
-import "@fontsource/share-tech-mono/latin-400.css";
 import { COLORS } from "../../lib/theme";
 import { pourProgress } from "../../lib/pourProgress.js";
 import { POUR_BAND, ghostDigits } from "../../lib/calc";
 
 // The jeweller's-scale display (Bench SaaS Phase 6), shared by the bench
 // readout, the phone's pinned bar and Pour Along: a dark bezel around an LCD
-// window, amber digits in Share Tech Mono with a glow, faint 88.88 ghost
+// window, amber digits in Courier Prime with a glow, faint 88.88 ghost
 // segments behind them, a lit unit lamp and a "○ STABLE" mark that lights
 // when the reading settles. No paper grain on it: it is an instrument.
 //
@@ -32,7 +31,7 @@ import { POUR_BAND, ghostDigits } from "../../lib/calc";
 const LIT = "#F6CB86";
 const DIM = "#F2C27A";
 const GLOW = "0 0 8px rgba(242,170,80,.55)";
-const LCD_FONT = "'Share Tech Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace";
+const LCD_FONT = "var(--k-font-figures)";
 
 function Digits({ shown, size }) {
   return (

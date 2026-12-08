@@ -12,9 +12,9 @@ import "./hero3d.css";
 
 // The canvas label draws with the site's own faces once they have loaded.
 const FONTS = {
-  serif: "'Instrument Serif', Georgia, serif",
-  sans: "'Instrument Sans Variable', system-ui, sans-serif",
-  arabic: "'Reem Kufi Variable', 'Readex Pro Variable', sans-serif",
+  serif: "'Bricolage Grotesque', system-ui, sans-serif",
+  sans: "'Bricolage Grotesque', system-ui, sans-serif",
+  arabic: "'Lalezar', 'Almarai', sans-serif",
 };
 const KIND = { 15: "edt", 20: "edp", 25: "edpi", 30: "extrait" };
 const TIER_NAME = Object.fromEntries(NAMED.map((s) => [s.pct, s.name]));
@@ -204,7 +204,7 @@ export default function Hero3D({ createScene, onFail }) {
     Promise.all([
       loadImage("/brand/kyphira-stacked.svg").then((im) => { images.logo = im; }),
       loadImage("/brand/kyphira-symbol.svg").then((im) => { images.symbol = im; }),
-      document.fonts?.load(`italic 400 96px ${FONTS.serif}`), document.fonts?.load(`400 34px ${FONTS.sans}`), document.fonts?.load(`400 96px ${FONTS.arabic}`, "كيف"),
+      document.fonts?.load(`800 96px ${FONTS.serif}`), document.fonts?.load(`400 34px ${FONTS.sans}`), document.fonts?.load(`400 96px ${FONTS.arabic}`, "كيف"),
     ].map((pr) => Promise.resolve(pr).catch(() => {}))).then(() => { E.redraw?.(); ask(); });
 
     return () => {

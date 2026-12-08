@@ -1,6 +1,7 @@
 import { defineConfig, loadEnv } from "vite";
 import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
+import { INKS } from "./src/brand-tokens.js";
 
 // Error reports carry the build they came from (the Vercel commit, short).
 process.env.VITE_RELEASE ??= (process.env.VERCEL_GIT_COMMIT_SHA || "local").slice(0, 7);
@@ -16,7 +17,15 @@ export default defineConfig(({ mode }) => ({
       "@compounding-scene": scene(loadEnv(mode, process.cwd(), "VITE_").VITE_FLAG_COMPOUNDING === "1" || process.env.VITE_FLAG_COMPOUNDING === "1" ? "entry.on.jsx" : "entry.off.jsx"),
     },
   },
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      name: "kyphira-theme-color",
+      transformIndexHtml() {
+        return [{ tag: "meta", attrs: { name: "theme-color", content: INKS.cobalt }, injectTo: "head" }];
+      },
+    },
+  ],
   build: {
     rollupOptions: {
       // Room motion's GSAP: core and the two plugins are separate chunks, named gsap-*, which the bundle check and the service worker key on.

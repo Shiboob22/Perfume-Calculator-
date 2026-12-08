@@ -9,11 +9,9 @@ import { PALETTES } from "./theme";
 // A canvas can't read CSS variables: the shared card is always on paper.
 const COLORS = PALETTES.light;
 import { TIERS, TIER_COLORS } from "./tiers";
-import { SYMBOL } from "../components/kx/logoData";
 import { batchStartedAt, batchReadyAt, formatExact } from "./batchTiming";
 import { actualStrength, batchEconomics, fmt2, shownTotal } from "./calc";
 import { dirOf } from "../i18n/core";
-import { loadArabicFonts } from "../i18n/arabicFonts";
 
 // The engine's rounding, so the card matches what the calculator showed.
 function round2(n) {
@@ -26,13 +24,9 @@ const W = 1000;
 const H = 1400;
 const SCALE = 2;
 const PAD = 70; // outer paper margin around the inner frame
-const SERIF = "'Instrument Serif', Georgia, 'Times New Roman', serif";
-const MONO = "'IBM Plex Mono', 'SF Mono', Menlo, Consolas, monospace";
-// Arabic: the app's faces (arabicFonts.js). Reem Kufi's subset is Arabic only,
-// so Latin names fall through to Georgia. Labels use a proportional face:
-// monospaced Arabic stretches badly.
-const SERIF_AR = "'Reem Kufi Variable', Georgia, 'Geeza Pro', serif";
-const LABEL_AR = "'Readex Pro Variable', 'Geeza Pro', 'Noto Sans Arabic', Tahoma, sans-serif";
+const DISPLAY = '"Bricolage Grotesque", "Almarai", system-ui, sans-serif';
+const MONO = '"Courier Prime", "Almarai", monospace';
+const DISPLAY_AR = '"Lalezar", "Bricolage Grotesque", "Almarai", sans-serif';
 
 // Unicode isolates. Text from the user or the catalog (a Latin name like
 // "1 Million", notes ending in "."), and ISO dates, would otherwise be
@@ -93,14 +87,10 @@ export function cardRows(batch, { t, locale }) {
 }
 
 // Draw the card for one batch onto a fresh canvas and return it.
-export function renderBatchCard(batch, { t, locale = "en" }) {
+export function renderBatchCard(batch, { t, locale = "en", mark }) {
   const dir = dirOf(locale);
   const rtl = dir === "rtl";
-  const serif = rtl ? SERIF_AR : SERIF;
-  const label = rtl ? LABEL_AR : MONO;
-  // Arabic has only upright faces; "italic" would make the browser slant
-  // the script mechanically.
-  const it = rtl ? "normal" : "italic";
+  const display = rtl ? DISPLAY_AR : DISPLAY;
 
   const canvas = document.createElement("canvas");
   canvas.width = W * SCALE;
@@ -136,34 +126,14 @@ export function renderBatchCard(batch, { t, locale = "en" }) {
   const inner = fw - 100; // text column width inside the frame
   let y = fy + 110;
 
-  // The Kyphira symbol (design/logo/), 94 px tall, drawn from its path data.
-  ctx.save();
-  const k = 94 / 330;
-  ctx.translate(cx - (148 * k) / 2, y - 46);
-  ctx.scale(k, k);
-  ctx.translate(-70, -16);
-  for (const p of SYMBOL) {
-    const path = new Path2D(p.d);
-    if (p.stroke) {
-      ctx.strokeStyle = p.stroke;
-      ctx.lineWidth = p.strokeWidth;
-      ctx.lineCap = "round";
-      ctx.stroke(path);
-    } else {
-      ctx.fillStyle = p.fill === "ink" ? COLORS.ink : p.fill;
-      ctx.fill(path);
-    }
-  }
-  ctx.restore();
-  // Clear the full height of the flacon (base sits ~48px below anchor) plus
-  // the name's cap height, so a wrapped 2-line title never collides with it.
+  if (mark) ctx.drawImage(mark, cx - 56.4, y - 46, 112.8, 94);
   y += 116;
 
   // Fragrance name (serif, wrapped, centred). Isolate each line after
   // wrapping, so an isolate never spans two lines.
   ctx.fillStyle = COLORS.forestDeep;
   ctx.textAlign = "center";
-  ctx.font = `${it} 700 52px ${serif}`;
+  ctx.font = `${rtl ? 400 : 800} 52px ${display}`;
   const nameLines = wrapLines(ctx, batch.fragrance_name || t("bench.untitled"), inner);
   for (const l of nameLines.slice(0, 3)) {
     ctx.fillText(isolate(l), cx, y);
@@ -173,7 +143,7 @@ export function renderBatchCard(batch, { t, locale = "en" }) {
 
   // Meta line: date · tier · concentration.
   ctx.fillStyle = COLORS.inkSoft;
-  ctx.font = `24px ${label}`;
+  ctx.font = `24px ${MONO}`;
   const meta = [batch.blend_date && ltr(batch.blend_date), tierLabel, batch.concentration_pct != null ? ltr(`${batch.concentration_pct}%`) : null]
     .filter(Boolean)
     .join("  ·  ");
@@ -196,7 +166,7 @@ export function renderBatchCard(batch, { t, locale = "en" }) {
   const rowRight = fx + fw - 50;
   const startX = rtl ? rowRight : rowLeft;
   const endX = rtl ? rowLeft : rowRight;
-  ctx.font = `26px ${label}`;
+  ctx.font = `26px ${MONO}`;
   for (const [name, value] of cardRows(batch, { t, locale })) {
     ctx.textAlign = "start";
     ctx.fillStyle = COLORS.inkSoft;
@@ -212,7 +182,7 @@ export function renderBatchCard(batch, { t, locale = "en" }) {
     y += 14;
     ctx.textAlign = "start";
     ctx.fillStyle = COLORS.inkSoft;
-    ctx.font = `${it} 24px ${serif}`;
+    ctx.font = `24px ${display}`;
     const noteLines = wrapLines(ctx, batch.notes, inner);
     for (const l of noteLines.slice(0, 4)) {
       ctx.fillText(isolate(l), startX, y);
@@ -223,7 +193,7 @@ export function renderBatchCard(batch, { t, locale = "en" }) {
   // Footer brand line, anchored to the bottom of the frame.
   ctx.textAlign = "center";
   ctx.fillStyle = COLORS.forestDeep;
-  ctx.font = `${it} 26px ${serif}`;
+  ctx.font = `26px ${display}`;
   ctx.fillText(t("brand"), cx, fy + fh - 46);
 
   return canvas;
@@ -241,23 +211,18 @@ export function safeFileName(batch) {
   return `${base || "batch"}${date ? "-" + date : ""}-card.png`;
 }
 
-// Canvas text never waits for a webfont: load the Arabic faces the card
-// draws with first, or the first Arabic card falls back to a system font.
-async function arabicFontsReady() {
-  await loadArabicFonts();
-  if (!document.fonts?.load) return;
-  const sample = "عطر";
-  await Promise.all([
-    document.fonts.load("700 52px 'Reem Kufi Variable'", sample),
-    document.fonts.load("400 24px 'Reem Kufi Variable'", sample),
-    document.fonts.load("400 26px 'Readex Pro Variable'", sample),
-  ]).catch(() => {});
-}
-
-// Render + trigger a PNG download for one batch.
+// Canvas does not wait for CSS font or SVG image loading.
 export async function downloadBatchCard(batch, { t, locale = "en" }) {
-  if (dirOf(locale) === "rtl") await arabicFontsReady();
-  const canvas = renderBatchCard(batch, { t, locale });
+  const mark = new Image();
+  mark.src = "/brand/kyphira-symbol.svg";
+  const fonts = document.fonts;
+  const faces = fonts ? [
+    fonts.load('800 52px "Bricolage Grotesque"'),
+    fonts.load('400 26px "Courier Prime"'),
+    ...(locale === "ar" ? [fonts.load('400 52px "Lalezar"', "عطر"), fonts.load('400 26px "Almarai"', "عطر")] : []),
+  ] : [];
+  await Promise.all([mark.decode().catch(() => {}), ...faces.map((face) => face.catch(() => {}))]);
+  const canvas = renderBatchCard(batch, { t, locale, mark: mark.naturalWidth ? mark : undefined });
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
   if (!blob) throw new Error("Could not create the image.");
   const url = URL.createObjectURL(blob);

@@ -61,7 +61,7 @@ const Step = ({ children }) => (
 
 // A weight as a figure: the number large, the unit small, always left-to-right.
 const Figure = ({ value, unit = "g", size = "text-[clamp(3.5rem,9vw,7rem)]" }) => (
-  <p dir="ltr" className={`font-serif leading-none tabular-nums ${size}`}>
+  <p dir="ltr" className={`font-mono leading-none tabular-nums ${size}`}>
     {value}<span className="ms-2 text-[0.3em]" style={{ color: COLORS.dim }}>{unit}</span>
   </p>
 );
@@ -147,8 +147,8 @@ export default function Compounding() {
                   <div className="mt-3"><Figure value={nums.total} size="text-[clamp(4rem,11vw,9.5rem)]" /></div>
                   <p className="mt-3 text-sm" style={{ color: COLORS.dim }}>{t("site.compounding.reading.caption")}</p>
                   <dl className="mt-6 grid grid-cols-2 gap-4" style={{ borderTop: `1px solid ${COLORS.line}`, paddingTop: 16 }}>
-                    <div><dt className="text-sm" style={{ color: COLORS.dim }}>{t("site.compounding.oil.label")}</dt><dd className="font-serif text-2xl" dir="ltr">{nums.oil} g</dd></div>
-                    <div><dt className="text-sm" style={{ color: COLORS.dim }}>{t("site.compounding.alcohol.label")}</dt><dd className="font-serif text-2xl" dir="ltr">{nums.alcohol} g</dd></div>
+                    <div><dt className="text-sm" style={{ color: COLORS.dim }}>{t("site.compounding.oil.label")}</dt><dd className="font-mono text-2xl" dir="ltr">{nums.oil} g</dd></div>
+                    <div><dt className="text-sm" style={{ color: COLORS.dim }}>{t("site.compounding.alcohol.label")}</dt><dd className="font-mono text-2xl" dir="ltr">{nums.alcohol} g</dd></div>
                   </dl>
                 </div>
               </Tilt>

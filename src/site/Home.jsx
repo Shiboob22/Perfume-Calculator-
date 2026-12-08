@@ -44,7 +44,7 @@ export default function Home() {
           <p className={`${TYPE.label} mb-6`} style={{ color: COLORS.dim }}>{t("site.home.eyebrow")}</p>
           <h1 className={TYPE.display}>
             {hero.map((line, i) => (
-              <span key={line} className={`block ${i === hero.length - 1 ? "font-serif italic font-normal tracking-[-0.02em] rtl:tracking-normal" : ""}`}
+              <span key={line} className="block"
                 style={i === hero.length - 1 ? { color: COLORS.forest } : undefined}>{line}</span>
             ))}
           </h1>

@@ -5,13 +5,12 @@ import { inject } from "@vercel/analytics";
 import Root from "./Root";
 import { isAppPath } from "./routes";
 import { applyFlagLink } from "./lib/flags";
-// Direction A (v7): Instrument Serif (display and voice, Latin subsets only), Instrument Sans (interface; figures use its tabular numerals).
-import "@fontsource/instrument-serif/latin-400.css";
-import "@fontsource/instrument-serif/latin-400-italic.css";
-import "@fontsource-variable/instrument-sans/wght.css";
+import "./styles/brand-fonts.css";
+import "./styles/brand-tokens.css";
 import "./index.css";
 import "./motion/motion.css";
 import { initMotion } from "./motion";
+import { dirOf } from "./i18n/core";
 import { loadCatalog } from "./i18n/catalogs";
 import { initialLocale } from "./i18n/I18nProvider";
 import { checkForUpdate, CHECK_EVERY_MS } from "./lib/freshness";
@@ -40,7 +39,12 @@ const tree = (
 const el = document.getElementById("root");
 // Arabic is a separate chunk: have it before the first render if this page will need it
 // (a failed fetch renders in English rather than not at all).
-loadCatalog(/^\/ar(\/|$)/.test(location.pathname) ? "ar" : initialLocale())
+const explicitArabic = /^\/ar(\/|$)/.test(location.pathname);
+const usesSavedLocale = isAppPath(location.pathname) && !/^\/admin(?:\/|$)/.test(location.pathname);
+const initialLanguage = explicitArabic ? "ar" : usesSavedLocale ? initialLocale() : "en";
+document.documentElement.lang = initialLanguage;
+document.documentElement.dir = dirOf(initialLanguage);
+loadCatalog(initialLanguage)
   .catch(() => {})
   .then(() => {
     const html = document.documentElement;

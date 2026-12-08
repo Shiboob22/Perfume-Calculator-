@@ -1,0 +1,36 @@
+:root {
+  --k-font-display: "Bricolage Grotesque", "Almarai", system-ui, sans-serif;
+  --k-font-body: "Bricolage Grotesque", "Almarai", system-ui, sans-serif;
+  --k-font-figures: "Courier Prime", "Almarai", ui-monospace, monospace;
+  --k-display-size: 56px;
+  --k-display-tracking: -0.05em;
+  --k-heading-size: 24px;
+  --k-heading-tracking: -0.03em;
+  --k-body-size: 17px;
+  --k-body-small: 15px;
+  --k-body-leading: 1.5;
+  --k-space-1: 8px;
+  --k-space-2: 16px;
+  --k-space-3: 24px;
+  --k-space-5: 40px;
+  --k-space-8: 64px;
+  --k-radius-recipe: 0;
+  --k-radius-card: 14px;
+  --k-radius-pill: 9999px;
+}
+
+@media (min-width: 640px) {
+  :root { --k-display-size: 72px; --k-heading-size: 32px; }
+}
+
+@media (min-width: 1024px) {
+  :root { --k-display-size: 96px; --k-heading-size: 40px; }
+}
+
+html[lang="ar"] {
+  --k-font-display: "Lalezar", "Bricolage Grotesque", "Almarai", system-ui, sans-serif;
+  --k-font-body: "Almarai", "Bricolage Grotesque", system-ui, sans-serif;
+  --k-display-tracking: normal;
+  --k-heading-tracking: normal;
+  --k-body-leading: 1.7;
+}

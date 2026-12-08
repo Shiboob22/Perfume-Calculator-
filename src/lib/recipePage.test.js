@@ -42,7 +42,7 @@ describe("recipePageHtml", () => {
     expect(html).toContain('hreflang="x-default" href="https://example.test/r/oud-nights-k3x9qa"');
     expect(html).toContain('<meta property="og:locale" content="en_US" />');
     expect(html).toContain('<meta property="og:locale:alternate" content="ar_EG" />');
-    expect(html).toContain('<meta property="og:image" content="https://example.test/og/recipe-woody-en.png" />');
+    expect(html).toContain('<meta property="og:image" content="https://example.test/og/kyphira-en.png" />');
     expect(html).toContain('<meta name="description" content="Sharp for two weeks. Then the oud rounds out. Best from day 28." />');
     expect(html).not.toContain("noindex");
   });
@@ -76,7 +76,7 @@ describe("recipePageHtml", () => {
     const evil = { ...recipe, fragrance_name: '<img src=x onerror="x()">', public_note: "</p><script>alert(1)</script>", slug: 'x"><script>-abcdef' };
     const out = recipePageHtml(evil, opts);
     expect(out).not.toMatch(/<script/i);
-    expect(out).not.toContain("<img");
+    expect(out.match(/<img\b/g)).toHaveLength(2);
     expect(out).toContain("&lt;img src=x onerror=&quot;x()&quot;&gt;");
   });
   it("prints only public fields, whatever else the row carries", () => {
@@ -84,8 +84,8 @@ describe("recipePageHtml", () => {
     const out = recipePageHtml(leaky, opts);
     for (const secret of ["123.45", "9.87", "PRIVATE-NOTE", "SUPPLIER-X", "OWNER-NAME", "USER-ID"]) expect(out).not.toContain(secret);
   });
-  it("falls back for an unknown family", () => {
-    expect(recipePageHtml({ ...recipe, tier: "citrus" }, opts)).toContain("recipe-fresh-en.png");
+  it("uses the Arabic social image for an Arabic recipe", () => {
+    expect(recipePageHtml(recipe, { ...opts, lang: "ar" })).toContain('<meta name="twitter:image" content="https://example.test/og/kyphira-ar.png" />');
   });
 });
 

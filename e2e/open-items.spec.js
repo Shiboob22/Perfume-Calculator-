@@ -37,26 +37,26 @@ for (const locale of ["en", "ar"]) {
   });
 }
 
-test("Arabic display lines: Latin letters (I–VI, Pro) take the English serif, not the body face", async ({ page }) => {
+test("Arabic display lines: uses Lalezar with the Latin display fallback", async ({ page }) => {
   await page.addInitScript(() => {
     window.__cls = 0;
     new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: "layout-shift", buffered: true });
   });
   await page.goto("/ar");
   const stack = await page.locator(".ar-display").first().evaluate((el) => getComputedStyle(el).fontFamily);
-  expect(stack.split(",").slice(0, 2).map((s) => s.trim().replaceAll('"', ""))).toEqual(["Reem Kufi Variable", "Instrument Serif"]);
+  expect(stack.split(",").slice(0, 2).map((s) => s.trim().replaceAll('"', ""))).toEqual(["Lalezar", "Bricolage Grotesque"]);
   await page.waitForTimeout(800);
   expect(await page.evaluate(() => window.__cls)).toBeLessThan(0.01);
 });
 
 test.describe("an Arabic buyer page", () => {
   test.use({ locale: "ar-EG" });
-  test("its heading keeps Reem Kufi, then the English serif for a Latin scent name", async ({ page }) => {
+  test("its heading uses Lalezar with the Latin display fallback", async ({ page }) => {
     await page.route("**/api/batches?**", (route) => json(route, { order: { shop: "Hisham Blends", scent: "Oud Nights", family: "woody", size_ml: 50, strength_pct: 25, bottled_on: "2026-11-01", feedback: null, can_edit: true } }));
     await page.goto("/ar/o/0123456789abcdef0123456789abcdef");
     const h1 = page.locator("[data-buyer-scent]");
     await expect(h1).toHaveText("Oud Nights");
     const stack = await h1.evaluate((el) => getComputedStyle(el).fontFamily);
-    expect(stack.split(",").slice(0, 2).map((s) => s.trim().replaceAll('"', ""))).toEqual(["Reem Kufi Variable", "Instrument Serif"]);
+    expect(stack.split(",").slice(0, 2).map((s) => s.trim().replaceAll('"', ""))).toEqual(["Lalezar", "Bricolage Grotesque"]);
   });
 });

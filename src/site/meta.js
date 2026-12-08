@@ -100,6 +100,8 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").repl
 
 // The <head> tags for a page, as HTML.
 export function headHtml(head) {
+  const image = `${SITE_URL}/og/kyphira-${head.locale}.png`;
+  const imageAlt = BRAND.identityTagline[head.locale];
   return [
     `<title>${esc(head.title)}</title>`,
     ...(head.noindex ? [`<meta name="robots" content="noindex" />`] : []),
@@ -112,7 +114,13 @@ export function headHtml(head) {
     `<meta property="og:url" content="${esc(head.canonical)}" />`,
     `<meta property="og:site_name" content="${BRAND.name}" />`,
     `<meta property="og:locale" content="${head.locale === "ar" ? "ar_EG" : "en_US"}" />`,
-    `<meta name="twitter:card" content="summary" />`,
+    `<meta property="og:image" content="${esc(image)}" />`,
+    `<meta property="og:image:width" content="1200" />`,
+    `<meta property="og:image:height" content="630" />`,
+    `<meta property="og:image:alt" content="${esc(imageAlt)}" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="twitter:image" content="${esc(image)}" />`,
+    `<meta name="twitter:image:alt" content="${esc(imageAlt)}" />`,
     ...(head.type === "article" ? [`<script type="application/ld+json">${jsonLd(head)}</script>`] : []),
   ].join("\n    ");
 }

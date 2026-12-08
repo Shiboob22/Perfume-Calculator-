@@ -47,8 +47,8 @@ export function SiteHeader({ zone, active, language, extra, badge, wardrobe = fa
     <header data-mo-chrome="header" className="w-full" style={{ borderBottom: `1px solid ${COLORS.line}` }}>
       <div className="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-14 py-3 flex flex-wrap items-center gap-x-8 gap-y-1">
         {inApp
-          ? <a href={site(locale, "/")} aria-label={t("site.nav.home")} className="me-auto"><BrandMark brand={t("brand")} sub={t("brandTagline")} signature={t("brandSignature")} /></a>
-          : <Link to={site(locale, "/")} aria-label={t("site.nav.home")} className="me-auto"><BrandMark brand={t("brand")} sub={t("brandTagline")} signature={t("brandSignature")} /></Link>}
+          ? <a href={site(locale, "/")} aria-label={t("site.nav.home")} className="me-auto"><BrandMark locale={locale} sub={t("brandTagline")} signature={t("brandSignature")} /></a>
+          : <Link to={site(locale, "/")} aria-label={t("site.nav.home")} className="me-auto"><BrandMark locale={locale} sub={t("brandTagline")} signature={t("brandSignature")} /></Link>}
         {/* The plan badge stays visible on phones, where the menu is in the bottom bar. */}
         {badge && <div className="md:order-last">{badge}</div>}
         {/* In the app the rooms are AppNav's row; the header keeps the account menu (audit H3). */}
@@ -88,7 +88,7 @@ export function SiteHeader({ zone, active, language, extra, badge, wardrobe = fa
 export function SiteFooter({ links, safety = true }) {
   const { t } = useI18n();
   return (
-    <footer className="w-full mt-16" style={{ background: COLORS.inkBand, color: COLORS.onInk }}>
+    <footer className="kyphira-band w-full mt-16" style={{ background: COLORS.inkBand, color: COLORS.onInk }}>
       <div className="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-14 py-12 grid gap-8 md:grid-cols-[1.4fr_1fr]">
         <div className="flex gap-4 items-start">
           <FlaconMark size={40} color={COLORS.onInk} />
@@ -98,7 +98,7 @@ export function SiteFooter({ links, safety = true }) {
           {safety && <p className="flex gap-2 items-start"><IconFlameTriangle size={18} className="mt-0.5" />{t("site.footer.safety")}</p>}
           <p style={{ opacity: 0.85 }}>{t("site.footer.credit")}</p>
           {links && <div className="flex flex-wrap gap-x-5 gap-y-1">{links}</div>}
-          <p style={{ opacity: 0.7 }}>{t("site.footer.rights")}</p>
+          <p>{t("site.footer.rights")}</p>
         </div>
       </div>
     </footer>

@@ -988,7 +988,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
         <div id="calc-readout" className="kx-grain p-6 border scroll-mt-4 lg:sticky lg:top-6" style={{ backgroundColor: COLORS.card, borderColor: COLORS.ink }}>
           <h2 className="text-micro uppercase tracking-[0.15em] rtl:tracking-normal mb-5" style={{ color: COLORS.dim }}>{t("calc.readout")}</h2>
           <p className="mb-1 text-micro uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.dim }}>{t("calc.total")}</p>
-          <p dir="ltr" className="font-serif font-light leading-none tracking-[-0.02em] tabular-nums mb-5" style={{ fontSize: "clamp(3.5rem, 9vw, 5rem)" }}>
+          <p dir="ltr" className="font-mono leading-none tracking-[-0.02em] tabular-nums mb-5" style={{ fontSize: "clamp(3.5rem, 9vw, 5rem)" }}>
             {fmt2(result.shown.totalG)}<span className="text-2xl ms-2" style={{ color: COLORS.dim }}>g</span>
           </p>
           <BenchInstrument clock={clock} shown={result.shown} pct={concPct} blend={blendOn ? blend : null} t={t}

@@ -11,6 +11,7 @@ import ar from "../i18n/messages/ar.js";
 import { COLORS, OFFSET_SHADOW, TYPE } from "./theme.js";
 import { cleanName } from "./cleanName.js";
 import { BRAND, brandName } from "../brand.js";
+import { INKS } from "../brand-tokens.js";
 
 const CATALOGS = { en, ar };
 const OG_LOCALE = { en: "en_US", ar: "ar_EG" };
@@ -31,9 +32,11 @@ export function esc(value) {
 const grams = (n) => (Math.round(Number(n) * 100) / 100).toFixed(2);
 const size = (n) => String(Math.round(Number(n) * 100) / 100);
 
-// Static SVG (the page has no script): the brand flacon, the drop that opens
-// the note, and the forward arrow (mirrored in Arabic).
-const FLACON_SVG = (h) => `<svg aria-hidden="true" width="${Math.round(h * 0.78)}" height="${h}" viewBox="0 0 28 36" fill="none" class="shrink-0"><rect x="10" y="1" width="8" height="5" fill="${COLORS.ink}"/><path d="M12 6v3.5M16 6v3.5" stroke="${COLORS.ink}" stroke-width="1.4"/><rect x="3.7" y="10.2" width="20.6" height="24.1" stroke="${COLORS.ink}" stroke-width="1.4"/><path d="M6.5 24.5h15" stroke="${COLORS.oil}" stroke-width="2.4"/></svg>`;
+const lockup = (locale) => {
+  const base = `/brand/kyphira-${locale === "ar" ? "arabic-first" : "horizontal"}`;
+  const width = locale === "ar" ? 77 : 82;
+  return `<img alt="" class="kyphira-logo" src="${base}.svg" width="${width}" height="22" style="--logo-reversed: url('${base}-reversed.svg')" />`;
+};
 const DROP_SVG = `<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${COLORS.ink}" stroke-width="1.5" stroke-linejoin="round" class="shrink-0 mt-1"><path d="M12 3c-3 3.8-5 6.6-5 9.3a5 5 0 0 0 10 0C17 9.6 15 6.8 12 3Z"/><path d="M7 12.5h10a5 5 0 0 1-10 0Z" fill="${COLORS.oil}" stroke="none"/></svg>`;
 const ARROW_SVG = `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="rtl:-scale-x-100"><path d="M4 12h15.5M14 6.5l5.5 5.5-5.5 5.5"/></svg>`;
 
@@ -95,7 +98,7 @@ export function recipePageHtml(r, { lang = "en", site, stylesheet, reportEmail =
   const description = r.public_note
     ? Array.from(r.public_note.replace(/\s+/g, " ")).slice(0, 155).join("")
     : t("recipe.metaDescription", { family, pct, size: bottleText(t, r) });
-  const image = `${site}/og/recipe-${FAMILIES.includes(r.tier) ? r.tier : "fresh"}-${locale}.png`;
+  const image = `${site}/og/kyphira-${locale}.png`;
 
   const head = [
     `<meta charset="UTF-8" />`,
@@ -103,7 +106,7 @@ export function recipePageHtml(r, { lang = "en", site, stylesheet, reportEmail =
     `<title>${esc(title)}</title>`,
     ...(r.indexable ? [] : [`<meta name="robots" content="noindex" />`]),
     `<meta name="description" content="${esc(description)}" />`,
-    `<meta name="theme-color" content="${COLORS.paper}" />`,
+    `<meta name="theme-color" content="${INKS.cobalt}" />`,
     `<link rel="canonical" href="${esc(url)}" />`,
     `<link rel="alternate" hreflang="en" href="${esc(site + recipePath("en", r.slug))}" />`,
     `<link rel="alternate" hreflang="ar" href="${esc(site + recipePath("ar", r.slug))}" />`,
@@ -119,7 +122,11 @@ export function recipePageHtml(r, { lang = "en", site, stylesheet, reportEmail =
     `<meta property="og:locale" content="${OG_LOCALE[locale]}" />`,
     `<meta property="og:locale:alternate" content="${OG_LOCALE[other]}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
-    `<link rel="icon" href="/icon.svg" type="image/svg+xml" />`,
+    `<meta property="og:image:alt" content="${esc(BRAND.identityTagline[locale])}" />`,
+    `<meta name="twitter:image" content="${esc(image)}" />`,
+    `<meta name="twitter:image:alt" content="${esc(BRAND.identityTagline[locale])}" />`,
+    `<link rel="icon" href="/favicon.svg" type="image/svg+xml" />`,
+    `<link rel="apple-touch-icon" href="/apple-touch-icon.png" />`,
     `<link rel="stylesheet" href="${esc(stylesheet)}" />`,
   ].join("\n    ");
 
@@ -145,8 +152,8 @@ export function recipePageHtml(r, { lang = "en", site, stylesheet, reportEmail =
     <div class="min-h-screen flex flex-col" style="background-color:${COLORS.sand};color:${COLORS.ink}">
       <header class="w-full" style="border-bottom:1px solid ${COLORS.line};background-color:${COLORS.paper}">
         <div class="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-14 py-3 flex flex-wrap items-center gap-x-8 gap-y-1">
-          <a href="${to("/")}" class="inline-flex items-center gap-3 me-auto" aria-label="${esc(t("site.nav.home"))}">${FLACON_SVG(30)}
-            <span class="flex flex-col leading-none"><span class="font-sans font-medium text-prose tracking-[-0.03em]">${esc(t("brand"))}</span><span class="font-serif italic text-caption mt-1">${esc(t("brandTagline"))}</span><span class="font-serif italic text-micro mt-0.5" style="color:${COLORS.brass}">${esc(t("brandSignature"))}</span></span>
+          <a href="${to("/")}" class="kyphira-lockup inline-flex flex-col me-auto leading-none" aria-label="${esc(t("site.nav.home"))}">${lockup(locale)}
+            <span class="kyphira-lockup-caption mt-0.5">${esc(t("brandTagline"))}</span><span class="kyphira-lockup-credit" style="color:${COLORS.dim}">${esc(t("brandSignature"))}</span>
           </a>
           <nav class="flex items-center gap-x-6 flex-wrap text-sm">
             <a href="${to("/library")}" class="min-h-[44px] inline-flex items-center hover:underline underline-offset-4">${esc(t("site.nav.guides"))}</a>
@@ -169,7 +176,7 @@ export function recipePageHtml(r, { lang = "en", site, stylesheet, reportEmail =
                 <h1 class="${TYPE.title}"><bdi>${esc(r.fragrance_name)}</bdi></h1>
                 <p class="mt-2 font-serif italic" style="color:${COLORS.inkSoft}">${esc(family)}</p>
               </div>
-              ${FLACON_SVG(96)}
+              <span class="grid h-24 w-[75px] shrink-0 place-items-center"><img class="kyphira-logo" src="/brand/kyphira-symbol.svg" width="72" height="60" alt="" style="--logo-reversed: url(/brand/kyphira-symbol-reversed.svg)" /></span>
             </div>
             <table class="mt-8 w-full text-sm border-collapse" style="border-top:1px solid ${COLORS.ink}">
               <tbody>

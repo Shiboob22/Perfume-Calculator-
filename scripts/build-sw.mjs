@@ -10,8 +10,8 @@
 // kept from the last visit is used only offline or after NETWORK_TIMEOUT_S;
 // a page never visited falls back to the app shell, which renders any route.
 // The hashed scripts, styles and fonts stay precached: a new release has new
-// names, so they are never stale. The two stylesheets with fixed names that
-// pages link directly are fetched like pages.
+// names, so they are never stale. Shared recipes use a stylesheet with a
+// fixed URL, which is fetched like pages.
 import { generateSW } from "workbox-build";
 import { writeFileSync } from "node:fs";
 
@@ -27,7 +27,7 @@ const { count, size, warnings } = await generateSW({
   globPatterns: ["**/*.{js,css,woff2,svg,webmanifest}", "app/index.html"],
   // The home page's three.js chunk (about 125 KB gzipped) loads only where the
   // 3D pour runs; precaching it would send it to every visitor.
-  globIgnores: ["sw.js", "workbox-*.js", "push-sw.js", "brand/**", "assets/arabic-public.css", "r-assets/**", "assets/scene-*.js", "assets/gsap-*.js"],
+  globIgnores: ["sw.js", "workbox-*.js", "push-sw.js", "r-assets/**", "assets/scene-*.js", "assets/gsap-*.js"],
   swDest: "dist/sw.js",
   navigationPreload: true,
   runtimeCaching: [
@@ -42,7 +42,7 @@ const { count, size, warnings } = await generateSW({
       },
     },
     {
-      urlPattern: ({ url }) => url.pathname === "/assets/arabic-public.css" || url.pathname === "/r-assets/site.css",
+      urlPattern: ({ url }) => url.pathname === "/r-assets/site.css",
       handler: "NetworkFirst",
       options: { cacheName: "page-styles", networkTimeoutSeconds: NETWORK_TIMEOUT_S, expiration: { maxEntries: 4 } },
     },

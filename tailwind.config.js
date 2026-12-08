@@ -1,11 +1,6 @@
-// None of the brand fonts has Arabic glyphs, so Arabic text falls through,
-// glyph by glyph, to Readex Pro (UI and prose; loaded only in Arabic, see
-// src/i18n/arabicFonts.js) and then to system Arabic fonts. Arabic display
-// lines take Reem Kufi through the `.ar-display` class (src/index.css).
-const ARABIC_SYSTEM = ["'Geeza Pro'", "'Noto Sans Arabic'", "'Segoe UI'", "Tahoma"];
-
 import plugin from "tailwindcss/plugin";
 import { COLORS, PALETTES, paletteVars } from "./src/lib/theme.js";
+import { brandColorVars } from "./src/brand-tokens.js";
 import { motionVars } from "./src/motion/config.js";
 
 const light = paletteVars(PALETTES.light);
@@ -38,11 +33,9 @@ export default {
         figure: ["32px", { lineHeight: "1" }],        // stepper figure, batch number
       },
       fontFamily: {
-        serif: ["'Instrument Serif'", "'Instrument Serif Fallback'", "'Readex Pro Variable'", "Georgia", ...ARABIC_SYSTEM, "serif"],
-        sans: ["'Instrument Sans Variable'", "'Instrument Sans Fallback'", "'Readex Pro Variable'", ...ARABIC_SYSTEM, "system-ui", "sans-serif"],
-        // No monospace: figures are Instrument Sans with tabular numerals
-        // (`.font-mono` in index.css switches them on), so columns of grams still line up.
-        mono: ["'Instrument Sans Variable'", "'Instrument Sans Fallback'", "'Readex Pro Variable'", ...ARABIC_SYSTEM, "system-ui", "sans-serif"],
+        serif: ["var(--k-font-display)"],
+        sans: ["var(--k-font-body)"],
+        mono: ["var(--k-font-figures)"],
       },
     },
   },
@@ -51,7 +44,7 @@ export default {
     // system asks and the reader hasn't chosen light, or when they chose dark.
     plugin(({ addBase }) => addBase({
       // The motion tokens (src/motion/config.js) ride along; inert until the motion flag is on.
-      ":root": { ...light, colorScheme: "light", ...motionVars() },
+      ":root": { ...brandColorVars, ...light, colorScheme: "light", ...motionVars() },
       "@media (prefers-color-scheme: dark)": { ':root:not([data-theme="light"])': { ...dark, colorScheme: "dark" } },
       ':root[data-theme="dark"]': { ...dark, colorScheme: "dark" },
       // One section in the dark edition whatever the theme: the photo hero (src/site/Imagery.jsx).

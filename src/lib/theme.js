@@ -1,104 +1,90 @@
-// Shared visual identity — Kyphira (Scent Ledger v3 base): paper, ink and one warm oil
-// accent, with a dark edition (the former "Atelier Noir" ground) behind a
-// toggle. Colours live in two palettes; the page reads them as CSS custom
-// properties (generated from PALETTES by tailwind.config.js), so COLORS below
-// holds var() references and every component re-colours with the theme.
-// Canvas code can't read CSS variables: use PALETTES.light / .dark directly.
-//
-// Roles: one accent, resin amber (design brief 2026-10-16). `amber` is the
-// primary action's fill and `onAmber` the text on it; `actionText` is the
-// accent wherever it is type, a border or a focus ring (the fill itself is too
-// light for text on paper). `oil` is the liquid in drawings; verdigris marks
-// "rested / ready", ember warnings. The legacy keys (forest / forestDeep /
-// brass) stay as aliases so older references still resolve.
+// Semantic roles for both modes. Legacy keys are kept for existing callers.
+import { INKS } from "../brand-tokens.js";
+
+const { enamel, hairline, ink, cobalt, tomato, mustard } = INKS;
+const raised = INKS["enamel-raised"];
+const muted = INKS["ink-muted"];
+const warning = INKS["tomato-text"];
+
 const light = {
-  paper: "#F4F1EA",      // page (bone)
-  ink1: "#EBE6DA",       // alternate band (sand)
-  card: "#FBF9F4",       // card surface
-  cardHi: "#FFFDF9",     // inputs, raised surface
-  sand: "#EBE6DA",       // secondary surfaces, hover
+  paper: enamel,
+  ink1: raised,
+  card: raised,
+  cardHi: "#FFFFFF",
+  sand: "#EDE7DB",
+  ink,
+  inkSoft: ink,
+  dim: muted,
 
-  ink: "#1B1814",        // text, frames (graphite)
-  inkSoft: "#3A352D",    // body
-  dim: "#5A544A",        // labels (≥4.5:1 on paper, card and sand)
+  amber: tomato,
+  actionText: cobalt,
+  amberDeep: warning,
+  ember: warning,
+  onAmber: "#FFFFFF",
+  actionHover: warning,
 
-  amber: "#B8893A",      // primary action fill (brass pan)
-  actionText: "#7A581B", // the accent as type, borders, focus (≥4.5:1 on paper)
-  amberDeep: "#7A581B",  // oil, text-safe (≥4.5:1 on paper)
-  ember: "#B3361A",        // warnings, incl. the ethanol notice
-  onAmber: "#1B1814",    // text on the action fill (graphite on brass)
-  actionHover: "#A57A2E",
+  oil: tomato,
+  mist: raised,
+  inkBand: cobalt,
+  onInk: enamel,
 
-  oil: "#B8893A",        // the single accent (fills: liquid, bars)
-  mist: "#E4EBE5",       // ethanol
-  inkBand: "#1B1814",    // ink surfaces (footer, Pro panel)
-  onInk: "#F4F1EA",
+  line: hairline,
+  field: muted,
+  focus: cobalt,
+  hair: "rgba(35,32,32,0.12)",
 
-  line: "#D9D3C5",       // hairlines (decorative)
-  field: "#827A6B",      // form-control borders (≥3:1, WCAG 1.4.11)
-  focus: "#7A581B",
-  hair: "rgba(27,24,20,0.10)",
+  danger: warning,
+  dangerBg: raised,
+  dangerLine: hairline,
 
-  danger: "#9B2C1F",
-  dangerBg: "#FBF1EE",
-  dangerLine: "#E5C9C1",
+  resin: tomato,
+  resinText: cobalt,
+  myrrh: mustard,
+  myrrhText: warning,
+  verdigris: cobalt,
+  verdigrisText: cobalt,
 
-  // Kyphira accents. Plain names are fills and marks; the *Text names are the
-  // shades safe for type (≥4.5:1 on paper, card and sand).
-  resin: "#B8893A",        // brass: the brand accent
-  resinText: "#7A581B",
-  myrrh: "#8C3B2A",        // secondary accent, used sparingly
-  myrrhText: "#8C3B2A",
-  verdigris: "#2F6F62",    // a stable reading, rested / ready (copper patina)
-  verdigrisText: "#2F6F62",
-
-  forest: "#7A581B",     // legacy alias: the accent as type
-  forestDeep: "#1B1814",
-  brass: "#7A581B",
+  forest: cobalt,
+  forestDeep: ink,
+  brass: cobalt,
 };
 
 const dark = {
-  paper: "#14110E",      // ground (soot)
-  ink1: "#1C1713",       // surface 1: raised
-  card: "#1C1713",
-  cardHi: "#26201A",     // surface 2: cards, inputs
-  sand: "#26201A",
+  ...light,
+  paper: ink,
+  ink1: "#302B29",
+  card: "#302B29",
+  cardHi: "#3C3633",
+  sand: "#3C3633",
+  ink: enamel,
+  inkSoft: hairline,
+  dim: hairline,
 
-  ink: "#EADFCE",        // text (haze)
-  inkSoft: "#A89B8B",    // muted (ash)
-  dim: "#A89B8B",
+  actionText: mustard,
+  amberDeep: mustard,
+  ember: "#FFA892",
+  oil: mustard,
+  mist: cobalt,
 
-  amber: "#D4924A",      // ember: primary action
-  actionText: "#D4924A",
-  amberDeep: "#C9A15A",
-  ember: "#E26A4F",      // warnings, incl. the ethanol notice
-  onAmber: "#100E0A",
-  actionHover: "#E3A866",
+  line: "#776B61",
+  field: "#A19383",
+  focus: mustard,
+  hair: "rgba(245,241,232,0.18)",
 
-  oil: "#D4924A",
-  mist: "#3A4A42",
-  inkBand: "#0D0B09",
-  onInk: "#EADFCE",
+  danger: "#FFA892",
+  dangerBg: ink,
+  dangerLine: "#776B61",
 
-  line: "#3B332B",
-  field: "#857A60",
-  focus: "#D4924A",
-  hair: "rgba(234,223,206,0.12)",
+  resin: mustard,
+  resinText: mustard,
+  myrrh: cobalt,
+  myrrhText: "#FFA892",
+  verdigris: mustard,
+  verdigrisText: mustard,
 
-  danger: "#E07A62",
-  dangerBg: "#2A140E",
-  dangerLine: "#5A2A1C",
-
-  resin: "#D4924A",
-  resinText: "#D4924A",
-  myrrh: "#5A3A22",
-  myrrhText: "#D98A6A",
-  verdigris: "#5E8C7A",
-  verdigrisText: "#9DB38A",
-
-  forest: "#D4924A",
-  forestDeep: "#F5EEDD",
-  brass: "#C9A15A",
+  forest: mustard,
+  forestDeep: enamel,
+  brass: mustard,
 };
 
 export const PALETTES = { light, dark };
@@ -112,10 +98,7 @@ export const paletteVars = (palette) =>
 
 export const COLORS = Object.fromEntries(Object.keys(light).map((k) => [k, `var(${cssVar(k)})`]));
 
-// One "selected" look for every choice (aria-pressed): the resin fill with
-// ink text and an actionText edge, because the fill alone is under 3:1
-// against paper and card (WCAG 1.4.11). `choice` is for bordered buttons;
-// `choiceCell` for cells of a framed row that share their borders.
+// Bordered choices and cells use the same selected fill and text roles.
 export const choice = (on) => (on
   ? { background: COLORS.amber, color: COLORS.onAmber, borderColor: COLORS.actionText }
   : { background: COLORS.cardHi, color: COLORS.ink, borderColor: COLORS.line });
@@ -133,12 +116,12 @@ export const SHAPE = {
 
 // The editorial system: class strings, so prerendered HTML carries them.
 export const TYPE = {
-  display: "ar-display font-serif font-normal tracking-[-0.03em] leading-[1.02] rtl:leading-[1.5] text-[clamp(2.75rem,7.5vw,6.5rem)]",
-  title: "ar-display font-serif font-normal tracking-[-0.02em] leading-tight rtl:leading-[1.3] text-[clamp(2rem,4.5vw,3.25rem)]",
+  display: "ar-display font-serif k-display leading-[1.02] rtl:leading-[1.3]",
+  title: "ar-display font-serif k-heading leading-tight rtl:leading-[1.3]",
   lead: "font-serif text-lg sm:text-xl leading-relaxed",
   runningHead: "running-head text-micro font-sans uppercase",
   label: "text-micro uppercase tracking-[0.15em] rtl:tracking-normal",
-  numeral: "ar-display font-serif italic leading-none",
+  numeral: "font-mono leading-none",
   voice: "font-serif italic",
 };
 

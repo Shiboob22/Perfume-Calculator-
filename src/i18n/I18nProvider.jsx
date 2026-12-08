@@ -1,7 +1,7 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import React, { createContext, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { createTranslator, dirOf, matchLocale, LOCALES, NUMBERING_SYSTEM } from "./core";
-import { loadArabicFonts } from "./arabicFonts";
 import { CATALOGS, loadCatalog } from "./catalogs";
+const useDocumentEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 const STORAGE_KEY = "sh-locale";
 
 // A saved choice wins; otherwise the browser's language list decides.
@@ -45,10 +45,9 @@ export function I18nProvider({ children, locale: forced }) {
   const dir = dirOf(locale);
 
   // <html lang dir> drives the browser's bidi layout and Tailwind's rtl: variant.
-  useEffect(() => {
+  useDocumentEffect(() => {
     document.documentElement.lang = locale;
     document.documentElement.dir = dir;
-    if (locale === "ar") loadArabicFonts();
     // Reading /ar/… also sets the language the app opens in.
     if (forced) { try { localStorage.setItem(STORAGE_KEY, forced); } catch {} }
   }, [locale, dir, forced]);

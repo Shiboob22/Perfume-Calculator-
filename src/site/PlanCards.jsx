@@ -62,16 +62,16 @@ export default function PlanCards() {
           </section>
         )}
         {pro && (
-          <section className="p-7 flex flex-col gap-5" style={{ background: COLORS.inkBand, color: COLORS.onInk }}>
+          <section className="kyphira-band p-7 flex flex-col gap-5" style={{ background: COLORS.inkBand, color: COLORS.onInk }}>
             <div className="flex items-center justify-between gap-3">
               <IconTile icon={IconNotebook} size={52} border={COLORS.onInk} background="transparent" style={{ color: COLORS.onInk }} />
-              <span className={`${label} px-2 py-1`} style={{ background: COLORS.oil, color: "#100E0A" }}>{t("site.pricing.notOnSale")}</span>
+              <span className={`${label} px-2 py-1`} style={{ background: "var(--k-mustard)", color: "var(--k-ink)" }}>{t("site.pricing.notOnSale")}</span>
             </div>
             <div aria-hidden="true" className="kv-grow h-px" style={{ background: COLORS.onInk }} />
             <h2 className="text-3xl font-medium tracking-[-0.03em] rtl:tracking-normal">{t("plan.names.pro")}</h2>
             <div data-pro-price>
               <p className="text-lg">{t("site.pricing.proPrice", { monthly: priceText(PRICES[cur].monthly, locale, cur), yearly: priceText(PRICES[cur].yearly, locale, cur), pct: yearlySavingPct(cur) })}</p>
-              {offer && <p className="mt-2 text-sm font-medium" style={{ color: COLORS.oil }} data-offer={offer.id}>{offerText(offer, t, locale, cur)}</p>}
+              {offer && <p className="mt-2 text-sm font-medium" style={{ color: COLORS.onInk }} data-offer={offer.id}>{offerText(offer, t, locale, cur)}</p>}
               <p className="mt-2 text-sm" style={{ opacity: 0.85 }}>{t("site.pricing.payback")}</p>
             </div>
             {/* One offer wherever Pro is offered (audit H8): the trial first, the waitlist after. */}

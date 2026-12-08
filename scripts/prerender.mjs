@@ -11,7 +11,7 @@ const { render, publicPaths, headFor, headHtml, preload } = await import(pathToF
 await preload();
 const template = readFileSync(join(DIST, "index.html"), "utf8");
 
-for (const marker of ['<html lang="en">', "<title>Kyphira</title>", '<div id="root"></div>']) {
+for (const marker of ['<html lang="en" dir="ltr">', "<title>Kyphira</title>", '<div id="root"></div>']) {
   if (!template.includes(marker)) throw new Error(`prerender: index.html no longer contains ${marker}`);
 }
 
@@ -20,32 +20,20 @@ function write(file, html) {
   writeFileSync(file, html);
 }
 
-// The faces above the fold (headline, body, buttons, figures): preloaded so first paint already uses
-// them. Without this, the headline reflows when the display face arrives and
-// pushes the page down (measured CLS 0.11 on the home page on Slow 4G).
-const CRITICAL_FONTS = ["instrument-sans-latin-wght-normal-", "instrument-serif-latin-400-normal-", "instrument-serif-latin-400-italic-"];
 const assets = readdirSync(join(DIST, "assets"));
-const preloads = CRITICAL_FONTS.map((prefix) => {
-  const file = assets.find((f) => f.startsWith(prefix) && f.endsWith(".woff2"));
-  if (!file) throw new Error(`prerender: no built font starting ${prefix}`);
-  return `<link rel="preload" href="/assets/${file}" as="font" type="font/woff2" crossorigin />`;
-}).join("\n    ");
+const displayFonts = { en: "BricolageGrotesque", ar: "Lalezar-Regular" };
 
-// Arabic pages: the Arabic faces and their @font-face rules are in the first
-// response (not fetched after hydration), with font-display: optional. A face
-// that is not in by first paint is left out for that view (the system Arabic
-// font stays) instead of swapping in later and moving the lines; on the next
-// view it comes from the cache. That is what keeps the layout shift at 0.
-// Public pages only: the app keeps the swapping copies it loads itself.
-const arabicCssFiles = assets.filter((f) => f.startsWith("arabic-") && f.endsWith(".css"));
-const arabicOptional = arabicCssFiles.map((f) => readFileSync(join(DIST, "assets", f), "utf8").replaceAll("font-display:swap", "font-display:optional").replaceAll("font-display: swap", "font-display: optional")).join("\n");
-writeFileSync(join(DIST, "assets", "arabic-public.css"), arabicOptional);
-const arabicHead = [
-  '<link rel="stylesheet" href="/assets/arabic-public.css" data-ar-fonts />',
-  // The Arabic catalog is its own chunk; start it with the page, not after the first script.
-  ...assets.filter((f) => /^ar-.*\.js$/.test(f)).map((f) => `<link rel="modulepreload" href="/assets/${f}" crossorigin />`),
-  ...assets.filter((f) => /^(readex-pro-arabic-wght|reem-kufi-arabic-wght)-normal-.*\.woff2$/.test(f)).map((f) => `<link rel="preload" href="/assets/${f}" as="font" type="font/woff2" crossorigin />`),
-].join("\n    ");
+function displayPreload(locale) {
+  const prefix = displayFonts[locale];
+  const file = assets.find((name) => name.startsWith(prefix) && name.endsWith(".woff2"));
+  if (!file) throw new Error(`prerender: no built display font starting ${prefix}`);
+  return `<link rel="preload" href="/assets/${file}" as="font" type="font/woff2" crossorigin />`;
+}
+
+const arabicHead = assets
+  .filter((file) => /^ar-.*\.js$/.test(file))
+  .map((file) => `<link rel="modulepreload" href="/assets/${file}" crossorigin />`)
+  .join("\n    ");
 
 // The photo hero (imagery flag, src/site/Imagery.jsx) is the home page's largest
 // paint: start it from the head, before the fonts, at the width the page will pick.
@@ -58,8 +46,8 @@ function page(url, head) {
   const body = render(url);
   const hero = heroPreload && body.includes("/media/hero-") ? heroPreload : "";
   return template
-    .replace('<html lang="en">', `<html lang="${head.locale}" dir="${head.dir}">`)
-    .replace("<title>Kyphira</title>", `${hero}${preloads}\n    ${head.locale === "ar" ? `${arabicHead}\n    ` : ""}${headHtml(head)}`)
+    .replace('<html lang="en" dir="ltr">', `<html lang="${head.locale}" dir="${head.dir}">`)
+    .replace("<title>Kyphira</title>", `${hero}${displayPreload(head.locale)}\n    ${head.locale === "ar" ? `${arabicHead}\n    ` : ""}${headHtml(head)}`)
     .replace('<div id="root"></div>', `<div id="root">${body}</div>`);
 }
 
@@ -93,13 +81,11 @@ write(join(DIST, "sitemap-pages.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n
 write(join(DIST, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <sitemap><loc>${site}/sitemap-pages.xml</loc><lastmod>${today}</lastmod></sitemap>\n  <sitemap><loc>${site}/sitemap-recipes.xml</loc></sitemap>\n</sitemapindex>\n`);
 write(join(DIST, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /app\nDisallow: /bench\nDisallow: /journal\nDisallow: /ar/journal\nDisallow: /ar/bench\nDisallow: /api/\n\nSitemap: ${site}/sitemap.xml\n`);
 
-// The stylesheet for the server-rendered recipe pages (api/recipe.ts), at a
-// name that doesn't change between builds: the site CSS plus the Arabic
-// @font-face rules (fonts download only when Arabic text needs them).
-const css = assets.filter((f) => f.endsWith(".css"));
-const siteCss = css.filter((f) => f.startsWith("index-"));
+// The shared-recipe stylesheet has a stable URL. Resolve Vite's asset URLs
+// against the original CSS directory before moving it under /r-assets/.
+const siteCss = assets.filter((file) => /^index-.*\.css$/.test(file));
 if (siteCss.length !== 1) throw new Error(`prerender: expected one index-*.css, found ${siteCss.length}`);
-const arabicCss = css.filter((f) => f.startsWith("arabic-"));
-write(join(DIST, "r-assets", "site.css"), [...siteCss, ...arabicCss].map((f) => readFileSync(join(DIST, "assets", f), "utf8")).join("\n"));
+const recipeCss = readFileSync(join(DIST, "assets", siteCss[0]), "utf8");
+write(join(DIST, "r-assets", "site.css"), recipeCss.replace(/url\((["']?)\.\//g, "url($1/assets/"));
 
 console.log(`prerender: ${paths.length} pages, sitemap index, robots.txt, 404.html, app shell, recipe stylesheet`);

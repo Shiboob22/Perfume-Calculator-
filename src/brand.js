@@ -12,6 +12,7 @@ export const BRAND = Object.freeze({
   // Chosen in Phase 1 (see docs/redesign/PHASE-1.md for why). The older line
   // "Every drop, weighed with care." stays as the bench's own motto.
   tagline: { en: "Make it. Wear it. Know it.", ar: "اصنعه. ارتدِه. اعرفه." },
+  identityTagline: { en: "Grams, not guesses.", ar: "بالجرام، مش بالتخمين." },
   benchMotto: { en: "Every drop, weighed with care.", ar: "كل قطرة موزونة بعناية." },
   // The name before the rebrand, for the notice shown to returning users and
   // for redirects/notes. Not shown anywhere else.
