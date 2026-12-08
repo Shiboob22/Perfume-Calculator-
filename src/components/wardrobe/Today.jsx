@@ -85,7 +85,7 @@ export default function Today({ bottles, wear, today, onLogged, onGoCollection }
   if (bottles.filter((b) => b.status !== "wishlist").length === 0) {
     return (
       <section aria-labelledby="today-h">
-        <h2 id="today-h" className="font-serif italic text-2xl mb-3" style={{ color: COLORS.ink }}>{t("wardrobe.today.title")}</h2>
+        <h2 id="today-h" className="k-room-section-title text-2xl mb-3" style={{ color: COLORS.ink }}>{t("wardrobe.today.title")}</h2>
         <div className="p-6 text-center" style={{ background: COLORS.card, border: `1px dashed ${COLORS.line}` }}>
           <p className="text-sm mb-4 max-w-md mx-auto" style={{ color: COLORS.inkSoft }}>{t("wardrobe.today.empty")}</p>
           <Button onClick={onGoCollection}>{t("wardrobe.today.goCollection")}</Button>
@@ -96,7 +96,7 @@ export default function Today({ bottles, wear, today, onLogged, onGoCollection }
 
   return (
     <section ref={rootRef} aria-labelledby="today-h">
-      <h2 id="today-h" className="font-serif italic text-2xl mb-1" style={{ color: COLORS.ink }}>{t("wardrobe.today.title")}</h2>
+      <h2 id="today-h" className="k-room-section-title text-2xl mb-1" style={{ color: COLORS.ink }}>{t("wardrobe.today.title")}</h2>
       <p className="text-sm mb-5 max-w-prose" style={{ color: COLORS.inkSoft }}>{t("wardrobe.today.lead")}</p>
 
       {/* The board's two controls up front: temperature as a stepper, the occasion as chips. Time of day stays folded. */}
@@ -124,7 +124,7 @@ export default function Today({ bottles, wear, today, onLogged, onGoCollection }
         <>
           {/* One answer, large; the next two quieter beneath it. */}
           {top.slice(0, 1).map((r) => (
-            <Reveal as="article" eager from="down" key={r.bottle.id} aria-labelledby="today-answer" className="p-6" style={{ background: COLORS.card, border: `1px solid ${COLORS.actionText}` }}>
+            <Reveal as="article" eager from="down" key={r.bottle.id} aria-labelledby="today-answer" className="k-room-panel p-6">
               <div className="flex items-baseline justify-between gap-3">
                 <p className="text-sm" style={{ color: COLORS.dim }}>{t("wardrobe.today.picks")}</p>
                 <span className="font-mono tabular-nums text-xs" dir="ltr" style={{ color: COLORS.dim }}>{t("wardrobe.today.score", { score: r.score.toFixed(1) })}</span>

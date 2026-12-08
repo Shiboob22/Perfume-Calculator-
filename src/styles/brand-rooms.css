@@ -1,0 +1,103 @@
+/* Shared room surfaces use the theme roles. Cobalt bands and printed
+   receipts keep the same palette in both themes. */
+.k-room-heading .kx-rule {
+  background: var(--c-line);
+  block-size: 1px;
+}
+
+.k-room-heading .kx-rule::before {
+  content: "";
+  display: block;
+  inline-size: var(--k-space-5);
+  block-size: 3px;
+  background: var(--c-action-text);
+}
+
+.k-room-heading .k-room-title,
+.k-room-section-title {
+  font-family: var(--k-font-display);
+  font-weight: 800;
+  letter-spacing: var(--k-heading-tracking);
+  font-style: normal;
+}
+
+.k-room-nav {
+  padding-block: var(--k-space-1);
+  border-block: 1px dashed var(--c-line);
+}
+
+.k-room-nav-item {
+  color: var(--c-ink);
+  border-radius: var(--k-radius-pill);
+}
+
+.k-room-nav-item:hover { background: var(--c-sand); }
+.k-room-nav-item[aria-current="page"] {
+  background: var(--k-cobalt);
+  color: var(--k-enamel);
+  font-weight: 700;
+}
+
+.k-room-panel {
+  background: var(--c-card);
+  border: 1px solid var(--c-line);
+  border-radius: var(--k-radius-card);
+}
+
+.k-room-ruled {
+  border-block-end: 1px dashed var(--c-line);
+}
+
+.k-room-receipt {
+  background: var(--c-card);
+  border: 1px dashed var(--c-line);
+  border-block-start: 3px solid var(--c-action-text);
+  border-radius: var(--k-radius-recipe);
+}
+
+.k-room-band {
+  background: var(--k-cobalt);
+  color: var(--k-enamel);
+}
+
+.k-room-band > :focus-visible { outline-color: var(--k-mustard); }
+
+.k-room-book-list > li + li { border-block-start: 1px dashed var(--c-line); }
+.k-room-book-list a:hover { background: var(--c-sand); }
+
+.k-scale {
+  background: var(--k-enamel-raised);
+  color: var(--k-ink);
+  border-radius: var(--k-radius-recipe);
+}
+
+.k-scale-row { border-block-start: 1px dashed var(--k-hairline); }
+.k-scale-caption { color: var(--k-ink-muted); }
+.k-scale-stable { color: var(--k-ink-muted); }
+.k-scale-stable[data-stable="true"] { color: var(--k-cobalt); }
+.k-scale-unit { border: 1px solid var(--k-hairline); color: var(--k-cobalt); }
+.k-scale-track { background: var(--k-hairline); }
+.k-scale-track > [data-state] { background: var(--k-cobalt); }
+.k-scale-track > [data-state="over"] { background: var(--k-tomato); }
+
+.k-receipt-reading {
+  display: inline-block;
+  direction: ltr;
+  font-family: var(--k-font-figures);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-mo-level]) .k-receipt-reading[data-print] {
+    animation: k-receipt-print calc(var(--k-receipt-step) * var(--k-digits)) steps(var(--k-digits), end) backwards;
+  }
+}
+
+@keyframes k-receipt-print {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+
+.k-journal-fill { background: var(--c-action-text); }
+.k-journal-fill[data-rest-state="aside"] { background: var(--c-field); }
+.k-journal-fill[data-rest-state="rested"] { background: var(--k-ready); }
+.k-journal-day { font-family: var(--k-font-figures); }

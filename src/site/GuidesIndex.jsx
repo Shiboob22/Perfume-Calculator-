@@ -30,17 +30,17 @@ function Contents({ guides }) {
   const list = useRef(null);
   useFlip(list, guides.map((g) => g.slug).join(","));
   return (
-    <ul ref={list} className="grid grid-cols-1 md:grid-cols-2 md:gap-x-10">
+    <ul ref={list} className="k-room-book-list k-room-panel">
       {guides.map((g) => {
         const parts = g.source.sections;
         return (
-          <li key={g.slug} data-flip={g.slug} className={`border-t ${SHAPE.row}`} style={{ borderColor: COLORS.line }}>
-            <Link to={localePath(locale, `/library/${g.slug}`)} className="group grid sm:grid-cols-[6.5rem_minmax(0,1fr)] gap-1 sm:gap-3 py-5">
+          <li key={g.slug} data-flip={g.slug}>
+            <Link to={localePath(locale, `/library/${g.slug}`)} className="group grid sm:grid-cols-[6.5rem_minmax(0,1fr)] gap-1 sm:gap-3 px-4 py-4 sm:px-6">
               <span className="font-mono text-xs sm:pt-1.5 whitespace-nowrap" style={{ color: COLORS.dim }}>
                 {t(parts.length > 1 ? "site.guides.parts" : "site.guides.part", { n: partNumbers(parts) })}
               </span>
               <span>
-                <span className="block font-serif text-xl leading-snug group-hover:underline underline-offset-4" style={{ color: COLORS.forestDeep }}>{g[locale].title}</span>
+                <span className="k-room-section-title block text-xl leading-snug group-hover:underline underline-offset-4" style={{ color: COLORS.forestDeep }}>{g[locale].title}</span>
                 <span className="block mt-1 text-sm leading-relaxed" style={{ color: COLORS.inkSoft }}>{g[locale].summary}</span>
               </span>
             </Link>
@@ -99,12 +99,14 @@ export default function GuidesIndex() {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-8 pt-10">
       <RoomBeam at={2} />
-      <p className="flex items-baseline gap-3 mb-4 text-xs" style={{ color: COLORS.dim }}>
-        <span aria-hidden="true" dir="ltr" className={`${TYPE.numeral} not-italic text-lg`} style={{ color: COLORS.actionText }}>III</span>
-        <span className="uppercase tracking-[0.14em] rtl:tracking-normal">{t("site.compounding.rooms.library.name")}</span>
-      </p>
-      <h1 className={`${TYPE.display} mb-5`} style={{ color: COLORS.forestDeep }}>{t("site.guides.title")}</h1>
-      <p className={`measure ${TYPE.lead}`} style={{ color: COLORS.inkSoft }}>{t("site.guides.lead")} {t("site.guides.by")}.</p>
+      <div className="k-room-band rounded-[var(--k-radius-card)] p-6 sm:p-8">
+        <p className="flex items-baseline gap-3 mb-4 text-xs">
+          <span aria-hidden="true" dir="ltr" className={`${TYPE.numeral} not-italic text-lg`}>III</span>
+          <span className="uppercase tracking-[0.14em] rtl:tracking-normal">{t("site.compounding.rooms.library.name")}</span>
+        </p>
+        <h1 className={`${TYPE.display} mb-5`}>{t("site.guides.title")}</h1>
+        <p className={`measure ${TYPE.lead}`}>{t("site.guides.lead")} {t("site.guides.by")}.</p>
+      </div>
 
       {/* Two tabs of one width, with one rule under the open one that slides between them
           (motion M1, as the phone bar's room rule; from the right in Arabic). */}
@@ -121,7 +123,7 @@ export default function GuidesIndex() {
         </div>
       </div>
       {tab === "glossary" ? <div key="glossary" className={`mt-10 mb-16 ${settle}`}>{imagery && <Photo name="temple" ratio="21 / 9" sizes="(min-width: 1024px) 64rem, 100vw" className="mb-10" />}<Glossary /></div> : (<div key="essays" className={settle}>
-      <div className="mt-8 mb-12 flex flex-col md:flex-row md:items-center gap-4">
+      <div className="k-room-panel mt-8 mb-12 p-4 flex flex-col md:flex-row md:items-center gap-4">
         <label htmlFor="guide-search" className="sr-only">{t("site.guides.search")}</label>
         <input id="guide-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("site.guides.search")}
           className={`w-full md:max-w-sm px-4 py-3 text-sm focus:outline-none focus:ring-2 ${SHAPE.control}`}

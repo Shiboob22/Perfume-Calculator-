@@ -3,11 +3,8 @@ import AxeBuilder from "@axe-core/playwright";
 import en from "../src/i18n/messages/en.js";
 import { USER, json, signIn } from "./helpers.js";
 
-// Bench SaaS Phase 6: the realistic bench. The scale display and the flacon
-// read one animation clock: a change rolls the digits (STABLE dark while they
-// move) and pours (cap up, a stream), then settles; reduced motion jumps
-// straight to the result. Holding + keeps stepping, and the roll carries on
-// from the shown value. The arithmetic is in src/lib/calc/flacon.ts (Vitest).
+// The scale prints the exact result while the bottle pours and settles.
+// Holding + keeps stepping. Reduced motion shows the final state at once.
 test.use({ serviceWorkers: "block" });
 
 async function fakeApi(page) {
@@ -26,29 +23,43 @@ async function fakeApi(page) {
 }
 
 const instrument = (page) => page.locator("#calc-readout [data-instrument]");
-const lcd = (page, row) => instrument(page).locator(`[data-row="${row}"] span.relative`).last();
+const receipt = (page, row) => instrument(page).locator(`[data-row="${row}"] [data-print]`);
 const stable = (page) => instrument(page).locator("[data-stable]");
 
 async function open(page) {
   await signIn(page);
   await fakeApi(page);
   await page.goto("/bench?size=100&unit=ml&conc=25&family=woody");
-  await expect(lcd(page, "oil")).toHaveText("23.25");
+  await expect(receipt(page, "oil")).toHaveText("23.25");
 }
 
-test("a change rolls the digits and pours, then the scale reads STABLE", async ({ page }) => {
+test("a change prints the exact weight and pours, then the scale reads Stable", async ({ page }) => {
   await open(page);
   await expect(stable(page)).toHaveAttribute("data-stable", "true");
   await expect(instrument(page).locator("[data-engrave]")).toHaveAttribute("data-engrave", "100 mL");
+  // Record the transient states before the click so a busy browser can
+  // settle before Playwright starts polling without missing the animation.
+  await instrument(page).evaluate((element) => {
+    const seen = { pouring: false, unstable: false };
+    const observer = new MutationObserver((changes) => {
+      for (const change of changes) {
+        if (change.attributeName === "data-cap" && (change.oldValue === "up" || change.target.getAttribute("data-cap") === "up")) seen.pouring = true;
+        if (change.attributeName === "data-stable" && (change.oldValue === "false" || change.target.getAttribute("data-stable") === "false")) seen.unstable = true;
+      }
+    });
+    observer.observe(element, { subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ["data-cap", "data-stable"] });
+    window.benchMotionSeen = seen;
+  });
   await page.getByRole("button", { name: en.calc.stepper.concMore }).click();
-  // Moving: the mark goes dark and the cap lifts for the pour.
-  await expect(stable(page)).toHaveAttribute("data-stable", "false");
-  await expect(instrument(page).locator("[data-cap]")).toHaveAttribute("data-cap", "up");
+  await expect(receipt(page, "oil")).toHaveText("24.18");
+  await expect(receipt(page, "oil")).toHaveCSS("animation-name", "k-receipt-print");
+  await expect(receipt(page, "oil")).toHaveCSS("animation-timing-function", "steps(5)");
   // Settled on the new reading (100 mL at 26%, family density 0.93).
   await expect(stable(page)).toHaveAttribute("data-stable", "true");
-  await expect(lcd(page, "oil")).toHaveText("24.18");
+  await expect(receipt(page, "oil")).toHaveText("24.18");
   await expect(instrument(page).locator("[data-cap]")).toHaveAttribute("data-cap", "down");
   await expect(page.locator("#calc-readout")).toContainText("24.18 g");
+  expect(await page.evaluate(() => window.benchMotionSeen)).toEqual({ pouring: true, unstable: true });
 });
 
 test("holding + keeps stepping, and the bottle grows with the batch", async ({ page }) => {
@@ -75,9 +86,10 @@ test.describe("reduced motion", () => {
     // No frame in between: the reading, the mark and the cap are final at once.
     const seen = await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => {
       const box = document.querySelector("#calc-readout [data-instrument]");
-      done({ oil: box.querySelector('[data-row="oil"] > span.relative > span:last-child').textContent, stable: box.querySelector("[data-stable]").dataset.stable, cap: box.querySelector("[data-cap]").dataset.cap });
+      done({ oil: box.querySelector('[data-row="oil"] [data-print]').textContent, stable: box.querySelector("[data-stable]").dataset.stable, cap: box.querySelector("[data-cap]").dataset.cap });
     })));
     expect(seen).toEqual({ oil: "24.18", stable: "true", cap: "down" });
+    await expect(receipt(page, "oil")).toHaveCSS("animation-name", "none");
     const transition = await instrument(page).locator("svg.kx-flacon").evaluate((el) => getComputedStyle(el).transitionDuration);
     expect(transition).toBe("0s");
   });

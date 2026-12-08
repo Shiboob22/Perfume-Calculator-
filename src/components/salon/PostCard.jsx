@@ -47,13 +47,13 @@ export default function PostCard({ post, onRemoved }) {
   }
 
   return (
-    <article className="relative pt-4 pb-6" style={{ borderTop: `1px solid ${COLORS.line}` }} aria-labelledby={`post-${post.id}`}>
+    <article className={`relative p-4 sm:p-6 ${post.kind === "recipe" ? "k-room-receipt" : "k-room-panel"}`} aria-labelledby={`post-${post.id}`}>
       <span aria-hidden="true" className="mo-ink absolute top-[-1px] inset-x-0 h-px origin-left rtl:origin-right" style={{ background: COLORS.ink }} />
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-xs" style={{ color: COLORS.dim }}>
         <span className="uppercase tracking-[0.15em] rtl:tracking-normal">{t(`salon.post.${post.kind}`)}</span>
         <time dateTime={post.created_at} className="font-mono tabular-nums">{when}</time>
       </div>
-      <h3 id={`post-${post.id}`} className="font-serif italic text-2xl sm:text-3xl mt-3" style={{ color: COLORS.ink }}>{post.title}</h3>
+      <h3 id={`post-${post.id}`} className="k-room-section-title text-2xl sm:text-3xl mt-3" style={{ color: COLORS.ink }}>{post.title}</h3>
       <p className="mt-1 text-sm" style={{ color: COLORS.inkSoft }}>
         {t("salon.post.by")} <Link to={profileHref(post.handle)} className="underline underline-offset-2" style={{ color: COLORS.ink }}>{authorName(post)}</Link>
       </p>
@@ -65,7 +65,7 @@ export default function PostCard({ post, onRemoved }) {
             post.snapshot.oil_density ? ["density", `${post.snapshot.oil_density} g/mL`] : null,
             post.family ? ["family", t(`families.${post.family}.label`)] : null,
           ].filter(Boolean).map(([k, v]) => (
-            <div key={k} className="py-2 pe-3" style={{ borderBottom: `1px solid ${COLORS.line}` }}>
+            <div key={k} className="k-room-ruled py-2 pe-3">
               <dt className="text-xs" style={{ color: COLORS.dim }}>{t(`salon.post.grid.${k}`)}</dt>
               <dd className={k === "family" ? "text-sm" : "font-mono tabular-nums text-lg"} style={{ color: COLORS.ink }}>{k === "family" ? v : <span dir="ltr">{v}</span>}</dd>
             </div>
@@ -80,7 +80,7 @@ export default function PostCard({ post, onRemoved }) {
           <span aria-label={t("salon.post.rating", { n: post.rating })} style={{ color: COLORS.actionText }}>{"★".repeat(post.rating)}{"☆".repeat(5 - post.rating)}</span>
         </p>
       )}
-      {post.body && <p dir="auto" className="mt-4 font-serif text-lg leading-relaxed whitespace-pre-line max-w-prose" style={{ color: COLORS.ink }}>{post.body}</p>}
+      {post.body && <p dir="auto" className="mt-4 text-lg leading-relaxed whitespace-pre-line max-w-prose" style={{ color: COLORS.ink }}>{post.body}</p>}
       {hidden && <p role="status" className="mt-3 text-sm" style={{ color: COLORS.danger }}>{t("salon.post.hiddenNote")}</p>}
 
       <div className="flex flex-wrap items-center gap-x-5 gap-y-1 mt-4">

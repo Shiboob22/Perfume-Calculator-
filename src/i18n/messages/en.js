@@ -1033,6 +1033,7 @@ export default {
     // Pour along (Bench SaaS Phase 4).
     tabs: { label: "Steps", prepare: "Prepare", tare: "Tare", oil: "Oil", ethanol: "Ethanol", mix: "Mix", qc: "Check", done: "Log" },
     pour: {
+      stable: "Stable",
       target: "Target",
       title: "Pour the {name}",
       poured: "Poured",
@@ -1218,7 +1219,8 @@ export default {
         order: "Add an order at this price",
       },
     },
-    heading: "Weigh a formula.",
+    room: "The Bench",
+    heading: "Weigh your recipe.",
     stepper: { batchLess: "Subtract {step} {unit}", batchMore: "Add {step} {unit}", concLess: "Subtract 1%", concMore: "Add 1%" },
     byWeight: "by weight", savedOpen: "Saved — open journal", retry: "Couldn't save — retry", copy: "Copy recipe", copied: "Copied", shareLink: "Copy link to this bottle", shareCopied: "Link copied", recipeText: "{name}\n{size} at {pct}%\nOil {oil} g\nEthanol 96% {ethanol} g\nTotal {total} g",
         basisVolume: "{pct}% by volume, because the batch is sized in mL or fl oz.",

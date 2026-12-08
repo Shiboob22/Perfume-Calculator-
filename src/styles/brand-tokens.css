@@ -57,3 +57,5 @@ html[lang="ar"] {
     --k-mark-letter: var(--k-enamel);
   }
 }
+
+:root { --k-receipt-step: 32ms; }

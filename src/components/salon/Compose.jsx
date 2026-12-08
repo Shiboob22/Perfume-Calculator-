@@ -69,16 +69,16 @@ export default function Compose() {
   if (profile === undefined) return <p role="status" className="text-sm" style={{ color: COLORS.inkSoft }}>{t("salon.loading")}</p>;
   if (!profile?.is_public) {
     return (
-      <section aria-labelledby="salon-compose-h" className="max-w-xl">
-        <h2 id="salon-compose-h" className="font-serif italic text-2xl mb-2" style={{ color: COLORS.ink }}>{t("salon.compose.title")}</h2>
+      <section aria-labelledby="salon-compose-h" className="k-room-panel max-w-xl p-4 sm:p-6">
+        <h2 id="salon-compose-h" className="k-room-section-title text-2xl mb-2" style={{ color: COLORS.ink }}>{t("salon.compose.title")}</h2>
         <p className="text-sm" style={{ color: COLORS.inkSoft }}>{t("salon.compose.needProfile")} <Link to="/salon/me" className="underline underline-offset-2" style={{ color: COLORS.forestDeep }}>{t("salon.feed.setUp")}</Link></p>
       </section>
     );
   }
 
   return (
-    <section aria-labelledby="salon-compose-h" className="max-w-xl">
-      <h2 id="salon-compose-h" className="font-serif italic text-2xl mb-1" style={{ color: COLORS.ink }}>{t("salon.compose.title")}</h2>
+    <section aria-labelledby="salon-compose-h" className="k-room-panel max-w-xl p-4 sm:p-6">
+      <h2 id="salon-compose-h" className="k-room-section-title text-2xl mb-1" style={{ color: COLORS.ink }}>{t("salon.compose.title")}</h2>
       <p className="text-sm mb-5" style={{ color: COLORS.inkSoft }}>{t("salon.compose.lead")}</p>
       <form onSubmit={publish} noValidate className="grid gap-4">
         <fieldset className="grid gap-2 border-0 p-0 m-0">

@@ -10,7 +10,7 @@ import { calculate, fmt2, gToOz, mlToFlOz, blendMix, blendLayers } from "../lib/
 import { RatioBar } from "./Bottle";
 import { IconBookmark, IconBookmarkCheck, IconCheck, IconCopy, IconDiamondAlert, IconDrop, IconFlameTriangle } from "./icons";
 import Stepper from "./kx/Stepper";
-import ScaleDisplay from "./kx/ScaleDisplay";
+import ScaleDisplay, { ReceiptReading } from "./kx/ScaleDisplay";
 import Flacon from "./kx/Flacon";
 import { createBenchClock, useBenchFrame, useThemeName } from "./kx/benchClock";
 import Chip from "./kx/Chip";
@@ -147,43 +147,39 @@ function AmountWithUnit({ id, label, unitLabel, value, onChange, unit, onUnitCha
 // the inputs, so it is hidden there (audit F9). A display only, not a control (nothing
 // to tap over the fields it passes), and hidden from screen readers, who have
 // the full readout and its live region.
-function QuickResult({ clock, shown, t }) {
-  const f = useBenchFrame(clock, benchTarget(shown));
+function QuickResult({ shown, t }) {
   return (
     <div aria-hidden="true" data-quick-result
-      className="lg:hidden sticky z-30 -mx-4 -mb-4 sm:-mx-6 sm:-mb-6 mt-6 flex px-4 py-2 bottom-[calc(60px+env(safe-area-inset-bottom))] md:bottom-[env(safe-area-inset-bottom)]"
-      style={{ background: COLORS.inkBand, color: COLORS.onInk }}>
+      className="k-room-band lg:hidden sticky z-30 -mx-4 -mb-4 sm:-mx-6 sm:-mb-6 mt-6 flex px-4 py-2 bottom-[calc(60px+env(safe-area-inset-bottom))] md:bottom-[env(safe-area-inset-bottom)]">
       <ScaleDisplay variant="bar" decorative rows={[
-        { key: "oil", label: t("calc.quick.oil"), grams: f.values[0] },
-        { key: "ethanol", label: t("calc.quick.ethanol"), grams: f.values[1] },
-        { key: "total", label: t("calc.total"), grams: f.values[0] + f.values[1] },
+        { key: "oil", label: t("calc.quick.oil"), grams: shown.oilG },
+        { key: "ethanol", label: t("calc.quick.ethanol"), grams: shown.ethanolG },
+        { key: "total", label: t("calc.total"), grams: shown.totalG },
       ]} />
     </div>
   );
 }
 
-// What the bench clock rolls to: oil and ethanol grams, and the oil's share
-// of the volume (how full of oil the flacon is).
+// The bench clock animates the bottle as the oil share changes.
 function benchTarget(shown) {
   const ml = shown.oilMl + shown.ethanolMl;
   return [shown.oilG, shown.ethanolG, ml > 0 ? shown.oilMl / ml : 0];
 }
 
-// The bench readout's instrument: the flacon on its pan beside the scale's
-// window, both drawn from the same frame. Decoration: the figures are in the
-// readout rows below, which screen readers read.
+// The bottle animates beside a receipt of the exact calculated amounts.
+// The readout below gives screen readers the same figures.
 function BenchInstrument({ clock, shown, label, pct, blend, t }) {
   const f = useBenchFrame(clock, benchTarget(shown));
   const theme = useThemeName();
-  const [oil, eth, share] = f.values;
+  const share = f.values[2];
   return (
     <div className="flex items-end gap-5 flex-wrap mb-5" data-instrument data-tour="scale">
       <Flacon share={share} flow={f.flow} wobble={f.wobble} pct={pct} totalMl={shown.totalMl} theme={theme}
         layers={blend ? blendLayers(blend, share) : []} />
       <div className="flex-[1_1_190px] min-w-0">
         <ScaleDisplay decorative stable={f.settled} rows={[
-          { key: "oil", label, grams: oil },
-          { key: "ethanol", label: t("calc.ethanol96"), grams: eth },
+          { key: "oil", label, grams: shown.oilG },
+          { key: "ethanol", label: t("calc.ethanol96"), grams: shown.ethanolG },
         ]} />
       </div>
     </div>
@@ -198,7 +194,7 @@ function ReadoutRow({ label, weight, volume, bold }) {
     <div
       className="flex items-start justify-between py-3"
       style={{
-        borderBottom: bold ? "none" : `1px solid ${COLORS.line}`,
+        borderBottom: bold ? "none" : `1px dashed ${COLORS.line}`,
         borderTop: bold ? `1px solid ${COLORS.inkSoft}` : "none",
         marginTop: bold ? "6px" : "0",
         paddingTop: bold ? "14px" : "12px",
@@ -752,7 +748,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
   return (
     <div className="w-full max-w-6xl xl:max-w-7xl mx-auto px-4 py-5 sm:p-8" style={{ backgroundColor: COLORS.paper, color: COLORS.ink }}>
       <RoomBeam at={0} className="mb-3 lg:mb-4" />
-      <RoomHeader compact numeral="I" name={t("site.compounding.rooms.bench.name")} title={t("calc.heading")} mark={<StrengthMark strength={concPct} width={44} />} className="!mb-4">
+      <RoomHeader compact numeral="I" name={t("calc.room")} title={t("calc.heading")} mark={<StrengthMark strength={concPct} width={44} />} className="k-room-heading !mb-4">
         {/* Until the tour is seen or a first batch is logged; then it lives in the More sheet and Account. */}
         {!tour.seen && !(entitlements.batchesUsed > 0) && <TakeTour onStart={tour.start} t={t} />}
       </RoomHeader>
@@ -808,7 +804,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
         </div>
       ) : (
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] gap-8 items-start">
-        <div data-tour="sheet" className="kx-grain p-4 sm:p-6 border" style={{ backgroundColor: COLORS.card, borderColor: COLORS.line }}>
+        <div data-tour="sheet" className="k-room-panel p-4 sm:p-6">
           <h2 className="sr-only lg:not-sr-only text-xl font-serif lg:mb-3" style={{ color: COLORS.forestDeep }}>{t("calc.benchSheet")}</h2>
           <div role="group" aria-label={t("calc.blend.mode")} onKeyDown={onChoiceKeys} className="inline-flex gap-1 mb-3 lg:mb-5">
             {["simple", "blend"].map((k) => (
@@ -982,14 +978,14 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
             {!blendOn && <MeasuredDensity value={measuredDensityValue} onChange={setMeasuredDensity} referenceDensity={densities[tierKey]} />}
           </details>
 
-          <QuickResult clock={clock} shown={result.shown} t={t} />
+          <QuickResult shown={result.shown} t={t} />
         </div>
 
-        <div id="calc-readout" className="kx-grain p-6 border scroll-mt-4 lg:sticky lg:top-6" style={{ backgroundColor: COLORS.card, borderColor: COLORS.ink }}>
+        <div id="calc-readout" className="k-room-receipt p-6 scroll-mt-4 lg:sticky lg:top-6">
           <h2 className="text-micro uppercase tracking-[0.15em] rtl:tracking-normal mb-5" style={{ color: COLORS.dim }}>{t("calc.readout")}</h2>
           <p className="mb-1 text-micro uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.dim }}>{t("calc.total")}</p>
           <p dir="ltr" className="font-mono leading-none tracking-[-0.02em] tabular-nums mb-5" style={{ fontSize: "clamp(3.5rem, 9vw, 5rem)" }}>
-            {fmt2(result.shown.totalG)}<span className="text-2xl ms-2" style={{ color: COLORS.dim }}>g</span>
+            <ReceiptReading value={fmt2(result.shown.totalG)} print /><span className="text-2xl ms-2" style={{ color: COLORS.dim }}>g</span>
           </p>
           <BenchInstrument clock={clock} shown={result.shown} pct={concPct} blend={blendOn ? blend : null} t={t}
             label={t(blendOn ? "calc.blend.concentrate" : "calc.oil")} />

@@ -45,7 +45,7 @@ export default function Search() {
   return (
     <section aria-labelledby="atlas-search-h">
       <h2 id="atlas-search-h" className="sr-only">{t("atlas.search.label")}</h2>
-      <form onSubmit={submit} role="search" aria-label={t("atlas.search.label")} className="grid gap-4">
+      <form onSubmit={submit} role="search" aria-label={t("atlas.search.label")} className="k-room-panel grid gap-4 p-4 sm:p-6">
         {/* The button sits beside the field, not after the filters (F27). */}
         <div className="flex items-end gap-2">
           <Field className="flex-1 min-w-0" label={t("atlas.search.label")} type="search" value={draft.q} onChange={(e) => set({ q: e.target.value })} placeholder={t("atlas.search.placeholder")} autoComplete="off" maxLength={120} />

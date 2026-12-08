@@ -46,7 +46,7 @@ export default function Nose() {
   return (
     <RoomShell wide numeral="VI" name={t("nose.title")} headline={t("nose.headline")} lead={t("nose.lead")}
       notice={<SafetyNotice text={t("nose.safety")} more={t("nose.howWorks")} />}>
-      <form onSubmit={(e) => { e.preventDefault(); ask(question); }} noValidate className="grid gap-3 max-w-3xl">
+      <form onSubmit={(e) => { e.preventDefault(); ask(question); }} noValidate className="k-room-panel grid gap-4 max-w-3xl p-4 sm:p-6">
         <div>
           <label htmlFor="nose-q" className="block text-sm mb-1.5" style={{ color: COLORS.inkSoft }}>{t("nose.label")}</label>
           <textarea dir="auto" id="nose-q" rows={3} maxLength={MAX} value={question} onChange={(e) => setQuestion(e.target.value)}
@@ -62,7 +62,7 @@ export default function Nose() {
           {STARTERS.map((s) => (
             <button key={s} type="button" disabled={busy}
               onClick={() => { const text = t(`nose.starters.${s}`); setQuestion(text); ask(text); }}
-              className="px-3 min-h-[44px] text-sm border" style={{ borderColor: COLORS.line, color: COLORS.ink, background: COLORS.card }}>
+              className="kx-chip px-3 min-h-[44px] text-sm border" style={{ borderColor: COLORS.line, color: COLORS.ink, background: COLORS.card }}>
               {t(`nose.starters.${s}`)}
             </button>
           ))}
@@ -108,7 +108,7 @@ export default function Nose() {
 function Picks({ result, atlasOn, t }) {
   return (
     <Reveal as="section" eager aria-labelledby="nose-results-h">
-      <h2 id="nose-results-h" className="font-serif italic text-2xl mb-1" style={{ color: COLORS.ink }}>{t("nose.heading")}</h2>
+      <h2 id="nose-results-h" className="k-room-section-title text-2xl mb-1" style={{ color: COLORS.ink }}>{t("nose.heading")}</h2>
       {result.intro && <p className="text-sm mb-4 max-w-prose" style={{ color: COLORS.inkSoft }}>{result.intro}</p>}
       <Stagger as="ul" eager key={result.picks.map((p) => p.id).join(",")} className="grid gap-3 list-none p-0 m-0">
         {result.picks.map((p) => (
@@ -126,8 +126,8 @@ function Picks({ result, atlasOn, t }) {
 // Bottles the asker already owns that fit: matched on the server, never by the AI.
 function Shelf({ shelf, wardrobeOn, t }) {
   return (
-    <Reveal as="section" eager aria-labelledby="nose-shelf-h" className="mt-8 xl:mt-0 xl:p-5 xl:rounded xl:border" style={{ borderColor: COLORS.line }}>
-      <h2 id="nose-shelf-h" className="font-serif italic text-2xl mb-1" style={{ color: COLORS.ink }}>{t("nose.shelf.title")}</h2>
+    <Reveal as="section" eager aria-labelledby="nose-shelf-h" className="k-room-panel mt-8 xl:mt-0 p-4">
+      <h2 id="nose-shelf-h" className="k-room-section-title text-2xl mb-1" style={{ color: COLORS.ink }}>{t("nose.shelf.title")}</h2>
       <p className="text-sm mb-4 max-w-prose" style={{ color: COLORS.inkSoft }}>{t("nose.shelf.lead")}</p>
       <ul className="grid gap-2 list-none p-0 m-0">
         {shelf.map((b) => (

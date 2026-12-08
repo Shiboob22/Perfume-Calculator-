@@ -143,9 +143,9 @@ export default {
     gourmand: { label: "غورماند", sub: "فانيليا · برالين · تبغ وعسل — إضافة عملية، ليست جزءًا من العجلة الكلاسيكية", note: "اتركه يرتاح ثلاثة أشهر — القواعد الحلوة الراتنجية تنضج وتفقد حدّة الكحول." },
   },
   wardrobe: {
-    title: "الخزانة",
+    title: "الدولاب", // AR: owner review
     lead: "زجاجاتك، وما ارتديته، وما تمدّ يدك إليه. لا يراها غيرك.",
-    tabsLabel: "أقسام الخزانة",
+    tabsLabel: "أقسام الدولاب", // AR: owner review
     tabs: { today: "الليلة", collection: "المجموعة", stats: "سجل الارتداء", lists: "القوائم" },
     headline: { zero: "لا زجاجات بعد.", one: "زجاجة واحدة.", two: "زجاجتان.", few: "{count} زجاجات.", many: "{count} زجاجة.", other: "{count} زجاجة." },
     leftOf: "{left} مل من {size} مل",
@@ -1032,6 +1032,7 @@ export default {
     // Pour along (Bench SaaS Phase 4). Drafts for review.
     tabs: { label: "الخطوات", prepare: "التجهيز", tare: "التصفير", oil: "الزيت", ethanol: "الإيثانول", mix: "الخلط", qc: "الفحص", done: "التسجيل" },
     pour: {
+      stable: "الوزن ثابت", // AR: owner review
       target: "الهدف",
       title: "اسكب {name}",
       poured: "المسكوب",
@@ -1217,7 +1218,8 @@ export default {
         order: "أضف طلبًا بهذا السعر",
       },
     },
-    heading: "زِن تركيبة.",
+    room: "الترابيزة", // AR: owner review
+    heading: "وزّن وصفتك.", // AR: owner review
     stepper: { batchLess: "اطرح {step} {unit}", batchMore: "أضف {step} {unit}", concLess: "اطرح 1%", concMore: "أضف 1%" },
     byWeight: "وزنًا", savedOpen: "حُفظت — افتح الدفتر", retry: "تعذّر الحفظ — أعد المحاولة", copy: "انسخ الوصفة", copied: "نُسخت", shareLink: "انسخ رابط هذه الزجاجة", shareCopied: "نُسخ الرابط", recipeText: "{name}\n{size} بتركيز {pct}%\nالزيت {oil} غ\nإيثانول 96% {ethanol} غ\nالمجموع {total} غ",
         basisVolume: "{pct}% حجمًا، لأن الدفعة محددة بالمليلتر أو الأونصة السائلة.",

@@ -117,7 +117,7 @@ function Scale({ label, value, target, onChange, overText }) {
     let n = 0;
     timer.current = setInterval(() => { n += 1; set(reading.current + step(n)); }, 60);
   };
-  const btn = { minHeight: 56, borderColor: COLORS.onInk, color: COLORS.onInk };
+  const btn = { minHeight: 56, borderColor: COLORS.field, color: COLORS.ink };
   // Sound: a glass note when the pour reaches its band, two knocks when it goes past.
   const state = pourProgress(reading.current, target, POUR_BAND).state;
   const was = useRef(state);
@@ -134,9 +134,9 @@ function Scale({ label, value, target, onChange, overText }) {
             className="kx-primary flex-[1_1_180px] px-5 rounded text-base font-medium select-none" style={{ minHeight: 56, touchAction: "none" }}>
             {t("bench.pour.hold")}
           </button>
-          <button type="button" dir="ltr" onClick={() => set(reading.current + 1)} className="px-4 rounded border text-sm" style={btn}>{t("bench.pour.coarse")}</button>
-          <button type="button" dir="ltr" onClick={() => set(reading.current + 0.1)} className="px-4 rounded border text-sm" style={btn}>{t("bench.pour.fine")}</button>
-          <button type="button" onClick={() => { stop(); onChange(""); }} className="px-4 rounded text-sm underline underline-offset-4" style={{ minHeight: 56, color: COLORS.onInk }}>{t("bench.pour.reset")}</button>
+          <button type="button" dir="ltr" onClick={() => set(reading.current + 1)} className="kx-button px-4 border text-sm font-mono" style={btn}>{t("bench.pour.coarse")}</button>
+          <button type="button" dir="ltr" onClick={() => set(reading.current + 0.1)} className="kx-button px-4 border text-sm font-mono" style={btn}>{t("bench.pour.fine")}</button>
+          <button type="button" onClick={() => { stop(); onChange(""); }} className="px-4 rounded text-sm underline underline-offset-4" style={{ minHeight: 56, color: COLORS.actionText }}>{t("bench.pour.reset")}</button>
         </div>
       </ScaleDisplay>
     </div>
@@ -329,27 +329,27 @@ export default function BenchMode({ demo = null }) {
 
   return (
     <div data-bench-demo={demo ? "" : undefined} className={`${demo ? "" : "min-h-screen "}flex flex-col`} style={{ background: COLORS.paper, color: COLORS.ink, ...(demo ? { border: `1px solid ${COLORS.ink}`, borderRadius: 2 } : {}) }}>
-      <header className="px-4 pt-4 pb-3 flex items-center gap-3">
+      <header className="k-room-band px-4 py-4 flex items-center gap-3">
         <div className="flex-1 min-w-0">
-          <p className="text-sm" style={{ color: COLORS.amberDeep }}>
+          <p className="text-sm font-mono">
             {t("bench.step", { n: at + 1, total: steps.length })}
           </p>
-          <p className="text-sm truncate" style={{ color: COLORS.inkSoft }}>
+          <p className="text-sm truncate">
             {t("bench.batch", { name: plan.name || t("bench.untitled"), size: plan.amount, unit, pct })}
           </p>
         </div>
-        <button type="button" onClick={() => (demo ? demo.onExit?.() : navigate("/bench"))} className="text-xs underline" style={{ color: COLORS.inkSoft }}>
+        <button type="button" onClick={() => (demo ? demo.onExit?.() : navigate("/bench"))} className="text-sm underline underline-offset-4 min-h-[44px]">
           {t("bench.exit")}
         </button>
       </header>
       <StepTabs steps={steps} at={at} name={tabName} t={t} />
 
       <main className="flex-1 w-full max-w-xl mx-auto px-5 py-6">
-        <Title ref={titleRef} tabIndex={-1} className="font-serif italic text-4xl break-words" style={{ color: COLORS.forestDeep }}>{title}</Title>
+        <Title ref={titleRef} tabIndex={-1} className="k-room-section-title text-4xl break-words" style={{ color: COLORS.forestDeep }}>{title}</Title>
 
         {step.key === "prepare" && (
           <>
-            <h2 className="mt-6 font-serif italic text-xl" style={{ color: COLORS.amberDeep }}>{t("bench.prepare.equipment")}</h2>
+            <h2 className="k-room-section-title mt-6 text-xl" style={{ color: COLORS.amberDeep }}>{t("bench.prepare.equipment")}</h2>
             <ul className="mt-2 space-y-1 ps-5 list-disc">{(t.raw("bench.prepare.equipmentList") || []).map((x) => <li key={x}>{x}</li>)}</ul>
             <p className="mt-4">{t("bench.prepare.area")}</p>
             <div role="alert" className="mt-5 p-4 rounded" style={{ border: `1px solid ${COLORS.danger}`, background: COLORS.dangerBg }}>
@@ -368,8 +368,8 @@ export default function BenchMode({ demo = null }) {
             <p className="mt-6 text-lg leading-relaxed">{t("bench.tare.text")}</p>
             <div className="mt-4">
               <ScaleDisplay label={t("bench.pour.sim")} grams={Number(practiceTare) || 0}>
-                <button type="button" onClick={() => { setPracticeTare("0"); play("tare"); }} className="px-5 rounded border text-sm"
-                  style={{ minHeight: 48, borderColor: COLORS.onInk, color: COLORS.onInk }}>{t("bench.pour.tare")}</button>
+                <button type="button" onClick={() => { setPracticeTare("0"); play("tare"); }} className="kx-button px-5 border text-sm"
+                  style={{ minHeight: 48, borderColor: COLORS.field, color: COLORS.ink }}>{t("bench.pour.tare")}</button>
               </ScaleDisplay>
             </div>
           </>
@@ -459,10 +459,10 @@ export default function BenchMode({ demo = null }) {
 
         {step.key === "done" && (
           <>
-            <h2 className="mt-6 font-serif italic text-xl" style={{ color: COLORS.amberDeep }}>{t("bench.pour.summary")}</h2>
-            <dl data-pour-summary className="mt-3 grid grid-cols-3" style={{ border: `1px solid ${COLORS.ink}` }}>
+            <h2 className="k-room-section-title mt-6 text-xl" style={{ color: COLORS.amberDeep }}>{t("bench.pour.summary")}</h2>
+            <dl data-pour-summary className="k-room-receipt mt-3 grid grid-cols-3">
               {[[isBlend ? "concentrate" : "oil", summary.concentrateG], ["ethanol", summary.ethanolG], ["total", summary.totalG]].map(([k, g], n) => (
-                <div key={k} data-summary={k} className="p-3.5 min-w-0" style={{ borderInlineStart: n ? `1px solid ${COLORS.line}` : 0 }}>
+                <div key={k} data-summary={k} className="p-3.5 min-w-0" style={{ borderInlineStart: n ? `1px dashed ${COLORS.line}` : 0 }}>
                   <dt className="text-micro uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.dim }}>{t(`bench.pour.${k}`)}</dt>
                   <dd dir="ltr" className="mt-1.5 text-title-s tabular-nums text-start">{fmt2(g)} g</dd>
                 </div>

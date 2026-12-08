@@ -24,18 +24,17 @@ export default function RoomShell({ numeral, name, title, headline, lead, notice
       <RoomBeam at={at} />
       <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-14">
         <div className="lg:sticky lg:top-6 lg:self-start">
-          <RoomHeader numeral={numeral} name={name} title={title} headline={headline} compact />
+          <RoomHeader numeral={numeral} name={name} title={title} headline={headline} compact className="k-room-heading" />
           {lead && <p className="text-sm max-w-prose" style={{ color: COLORS.inkSoft }}>{lead}</p>}
           {notice}
           {nav && (
-            <nav aria-label={navLabel} className="flex gap-1 overflow-x-auto mt-5 mb-6 lg:mb-0 lg:mt-8 lg:flex-col lg:overflow-visible border-b lg:border-b-0 lg:border-s" style={{ borderColor: COLORS.line }}>
+            <nav aria-label={navLabel} className="k-room-nav flex gap-2 overflow-x-auto mt-5 mb-6 lg:mb-0 lg:mt-8 lg:flex-col lg:overflow-visible">
               {nav.map((n) => {
-                const cls = "px-4 text-base min-h-[48px] inline-flex items-center whitespace-nowrap -mb-px border-b-2 lg:mb-0 lg:-ms-px lg:border-b-0 lg:border-s-2 lg:px-4 text-start";
-                const style = { borderColor: n.active ? COLORS.amber : "transparent", color: n.active ? COLORS.ink : COLORS.inkSoft, fontWeight: n.active ? 600 : 400 };
+                const cls = "k-room-nav-item px-4 text-base min-h-[48px] inline-flex items-center whitespace-nowrap text-start";
                 return n.to ? (
-                  <Link key={n.id} to={n.to} aria-current={n.active ? "page" : undefined} className={cls} style={style}>{n.label}</Link>
+                  <Link key={n.id} to={n.to} aria-current={n.active ? "page" : undefined} className={cls}>{n.label}</Link>
                 ) : (
-                  <button key={n.id} type="button" onClick={n.onClick} aria-current={n.active ? "page" : undefined} className={cls} style={style}>{n.label}</button>
+                  <button key={n.id} type="button" onClick={n.onClick} aria-current={n.active ? "page" : undefined} className={cls}>{n.label}</button>
                 );
               })}
             </nav>

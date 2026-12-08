@@ -219,7 +219,7 @@ export default function JournalRoom() {
   // numeral (the Journal is the Bench's record, not one of the six rooms).
   const header = (
     <div className={chosen ? "max-lg:contents" : ""}>
-      <div className={chosen ? "max-lg:sr-only" : ""}><RoomHeader name={t("journal.page.room")} title={t("journal.page.title")} className="!mb-0" /></div>
+      <div className={chosen ? "max-lg:sr-only" : ""}><RoomHeader name={t("journal.page.room")} title={t("journal.page.title")} className="k-room-heading !mb-0" /></div>
       <p className={`${phoneList} mt-2 max-w-[52ch]`} style={{ color: COLORS.inkSoft }}>{t("journal.page.lead")}</p>
       {!loadError && can(entitlements, "reminders") && <div className={`${phoneList} mt-3`}><PushToggle t={t} /></div>}
       {/* Batches or research notes (V2 audit item 3): notes work with no batches too. */}
@@ -321,7 +321,7 @@ export default function JournalRoom() {
                   return (
                     <li key={x.id} data-flip={x.id}>
                       <button type="button" onClick={(e) => pick(x.id, e.currentTarget)} aria-pressed={on} data-batch={x.id}
-                        className="w-full flex items-center gap-3 px-2 py-3 text-start" style={{ borderBottom: `1px solid ${COLORS.line}`, background: on ? COLORS.sand : "transparent" }}>
+                        className="k-room-ruled w-full flex items-center gap-3 px-2 py-3 text-start" style={{ background: on ? COLORS.sand : "transparent" }}>
                         <span aria-hidden="true" className="w-2.5 h-2.5 rounded-full flex-none" style={{ background: swatchOf(x) }} />
                         {/* The batch line wraps instead of cutting off "EDP Inten…" in the narrow desktop column (audit L10). */}
                         <span className="flex-1 min-w-0 flex flex-col">
@@ -335,13 +335,13 @@ export default function JournalRoom() {
                             {t("journal.page.rowLine", { no: noOf(x), ...sizeOf(x), pct: x.concentration_pct })}
                           </span>
                           <span aria-hidden="true" className="relative block h-1.5 mt-2" style={{ background: COLORS.line }}>
-                            <span className="absolute inset-y-0 start-0" style={{ width: `${ready ? 100 : p.fraction * 100}%`, background: aside ? COLORS.field : ready ? COLORS.verdigris : COLORS.amber }} />
+                            <span className="k-journal-fill absolute inset-y-0 start-0" data-rest-state={aside ? "aside" : p.ready ? "rested" : undefined} style={{ width: `${ready ? 100 : p.fraction * 100}%` }} />
                           </span>
                           <span className="mt-1 flex items-baseline justify-between gap-2 text-xs">
                             <span data-ready data-state={x.state ?? "resting"} className="font-medium" style={{ color: aside ? COLORS.inkSoft : ready ? (COLORS.verdigrisText ?? COLORS.verdigris) : COLORS.ink }}>
                               {aside ? t("journal.page.state.asideLabel") : ready ? t("journal.page.ready") : t("journal.page.readyIn", { count: p.left })}
                             </span>
-                            <span className="tabular-nums" style={{ color: COLORS.dim }}>{t("journal.page.progress", { n: p.day })}</span>
+                            <span className="k-journal-day tabular-nums" style={{ color: COLORS.dim }}>{t("journal.page.progress", { n: p.day })}</span>
                           </span>
                           {due && (
                             <span data-due className="mt-1 text-xs font-medium" style={{ color: COLORS.actionText }}>
@@ -481,13 +481,14 @@ function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised,
   );
 
   return (
-    <section ref={rootRef} aria-labelledby="journal-batch" className="min-w-0 p-[18px] sm:p-7 rounded" style={{ background: COLORS.card, border: `1px solid ${COLORS.ink}` }}>
+    <section ref={rootRef} aria-labelledby="journal-batch" className="k-room-receipt min-w-0 p-[18px] sm:p-7">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="flex flex-wrap gap-x-3 text-micro uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.actionText }}>
             <span dir="ltr">{t("journal.page.no", { no: noOf(b) })}</span><span>{family}</span>
+            <span className="k-journal-day text-xs normal-case tracking-normal" data-journal-day>{t("journal.page.progress", { n: p.day })}</span>
           </p>
-          <h2 id="journal-batch" data-mo-share-to={`batch-${b.id}`} className="mt-1 font-serif text-figure leading-tight break-words">{b.fragrance_name}</h2>
+          <h2 id="journal-batch" data-mo-share-to={`batch-${b.id}`} className="k-room-section-title mt-1 text-figure leading-tight break-words">{b.fragrance_name}</h2>
           <p className="mt-1 text-sm" style={{ color: COLORS.inkSoft }}>{metaOf(b)}</p>
           <p className="mt-1 text-sm" style={{ color: COLORS.inkSoft }}>
             {t("journal.page.poured", { date: dateAt(b, 0) })}.{" "}
@@ -507,11 +508,10 @@ function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised,
 
       {/* The rest timeline: five milestones, filled up to today. */}
       <div className="mt-5 lg:mt-7" role="group" aria-label={t("journal.page.timeline")}>
-        <p className="sr-only">{t("journal.page.today", { n: day })}</p>
         <div className="relative">
           <div aria-hidden="true" className="absolute top-[18px] h-[3px]" style={{ insetInlineStart: "10%", insetInlineEnd: "10%", background: COLORS.line }}>
-            <div data-track-fill className="kx-track-fill absolute inset-y-0 start-0" style={{ width: `${pos * 100}%`, background: COLORS.amber }} />
-            {ready && <div data-ready-fill className={`absolute inset-0${readyMoment ? " kx-ready-fill" : ""}`} style={{ background: COLORS.verdigris }} />}
+            <div data-track-fill className="k-journal-fill kx-track-fill absolute inset-y-0 start-0" data-rest-state={aside ? "aside" : undefined} style={{ width: `${pos * 100}%` }} />
+            {ready && !aside && <div data-ready-fill className={`k-journal-fill absolute inset-0${readyMoment ? " kx-ready-fill" : ""}`} data-rest-state={p.ready ? "rested" : undefined} />}
           </div>
           {pos < 1 && (
             <span aria-hidden="true" data-today className="absolute top-[8px] w-[2px] h-[23px]" style={{ insetInlineStart: `calc(10% + ${pos * 80}% - 1px)`, background: COLORS.ink }} />

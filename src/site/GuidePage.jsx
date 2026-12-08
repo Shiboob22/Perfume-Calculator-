@@ -243,26 +243,27 @@ export default function GuidePage() {
   return (
     <article className="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-14 pt-10">
       <div aria-hidden="true" className="read-progress" />
-      <p className="inline-flex items-center gap-2 text-micro uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.dim }}>
-        <IconBook size={18} />
-        {locale === "ar"
-          ? t("site.guides.eyebrow", { n: at + 1, total: inSection.length, minutes: t("site.guides.minutes", { count: readingMinutes(g) }) })
-          : t("site.guides.eyebrow", { n: ROMAN[at]?.toUpperCase() ?? at + 1, total: ROMAN[inSection.length - 1]?.toUpperCase() ?? inSection.length, minutes: readingMinutes(g) })}
-      </p>
-      <TextReveal as="h1" text={g.title} className={`${TYPE.display} mt-5 max-w-[14ch]`} style={{ viewTransitionName: "guide-title" }} />
-      <DrawLine className="mt-6 w-24" style={{ color: COLORS.amber, height: 2 }} />
-      <p className={`mt-6 measure italic ${TYPE.lead}`} style={{ color: COLORS.inkSoft }}>{g.summary}</p>
-      <p className="mt-4 text-sm" style={{ color: COLORS.dim }}>
-        {t("site.guides.from", {
-          volume: guide.source.volume,
-          book: t(`site.guides.books.${guide.source.book}`),
-          sections: sourceSections(guide.source.sections, locale, t),
-        })}. {t("site.guides.by")}.
-      </p>
-      {g.needsReview && (
-        <p className="mt-4 p-3 text-sm" style={{ border: `1px dashed ${COLORS.field}`, color: COLORS.inkSoft }}>{t("site.guides.reviewNote")}</p>
-      )}
-
+      <header className="k-room-heading">
+        <p className="inline-flex items-center gap-2 text-micro uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.dim }}>
+          <IconBook size={18} />
+          {locale === "ar"
+            ? t("site.guides.eyebrow", { n: at + 1, total: inSection.length, minutes: t("site.guides.minutes", { count: readingMinutes(g) }) })
+            : t("site.guides.eyebrow", { n: ROMAN[at]?.toUpperCase() ?? at + 1, total: ROMAN[inSection.length - 1]?.toUpperCase() ?? inSection.length, minutes: readingMinutes(g) })}
+        </p>
+        <TextReveal as="h1" text={g.title} className={`${TYPE.display} mt-5 max-w-[14ch]`} style={{ viewTransitionName: "guide-title" }} />
+        <DrawLine className="mt-6 w-24" style={{ color: COLORS.amber, height: 2 }} />
+        <p className={`mt-6 measure ${TYPE.lead}`} style={{ color: COLORS.inkSoft }}>{g.summary}</p>
+        <p className="mt-4 text-sm" style={{ color: COLORS.dim }}>
+          {t("site.guides.from", {
+            volume: guide.source.volume,
+            book: t(`site.guides.books.${guide.source.book}`),
+            sections: sourceSections(guide.source.sections, locale, t),
+          })}. {t("site.guides.by")}.
+        </p>
+        {g.needsReview && (
+          <p className="mt-4 p-3 text-sm" style={{ border: `1px dashed ${COLORS.field}`, color: COLORS.inkSoft }}>{t("site.guides.reviewNote")}</p>
+        )}
+      </header>
       <div className="mt-10 pt-8 grid grid-cols-1 lg:grid-cols-[15rem_minmax(0,1fr)] gap-10 lg:gap-16" style={{ borderTop: `1px solid ${COLORS.ink}` }}>
       <aside className="lg:sticky lg:top-6 self-start grid gap-6">
         {sections.length > 1 && <Contents sections={sections} label={t("site.guides.toc")} />}

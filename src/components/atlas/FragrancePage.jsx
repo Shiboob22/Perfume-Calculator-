@@ -54,7 +54,7 @@ export default function FragrancePage({ id, terms }) {
   }
 
   const back = <Link to="/atlas" className="text-sm underline underline-offset-4 inline-flex items-center min-h-[44px]" style={{ color: COLORS.forest }}>{t("atlas.nav.search")}</Link>;
-  const heading = (name) => <h2 id="atlas-fragrance-h" data-mo-share-to={`frag-${id}`} className="font-serif text-3xl sm:text-4xl mt-1" style={{ color: COLORS.ink }}>{name}</h2>;
+  const heading = (name) => <h2 id="atlas-fragrance-h" data-mo-share-to={`frag-${id}`} className="k-room-section-title text-3xl sm:text-4xl mt-1" style={{ color: COLORS.ink }}>{name}</h2>;
   // Moving from one fragrance to another keeps this page mounted: until the new
   // row arrives, the old one is not shown under the new address.
   const stale = f && String(f.id) !== String(id);
@@ -93,13 +93,13 @@ export default function FragrancePage({ id, terms }) {
       </ul>
 
       <section aria-labelledby="atlas-notes-h" className="mt-8">
-        <h3 id="atlas-notes-h" className="font-serif italic text-xl mb-3" style={{ color: COLORS.ink }}>{t("atlas.fragrance.notes")}</h3>
+        <h3 id="atlas-notes-h" className="k-room-section-title text-xl mb-3" style={{ color: COLORS.ink }}>{t("atlas.fragrance.notes")}</h3>
         <Pyramid fragrance={f} terms={terms} />
       </section>
 
       {f.accords?.length > 0 && (
         <section aria-labelledby="atlas-accords-h" className="mt-8">
-          <h3 id="atlas-accords-h" className="font-serif italic text-xl" style={{ color: COLORS.ink }}>{t("atlas.fragrance.accords")}</h3>
+          <h3 id="atlas-accords-h" className="k-room-section-title text-xl" style={{ color: COLORS.ink }}>{t("atlas.fragrance.accords")}</h3>
           <p className="text-xs mb-2" style={{ color: COLORS.dim }}>{t("atlas.fragrance.accordsLead")}</p>
           <ol className="flex flex-wrap gap-2 list-none p-0 m-0">
             {f.accords.map((a) => (
@@ -111,7 +111,7 @@ export default function FragrancePage({ id, terms }) {
 
       {f.perfumers?.length > 0 && (
         <section aria-labelledby="atlas-perfumers-h" className="mt-8">
-          <h3 id="atlas-perfumers-h" className="font-serif italic text-xl mb-2" style={{ color: COLORS.ink }}>{t("atlas.fragrance.perfumers")}</h3>
+          <h3 id="atlas-perfumers-h" className="k-room-section-title text-xl mb-2" style={{ color: COLORS.ink }}>{t("atlas.fragrance.perfumers")}</h3>
           <ul className="flex flex-wrap gap-x-5 gap-y-1 list-none p-0 m-0">
             {f.perfumers.map((p) => (
               <li key={p}><Link to={entityHref("perfumer", p)} className="underline underline-offset-4 inline-flex items-center min-h-[44px]" style={{ color: COLORS.ink }}>{termName(terms, "perfumer", p.toLowerCase(), locale, p)}</Link></li>
@@ -121,8 +121,8 @@ export default function FragrancePage({ id, terms }) {
       )}
 
       {wear?.shown && (
-        <section aria-labelledby="atlas-wear-h" className="mt-8 p-5" style={{ background: COLORS.card, border: `1px solid ${COLORS.line}` }}>
-          <h3 id="atlas-wear-h" className="font-serif italic text-xl mb-2" style={{ color: COLORS.ink }}>{t("atlas.fragrance.wear.title")}</h3>
+        <section aria-labelledby="atlas-wear-h" className="k-room-panel mt-8 p-5">
+          <h3 id="atlas-wear-h" className="k-room-section-title text-xl mb-2" style={{ color: COLORS.ink }}>{t("atlas.fragrance.wear.title")}</h3>
           <ul className="text-sm grid gap-1 list-none p-0 m-0" style={{ color: COLORS.ink }}>
             <li className="font-mono tabular-nums">{t("atlas.fragrance.wear.owners", { n: wear.owners, count: Number(wear.owners) })}</li>
             {wear.wearers != null && <li className="font-mono tabular-nums">{t("atlas.fragrance.wear.wearers", { n: wear.wearers, count: Number(wear.wearers) })}</li>}
@@ -134,7 +134,7 @@ export default function FragrancePage({ id, terms }) {
 
       {wardrobe && (
         <section aria-labelledby="atlas-add-h" className="mt-8">
-          <h3 id="atlas-add-h" className="font-serif italic text-xl mb-2" style={{ color: COLORS.ink }}>{t("atlas.fragrance.add")}</h3>
+          <h3 id="atlas-add-h" className="k-room-section-title text-xl mb-2" style={{ color: COLORS.ink }}>{t("atlas.fragrance.add")}</h3>
           <div className="flex flex-wrap gap-3">
             <Button onClick={() => add("owned")}>{t("atlas.fragrance.addOwned")}</Button>
             <Button variant="secondary" onClick={() => add("wishlist")}>{t("atlas.fragrance.addWishlist")}</Button>
@@ -146,13 +146,13 @@ export default function FragrancePage({ id, terms }) {
 
       {similar.length > 0 && (
         <section aria-labelledby="atlas-similar-h" className="mt-10">
-          <h3 id="atlas-similar-h" className="font-serif italic text-xl mb-3" style={{ color: COLORS.ink }}>{t("atlas.fragrance.similar")}</h3>
+          <h3 id="atlas-similar-h" className="k-room-section-title text-xl mb-3" style={{ color: COLORS.ink }}>{t("atlas.fragrance.similar")}</h3>
           <ul className="grid gap-3 list-none p-0 m-0">{similar.slice(0, 6).map((s) => <ResultRow key={s.id} f={s} />)}</ul>
         </section>
       )}
       {sameHouse.length > 0 && house && (
         <section aria-labelledby="atlas-house-h" className="mt-10">
-          <h3 id="atlas-house-h" className="font-serif italic text-xl mb-3" style={{ color: COLORS.ink }}>{t("atlas.fragrance.sameHouse", { house })}</h3>
+          <h3 id="atlas-house-h" className="k-room-section-title text-xl mb-3" style={{ color: COLORS.ink }}>{t("atlas.fragrance.sameHouse", { house })}</h3>
           <ul className="grid gap-3 list-none p-0 m-0">{sameHouse.slice(0, 4).map((s) => <ResultRow key={s.id} f={s} />)}</ul>
         </section>
       )}
