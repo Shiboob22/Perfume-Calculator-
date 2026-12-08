@@ -1,0 +1,50 @@
+{
+ "enamel": {
+  "name": "Enamel",
+  "hex": "#F5F1E8",
+  "rgb": "245 241 232",
+  "cmyk_start": "0 2 5 4",
+  "role": "Ground: paper, cards, screens",
+  "share_pct": 50
+ },
+ "cobalt": {
+  "name": "Cobalt",
+  "hex": "#2A4F86",
+  "rgb": "42 79 134",
+  "cmyk_start": "69 41 0 47",
+  "role": "The kaf, Arabic wordmark, dark grounds",
+  "share_pct": 20
+ },
+ "ink": {
+  "name": "Ink",
+  "hex": "#232020",
+  "rgb": "35 32 32",
+  "cmyk_start": "0 9 9 86",
+  "role": "Text, the k, rules, receipts",
+  "share_pct": 14
+ },
+ "tomato": {
+  "name": "Tomato",
+  "hex": "#D2462E",
+  "rgb": "210 70 46",
+  "cmyk_start": "0 67 78 18",
+  "role": "The level, calls to action (as text: #B23A24)",
+  "share_pct": 9
+ },
+ "mustard": {
+  "name": "Mustard",
+  "hex": "#E3B23C",
+  "rgb": "227 178 60",
+  "cmyk_start": "0 22 74 11",
+  "role": "The level on dark grounds, highlights",
+  "share_pct": 5
+ },
+ "ready": {
+  "name": "Ready",
+  "hex": "#4C7A4F",
+  "rgb": "76 122 79",
+  "cmyk_start": "38 0 35 52",
+  "role": "Rested and ready states only",
+  "share_pct": 2
+ }
+}

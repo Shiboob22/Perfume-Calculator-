@@ -1,0 +1,8 @@
+Kyphira palette. CMYK values are converted from screen: a starting point only. Match Pantone on press.
+
+Enamel   #F5F1E8  RGB 245 241 232  CMYK 0 2 5 4      50%  Ground: paper, cards, screens
+Cobalt   #2A4F86  RGB 42 79 134    CMYK 69 41 0 47   20%  The kaf, Arabic wordmark, dark grounds
+Ink      #232020  RGB 35 32 32     CMYK 0 9 9 86     14%  Text, the k, rules, receipts
+Tomato   #D2462E  RGB 210 70 46    CMYK 0 67 78 18    9%  The level, calls to action (as text: #B23A24)
+Mustard  #E3B23C  RGB 227 178 60   CMYK 0 22 74 11    5%  The level on dark grounds, highlights
+Ready    #4C7A4F  RGB 76 122 79    CMYK 38 0 35 52    2%  Rested and ready states only

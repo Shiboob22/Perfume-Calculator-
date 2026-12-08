@@ -1,0 +1,9 @@
+:root {
+  --k-enamel: #F5F1E8; /* Ground: paper, cards, screens · 50% */
+  --k-cobalt: #2A4F86; /* The kaf, Arabic wordmark, dark grounds · 20% */
+  --k-ink: #232020; /* Text, the k, rules, receipts · 14% */
+  --k-tomato: #D2462E; /* The level, calls to action (as text: #B23A24) · 9% */
+  --k-mustard: #E3B23C; /* The level on dark grounds, highlights · 5% */
+  --k-ready: #4C7A4F; /* Rested and ready states only · 2% */
+  --k-tomato-text: #B23A24;
+}
