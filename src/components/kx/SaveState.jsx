@@ -22,9 +22,9 @@ export default function SaveState({ state, children, className = "", ...rest }) 
   const on = SAVE_STATES.includes(state) && children != null && children !== "" && children !== false;
   return (
     <p role="status" data-save-state={on ? state : undefined} className={`text-sm ${className}`}
-      style={{ color: on ? COLOR[state] : undefined }} {...rest}>
+      style={{ color: on ? COLOR[state] : undefined, "--toast-accent": on ? COLOR[state] : undefined }} {...rest}>
       {on ? (
-        <span key={`${state}:${String(children)}`} className={`kx-settle inline-flex items-center gap-2${state === "working" ? " motion-safe:animate-pulse" : ""}`}>
+        <span key={`${state}:${String(children)}`} className={`kx-toast kx-settle inline-flex items-center gap-2${state === "working" ? " motion-safe:animate-pulse" : ""}`}>
           {(state === "saved" || state === "queued") && (
             <svg className="kx-tick shrink-0" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5"
               strokeLinecap="square" aria-hidden="true" focusable="false" data-queued={state === "queued" ? "" : undefined}>

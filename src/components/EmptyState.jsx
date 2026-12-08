@@ -7,10 +7,10 @@ import { Stagger } from "../motion";
 export default function EmptyState({ title, text, action, to }) {
   const navigate = useNavigate();
   return (
-    <Stagger eager className="p-6 rounded text-center" style={{ background: "transparent", border: `1px dashed ${COLORS.line}` }}>
+    <Stagger eager className="kx-empty p-6 text-center">
       {title && <p className="font-serif text-xl mb-1" style={{ color: COLORS.ink }}>{title}</p>}
       <p className="text-sm mb-4 max-w-md mx-auto" style={{ color: COLORS.inkSoft }}>{text}</p>
-      <button type="button" onClick={() => navigate(to)} className="kx-primary kx-fill px-4 min-h-[44px] rounded text-sm font-semibold">
+      <button type="button" onClick={() => navigate(to)} className="kx-primary kx-fill px-4 min-h-[44px] text-sm font-semibold">
         {action}
       </button>
     </Stagger>

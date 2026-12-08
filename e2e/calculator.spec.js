@@ -79,8 +79,12 @@ test("the strength stepper moves the concentration by one point", async ({ page 
   await fakeApi(page);
   await page.goto("/bench?size=100&unit=ml&conc=25&family=woody");
   await useHandbookDensity(page);
+  const mark = page.locator("main header .k-strength-mark");
+  await expect(mark).toHaveAttribute("data-level-height", "12.5");
   await page.getByRole("button", { name: en.calc.stepper.concMore }).click();
   // 100 mL at 26%: 24.7 g oil + 59.94 g ethanol = 84.64 g.
+  await expect(mark).toHaveAttribute("data-strength", "26");
+  await expect(mark).toHaveAttribute("data-level-height", "13");
   await expect(readout(page)).toContainText("24.70");
   await expect(readout(page)).toContainText("59.94");
   await expect(readout(page)).toContainText("84.64");
@@ -89,6 +93,7 @@ test("the strength stepper moves the concentration by one point", async ({ page 
   // Two steps down from 26% is 24%: 22.8 g oil + 61.56 g ethanol.
   await expect(readout(page)).toContainText("22.80");
   await expect(readout(page)).toContainText("61.56");
+  await expect(mark).toHaveAttribute("data-level-height", "12");
 });
 
 test("a negative batch size computes as zero and never shows NaN", async ({ page }) => {

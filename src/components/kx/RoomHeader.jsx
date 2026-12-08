@@ -12,7 +12,7 @@ import { TextReveal } from "../../motion";
 // Tools and pages that are not rooms (Inventory, Labels, Account…) pass no
 // numeral: just the large h1 and the rule (audit M4). `headingRef` makes the
 // h1 a focus target (tabIndex -1) for pages that move focus to their title.
-export default function RoomHeader({ numeral, name, title, headline, headingRef, children, compact = false, className = "" }) {
+export default function RoomHeader({ numeral, name, title, headline, headingRef, mark, children, compact = false, className = "" }) {
   const size = compact ? "text-[1.875rem] sm:text-[clamp(2.25rem,5vw,3.5rem)] lg:text-[2.5rem]" : "text-[clamp(2.25rem,5vw,3.5rem)]";
   const big = `font-serif font-light ${size} leading-[1.1] rtl:leading-[1.5] tracking-[-0.01em] rtl:tracking-normal`;
   const cap = "uppercase tracking-[0.14em] rtl:tracking-normal text-xs font-normal";
@@ -26,24 +26,25 @@ export default function RoomHeader({ numeral, name, title, headline, headingRef,
     ? <TextReveal as={Tag} eager text={text} className={big} style={style} />
     : <Tag className={big} style={style}>{text}</Tag>);
   const row = (inner) => <span className="flex items-baseline gap-3 mb-2" style={{ color: COLORS.dim }}>{numeral && num}{inner}</span>;
+  const heading = headline ? (
+    <>
+      <h1 className="m-0">{row(<span className={cap}>{name}</span>)}</h1>
+      {line("p", headline, { color: COLORS.ink })}
+    </>
+  ) : title ? (
+    <>
+      <p className="m-0">{row(<span className={cap}>{name}</span>)}</p>
+      {line("h1", title, { color: COLORS.ink })}
+    </>
+  ) : (
+    <>
+      {numeral && row(null)}
+      {line("h1", name, { color: COLORS.ink })}
+    </>
+  );
   return (
     <header className={`mb-6 ${className}`}>
-      {headline ? (
-        <>
-          <h1 className="m-0">{row(<span className={cap}>{name}</span>)}</h1>
-          {line("p", headline, { color: COLORS.ink })}
-        </>
-      ) : title ? (
-        <>
-          <p className="m-0">{row(<span className={cap}>{name}</span>)}</p>
-          {line("h1", title, { color: COLORS.ink })}
-        </>
-      ) : (
-        <>
-          {numeral && row(null)}
-          {line("h1", name, { color: COLORS.ink })}
-        </>
-      )}
+      {mark ? <div className="flex items-center justify-between gap-3"><div className="min-w-0">{heading}</div>{mark}</div> : heading}
       {/* The ink-printed rule under the room's heading (lib/surfaces.js). */}
       <div aria-hidden="true" className="kx-rule mt-3" />
       {children}

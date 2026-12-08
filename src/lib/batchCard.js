@@ -4,6 +4,7 @@
 // theme so the exported card reads as the same product as the app.
 // The card follows the app's language: labels through t(), dates in the
 // locale, right-to-left layout and the Arabic brand fonts in Arabic.
+import { strengthMarkSvg } from "./strengthMark.js";
 import { PALETTES } from "./theme";
 
 // A canvas can't read CSS variables: the shared card is always on paper.
@@ -116,7 +117,9 @@ export function renderBatchCard(batch, { t, locale = "en", mark }) {
   ctx.fillRect(fx, fy, fw, fh);
   ctx.strokeStyle = COLORS.line;
   ctx.lineWidth = 2;
+  ctx.setLineDash([8, 8]);
   ctx.strokeRect(fx + 1, fy + 1, fw - 2, fh - 2);
+  ctx.setLineDash([]);
 
   // Tier accent strip along the top of the frame.
   ctx.fillStyle = tierColor;
@@ -154,9 +157,11 @@ export function renderBatchCard(batch, { t, locale = "en", mark }) {
   ctx.strokeStyle = COLORS.line;
   ctx.lineWidth = 1;
   ctx.beginPath();
+  ctx.setLineDash([8, 8]);
   ctx.moveTo(fx + 50, y);
   ctx.lineTo(fx + fw - 50, y);
   ctx.stroke();
+  ctx.setLineDash([]);
   y += 60;
 
   // Recipe rows: label at the start edge, value at the end edge. With
@@ -214,7 +219,7 @@ export function safeFileName(batch) {
 // Canvas does not wait for CSS font or SVG image loading.
 export async function downloadBatchCard(batch, { t, locale = "en" }) {
   const mark = new Image();
-  mark.src = "/brand/kyphira-symbol.svg";
+  mark.src = `data:image/svg+xml,${encodeURIComponent(strengthMarkSvg(batch.concentration_pct, 113))}`;
   const fonts = document.fonts;
   const faces = fonts ? [
     fonts.load('800 52px "Bricolage Grotesque"'),

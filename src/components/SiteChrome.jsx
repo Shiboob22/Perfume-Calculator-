@@ -26,7 +26,7 @@ function useSignedInHere() {
 
 function NavLink({ to, cross, active, icon: I, children }) {
   const style = { color: active ? COLORS.forest : COLORS.ink };
-  const cls = "relative inline-flex items-center gap-2 min-h-[44px] text-sm whitespace-nowrap hover:opacity-80";
+  const cls = "kx-site-tab relative inline-flex items-center gap-2 min-h-[44px] text-sm whitespace-nowrap hover:opacity-80";
   // The active room's underline is its own element so a route change can slide it (src/motion).
   const body = <>{I && <I size={18} />}<span>{children}</span><span aria-hidden="true" data-mo-ind="site" data-on={active ? "" : undefined} className="absolute inset-x-0 bottom-0 h-px" style={{ background: active ? COLORS.forest : "transparent" }} /></>;
   return cross

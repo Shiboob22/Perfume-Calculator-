@@ -12,6 +12,7 @@ import { COLORS, OFFSET_SHADOW, TYPE } from "./theme.js";
 import { cleanName } from "./cleanName.js";
 import { BRAND, brandName } from "../brand.js";
 import { INKS } from "../brand-tokens.js";
+import { strengthMarkSvg } from "./strengthMark.js";
 
 const CATALOGS = { en, ar };
 const OG_LOCALE = { en: "en_US", ar: "ar_EG" };
@@ -165,8 +166,8 @@ export function recipePageHtml(r, { lang = "en", site, stylesheet, reportEmail =
         </div>
       </header>
       <main class="flex-1 w-full px-4 sm:px-8 py-12">
-        <article class="w-full max-w-2xl mx-auto" style="background-color:${COLORS.card};border:1px solid ${COLORS.ink};box-shadow:${OFFSET_SHADOW}">
-          <div class="flex items-center justify-between gap-3 px-6 py-3" style="border-bottom:1px solid ${COLORS.line}">
+        <article class="kx-recipe-card w-full max-w-2xl mx-auto" style="box-shadow:${OFFSET_SHADOW}">
+          <div class="kx-recipe-line flex items-center justify-between gap-3 px-6 py-3">
             <p class="${TYPE.label}" style="color:${COLORS.dim}">${esc(t("recipe.eyebrow"))}</p>
             <p class="font-mono text-xs" dir="ltr" style="color:${COLORS.dim}">${esc(r.slug)}</p>
           </div>
@@ -176,11 +177,11 @@ export function recipePageHtml(r, { lang = "en", site, stylesheet, reportEmail =
                 <h1 class="${TYPE.title}"><bdi>${esc(r.fragrance_name)}</bdi></h1>
                 <p class="mt-2 font-serif italic" style="color:${COLORS.inkSoft}">${esc(family)}</p>
               </div>
-              <span class="grid h-24 w-[75px] shrink-0 place-items-center"><img class="kyphira-logo" src="/brand/kyphira-symbol.svg" width="72" height="60" alt="" style="--logo-reversed: url(/brand/kyphira-symbol-reversed.svg)" /></span>
+              <span class="grid h-24 w-[75px] shrink-0 place-items-center">${strengthMarkSvg(r.concentration_pct, 72)}</span>
             </div>
             <table class="mt-8 w-full text-sm border-collapse" style="border-top:1px solid ${COLORS.ink}">
               <tbody>
-                ${rows.map(([k, v]) => `<tr style="border-bottom:1px solid ${COLORS.line}"><th scope="row" class="py-3 text-start font-normal ${TYPE.label}" style="color:${COLORS.dim}">${esc(k)}</th><td class="py-3 text-end font-mono text-base"><bdi>${esc(v)}</bdi></td></tr>`).join("\n                ")}
+                ${rows.map(([k, v]) => `<tr class="kx-recipe-line"><th scope="row" class="py-3 text-start font-normal ${TYPE.label}" style="color:${COLORS.dim}">${esc(k)}</th><td class="py-3 text-end font-mono text-base"><bdi>${esc(v)}</bdi></td></tr>`).join("\n                ")}
               </tbody>
             </table>
             ${ratioHtml(t, r)}
@@ -194,7 +195,7 @@ export function recipePageHtml(r, { lang = "en", site, stylesheet, reportEmail =
           </div>
           <div class="px-6 py-5 flex flex-wrap items-center justify-between gap-3" style="border-top:1px solid ${COLORS.line}">
             <p class="text-xs max-w-[22rem]" style="color:${COLORS.inkSoft}">${esc(t("recipe.ctaLead"))} <a href="${to("/library")}" class="underline">${esc(t("recipe.method"))}</a></p>
-            <a href="${esc(calculatorHref(r))}" class="inline-flex items-center gap-2 px-5 min-h-[48px] font-medium" style="background:${COLORS.amber};color:${COLORS.onAmber}">${esc(t("recipe.cta"))} ${ARROW_SVG}</a>
+            <a href="${esc(calculatorHref(r))}" class="kx-primary inline-flex items-center gap-2 px-5 min-h-[48px] font-sans font-medium">${esc(t("recipe.cta"))} ${ARROW_SVG}</a>
           </div>
         </article>
         <div class="max-w-2xl mx-auto">
@@ -202,7 +203,7 @@ export function recipePageHtml(r, { lang = "en", site, stylesheet, reportEmail =
           ${report ? `<p class="mt-3 text-xs" style="color:${COLORS.inkSoft}">${report}</p>` : ""}
         </div>
       </main>
-      <footer class="w-full" style="background-color:${COLORS.inkBand};color:${COLORS.onInk}">
+      <footer class="kyphira-band w-full" style="background-color:${COLORS.inkBand};color:${COLORS.onInk}">
         <div class="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-14 py-10 flex flex-wrap gap-x-6 gap-y-2 text-sm">
           <span class="font-serif italic">${esc(t("site.footer.line"))}</span>
           <span>${esc(t("site.footer.safety"))}</span>

@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Link, TOKENS, useExit } from "../motion";
-import { COLORS, SHAPE } from "../lib/theme";
+import { COLORS } from "../lib/theme";
 import { useI18n } from "../i18n/I18nProvider";
 import { tabPath } from "../routes";
 import LanguageToggle from "./LanguageToggle";
@@ -114,17 +114,17 @@ export default function AppNav({ active, dueCount, flags: baseFlags, onSignOut }
       {/* Wide screens: one framed row of rooms under the header, More at its end. */}
       <div className="hidden md:block max-w-5xl mx-auto px-8 pt-6">
         <nav aria-label={t("app.tabsLabel")}>
-          <ul className="flex" style={{ border: `1px solid ${COLORS.line}` }}>
+          <ul className="kx-card flex gap-0.5 p-0.5" style={{ background: COLORS.card, border: `1px solid ${COLORS.line}` }}>
             {row.map((d) => {
               const on = active === d.id;
               const I = d.icon;
               return (
-                <li key={d.id} className="flex-1 min-w-0" style={{ borderInlineEnd: `1px solid ${COLORS.line}` }}>
+                <li key={d.id} className="flex-1 min-w-0">
                   <Dest d={d} to={to(d)} current={on}
-                    className={`mo-press relative w-full min-h-[48px] px-3 inline-flex items-center justify-center gap-2 text-sm whitespace-nowrap transition-colors ${SHAPE.control}`}
-                    style={{ color: on ? COLORS.paper : COLORS.inkSoft }}>
+                    className={`mo-press relative w-full min-h-[48px] px-3 inline-flex items-center justify-center gap-2 text-sm whitespace-nowrap transition-colors kx-nav-tab`}
+                    style={{ color: on ? COLORS.onInk : COLORS.inkSoft }}>
                     {/* The active tab's plate is its own element so a route change can slide it (src/motion). */}
-                    <span aria-hidden="true" data-mo-ind="tab" data-on={on ? "" : undefined} className="absolute inset-0" style={{ background: on ? COLORS.ink : "transparent" }} />
+                    <span aria-hidden="true" data-mo-ind="tab" data-on={on ? "" : undefined} className="kx-nav-tab absolute inset-0" style={{ background: on ? COLORS.inkBand : "transparent" }} />
                     <I size={18} accent={on ? COLORS.oil : undefined} className="relative" />
                     <span className="relative truncate">{d.label}</span>
                     {/* In the corner, out of the flow: a badge that arrives with the data moves nothing (motion M3). */}
@@ -163,7 +163,7 @@ export default function AppNav({ active, dueCount, flags: baseFlags, onSignOut }
 
       {/* Phones: one bar at the bottom. */}
       <nav aria-label={t("app.barLabel")} data-mo-chrome="bar" className="md:hidden fixed bottom-0 inset-x-0 z-40"
-        style={{ background: COLORS.card, borderTop: `1px solid ${COLORS.line}`, paddingBottom: "env(safe-area-inset-bottom)" }}>
+        style={{ background: COLORS.card, borderTop: `1px solid ${COLORS.field}`, paddingBottom: "env(safe-area-inset-bottom)" }}>
         {/* The room you are in: one ink rule on the bar's top edge that slides from room to room. */}
         <span aria-hidden="true" data-mo-ind="bar" data-on={barIndex >= 0 ? "" : undefined}
           className="kx-bar-ind pointer-events-none absolute top-0 start-0 h-[2px] px-4"
@@ -210,8 +210,8 @@ const BarButton = React.forwardRef(function BarButton({ d, to, on, current, expa
       className="mo-press relative w-full min-h-[60px] pt-2 pb-1.5 flex flex-col items-center justify-center gap-1 text-micro leading-none"
       style={{ color: on ? COLORS.ink : COLORS.inkSoft, fontWeight: on ? 600 : 400 }}>
       {/* The room you are in: a tinted plate under the icon (the bar's sliding rule marks it too). */}
-      <span className="relative inline-flex items-center justify-center w-12 h-7 transition-colors duration-fast"
-        style={{ background: on ? COLORS.sand : "transparent" }}>
+      <span className="kx-bar-plate relative inline-flex items-center justify-center w-12 h-7 transition-colors duration-fast"
+        style={{ background: on ? COLORS.inkBand : "transparent", color: on ? COLORS.onInk : COLORS.inkSoft }}>
         <I size={22} />
         {badge && <span className="absolute -top-1 -end-1">{badge}</span>}
       </span>
@@ -241,8 +241,8 @@ function MoreSheet({ items, active, to, onGo, onSignOut, onClose: close }) {
       <div aria-hidden="true" className="mo-sheet-scrim absolute inset-0 motion-safe:animate-[sheetFade_var(--dur-base)_var(--ease-out)]"
         style={{ background: "rgba(0,0,0,.45)" }} onClick={onClose} />
       <div role="dialog" aria-modal="true" aria-labelledby={titleId}
-        className="mo-sheet-panel relative max-h-[85vh] overflow-y-auto motion-safe:animate-[sheetUp_var(--dur-base)_var(--ease-out)]"
-        style={{ background: COLORS.paper, borderTop: `1px solid ${COLORS.line}`, paddingBottom: "env(safe-area-inset-bottom)" }}>
+        className="kx-sheet mo-sheet-panel relative max-h-[85vh] overflow-y-auto motion-safe:animate-[sheetUp_var(--dur-base)_var(--ease-out)]"
+        style={{ background: COLORS.paper, borderTop: `1px solid ${COLORS.field}`, paddingBottom: "env(safe-area-inset-bottom)" }}>
         <div className="flex items-center justify-between px-4 pt-4 pb-2">
           <h2 id={titleId} className="font-serif italic text-2xl" style={{ color: COLORS.ink }}>{t("app.more")}</h2>
           <button ref={closeRef} type="button" onClick={onClose} aria-label={t("app.moreClose")}
@@ -316,12 +316,12 @@ function DropMenu({ label, icon: I, current = false, bare = false, children, ...
         onClick={() => setOpen((v) => !v)}
         className={bare
           ? "inline-flex items-center gap-2 min-h-[44px] text-sm hover:underline underline-offset-4"
-          : `mo-press relative w-full h-full min-h-[48px] px-3 inline-flex items-center justify-center gap-2 text-sm whitespace-nowrap ${SHAPE.control}`}
+          : `mo-press relative w-full h-full min-h-[48px] px-3 inline-flex items-center justify-center gap-2 text-sm whitespace-nowrap kx-nav-tab`}
         style={bare ? { color: current ? COLORS.forest : COLORS.inkSoft } : { color: on ? COLORS.ink : COLORS.inkSoft, background: on ? COLORS.sand : "transparent", fontWeight: current ? 600 : 400 }}>
         <I size={18} /><span>{label}</span>
       </button>
-      <div id={id} hidden={!open} className="absolute top-full end-0 z-50 mt-1 min-w-[15rem] py-2"
-        style={{ background: COLORS.paper, border: `1px solid ${COLORS.line}`, boxShadow: "0 8px 24px rgba(0,0,0,.12)" }}>
+      <div id={id} hidden={!open} className="kx-nav-menu absolute top-full end-0 z-50 mt-1 min-w-[15rem] py-2"
+        style={{ boxShadow: "0 8px 24px var(--c-hair)" }}>
         {children(() => setOpen(false))}
       </div>
     </div>

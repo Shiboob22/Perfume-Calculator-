@@ -9,21 +9,21 @@ import { COLORS, choice } from "../../lib/theme";
 export default function Chip({ to, onToggle, pressed = false, count, children, className = "" }) {
   if (to) {
     return (
-      <Link to={to} className={`mo-press inline-flex items-center min-h-[44px] px-3 text-caption border hover:underline underline-offset-4 ${className}`}
+      <Link to={to} className={`kx-chip mo-press inline-flex items-center min-h-[44px] px-3 text-caption border hover:underline underline-offset-4 ${className}`}
         style={{ borderColor: COLORS.field, color: COLORS.ink }}>{children}</Link>
     );
   }
   if (onToggle) {
     return (
       <button type="button" aria-pressed={pressed} onClick={onToggle}
-        className={`inline-flex items-center gap-2 min-h-[44px] px-3.5 text-sm border rounded ${className}`}
+        className={`kx-chip inline-flex items-center gap-2 min-h-[44px] px-3.5 text-sm border ${className}`}
         style={choice(pressed)}>
         {children}
-        {count != null && <span className="text-xs tabular-nums" style={{ color: pressed ? COLORS.onAmber : COLORS.dim }}>{count}</span>}
+        {count != null && <span className="font-mono text-xs tabular-nums" style={{ color: pressed ? COLORS.onAmber : COLORS.dim }}>{count}</span>}
       </button>
     );
   }
   return (
-    <span className={`inline-flex items-center px-2.5 py-1 text-caption border rounded ${className}`} style={{ borderColor: COLORS.line, color: COLORS.inkSoft }}>{children}</span>
+    <span className={`kx-chip inline-flex items-center px-2.5 py-1 text-caption border ${className}`} style={{ borderColor: COLORS.line, color: COLORS.inkSoft }}>{children}</span>
   );
 }

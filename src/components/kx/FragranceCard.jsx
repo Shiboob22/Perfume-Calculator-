@@ -13,7 +13,7 @@ export default function FragranceCard({ name, href, facts = [], accords = [], ma
   const hit = new Set(matched.map((a) => a.toLowerCase()));
   const shown = facts.filter(Boolean);
   return (
-    <Tag className={`mo-lift p-4 sm:p-5 ${className}`} style={{ background: COLORS.card, border: `1px solid ${COLORS.line}`, ...style }}>
+    <Tag className={`kx-card mo-lift p-4 sm:p-5 ${className}`} style={{ background: COLORS.card, border: `1px solid ${COLORS.line}`, ...style }}>
       <div className="flex items-baseline justify-between gap-3">
         {href
           ? <Link to={href} state={{ name }} data-mo-share={vt} className="font-serif text-xl underline-offset-4 hover:underline" style={{ color: COLORS.ink }}>{name}</Link>
@@ -31,7 +31,7 @@ export default function FragranceCard({ name, href, facts = [], accords = [], ma
           {accords.map((a, n) => (
             <li key={a}>
               {hit.has(a.toLowerCase())
-                ? <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-caption border" style={{ borderColor: COLORS.actionText, color: COLORS.ink }}>
+                ? <span className="kx-chip inline-flex items-center gap-1.5 px-2.5 py-1 text-caption border" style={{ borderColor: COLORS.actionText, color: COLORS.ink }}>
                     <span aria-hidden="true" className="mo-ember w-1.5 h-1.5" style={{ "--i": n, background: COLORS.resin }} />{a}
                   </span>
                 : <Chip>{a}</Chip>}

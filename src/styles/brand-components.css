@@ -1,0 +1,76 @@
+.kx-button,
+.kx-primary,
+.kx-chip,
+.kx-strength-chip,
+.kx-nav-tab {
+  border-radius: var(--k-radius-pill);
+}
+
+.kx-input {
+  border: 1px solid var(--c-field);
+  border-radius: var(--k-radius-input);
+  background: var(--c-card-hi);
+  color: var(--c-ink);
+}
+
+.kx-input[aria-invalid="true"] { border-color: var(--c-danger); }
+.kx-input::placeholder { color: var(--c-dim); opacity: 1; }
+.kx-input:disabled { background: var(--c-sand); }
+
+.kx-card,
+.kx-empty,
+.kx-notice,
+.kx-sheet,
+.kx-nav-menu { border-radius: var(--k-radius-card); }
+
+.kx-notice { border: 1px solid var(--notice-border, var(--c-line)); border-inline-start: var(--notice-edge, 1px) solid var(--notice-accent, var(--c-line)); }
+.kx-toast {
+  border: 1px solid var(--c-line);
+  border-radius: var(--k-radius-input);
+  border-inline-start: 3px solid var(--toast-accent);
+  background: var(--c-card);
+  padding: 0.25rem var(--k-space-1);
+}
+.kx-empty { background: var(--c-card); border: 1px dashed var(--c-line); }
+
+.kx-site-tab { border-radius: var(--k-radius-pill); }
+.kx-site-tab[aria-current="page"] { background: var(--c-sand); }
+.kx-sheet > div { border-radius: inherit; }
+.kx-bar-plate { border-radius: var(--k-radius-pill); }
+.kx-nav-menu { border: 1px solid var(--c-field); background: var(--c-card); }
+
+.kx-recipe-card {
+  background: var(--c-card);
+  border: 1px solid var(--c-line);
+  border-radius: var(--k-radius-recipe);
+  font-family: var(--k-font-figures);
+}
+.kx-recipe-line { border-block-end: 1px dashed var(--c-line); }
+.kx-recipe-card .kx-recipe-line:last-child { border-block-end: 0; }
+
+.k-strength-mark { display: block; }
+.k-mark-level path { fill: var(--k-mark-fill); }
+.k-mark-cup { stroke: var(--k-mark-outline); }
+.k-mark-kaf { fill: var(--k-mark-outline); }
+.k-mark-letter { fill: var(--k-mark-letter); }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-mo-level]) .k-strength-mark {
+    transform-origin: center;
+    animation: k-mark-stamp var(--k-stamp-duration) var(--ease-out) backwards;
+  }
+  html:not([data-mo-level]) .k-mark-level {
+    transform: scaleY(var(--k-mark-scale));
+    animation: k-mark-fill var(--k-level-duration) var(--ease-out) backwards;
+    transition: transform var(--k-level-duration) var(--ease-out);
+  }
+  html:not([data-mo-level]) .k-mark-letter {
+    transform: translateY(var(--k-mark-rise));
+    animation: k-mark-rise var(--k-level-duration) var(--ease-out) backwards;
+    transition: transform var(--k-level-duration) var(--ease-out);
+  }
+}
+
+@keyframes k-mark-stamp { from { transform: scale(1.08); } }
+@keyframes k-mark-fill { from { transform: scaleY(0); } }
+@keyframes k-mark-rise { from { transform: translateY(0); } }

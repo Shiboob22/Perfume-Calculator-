@@ -15,6 +15,7 @@ import Flacon from "./kx/Flacon";
 import { createBenchClock, useBenchFrame, useThemeName } from "./kx/benchClock";
 import Chip from "./kx/Chip";
 import RoomHeader from "./kx/RoomHeader";
+import StrengthMark from "./kx/StrengthMark";
 import OrdersCard, { OrdersFor } from "./orders/OrdersCard";
 
 import MeasuredDensity from "./calc/MeasuredDensity";
@@ -36,7 +37,7 @@ import { reduced } from "../motion/env.js";
 import { useSceneCtx } from "../motion/gsap/index.js";
 import { stamp } from "./calc/scene.js";
 import { FromOil, Adjust, Run } from "./calc/Modes";
-import { COLORS, choice, choiceCell } from "../lib/theme";
+import { COLORS, choice } from "../lib/theme";
 import { onChoiceKeys } from "./kx/choiceKeys";
 import { TIERS, ETHANOL_DENSITY_DEFAULT } from "../lib/tiers";
 import {
@@ -110,8 +111,7 @@ function TextInput(props) {
     <input
       inputMode={props.type === "number" ? "decimal" : undefined}
       {...props}
-      className="w-full px-3 py-2 min-h-[48px] font-mono text-lg tabular-nums border focus:outline-none focus:ring-2"
-      style={{ borderColor: COLORS.field, color: COLORS.ink, backgroundColor: COLORS.cardHi }}
+      className="kx-input w-full px-3 py-2 min-h-[48px] font-mono text-lg tabular-nums"
     />
   );
 }
@@ -130,7 +130,7 @@ function AmountWithUnit({ id, label, unitLabel, value, onChange, unit, onUnitCha
       <div className="flex items-center justify-between gap-3 mb-1">
         <span aria-hidden="true" className="text-caption" style={{ color: COLORS.inkSoft }}>{caption}</span>
         <select aria-label={unitLabel} value={unit} onChange={(e) => onUnitChange(e.target.value)}
-          className="px-3 min-h-[44px] text-base border" style={{ borderColor: COLORS.field, color: COLORS.ink, backgroundColor: COLORS.cardHi }}>
+          className="kx-input px-3 min-h-[44px] text-base">
           {units.map((u) => <option key={u.value} value={u.value}>{u.label}</option>)}
         </select>
       </div>
@@ -738,7 +738,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
     <div role="group" aria-label={t("calc.modes.label")} onKeyDown={onChoiceKeys} className="flex flex-wrap gap-2 mb-6">
       {MODES.map((m) => (
         <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}
-          className="px-3 text-sm border rounded min-h-[44px]"
+          className="kx-chip px-3 text-sm border min-h-[44px]"
           style={choice(mode === m)}>
           {t(`calc.modes.tabs.${m}`)}
         </button>
@@ -752,7 +752,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
   return (
     <div className="w-full max-w-6xl xl:max-w-7xl mx-auto px-4 py-5 sm:p-8" style={{ backgroundColor: COLORS.paper, color: COLORS.ink }}>
       <RoomBeam at={0} className="mb-3 lg:mb-4" />
-      <RoomHeader compact numeral="I" name={t("site.compounding.rooms.bench.name")} title={t("calc.heading")} className="!mb-4">
+      <RoomHeader compact numeral="I" name={t("site.compounding.rooms.bench.name")} title={t("calc.heading")} mark={<StrengthMark strength={concPct} width={44} />} className="!mb-4">
         {/* Until the tour is seen or a first batch is logged; then it lives in the More sheet and Account. */}
         {!tour.seen && !(entitlements.batchesUsed > 0) && <TakeTour onStart={tour.start} t={t} />}
       </RoomHeader>
@@ -810,11 +810,11 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] gap-8 items-start">
         <div data-tour="sheet" className="kx-grain p-4 sm:p-6 border" style={{ backgroundColor: COLORS.card, borderColor: COLORS.line }}>
           <h2 className="sr-only lg:not-sr-only text-xl font-serif lg:mb-3" style={{ color: COLORS.forestDeep }}>{t("calc.benchSheet")}</h2>
-          <div role="group" aria-label={t("calc.blend.mode")} onKeyDown={onChoiceKeys} className="inline-flex mb-3 lg:mb-5 rounded" style={{ border: `1px solid ${COLORS.ink}` }}>
+          <div role="group" aria-label={t("calc.blend.mode")} onKeyDown={onChoiceKeys} className="inline-flex gap-1 mb-3 lg:mb-5">
             {["simple", "blend"].map((k) => (
               <button key={k} type="button" aria-pressed={(k === "blend") === blendOn} onClick={() => switchType(k)}
-                className="min-h-[44px] px-4 text-sm"
-                style={choiceCell((k === "blend") === blendOn)}>
+                className="kx-chip min-h-[44px] px-4 text-sm border"
+                style={choice((k === "blend") === blendOn)}>
                 {t(`calc.blend.${k}`)}
               </button>
             ))}
@@ -916,7 +916,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
                   aria-pressed={Number(batchSize) === amt}
                   onClick={() => { setBatchSize(amt); }}
                   dir="ltr"
-                  className="px-1 min-h-[44px] text-sm font-mono tabular-nums border"
+                  className="kx-chip px-1 min-h-[44px] text-sm font-mono tabular-nums border"
                   style={choice(Number(batchSize) === amt)}
                 >
                   {amt} {UNIT_LABELS[batchUnit]}

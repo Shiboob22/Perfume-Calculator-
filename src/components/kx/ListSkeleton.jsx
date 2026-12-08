@@ -14,7 +14,7 @@ export default function ListSkeleton({ label, rows = 4, bar = false, framed = fa
       <span className="sr-only">{label}</span>
       <ul aria-hidden="true" className={`list-none p-0 m-0 ${framed ? "grid gap-3" : ""}`} style={framed ? undefined : { borderTop: `1px solid ${COLORS.line}` }}>
         {Array.from({ length: n }, (_, i) => (
-          <li key={i} className={`flex items-center gap-3 ${framed ? "p-4 border rounded" : "px-2 py-3"}`}
+          <li key={i} className={`flex items-center gap-3 ${framed ? "kx-card p-4 border" : "px-2 py-3"}`}
             style={framed ? { borderColor: COLORS.line, background: COLORS.card } : { borderBottom: `1px solid ${COLORS.line}` }}>
             <Skeleton w={10} h={10} className="rounded-full flex-none" />
             <span className="flex-1 min-w-0 grid gap-2">

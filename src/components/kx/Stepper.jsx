@@ -40,9 +40,9 @@ export default function Stepper({ label, value, unit, decLabel, incLabel, onStep
   return (
     <div role={onType ? undefined : "group"} aria-label={onType ? undefined : label} className={className}>
       <span className={hideLabel ? "sr-only" : "block text-sm mb-2"} style={{ color: COLORS.inkSoft }}>{label}</span>
-      <div className={`flex items-stretch rounded ${compact ? "h-12" : "h-16"} focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--c-focus)]`} style={{ border: `1px solid ${COLORS.field}`, background: COLORS.cardHi }}>
+      <div className={`kx-input flex items-stretch ${compact ? "h-12" : "h-16"} focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--c-focus)]`}>
         {btn(-1, decLabel, decDisabled, "borderInlineEnd", "M5 12h14")}
-        <div dir="ltr" className={`flex-1 min-w-0 flex items-baseline justify-center gap-1.5 ${compact ? "pt-2.5" : "pt-3.5"} tabular-nums`} aria-live={onType ? undefined : "polite"}>
+        <div dir="ltr" className={`flex-1 min-w-0 flex items-baseline justify-center gap-1.5 ${compact ? "pt-2.5" : "pt-3.5"} font-mono tabular-nums`} aria-live={onType ? undefined : "polite"}>
           {onType ? (
             <input id={inputId} type="number" inputMode="decimal" min="0" step="any" value={value} aria-label={label} placeholder="—"
               onChange={(e) => onType(e.target.value)}

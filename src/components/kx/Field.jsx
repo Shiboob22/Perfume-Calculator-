@@ -13,8 +13,7 @@ export default function Field({ label, hint, error, mono = false, className = ""
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        className={`w-full min-h-[48px] px-3.5 rounded ${mono ? "font-mono tabular-nums" : ""}`}
-        style={{ background: COLORS.cardHi, color: COLORS.ink, border: `1px solid ${error ? COLORS.danger : COLORS.field}` }}
+        className={`kx-input w-full min-h-[48px] px-3.5 ${mono ? "font-mono tabular-nums" : ""}`}
         {...rest}
       />
       {hint && <p id={`${id}-hint`} className="text-xs mt-1.5" style={{ color: COLORS.dim }}>{hint}</p>}

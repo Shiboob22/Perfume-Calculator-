@@ -50,11 +50,11 @@ html[data-theme="dark"] .kyphira-logo, .kx-dark .kyphira-logo {
 }
 
 /* Printable bench cards (/app/cards): readable on screen, clean on paper. */
-.print-card { background: var(--k-enamel-raised); color: var(--k-ink); padding: 2rem; border: 1px solid var(--k-ink); }
+.print-card { font-family: var(--k-font-figures); background: var(--k-enamel-raised); color: var(--k-ink); padding: 2rem; border: 1px solid var(--k-ink); }
 .print-card h2 { font-family: var(--k-font-display); font-weight: 400; letter-spacing: -0.02em; font-size: 1.9rem; font-style: italic; margin-bottom: 1rem; }
 .print-brand { font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase; color: #6E5A35; margin-bottom: 0.5rem; }
 .print-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-.print-table th, .print-table td { text-align: start; padding: 0.35rem 0.5rem; border-bottom: 1px solid #CDBF9E; }
+.print-table th, .print-table td { text-align: start; padding: 0.35rem 0.5rem; border-block-end: 1px dashed var(--k-hairline); }
 .print-steps { list-style: decimal; padding-inline-start: 1.25rem; display: grid; gap: 0.6rem; }
 .print-checklist { display: grid; gap: 0.5rem; font-size: 1rem; }
 .print-note { margin-top: 1rem; font-size: 0.8rem; color: #4A3D25; }

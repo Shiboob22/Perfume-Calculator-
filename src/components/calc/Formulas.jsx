@@ -1,3 +1,4 @@
+import StrengthMark from "../kx/StrengthMark";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { COLORS, choice } from "../../lib/theme";
 import { TIERS, TIER_COLORS } from "../../lib/tiers";
@@ -141,13 +142,12 @@ function FormulaList({ f, filter, big, t }) {
     <>
       <input type="search" value={filter.query} onChange={(e) => filter.setQuery(e.target.value)}
         placeholder={t("calc.formulas.search")} aria-label={t("calc.formulas.search")}
-        className={`w-full ${big ? "min-h-[48px] text-base" : "min-h-[44px] text-sm"} px-3 rounded border`}
-        style={{ borderColor: COLORS.field, background: COLORS.cardHi, color: COLORS.ink }} />
+        className={`w-full ${big ? "min-h-[48px] text-base" : "min-h-[44px] text-sm"} px-3 kx-input`} />
       {filter.families.length > 0 && (
         <div role="group" aria-label={t("calc.formulas.families")} className={`flex gap-1 ${big ? "overflow-x-auto pb-0.5" : "flex-wrap"}`}>
           {["all", ...filter.families].map((k) => (
             <button key={k} type="button" aria-pressed={filter.tag === k} onClick={() => filter.setTag(k)}
-              className="shrink-0 min-h-[44px] px-2.5 text-caption rounded border inline-flex items-center gap-1.5"
+              className="shrink-0 min-h-[44px] px-2.5 text-caption kx-chip border inline-flex items-center gap-1.5"
               style={choice(filter.tag === k)}>
               {k !== "all" && <span aria-hidden="true" className="w-2 h-2" style={{ background: TIER_COLORS[k] }} />}
               {k === "all" ? t("calc.formulas.all") : t(`families.${k}.label`)}
@@ -155,7 +155,7 @@ function FormulaList({ f, filter, big, t }) {
           ))}
         </div>
       )}
-      <ul style={{ borderTop: `1px solid ${COLORS.line}` }}>
+      <ul className="grid gap-2">
         {shown.map((r) => {
           const v = latestVersion(r);
           if (!v) return null;
@@ -163,10 +163,11 @@ function FormulaList({ f, filter, big, t }) {
           const n = v.recipe_ingredients?.length ?? 0;
           const meta = [`${Number(v.amount)} ${UNIT_LABELS[v.unit] ?? v.unit}`, `${Number(v.concentration_pct)}%`, tierFor(v.concentration_pct).name, n ? t("calc.formulas.materials", { count: n }) : null].filter(Boolean).join(" · ");
           return (
-            <li key={r.id} className={`flex items-center gap-3 ${big ? "py-3" : "py-2.5"}`} style={{ borderBottom: `1px solid ${COLORS.line}` }}>
+            <li key={r.id} className={`kx-recipe-card flex items-center gap-2 px-2 ${big ? "py-3" : "py-2.5"}`}>
+              <StrengthMark strength={v.concentration_pct} width={30} />
               <span className="flex-1 min-w-0 flex flex-col gap-0.5">
-                <span data-mo-share={big ? undefined : "formula"} className={big ? "text-base" : "text-sm"} style={{ color: COLORS.ink }}>{r.name}{r.recipe_versions.length > 1 ? ` v${v.version}` : ""}</span>
-                <span dir="ltr" className="text-xs tabular-nums text-start rtl:text-end" style={{ color: COLORS.dim }}>{meta}</span>
+                <span data-mo-share={big ? undefined : "formula"} className={`kx-recipe-line break-words pb-1 ${big ? "text-base" : "text-sm"}`} style={{ color: COLORS.ink }}>{r.name}{r.recipe_versions.length > 1 ? ` v${v.version}` : ""}</span>
+                <span dir="ltr" className="font-mono text-xs tabular-nums text-start rtl:text-end" style={{ color: COLORS.dim }}>{meta}</span>
               </span>
               {confirming === r.id ? (
                 <button type="button" autoFocus onClick={() => { setConfirming(null); f.remove(r.id); }} onBlur={() => setConfirming(null)}
@@ -177,7 +178,7 @@ function FormulaList({ f, filter, big, t }) {
               )}
               <button type="button" onClick={(e) => (big ? f.load(r, v) : carry(() => f.load(r, v), { share: "formula", from: e.currentTarget.closest("li") }))} aria-pressed={loaded}
                 aria-label={t(loaded ? "calc.formulas.loadedName" : "calc.formulas.loadName", { name: r.name })}
-                className={`${big ? "min-h-[44px] px-4" : "min-h-[40px] px-3"} text-caption rounded border`}
+                className={`${big ? "min-h-[44px] px-4" : "min-h-[40px] px-3"} text-caption kx-button border`}
                 style={{ borderColor: loaded ? COLORS.actionText : COLORS.field, background: loaded ? COLORS.sand : "transparent", color: COLORS.ink }}>
                 {t(loaded ? "calc.formulas.loaded" : "calc.formulas.load")}
               </button>
@@ -213,7 +214,7 @@ export function FormulasButton({ f, entitlements, t, row = false }) {
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog"
-        className={row ? "w-full min-h-[48px] py-2 flex items-center justify-between gap-3 text-sm text-start border-b" : "w-full min-h-[52px] px-4 mb-6 flex items-center justify-between gap-3 text-base rounded"}
+        className={row ? "w-full min-h-[48px] py-2 flex items-center justify-between gap-3 text-sm text-start border-b" : "w-full min-h-[52px] px-4 mb-6 flex items-center justify-between gap-3 text-base kx-button"}
         style={row ? { borderColor: COLORS.line, color: COLORS.ink } : { border: `1px solid ${COLORS.ink}`, color: COLORS.ink }}>
         <span>{t("calc.formulas.open")}</span>
         <Count count={f.formulas.length} entitlements={entitlements} t={t} />

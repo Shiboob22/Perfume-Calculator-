@@ -34,3 +34,26 @@ html[lang="ar"] {
   --k-heading-tracking: normal;
   --k-body-leading: 1.7;
 }
+
+:root {
+  --k-stamp-duration: 120ms;
+  --k-level-duration: 600ms;
+  --k-radius-input: var(--k-space-1);
+  --k-mark-fill: var(--k-tomato);
+  --k-mark-outline: var(--k-cobalt);
+  --k-mark-letter: var(--k-ink);
+}
+
+.kx-dark, html[data-theme="dark"] {
+  --k-mark-fill: var(--k-mustard);
+  --k-mark-outline: var(--k-enamel);
+  --k-mark-letter: var(--k-enamel);
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) {
+    --k-mark-fill: var(--k-mustard);
+    --k-mark-outline: var(--k-enamel);
+    --k-mark-letter: var(--k-enamel);
+  }
+}

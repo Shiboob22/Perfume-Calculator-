@@ -18,8 +18,8 @@ export default function Notice({ tone = "info", title, children, onDismiss, dism
   // Dismissing plays a short exit first, then hands over (motion layer only).
   const { leaving, leave } = useExit(150);
   return (
-    <div role={warning ? "alert" : "status"} data-tone={tone} data-leaving={leaving ? "" : undefined} className={`mo-notice flex gap-3 items-start p-4 rounded ${className}`}
-      style={{ background: warning ? COLORS.dangerBg : COLORS.card, border: `1px solid ${c.border}`, borderInlineStart: `4px solid ${c.bar}`, color: c.text }}>
+    <div role={warning ? "alert" : "status"} data-tone={tone} data-leaving={leaving ? "" : undefined} className={`kx-notice mo-notice flex gap-3 items-start p-4 ${className}`}
+      style={{ background: warning ? COLORS.dangerBg : COLORS.card, "--notice-border": c.border, "--notice-edge": "4px", "--notice-accent": c.bar, color: c.text }}>
       {warning && <IconFlameTriangle size={20} />}
       <div className="flex-1 text-sm leading-relaxed">
         {title && <p className="font-medium mb-0.5">{title}</p>}
@@ -27,7 +27,7 @@ export default function Notice({ tone = "info", title, children, onDismiss, dism
       </div>
       {onDismiss && !warning && (
         <button type="button" onClick={() => leave(onDismiss)} aria-label={dismissLabel}
-          className="min-w-[44px] min-h-[44px] -m-3 inline-flex items-center justify-center text-lg focus-visible:outline-none focus-visible:ring-2" style={{ color: COLORS.ink }}>
+          className="kx-button min-w-[44px] min-h-[44px] -m-3 inline-flex items-center justify-center text-lg focus-visible:outline-none focus-visible:ring-2" style={{ color: COLORS.ink }}>
           <span aria-hidden="true">×</span>
         </button>
       )}

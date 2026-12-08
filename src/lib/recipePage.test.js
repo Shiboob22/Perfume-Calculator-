@@ -25,6 +25,7 @@ describe("recipePageHtml", () => {
 
   it("has the recipe and the weights", () => {
     expect(html).toContain("<h1");
+    expect(html).toContain('data-strength="25" data-level-height="12.5"');
     expect(html).toContain("Oud Nights");
     expect(html).toContain("25% oil by volume");
     expect(html).toContain("100 mL");
@@ -76,7 +77,7 @@ describe("recipePageHtml", () => {
     const evil = { ...recipe, fragrance_name: '<img src=x onerror="x()">', public_note: "</p><script>alert(1)</script>", slug: 'x"><script>-abcdef' };
     const out = recipePageHtml(evil, opts);
     expect(out).not.toMatch(/<script/i);
-    expect(out.match(/<img\b/g)).toHaveLength(2);
+    expect(out.match(/<img\b/g)).toHaveLength(1);
     expect(out).toContain("&lt;img src=x onerror=&quot;x()&quot;&gt;");
   });
   it("prints only public fields, whatever else the row carries", () => {

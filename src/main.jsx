@@ -8,6 +8,7 @@ import { applyFlagLink } from "./lib/flags";
 import "./styles/brand-fonts.css";
 import "./styles/brand-tokens.css";
 import "./index.css";
+import "./styles/brand-components.css";
 import "./motion/motion.css";
 import { initMotion } from "./motion";
 import { dirOf } from "./i18n/core";
