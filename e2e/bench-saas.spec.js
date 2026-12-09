@@ -312,3 +312,17 @@ test("blend rows: removing both of two rows at once leaves exactly one", async (
   await page.waitForTimeout(500);
   await expect(page.locator("[data-row-id]")).toHaveCount(1);
 });
+
+test("the English quick-reference card fits a 375 px screen and keeps its print padding", async ({ page }, info) => {
+  test.skip(info.project.name !== "phone", "checks the phone layout");
+  await page.setViewportSize({ width: 375, height: 812 });
+  await signIn(page);
+  await fakeApi(page, "en");
+  await page.route("**/api/me", (route) => json(route, PRO));
+  await page.goto("/app/cards");
+  const card = page.locator(".print-card");
+  await expect(card.getByRole("heading", { name: en.cards.quickReference })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+  await page.emulateMedia({ media: "print" });
+  await expect(card).toHaveCSS("padding-inline-start", "0px");
+});

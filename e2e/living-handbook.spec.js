@@ -43,11 +43,16 @@ test("reduced motion turns the reading hairline and pours off", async ({ page })
 
 for (const [path, lang] of [["/", "en"], ["/ar", "ar"], ["/library/the-calculation", "en"], ["/ar/library/the-calculation", "ar"], ["/pricing", "en"], ["/ar/library", "ar"]]) {
   test(`axe: ${path}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" });
     await page.goto(path);
     await expect(page.locator("html")).toHaveAttribute("lang", lang);
     await page.evaluate(() => Promise.race([Promise.all(document.getAnimations().filter((a) => a.timeline instanceof DocumentTimeline && a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 1500))])); // entrances settle first: axe must not read a half-faded colour
     const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
     expect(axe.violations).toEqual([]);
+    if (path === "/ar/library") {
+      const placeholder = await page.locator("#guide-search").evaluate((input) => getComputedStyle(input, "::placeholder").color);
+      expect(placeholder).toBe("rgb(95, 88, 82)");
+    }
   });
 }
 

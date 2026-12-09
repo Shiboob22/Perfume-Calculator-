@@ -14,6 +14,11 @@ body {
 
 input[type="range"] { accent-color: var(--c-amber); }
 
+input::placeholder, textarea::placeholder {
+  color: var(--c-dim);
+  opacity: 1;
+}
+
 .k-display, .k-heading { font-weight: 800; }
 .k-display { font-size: var(--k-display-size); letter-spacing: var(--k-display-tracking); }
 .k-heading { font-size: var(--k-heading-size); letter-spacing: var(--k-heading-tracking); }
@@ -58,6 +63,11 @@ html[data-theme="dark"] .kyphira-logo, .kx-dark .kyphira-logo {
 .print-steps { list-style: decimal; padding-inline-start: 1.25rem; display: grid; gap: 0.6rem; }
 .print-checklist { display: grid; gap: 0.5rem; font-size: 1rem; }
 .print-note { margin-top: 1rem; font-size: 0.8rem; color: #4A3D25; }
+@media screen and (max-width: 639px) {
+  .print-card { padding: var(--k-space-2); }
+  .print-table th, .print-table td { padding-inline: 0.25rem; }
+  .print-table th { overflow-wrap: anywhere; }
+}
 @media print {
   @page { size: A5; margin: 12mm; }
   body { background: #fff !important; }
