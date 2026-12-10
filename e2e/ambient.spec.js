@@ -110,7 +110,7 @@ test("phone: a tap anywhere lets the sound in (a finger's press counts on touche
 test("Arabic label", async ({ page }) => {
   await setup(page);
   await page.goto("/ar/");
-  await expect(page.locator("[data-ambient]")).toHaveText(/استمع|أوقف الصوت/);
+  await expect(page.locator("[data-ambient]")).toHaveText(/^(شغّل الصوت|وقّف الصوت)$/);
 });
 
 test("Motion Off: no Listen button, nothing plays", async ({ page }) => {
