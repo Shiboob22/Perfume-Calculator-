@@ -11,7 +11,7 @@ export function useAmbient() {
   return on;
 }
 
-// Listen / Stop for the kyphi band's music (src/site/templeSound.js, its own chunk, and the track).
+// Listen / Stop for the homepage bench rhythm (src/site/templeSound.js, its own chunk, and the track).
 // Plays by default (owner, 2026-11-25): it starts when the home page opens; where the browser
 // holds sound until the first tap or key press (nearly all of them), that first press anywhere
 // on the page lets it in. Stop is remembered on the device (STOPPED), and Listen clears it.
@@ -42,7 +42,7 @@ export default function Ambient() {
     const sync = () => setPlaying(ac.state === "running");
     ac.onstatechange = sync;
     // Until the browser lets sound in, the first press anywhere wakes the context.
-    // The button's own press is left to toggle(), or it would wake the music and then stop it.
+    // The button's own press is left to toggle(), or it would wake the sound and then stop it.
     const unlock = (e) => e?.target?.closest?.("[data-ambient]") ? undefined : ac.resume().then(() => {
       if (ac.state === "running") GESTURES.forEach((e) => document.removeEventListener(e, unlock, true));
     }).catch(() => {});

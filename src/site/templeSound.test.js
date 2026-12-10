@@ -1,14 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { existsSync } from "node:fs";
-import { LOOP_END, XFADE, loopStart, SRC } from "./templeSound.js";
+import { SRC } from "./templeSound.js";
 import { followPulse } from "./pulse.js";
 
-describe("kyphi band loop", () => {
-  it("starts each copy XFADE before the last one ends", () => {
-    expect(loopStart(0)).toBe(0);
-    expect(loopStart(1) + XFADE).toBeCloseTo(LOOP_END);
-    expect(loopStart(2) - loopStart(1)).toBeCloseTo(LOOP_END - XFADE);
-  });
+describe("homepage bench sound", () => {
   it("follows changes in loudness, not the level", () => {
     let st = { v: 0, base: 0 };
     for (let i = 0; i < 600; i++) st = followPulse(st, 0.2); // a steady drone

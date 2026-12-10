@@ -2,9 +2,9 @@ import { test, expect } from "@playwright/test";
 
 test.use({ serviceWorkers: "block" });
 
-// The kyphi band's music (src/site/Ambient.jsx, src/site/templeSound.js),
-// behind the `ambient` flag (the band itself needs `imagery`), against the production build.
-const setup = (page, { names = ["imagery", "ambient"], motion } = {}) =>
+// The homepage bench rhythm (src/site/Ambient.jsx, src/site/templeSound.js),
+// enabled by default, against the production build.
+const setup = (page, { names = [], motion } = {}) =>
   page.addInitScript(({ list, motion }) => {
     for (const n of list) localStorage.setItem(`kyphira.flag.${n}`, "1");
     if (motion) localStorage.setItem("kyphira.motion", motion);
@@ -23,31 +23,52 @@ const setup = (page, { names = ["imagery", "ambient"], motion } = {}) =>
     };
   }, { list: names, motion });
 
-const level = (page) => page.evaluate(() => {
-  const b = new Float32Array(2048); window.__an.getFloatTimeDomainData(b);
-  return 20 * Math.log10(Math.sqrt(b.reduce((s, v) => s + v * v, 0) / b.length) || 1e-9);
+// Measure over a phrase so silence between taps cannot hide a playing track.
+const level = (page) => page.evaluate(async () => {
+  const block = new Float32Array(window.__an.fftSize);
+  const end = performance.now() + 2400;
+  let peak = 0;
+  do {
+    window.__an.getFloatTimeDomainData(block);
+    const rms = Math.sqrt(block.reduce((sum, value) => sum + value * value, 0) / block.length);
+    peak = Math.max(peak, rms);
+    if (peak > 0.01) break;
+    await new Promise(requestAnimationFrame);
+  } while (performance.now() < end);
+  return 20 * Math.log10(peak || 1e-9);
 });
 
-test("flag off: no Listen button, no track fetched", async ({ page }) => {
-  await setup(page, { names: ["imagery"] });
+test("the homepage track is absent on the Library", async ({ page }) => {
+  await setup(page);
   const fetched = [];
-  page.on("request", (r) => r.url().includes("/media/kyphi-") && fetched.push(r.url()));
-  await page.goto("/");
-  await expect(page.locator("#kyphi-h")).toBeVisible();
+  page.on("request", (request) => {
+    if (request.url().includes("/media/bench-sound.m4a")) fetched.push(request.url());
+  });
+  await page.goto("/library");
+  await expect(page.locator("h1")).toBeVisible();
   await expect(page.locator("[data-ambient]")).toHaveCount(0);
   expect(fetched).toEqual([]);
+});
+
+test("the scroll homepage plays the same default track", async ({ page }) => {
+  await setup(page, { names: ["compounding"] });
+  const track = page.waitForResponse((response) => response.url().endsWith("/media/bench-sound.m4a") && response.ok());
+  await page.goto("/ar/");
+  await expect(page.locator('[data-stage="origin"] [data-ambient]')).toHaveCount(1);
+  await expect(page.locator("[data-ambient]")).toHaveCount(1);
+  await track;
 });
 
 test("plays by default: starts on load (or the first press anywhere), Stop is remembered, Listen clears it", async ({ page }) => {
   await setup(page);
   const fetched = [];
-  page.on("request", (r) => r.url().includes("/media/kyphi-") && fetched.push(r.url()));
+  page.on("request", (r) => r.url().includes("/media/bench-sound.m4a") && fetched.push(r.url()));
   await page.goto("/");
   await expect.poll(() => fetched.length, { timeout: 8000 }).toBe(1); // no press needed to load
   await page.mouse.click(5, 5); // a first press elsewhere lets the sound in where the browser holds it
   const button = page.locator("[data-ambient]");
   await expect(button).toHaveAttribute("aria-pressed", "true", { timeout: 8000 });
-  await expect(button).toHaveText(/Stop the music/);
+  await expect(button).toHaveText(/Stop the sound/);
   await expect.poll(() => level(page), { timeout: 8000 }).toBeGreaterThan(-40); // real sound, not silence
   expect(await page.evaluate(() => window.__contexts)).toBe(1);
   await button.scrollIntoViewIfNeeded();
@@ -76,7 +97,7 @@ test("a double press on Listen starts one copy", async ({ page }) => {
   await expect(button).toHaveAttribute("aria-pressed", "true");
 });
 
-test("phone: a tap anywhere lets the music in (a finger's press counts on touchend, not pointerdown)", async ({ page }, info) => {
+test("phone: a tap anywhere lets the sound in (a finger's press counts on touchend, not pointerdown)", async ({ page }, info) => {
   test.skip(!info.project.use.hasTouch, "touch screens only");
   await setup(page);
   await page.goto("/");
@@ -89,7 +110,7 @@ test("phone: a tap anywhere lets the music in (a finger's press counts on touche
 test("Arabic label", async ({ page }) => {
   await setup(page);
   await page.goto("/ar/");
-  await expect(page.locator("[data-ambient]")).toHaveText(/استمع|أوقف الموسيقى/);
+  await expect(page.locator("[data-ambient]")).toHaveText(/استمع|أوقف الصوت/);
 });
 
 test("Motion Off: no Listen button, nothing plays", async ({ page }) => {
@@ -103,13 +124,13 @@ test("Motion Off: no Listen button, nothing plays", async ({ page }) => {
 
 test("a failed load says so and offers a reload (a page left open across a deploy)", async ({ page }) => {
   await setup(page);
-  await page.route("**/media/kyphi-chant.m4a", (r) => r.fulfill({ status: 404, body: "" }));
+  await page.route("**/media/bench-sound.m4a", (r) => r.fulfill({ status: 404, body: "" }));
   await page.goto("/");
   const button = page.locator("[data-ambient]");
-  await expect(page.locator("[data-ambient-failed]")).toHaveText("Couldn’t load the music.");
+  await expect(page.locator("[data-ambient-failed]")).toHaveText("Couldn’t load the sound.");
   await expect(button).toHaveText(/Reload and try again/);
   await expect(button).toHaveAttribute("aria-pressed", "false");
-  await page.unroute("**/media/kyphi-chant.m4a");
+  await page.unroute("**/media/bench-sound.m4a");
   await Promise.all([page.waitForEvent("load"), button.click()]); // reloads onto the live release
-  await expect(page.locator("[data-ambient]")).toHaveText(/Stop the music|Listen/);
+  await expect(page.locator("[data-ambient]")).toHaveText(/Stop the sound|Listen/);
 });

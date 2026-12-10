@@ -3,8 +3,8 @@
 // hero ("hero3d", needs "compounding" too) and for the
 // site-wide motion layer ("motion", src/motion), its GSAP layer in the
 // app rooms ("roommotion", needs "motion" too) and the brand photographs
-// and films on the public pages ("imagery", src/site/Imagery.jsx), the kyphi
-// band's ambient sound ("ambient", src/site/Ambient.jsx). Off unless
+// and films on the public pages ("imagery", src/site/Imagery.jsx), the homepage
+// bench sound ("ambient", src/site/Ambient.jsx). Off unless
 // its flag is on:
 //   - at build time: VITE_FLAG_<NAME>=1 (a preview or production build),
 //   - or on one device: localStorage "kyphira.flag.<name>" = "1", set by
@@ -17,8 +17,9 @@ export const FLAGS = ["wardrobe", "atlas", "salon", "nose", "compounding", "moti
 
 // On unless switched off: the order queue (owner, 2026-11-13: switched on in
 // code because the connected Vercel account can't reach the team's settings).
-// VITE_FLAG_ORDERS=0 at build time turns it off again for everyone.
-export const ON_BY_DEFAULT = ["orders"];
+// The approved bench sound is the default homepage track. Set the build flag
+// for either feature to 0 to turn it off for everyone.
+export const ON_BY_DEFAULT = ["orders", "ambient"];
 
 const key = (name) => `kyphira.flag.${name}`;
 

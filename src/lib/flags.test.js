@@ -23,6 +23,10 @@ describe("flagOn", () => {
     expect(flagOn("orders", { env: { VITE_FLAG_ORDERS: "0" }, storage: memory() })).toBe(false);
     expect(flagOn("orders", { env: { VITE_FLAG_ORDERS: "1" }, storage: memory() })).toBe(true);
   });
+  it("enables homepage audio by default and honors an explicit build opt-out", () => {
+    expect(flagOn("ambient", { env: {}, storage: memory() })).toBe(true);
+    expect(flagOn("ambient", { env: { VITE_FLAG_AMBIENT: "0" }, storage: memory() })).toBe(false);
+  });
   it("knows only the listed rooms", () => {
     expect(FLAGS).toContain("wardrobe");
     expect(FLAGS).toContain("atlas");
