@@ -3,7 +3,7 @@ import { Link } from "../motion";
 import { BrandMark } from "./FlaconMark";
 import FlaconMark from "./FlaconMark";
 import ThemeToggle from "./ThemeToggle";
-import { IconBalance, IconBook, IconBookmark, IconCart, IconCrosshair, IconDrop, IconFlacon, IconFlameTriangle, IconHourglass, IconNotebook, IconSeal } from "./icons";
+import { IconBalance, IconBook, IconBookmark, IconCart, IconCrosshair, IconDrop, IconFlacon, IconFlameTriangle, IconHourglass, IconPerson, IconSeal } from "./icons";
 import { COLORS } from "../lib/theme";
 import { useI18n } from "../i18n/I18nProvider";
 import { cartCount } from "../lib/shop/cart";
@@ -25,13 +25,14 @@ function useSignedInHere() {
 }
 
 function NavLink({ to, cross, active, icon: I, children }) {
-  const style = { color: active ? COLORS.forest : COLORS.ink };
-  const cls = "kx-site-tab relative inline-flex items-center gap-2 min-h-[44px] text-sm whitespace-nowrap hover:opacity-80";
-  // The active room's underline is its own element so a route change can slide it (src/motion).
-  const body = <>{I && <I size={18} />}<span>{children}</span><span aria-hidden="true" data-mo-ind="site" data-on={active ? "" : undefined} className="absolute inset-x-0 bottom-0 h-px" style={{ background: active ? COLORS.forest : "transparent" }} /></>;
-  return cross
-    ? <a href={to} className={cls} style={style} aria-current={active ? "page" : undefined}>{body}</a>
-    : <Link to={to} className={cls} style={style} aria-current={active ? "page" : undefined}>{body}</Link>;
+  const Component = cross ? "a" : Link;
+  return (
+    <Component {...(cross ? { href: to } : { to })} className="kx-site-tab k-public-nav-link" aria-current={active ? "page" : undefined}>
+      {I && <I size={18} />}
+      <span>{children}</span>
+      {active && <span aria-hidden="true" data-mo-ind="site" data-on="" className="k-public-nav-indicator" />}
+    </Component>
+  );
 }
 
 /**
@@ -43,43 +44,50 @@ export function SiteHeader({ zone, active, language, extra, badge, wardrobe = fa
   const inCart = shop ? cartCount(cart) : 0;
   const inApp = zone === "app";
   const signedIn = useSignedInHere();
+  if (inApp) {
+    return (
+      <header data-mo-chrome="header" className="w-full" style={{ borderBottom: `1px solid ${COLORS.line}` }}>
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-14 py-3 flex flex-wrap items-center gap-x-8 gap-y-1">
+          <a href={site(locale, "/")} aria-label={t("site.nav.home")} className="me-auto"><BrandMark locale={locale} sub={t("brandTagline")} signature={t("brandSignature")} /></a>
+          {badge && <div className="md:order-last">{badge}</div>}
+          <div className="hidden md:flex items-center">{extra}</div>
+        </div>
+      </header>
+    );
+  }
+
   return (
-    <header data-mo-chrome="header" className="w-full" style={{ borderBottom: `1px solid ${COLORS.line}` }}>
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-14 py-3 flex flex-wrap items-center gap-x-8 gap-y-1">
-        {inApp
-          ? <a href={site(locale, "/")} aria-label={t("site.nav.home")} className="me-auto"><BrandMark locale={locale} sub={t("brandTagline")} signature={t("brandSignature")} /></a>
-          : <Link to={site(locale, "/")} aria-label={t("site.nav.home")} className="me-auto"><BrandMark locale={locale} tagline={!marketing} sub={t("brandTagline")} signature={t("brandSignature")} /></Link>}
-        {marketing && <div className="sm:order-last">{language}</div>}
-        {/* The plan badge stays visible on phones, where the menu is in the bottom bar. */}
-        {badge && <div className="md:order-last">{badge}</div>}
-        {/* In the app the rooms are AppNav's row; the header keeps the account menu (audit H3). */}
-        {inApp ? <div className="hidden md:flex items-center">{extra}</div> : (
-        // Under 640 px the links run in one row that scrolls sideways instead of wrapping to two (F31).
-        <nav aria-label={t("site.nav.main")} className="flex items-center gap-x-6 gap-y-1 flex-wrap max-sm:flex-nowrap max-sm:w-full max-sm:overflow-x-auto max-sm:gap-x-5 whitespace-nowrap -mx-1 px-1">
-          <NavLink to={site(locale, "/library")} cross={inApp} active={active === "guides"} icon={IconBook}>{t("site.nav.guides")}</NavLink>
-          <NavLink to="/bench" cross={!inApp} active={active === "calculator"} icon={IconBalance}>{t("site.nav.calculator")}</NavLink>
-          <NavLink to={locale === "ar" ? "/ar/journal" : "/journal"} cross={!inApp} active={active === "journal"} icon={IconHourglass}>{t("site.nav.journal")}</NavLink>
-          {atlas && <NavLink to="/atlas" cross={!inApp} active={active === "atlas"} icon={IconCrosshair}>{t("site.nav.atlas")}</NavLink>}
-          {salon && <NavLink to="/salon" cross={!inApp} active={active === "salon"} icon={IconBookmark}>{t("site.nav.salon")}</NavLink>}
-          {nose && <NavLink to="/nose" cross={!inApp} active={active === "nose"} icon={IconDrop}>{t("site.nav.nose")}</NavLink>}
-          {wardrobe && <NavLink to="/wardrobe" cross={!inApp} active={active === "wardrobe"} icon={IconFlacon}>{t("site.nav.wardrobe")}</NavLink>}
+    <header data-mo-chrome="header" className="k-public-header">
+      <div className="k-public-header-inner max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-14">
+        <Link to={site(locale, "/")} aria-label={t("site.nav.home")} className="k-public-header-brand">
+          <BrandMark locale={locale} height={26} tagline={!marketing} sub={t("brandTagline")} signature={t("brandSignature")} />
+        </Link>
+        <nav aria-label={t("site.nav.main")} className="k-public-nav">
+          <NavLink to={site(locale, "/library")} active={active === "guides"} icon={IconBook}>{t("site.nav.guides")}</NavLink>
+          <NavLink to={site(locale, "/bench")} cross active={active === "calculator"} icon={IconBalance}>{t("site.nav.calculator")}</NavLink>
+          <NavLink to={site(locale, "/journal")} cross active={active === "journal"} icon={IconHourglass}>{t("site.nav.journal")}</NavLink>
+          <span data-sign-in={signedIn ? "open" : "in"} className="k-public-nav-account">
+            <NavLink to={site(locale, "/bench")} cross icon={IconPerson}>{t(signedIn ? "site.nav.openBench" : "site.nav.signIn")}</NavLink>
+          </span>
+          {atlas && <NavLink to="/atlas" cross active={active === "atlas"} icon={IconCrosshair}>{t("site.nav.atlas")}</NavLink>}
+          {salon && <NavLink to="/salon" cross active={active === "salon"} icon={IconBookmark}>{t("site.nav.salon")}</NavLink>}
+          {nose && <NavLink to="/nose" cross active={active === "nose"} icon={IconDrop}>{t("site.nav.nose")}</NavLink>}
+          {wardrobe && <NavLink to="/wardrobe" cross active={active === "wardrobe"} icon={IconFlacon}>{t("site.nav.wardrobe")}</NavLink>}
           {shop && (
-            <NavLink to={site(locale, "/shop")} cross={inApp} active={active === "shop"} icon={IconCart}>
+            <NavLink to={site(locale, "/shop")} active={active === "shop"} icon={IconCart}>
               {t("site.nav.shop")}
               {inCart > 0 && <span className="ms-2 inline-flex items-center justify-center min-w-[1.1rem] h-[1.1rem] px-1 text-micro font-semibold leading-none" style={{ background: COLORS.amber, color: COLORS.onAmber }}>
                 <span aria-hidden="true">{inCart}</span><span className="sr-only">{t("shop.cart.count", { count: inCart })}</span>
               </span>}
             </NavLink>
           )}
-          {!marketing && <NavLink to={site(locale, "/pricing")} cross={inApp} active={active === "pricing"} icon={IconSeal}>{t("site.nav.pricing")}</NavLink>}
-          {/* A way back in for returning users (audit M10); the Bench shows sign-in when signed out. */}
-          <span data-sign-in={signedIn ? "open" : "in"} className="contents"><NavLink to={site(locale, "/bench")} cross>{t(signedIn ? "site.nav.openBench" : "site.nav.signIn")}</NavLink></span>
-          <span aria-hidden="true" className="self-stretch my-3" style={{ borderInlineStart: `1px solid ${COLORS.line}` }} />
-          {!marketing && language}
+          {!marketing && <NavLink to={site(locale, "/pricing")} active={active === "pricing"} icon={IconSeal}>{t("site.nav.pricing")}</NavLink>}
+        </nav>
+        <div className="k-public-header-tools">
+          {language}
           <ThemeToggle />
           {extra}
-        </nav>
-        )}
+        </div>
       </div>
     </header>
   );
