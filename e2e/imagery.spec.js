@@ -2,48 +2,55 @@ import { test, expect } from "@playwright/test";
 
 test.use({ serviceWorkers: "block" });
 
-// The brand photographs and films (src/site/Imagery.jsx), behind the
-// `imagery` device flag, against the production build.
-const flags = (page, names = ["imagery", "compounding"]) =>
-  page.addInitScript((list) => {
-    for (const n of list) localStorage.setItem(`kyphira.flag.${n}`, "1");
-    Object.defineProperty(navigator, "hardwareConcurrency", { get: () => 8 });
-  }, names);
+async function expectDecoded(image) {
+  await expect(image).toBeVisible();
+  await expect.poll(() => image.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
+}
 
-test("flag off: no photos or films on the home page", async ({ page }) => {
+test("the rebranded homepage shows the pour photograph in both languages", async ({ page }) => {
+  for (const path of ["/", "/ar"]) {
+    await page.goto(path);
+    const photo = page.locator('main img[src$="kitchen-pour.jpg"]').first();
+    await expectDecoded(photo);
+    await expect(photo).toHaveAttribute("loading", "eager");
+    await expect(photo).toHaveAttribute("alt", "");
+    await expect(photo.locator("..").locator('source[type="image/avif"]')).toHaveCount(1);
+  }
+});
+
+test("the alternate home scene gives each room its own photo placement", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("kyphira.flag.compounding", "1"));
   await page.goto("/");
-  await expect(page.locator("h1")).toBeVisible();
-  await expect(page.locator('picture source[type="image/avif"]')).toHaveCount(0);
-  await expect(page.locator("video")).toHaveCount(0);
+  await expectDecoded(page.locator('[data-stage="reading"] img[src$="kitchen-pour.jpg"]'));
+  await expect(page.locator('[data-stage="rooms"] img[src*="kitchen-"]')).toHaveCount(6);
 });
 
-test("the alternate landing scene uses illustrations even with the imagery flag on", async ({ page }) => {
-  await flags(page);
-  await page.goto("/");
-  await expect(page.locator("[data-compounding]")).toBeVisible();
-  await expect(page.locator('[data-stage="reading"] h1')).toBeVisible();
-  await expect(page.locator('main picture, main video')).toHaveCount(0);
-});
-
-test("films: nothing loads off screen; near the screen it plays and can be paused", async ({ page }) => {
-  await flags(page);
-  await page.goto("/library");
-  await expect(page.locator("video")).toHaveCount(0);
-  const film = page.locator('[data-film="perfumery"]');
-  await film.scrollIntoViewIfNeeded();
-  const video = page.locator("main video");
-  await expect(video).toHaveCount(1);
-  await expect.poll(() => video.evaluate((v) => !v.paused)).toBe(true);
-  await page.locator("main").getByRole("button", { name: "Pause the film" }).click();
-  await expect.poll(() => video.evaluate((v) => v.paused)).toBe(true);
-  await expect(film.getByRole("button", { name: "Play the film" })).toBeVisible();
-});
-
-test("reduced motion: films show only the still poster", async ({ page }) => {
+test("the library uses a lazy still in reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await flags(page);
   await page.goto("/library");
-  await page.locator('[data-film="perfumery"]').scrollIntoViewIfNeeded();
-  await expect(page.locator('main img[src$="perfumery-poster.avif"]')).toHaveCount(1);
-  await expect(page.locator("video")).toHaveCount(0);
+  const image = page.locator('main img[src$="kitchen-library.jpg"]');
+  await image.scrollIntoViewIfNeeded();
+  await expectDecoded(image);
+  await expect(image).toHaveAttribute("loading", "lazy");
+  await expect(page.locator("main video")).toHaveCount(0);
+});
+
+test("the three method steps have distinct, lazy photos", async ({ page }) => {
+  await page.goto("/");
+  const steps = page.locator(".k-public-steps");
+  for (const name of ["weigh", "pour", "rest"]) {
+    const photo = steps.locator(`img[src$="kitchen-step-${name}.jpg"]`);
+    await photo.scrollIntoViewIfNeeded();
+    await expectDecoded(photo);
+    await expect(photo).toHaveAttribute("loading", "lazy");
+  }
+});
+
+test("a guide uses its own photograph in English and Arabic", async ({ page }) => {
+  for (const prefix of ["", "/ar"]) {
+    await page.goto(`${prefix}/library/the-calculation`);
+    const photo = page.locator('main img[src$="kitchen-guide-receipt.jpg"]');
+    await photo.scrollIntoViewIfNeeded();
+    await expectDecoded(photo);
+  }
 });

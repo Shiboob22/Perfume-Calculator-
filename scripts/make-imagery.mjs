@@ -7,7 +7,7 @@
 // Writes public/media/* and src/site/media.json (sizes for aspect ratio and srcset).
 // The originals stay out of the repo (about 46 MB).
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, statSync, unlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const SRC = process.argv[2];
@@ -59,7 +59,11 @@ const size = (file) => {
 };
 
 mkdirSync(OUT, { recursive: true });
-const manifest = { photos: {}, films: {} };
+const manifestPath = "src/site/media.json";
+const existing = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, "utf8")).photos : {};
+// The kitchen campaign has a separate set of source photographs.
+const kitchen = Object.entries(existing).filter(([name]) => name.startsWith("kitchen-"));
+const manifest = { photos: Object.fromEntries(kitchen), films: {} };
 let bytes = 0;
 const add = (f) => { bytes += statSync(f).size; return f; };
 
@@ -100,5 +104,5 @@ for (const [slug, match] of Object.entries(FILMS)) {
   manifest.films[slug] = { w, h };
 }
 
-writeFileSync("src/site/media.json", JSON.stringify(manifest, null, 2) + "\n");
+writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
 console.log(`make-imagery: ${Object.keys(manifest.photos).length} photos, ${Object.keys(manifest.films).length} films, ${Math.round(bytes / 1024)} KiB in ${OUT}`);

@@ -11,7 +11,8 @@ import MethodSequence from "./MethodSequence";
 import { Folio } from "./editorial";
 import Chip from "../components/kx/Chip";
 import { GLOSSARY_ENTRIES, glossaryTerm } from "../content/glossary";
-import { Film, Photo, useImagery } from "./Imagery";
+import { Photo } from "./Imagery";
+import { GUIDE_PHOTOS } from "./guidePhotos";
 
 // The two sections are different kinds of reading, so they look different:
 // Blending is one method in order (numbered steps); Wearing is a set of
@@ -39,9 +40,12 @@ function Contents({ guides }) {
               <span className="font-mono text-xs sm:pt-1.5 whitespace-nowrap" style={{ color: COLORS.dim }}>
                 {t(parts.length > 1 ? "site.guides.parts" : "site.guides.part", { n: partNumbers(parts) })}
               </span>
-              <span>
-                <span className="k-room-section-title block text-xl leading-snug group-hover:underline underline-offset-4" style={{ color: COLORS.forestDeep }}>{g[locale].title}</span>
-                <span className="block mt-1 text-sm leading-relaxed" style={{ color: COLORS.inkSoft }}>{g[locale].summary}</span>
+              <span className="flex min-w-0 items-start gap-3">
+                {GUIDE_PHOTOS[g.slug] && <Photo name={GUIDE_PHOTOS[g.slug]} sizes="3.5rem" className="w-14 shrink-0 rounded-[var(--k-radius-input)]" />}
+                <span className="min-w-0">
+                  <span className="k-room-section-title block text-xl leading-snug group-hover:underline underline-offset-4" style={{ color: COLORS.forestDeep }}>{g[locale].title}</span>
+                  <span className="block mt-1 text-sm leading-relaxed" style={{ color: COLORS.inkSoft }}>{g[locale].summary}</span>
+                </span>
               </span>
             </Link>
           </li>
@@ -94,7 +98,6 @@ export default function GuidesIndex() {
   const settle = switched ? "kx-settle" : "";
   const found = useMemo(() => searchGuides(GUIDES, locale, query), [locale, query]);
   const shown = section === "all" ? found : found.filter((g) => g.section === section);
-  const imagery = useImagery();
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-8 pt-10">
@@ -107,6 +110,8 @@ export default function GuidesIndex() {
         <h1 className={`${TYPE.display} mb-5`}>{t("site.guides.title")}</h1>
         <p className={`measure ${TYPE.lead}`}>{t("site.guides.lead")} {t("site.guides.by")}.</p>
       </div>
+
+      <Photo name="kitchen-room-library" ratio="2 / 1" sizes="(min-width: 768px) 32rem, 92vw" className="mt-6 max-w-lg rounded-[var(--k-radius-card)]" />
 
       {/* Two tabs of one width, with one rule under the open one that slides between them
           (motion M1, as the phone bar's room rule; from the right in Arabic). */}
@@ -122,7 +127,7 @@ export default function GuidesIndex() {
             style={{ "--i": TABS.indexOf(tab), background: COLORS.actionText }} />
         </div>
       </div>
-      {tab === "glossary" ? <div key="glossary" className={`mt-10 mb-16 ${settle}`}>{imagery && <Photo name="temple" ratio="21 / 9" sizes="(min-width: 1024px) 64rem, 100vw" className="mb-10" />}<Glossary /></div> : (<div key="essays" className={settle}>
+      {tab === "glossary" ? <div key="glossary" className={`mt-10 mb-16 ${settle}`}><Photo name="kitchen-atlas" ratio="16 / 9" sizes="(min-width: 576px) 32rem, 100vw" className="mb-10 max-w-lg rounded-[var(--k-radius-card)]" /><Glossary /></div> : (<div key="essays" className={settle}>
       <div className="k-room-panel mt-8 mb-12 p-4 flex flex-col md:flex-row md:items-center gap-4">
         <label htmlFor="guide-search" className="sr-only">{t("site.guides.search")}</label>
         <input id="guide-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("site.guides.search")}
@@ -158,7 +163,7 @@ export default function GuidesIndex() {
           </Reveal>
         );
       })}
-      {imagery && <Film name="perfumery" ratio="21 / 9" className="mb-16" />}
+      <Photo name="kitchen-library" ratio="16 / 9" sizes="(min-width: 576px) 32rem, 100vw" className="mb-16 max-w-lg rounded-[var(--k-radius-card)]" />
       </div>)}
       <Folio><span>{t("brand")}</span><span>{t("site.guides.by")}</span></Folio>
     </div>

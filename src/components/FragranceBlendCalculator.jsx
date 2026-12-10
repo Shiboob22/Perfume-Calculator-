@@ -14,6 +14,7 @@ import ScaleDisplay, { ReceiptReading } from "./kx/ScaleDisplay";
 import Flacon from "./kx/Flacon";
 import { createBenchClock, useBenchFrame, useThemeName } from "./kx/benchClock";
 import Chip from "./kx/Chip";
+import { Photo } from "../site/Imagery";
 import RoomHeader from "./kx/RoomHeader";
 import StrengthMark from "./kx/StrengthMark";
 import OrdersCard, { OrdersFor } from "./orders/OrdersCard";
@@ -748,7 +749,10 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
   return (
     <div className="w-full max-w-6xl xl:max-w-7xl mx-auto px-4 py-5 sm:p-8" style={{ backgroundColor: COLORS.paper, color: COLORS.ink }}>
       <RoomBeam at={0} className="mb-3 lg:mb-4" />
-      <RoomHeader compact numeral="I" name={t("calc.room")} title={t("calc.heading")} mark={<StrengthMark strength={concPct} width={44} />} className="k-room-heading !mb-4">
+      <RoomHeader compact numeral="I" name={t("calc.room")} title={t("calc.heading")} mark={<div className="flex shrink-0 items-center gap-3">
+        <StrengthMark strength={concPct} width={44} />
+        <Photo name="kitchen-room-bench" sizes="(min-width: 640px) 5rem, 3rem" className="w-12 rounded-[var(--k-radius-card)] sm:w-20" />
+      </div>} className="k-room-heading !mb-4">
         {/* Until the tour is seen or a first batch is logged; then it lives in the More sheet and Account. */}
         {!tour.seen && !(entitlements.batchesUsed > 0) && <TakeTour onStart={tour.start} t={t} />}
       </RoomHeader>

@@ -13,6 +13,7 @@ import { IconArrow, IconBook } from "../../components/icons";
 import { Gauge, LiveGauge } from "./parts";
 import Weigh from "./Weigh";
 import { Origin, NinetyDays } from "./Beats";
+import { Photo } from "../Imagery";
 import { useHero3D } from "./hero3d/gate";
 import "./rooms.css";
 import { M, V, sceneVars, useScrollFallback } from "./motion";
@@ -137,18 +138,21 @@ export default function Compounding() {
                 <p className="mt-6 text-sm" style={{ color: COLORS.dim }}>{t("site.compounding.reading.hint")}</p>
                 <a href="#cmp-rooms" className="mt-1 inline-flex items-center min-h-[44px] text-sm underline underline-offset-4" style={{ color: "var(--st-accent)" }}>{t("site.compounding.reading.skip")}</a>
               </div>
-              <Tilt as="figure" className="mo-raised relative overflow-clip p-6 sm:p-8 m-0" style={{ background: COLORS.card, border: `1px solid ${COLORS.line}` }}>
-                <M kf="pan" aria-hidden="true" className="absolute inset-0" style={{ background: "linear-gradient(to top, color-mix(in srgb, var(--c-amber) 30%, transparent), transparent 72%)" }} />
-                <div className="relative">
-                  <p className={TYPE.label} style={{ color: COLORS.dim }}>{t("site.compounding.reading.label")}</p>
-                  <div className="mt-3"><Figure value={nums.total} size="text-[clamp(4rem,11vw,9.5rem)]" /></div>
-                  <p className="mt-3 text-sm" style={{ color: COLORS.dim }}>{t("site.compounding.reading.caption")}</p>
-                  <dl className="mt-6 grid grid-cols-2 gap-4" style={{ borderTop: `1px solid ${COLORS.line}`, paddingTop: 16 }}>
-                    <div><dt className="text-sm" style={{ color: COLORS.dim }}>{t("site.compounding.oil.label")}</dt><dd className="font-mono text-2xl" dir="ltr">{nums.oil} g</dd></div>
-                    <div><dt className="text-sm" style={{ color: COLORS.dim }}>{t("site.compounding.alcohol.label")}</dt><dd className="font-mono text-2xl" dir="ltr">{nums.alcohol} g</dd></div>
-                  </dl>
-                </div>
-              </Tilt>
+              <div className="grid gap-4">
+                <Photo name="kitchen-pour" priority sizes="(min-width: 1024px) 46vw, 92vw" ratio="2 / 1" className="rounded-[var(--k-radius-card)] [&>img]:object-[50%_64%]" />
+                <Tilt as="figure" className="mo-raised relative overflow-clip p-6 sm:p-8 m-0" style={{ background: COLORS.card, border: `1px solid ${COLORS.line}` }}>
+                  <M kf="pan" aria-hidden="true" className="absolute inset-0" style={{ background: "linear-gradient(to top, color-mix(in srgb, var(--c-amber) 30%, transparent), transparent 72%)" }} />
+                  <div className="relative">
+                    <p className={TYPE.label} style={{ color: COLORS.dim }}>{t("site.compounding.reading.label")}</p>
+                    <div className="mt-3"><Figure value={nums.total} size="text-[clamp(4rem,11vw,9.5rem)]" /></div>
+                    <p className="mt-3 text-sm" style={{ color: COLORS.dim }}>{t("site.compounding.reading.caption")}</p>
+                    <dl className="mt-6 grid grid-cols-2 gap-4" style={{ borderTop: `1px solid ${COLORS.line}`, paddingTop: 16 }}>
+                      <div><dt className="text-sm" style={{ color: COLORS.dim }}>{t("site.compounding.oil.label")}</dt><dd className="font-mono text-2xl" dir="ltr">{nums.oil} g</dd></div>
+                      <div><dt className="text-sm" style={{ color: COLORS.dim }}>{t("site.compounding.alcohol.label")}</dt><dd className="font-mono text-2xl" dir="ltr">{nums.alcohol} g</dd></div>
+                    </dl>
+                  </div>
+                </Tilt>
+              </div>
             </div>
           </div>
         )}
@@ -178,6 +182,7 @@ export default function Compounding() {
                 const open = !room.flag || flagOn(room.flag);
                 const body = (
                   <>
+                    <Photo name={`kitchen-room-${room.id}`} ratio="2 / 1" sizes="(min-width: 1024px) 28vw, (min-width: 640px) 42vw, 84vw" className="mb-3 rounded-[var(--k-radius-card)]" />
                     {(room.id === "bench" || room.id === "library") && <span className="block font-mono text-[clamp(2rem,4vw,3rem)] leading-none tabular-nums rs-fig">{fig(room.id)}</span>}
                     <span className="block mt-4 text-lg font-medium">{t(`site.compounding.rooms.${room.id}.name`)}</span>
                     <span className="block mt-1 text-sm" style={{ color: COLORS.dim }}>{open ? t(`site.compounding.rooms.${room.id}.line`) : t("site.compounding.closed")}</span>

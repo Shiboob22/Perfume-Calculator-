@@ -3,11 +3,10 @@ import { COLORS, TYPE } from "../lib/theme";
 import { useI18n } from "../i18n/I18nProvider";
 import PlanCards from "./PlanCards";
 import { Folio } from "./editorial";
-import { Film, useImagery } from "./Imagery";
+import { Photo } from "./Imagery";
 
 export default function Pricing() {
   const { t } = useI18n();
-  const imagery = useImagery();
   return (
     <div className="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-14 pt-12">
       <p className={`${TYPE.label} mb-5`} style={{ color: COLORS.dim }}>{t("site.nav.pricing")}</p>
@@ -17,7 +16,7 @@ export default function Pricing() {
       </h1>
       <p className={`measure mb-12 ${TYPE.lead}`} style={{ color: COLORS.inkSoft }}>{t("site.pricing.lead")}</p>
       <PlanCards />
-      {imagery && <Film name="atomiser" ratio="21 / 9" className="mt-16" />}
+      <Photo name="kitchen-print" ratio="16 / 9" sizes="(min-width: 576px) 32rem, 100vw" className="mt-10 max-w-lg rounded-[var(--k-radius-card)]" />
       <Folio><span>{t("brand")}</span><span>{t("site.guides.by")}</span></Folio>
     </div>
   );

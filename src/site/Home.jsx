@@ -2,19 +2,16 @@ import React from "react";
 import { Link, useSmoothScroll } from "../motion";
 import { useI18n } from "../i18n/I18nProvider";
 import { localePath } from "./meta";
+import { Photo } from "./Imagery";
 import LiveBench from "./LiveBench";
 import IdentityLines from "./IdentityLines";
 import { GuideRows } from "./GuideRows";
 import Compounding from "@compounding-scene";
 import { useCompounding } from "./compounding/useCompounding";
 import Ambient, { useAmbient } from "./Ambient";
-import { IconArrow, IconBook, IconHourglass, IconPlus, IconScaleDrop, IconSteps } from "../components/icons";
+import { IconArrow, IconBook, IconPlus } from "../components/icons";
 
-const ACTIONS = [
-  { id: "weigh", Glyph: IconScaleDrop },
-  { id: "pour", Glyph: IconSteps },
-  { id: "rest", Glyph: IconHourglass },
-];
+const ACTIONS = ["weigh", "pour", "rest"];
 const WRAP = "max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-14";
 
 export default function Home() {
@@ -31,7 +28,7 @@ export default function Home() {
       {compounding ? <Compounding /> : (
         <div className="k-public-hero">
           <section className={`${WRAP} k-public-hero-grid`}>
-            <div className="min-w-0">
+            <div className="min-w-0 lg:self-start lg:pt-10">
               <IdentityLines />
               <h1 className="k-public-display">
                 {hero.map((line) => <span key={line}>{line}</span>)}
@@ -46,7 +43,10 @@ export default function Home() {
                 </Link>
               </div>
             </div>
-            <LiveBench />
+            <div className="grid gap-4">
+              <Photo name="kitchen-pour" priority sizes="(min-width: 1024px) 46vw, 92vw" className="rounded-[var(--k-radius-card)]" />
+              <LiveBench />
+            </div>
           </section>
         </div>
       )}
@@ -55,9 +55,9 @@ export default function Home() {
         <div className={`${WRAP} k-public-section`}>
           <h2 id="home-method" className="k-public-heading">{t("site.home.principlesLabel")}</h2>
           <ol className="k-public-steps mt-6">
-            {ACTIONS.map(({ id, Glyph }) => (
+            {ACTIONS.map((id) => (
               <li key={id}>
-                <Glyph size={36} />
+                <Photo name={`kitchen-step-${id}`} ratio="4 / 3" sizes="(min-width: 768px) 27vw, 80vw" className="rounded-[var(--k-radius-input)]" />
                 <h3>{t(`site.home.steps.${id}.title`)}</h3>
                 <p>{t(`site.home.steps.${id}.text`)}</p>
               </li>
@@ -77,13 +77,16 @@ export default function Home() {
 
       {!compounding && (
         <section className="k-room-band" aria-labelledby="kyphi-h">
-          <div className={`${WRAP} k-public-section`}>
-            <h2 id="kyphi-h" className="k-public-heading">{t("site.home.kyphi.title")}</h2>
-            <p className="k-public-lead mt-2">{t("site.home.kyphi.text")}</p>
-            <Link to={to("/about")} className="k-public-band-link inline-flex items-center gap-2 mt-4 min-h-[44px]">
-              {t("site.aboutNav")} <IconArrow size={18} />
-            </Link>
-            {ambient && <Ambient />}
+          <div className={`${WRAP} k-public-section k-about-grid`}>
+            <div>
+              <h2 id="kyphi-h" className="k-public-heading">{t("site.home.kyphi.title")}</h2>
+              <p className="k-public-lead mt-2">{t("site.home.kyphi.text")}</p>
+              <Link to={to("/about")} className="k-public-band-link inline-flex items-center gap-2 mt-4 min-h-[44px]">
+                {t("site.aboutNav")} <IconArrow size={18} />
+              </Link>
+              {ambient && <Ambient />}
+            </div>
+            <Photo name="kitchen-library" ratio="4 / 3" sizes="(min-width: 1024px) 44vw, 92vw" className="rounded-[var(--k-radius-card)]" />
           </div>
         </section>
       )}

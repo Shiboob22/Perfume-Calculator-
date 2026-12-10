@@ -4,7 +4,7 @@ import { COLORS } from "../lib/theme";
 import { useI18n } from "../i18n/I18nProvider";
 import { IconPause, IconPlay } from "../components/icons";
 
-/** The flag, read like useImagery: build flag on the first render (same HTML as the prerender), device flag after. */
+/** The flag: build flag on the first render (same HTML as the prerender), device flag after. */
 export function useAmbient() {
   const [on, setOn] = useState(() => flagOn("ambient", { storage: null }));
   useEffect(() => { if (!on && flagOn("ambient")) setOn(true); }, [on]);

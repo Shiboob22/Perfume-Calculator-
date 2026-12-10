@@ -27,6 +27,7 @@ import { useStartTrial } from "../plan/Upgrade";
 import { IconBell } from "../icons";
 import Chip from "../kx/Chip";
 import ErrorState from "../kx/ErrorState";
+import { Photo } from "../../site/Imagery";
 import RoomHeader from "../kx/RoomHeader";
 import { onChoiceKeys } from "../kx/choiceKeys";
 import { useSceneCtx } from "../../motion/gsap/index.js";
@@ -219,7 +220,7 @@ export default function JournalRoom() {
   // numeral (the Journal is the Bench's record, not one of the six rooms).
   const header = (
     <div className={chosen ? "max-lg:contents" : ""}>
-      <div className={chosen ? "max-lg:sr-only" : ""}><RoomHeader name={t("journal.page.room")} title={t("journal.page.title")} className="k-room-heading !mb-0" /></div>
+      <div className={chosen ? "max-lg:sr-only" : ""}><RoomHeader name={t("journal.page.room")} title={t("journal.page.title")} mark={<Photo name="kitchen-journal" sizes="4rem" className="w-16 shrink-0 rounded-[var(--k-radius-card)]" />} className="k-room-heading !mb-0" /></div>
       <p className={`${phoneList} mt-2 max-w-[52ch]`} style={{ color: COLORS.inkSoft }}>{t("journal.page.lead")}</p>
       {!loadError && can(entitlements, "reminders") && <div className={`${phoneList} mt-3`}><PushToggle t={t} /></div>}
       {/* Batches or research notes (V2 audit item 3): notes work with no batches too. */}

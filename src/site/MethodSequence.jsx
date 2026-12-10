@@ -3,6 +3,8 @@ import { Link, useFlip } from "../motion";
 import { COLORS, TYPE } from "../lib/theme";
 import { useI18n } from "../i18n/I18nProvider";
 import { GUIDES } from "../content/guides";
+import { Photo } from "./Imagery";
+import { GUIDE_PHOTOS } from "./guidePhotos";
 import { localePath } from "./meta";
 
 // The Blending guides are one method read in order (principle → arithmetic
@@ -33,6 +35,7 @@ export default function MethodSequence({ guides = METHOD, showCalculator = false
             <span aria-hidden="true" dir="ltr" className={`${TYPE.numeral} text-3xl md:text-5xl md:block md:pb-3 md:border-b`} style={{ color: COLORS.amberDeep, borderColor: COLORS.field }}>{n}</span>
             <div className={`ps-5 border-s md:border-s-0 md:ps-0 md:pt-4 md:pb-0 ${last ? "pb-0" : "pb-8"}`} style={{ borderColor: COLORS.line }}>
               <Link to={localePath(locale, `/library/${g.slug}`)} className="group block">
+                <Photo name={GUIDE_PHOTOS[g.slug]} ratio="2 / 1" sizes="(min-width: 768px) 24vw, 75vw" className="mb-3 rounded-[var(--k-radius-input)]" />
                 <span className="block font-serif text-2xl leading-snug group-hover:underline underline-offset-4" style={{ color: COLORS.forestDeep }}>{g[locale].title}</span>
                 <span className="block mt-2 leading-relaxed" style={{ color: COLORS.inkSoft }}>{g[locale].summary}</span>
               </Link>

@@ -4,6 +4,7 @@ import { BRAND } from "../brand";
 import KyphiraLogo from "../components/kx/KyphiraLogo";
 import { IconArrow } from "../components/icons";
 import { useI18n } from "../i18n/I18nProvider";
+import { Photo } from "./Imagery";
 import IdentityLines from "./IdentityLines";
 import { localePath } from "./meta";
 
@@ -28,6 +29,7 @@ export default function About() {
         <section aria-labelledby="about-method">
           <h2 id="about-method" className="k-public-heading">{BRAND.tagline[locale]}</h2>
           <p className="k-public-lead mt-4">{t("site.about.method")}</p>
+          <Photo name="kitchen-about" sizes="(min-width: 1024px) 44vw, 92vw" className="mt-6 rounded-[var(--k-radius-card)]" />
           <a href={`${to("/bench")}?ref=about`} className="kx-primary inline-flex items-center gap-2 px-6 min-h-[48px] mt-6 font-semibold">
             {t("site.home.ctaApp")} <IconArrow size={18} />
           </a>

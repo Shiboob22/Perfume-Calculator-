@@ -44,7 +44,7 @@ export default function Nose() {
   }
 
   return (
-    <RoomShell wide numeral="VI" name={t("nose.title")} headline={t("nose.headline")} lead={t("nose.lead")}
+    <RoomShell wide numeral="VI" photo="kitchen-room-nose" name={t("nose.title")} headline={t("nose.headline")} lead={t("nose.lead")}
       notice={<SafetyNotice text={t("nose.safety")} more={t("nose.howWorks")} />}>
       <form onSubmit={(e) => { e.preventDefault(); ask(question); }} noValidate className="k-room-panel grid gap-4 max-w-3xl p-4 sm:p-6">
         <div>

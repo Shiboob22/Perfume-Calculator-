@@ -163,6 +163,277 @@
         2000,
         2752
       ]
+    },
+    "kitchen-pour": {
+      "w": 1536,
+      "h": 1024,
+      "widths": [
+        400,
+        768,
+        1200,
+        1536
+      ]
+    },
+    "kitchen-bench": {
+      "w": 934,
+      "h": 934,
+      "widths": [
+        224,
+        448,
+        768
+      ]
+    },
+    "kitchen-library": {
+      "w": 508,
+      "h": 508,
+      "widths": [
+        224,
+        384,
+        508
+      ]
+    },
+    "kitchen-journal": {
+      "w": 508,
+      "h": 508,
+      "widths": [
+        224,
+        384,
+        508
+      ]
+    },
+    "kitchen-wardrobe": {
+      "w": 508,
+      "h": 508,
+      "widths": [
+        224,
+        384,
+        508
+      ]
+    },
+    "kitchen-atlas": {
+      "w": 508,
+      "h": 508,
+      "widths": [
+        224,
+        384,
+        508
+      ]
+    },
+    "kitchen-salon": {
+      "w": 508,
+      "h": 508,
+      "widths": [
+        224,
+        384,
+        508
+      ]
+    },
+    "kitchen-guide-label": {
+      "w": 504,
+      "h": 504,
+      "widths": [
+        224,
+        384,
+        504
+      ]
+    },
+    "kitchen-guide-samples": {
+      "w": 504,
+      "h": 504,
+      "widths": [
+        224,
+        384,
+        504
+      ]
+    },
+    "kitchen-guide-blotter": {
+      "w": 504,
+      "h": 504,
+      "widths": [
+        224,
+        384,
+        504
+      ]
+    },
+    "kitchen-guide-wear": {
+      "w": 504,
+      "h": 504,
+      "widths": [
+        224,
+        384,
+        504
+      ]
+    },
+    "kitchen-guide-atomizer": {
+      "w": 504,
+      "h": 504,
+      "widths": [
+        224,
+        384,
+        504
+      ]
+    },
+    "kitchen-guide-notes": {
+      "w": 504,
+      "h": 504,
+      "widths": [
+        224,
+        384,
+        504
+      ]
+    },
+    "kitchen-guide-receipt": {
+      "w": 504,
+      "h": 504,
+      "widths": [
+        224,
+        384,
+        504
+      ]
+    },
+    "kitchen-guide-cap": {
+      "w": 504,
+      "h": 504,
+      "widths": [
+        224,
+        384,
+        504
+      ]
+    },
+    "kitchen-guide-tags": {
+      "w": 504,
+      "h": 504,
+      "widths": [
+        224,
+        384,
+        504
+      ]
+    },
+    "kitchen-guide-review": {
+      "w": 504,
+      "h": 504,
+      "widths": [
+        224,
+        384,
+        504
+      ]
+    },
+    "kitchen-guide-fan": {
+      "w": 504,
+      "h": 504,
+      "widths": [
+        224,
+        384,
+        504
+      ]
+    },
+    "kitchen-step-weigh": {
+      "w": 504,
+      "h": 504,
+      "widths": [
+        224,
+        384,
+        504
+      ]
+    },
+    "kitchen-step-pour": {
+      "w": 504,
+      "h": 504,
+      "widths": [
+        224,
+        384,
+        504
+      ]
+    },
+    "kitchen-step-rest": {
+      "w": 504,
+      "h": 504,
+      "widths": [
+        224,
+        384,
+        504
+      ]
+    },
+    "kitchen-about": {
+      "w": 504,
+      "h": 504,
+      "widths": [
+        224,
+        384,
+        504
+      ]
+    },
+    "kitchen-print": {
+      "w": 504,
+      "h": 504,
+      "widths": [
+        224,
+        384,
+        504
+      ]
+    },
+    "kitchen-window": {
+      "w": 504,
+      "h": 504,
+      "widths": [
+        224,
+        384,
+        504
+      ]
+    },
+    "kitchen-room-bench": {
+      "w": 504,
+      "h": 504,
+      "widths": [
+        224,
+        384,
+        504
+      ]
+    },
+    "kitchen-room-wardrobe": {
+      "w": 504,
+      "h": 504,
+      "widths": [
+        224,
+        384,
+        504
+      ]
+    },
+    "kitchen-room-library": {
+      "w": 504,
+      "h": 504,
+      "widths": [
+        224,
+        384,
+        504
+      ]
+    },
+    "kitchen-room-atlas": {
+      "w": 504,
+      "h": 504,
+      "widths": [
+        224,
+        384,
+        504
+      ]
+    },
+    "kitchen-room-salon": {
+      "w": 504,
+      "h": 504,
+      "widths": [
+        224,
+        384,
+        504
+      ]
+    },
+    "kitchen-room-nose": {
+      "w": 504,
+      "h": 504,
+      "widths": [
+        224,
+        384,
+        504
+      ]
     }
   },
   "films": {

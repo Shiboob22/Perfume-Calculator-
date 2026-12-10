@@ -35,7 +35,7 @@ export default function Wardrobe() {
   const go = (s) => setParams(s === "today" ? {} : { section: s }, { replace: true });
 
   return (
-    <RoomShell numeral="II" name={t("wardrobe.title")} lead={t("wardrobe.lead")} navLabel={t("wardrobe.tabsLabel")}
+    <RoomShell numeral="II" photo="kitchen-room-wardrobe" name={t("wardrobe.title")} lead={t("wardrobe.lead")} navLabel={t("wardrobe.tabsLabel")}
       headline={state.loading || state.failed ? null : t("wardrobe.headline", { count: bottles.filter((b) => b.status === "owned").length })}
       nav={SECTIONS.map((s) => ({ id: s, label: t(`wardrobe.tabs.${s}`), active: section === s, onClick: () => go(s) }))}>
       {state.loading ? (
