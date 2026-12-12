@@ -109,7 +109,8 @@ test("a batch logged on the bench shows up resting in the Journal", async ({ pag
 
   await page.getByRole("button", { name: en.bench.after.journal }).click();
   await expect(page).toHaveURL(new RegExp(`/journal\\?batch=${sent.logs[0].id}$`));
-  await expect(page.getByRole("heading", { level: 1, name: en.journal.page.title })).toBeVisible();
+  // Attached, not visible: with a batch open, a phone keeps the h1 for screen readers only (sr-only).
+  await expect(page.getByRole("heading", { level: 1, name: en.journal.page.title })).toBeAttached();
   const row = page.locator(`[data-batch="${sent.logs[0].id}"]`);
   await expect(row).toContainText("Oud Nights");
   await expect(row).toContainText(en.journal.page.newBadge);

@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
 import { flagOn } from "../lib/flags";
-import { COLORS } from "../lib/theme";
 import { useI18n } from "../i18n/I18nProvider";
 import { IconPause, IconPlay } from "../components/icons";
 
@@ -86,12 +85,13 @@ export default function Ambient() {
     <div className="mt-6">
       <button type="button" onClick={toggle} aria-pressed={playing} data-ambient
         className="inline-flex items-center gap-2 px-4 min-h-[44px] text-sm font-medium mo-press"
-        style={{ border: `1px solid ${COLORS.ink}` }}>
+        style={{ border: "1px solid currentColor" }}>
         {playing ? <IconPause size={18} /> : <IconPlay size={18} />}
         {t(failed ? "site.ambient.reload" : playing ? "site.ambient.stop" : "site.ambient.listen")}
       </button>
-      {failed && <p role="status" data-ambient-failed className="text-sm mt-2" style={{ color: COLORS.ink }}>{t("site.ambient.failed")}</p>}
-      <p className="text-sm mt-2" style={{ color: COLORS.dim }}>{t("site.ambient.hint")}</p>
+      {failed && <p role="status" data-ambient-failed className="text-sm mt-2">{t("site.ambient.failed")}</p>}
+      {/* inherits the band's or scene's text colour: it sits on the cobalt band and the dark film */}
+      <p className="text-sm mt-2">{t("site.ambient.hint")}</p>
     </div>
   );
 }
