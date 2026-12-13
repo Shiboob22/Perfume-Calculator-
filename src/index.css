@@ -83,6 +83,10 @@ html[data-theme="dark"] .kyphira-logo, .kx-dark .kyphira-logo {
 html[dir="rtl"] .print-label-name { font-style: normal; }
 .print-label-row { display: flex; justify-content: space-between; gap: 2mm; line-height: 1.35; }
 .print-label-row dt { color: #4A3D25; }
+/* A label is a millimetre grid (typeSizes in lib/labels.js computes for 1.35):
+   the Arabic body leading (1.7) would set the boxes taller and push the last
+   row past the fixed height, so the rows keep the label's own leading. */
+html[dir="rtl"] .print-label-row dt, html[dir="rtl"] .print-label-row dd { line-height: 1.35; }
 .print-label-line { display: flex; justify-content: space-between; gap: 1mm; white-space: nowrap; overflow: hidden; line-height: 1.2; }
 /* Niimbot D30 roll (12 × 40 mm): the page is the label, one per page. */
 .label-roll .print-label { padding: 0.8mm 1.5mm; }
