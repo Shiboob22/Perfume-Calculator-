@@ -42,6 +42,7 @@ import BatchRecord from "./BatchRecord";
 import PushToggle from "./PushToggle";
 import SaveState from "../kx/SaveState";
 import RatingRow from "../kx/RatingRow";
+import RatingMark from "../kx/RatingMark";
 import { play } from "../../lib/sound";
 
 // The note editor's status, in the shared save-state language (kx/SaveState).
@@ -342,7 +343,7 @@ export default function JournalRoom() {
                             <span data-ready data-state={x.state ?? "resting"} className="font-medium" style={{ color: aside ? COLORS.inkSoft : ready ? (COLORS.verdigrisText ?? COLORS.verdigris) : COLORS.ink }}>
                               {aside ? t("journal.page.state.asideLabel") : ready ? t("journal.page.ready") : t("journal.page.readyIn", { count: p.left })}
                             </span>
-                            <span className="k-journal-day tabular-nums" style={{ color: COLORS.dim }}>{t("journal.page.progress", { n: p.day })}</span>
+                            <span className="tabular-nums" style={{ color: COLORS.dim }}>{t("journal.page.progress", { n: p.day })}</span>
                           </span>
                           {due && (
                             <span data-due className="mt-1 text-xs font-medium" style={{ color: COLORS.actionText }}>
@@ -487,7 +488,7 @@ function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised,
         <div className="min-w-0">
           <p className="flex flex-wrap gap-x-3 text-micro uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.actionText }}>
             <span dir="ltr">{t("journal.page.no", { no: noOf(b) })}</span><span>{family}</span>
-            <span className="k-journal-day text-xs normal-case tracking-normal" data-journal-day>{t("journal.page.progress", { n: p.day })}</span>
+            <span className="text-xs normal-case tracking-normal" data-journal-day>{t("journal.page.progress", { n: p.day })}</span>
           </p>
           <h2 id="journal-batch" data-mo-share-to={`batch-${b.id}`} className="k-room-section-title mt-1 text-figure leading-tight break-words">{b.fragrance_name}</h2>
           <p className="mt-1 text-sm" style={{ color: COLORS.inkSoft }}>{metaOf(b)}</p>
@@ -687,7 +688,7 @@ function Compare({ notes, withNotes, b, dateAt, t }) {
       <article key={k} data-compare={k} className="p-4 rounded flex flex-col gap-2" style={{ border: `1px solid ${COLORS.line}`, background: COLORS.paper }}>
         <p className="flex justify-between gap-2 text-sm font-medium"><span>{t(`journal.page.milestones.${k}`)}</span><span style={{ color: COLORS.dim }}>{dateAt(b, m.days)}</span></p>
         {n.note && <p dir="auto">{n.note}</p>}
-        {r > 0 && <p dir="ltr" className="text-start" role="img" aria-label={t("journal.page.ratingN", { count: r })} style={{ color: COLORS.actionText }}><span aria-hidden="true">{"●".repeat(r) + "○".repeat(5 - r)}</span></p>}
+        {r > 0 && <RatingMark value={r} label={t("journal.page.ratingN", { count: r })} className="text-start" />}
         {n.tags?.length > 0 && <p className="text-sm" style={{ color: COLORS.inkSoft }}>{n.tags.map((g) => t(`journal.page.tag.${g}`)).join(t("journal.page.tagSep"))}</p>}
         {SENSE_KEYS.filter((s) => n[s]).map((s) => (
           <p key={s} dir="auto" data-sense-line={s} className="text-sm">{t("journal.page.sensory.line", { name: t(`journal.page.sensory.${s}`), value: senseValue(s, n[s], t) })}</p>

@@ -32,7 +32,7 @@ function StockHistory({ state }) {
         return (
           <li key={m.id} className="py-2 flex flex-wrap justify-between gap-x-4" style={{ borderColor: COLORS.line }}>
             <span>{t(`inventory.historyKinds.${m.kind}`)} <time dateTime={m.created_at} className="ms-2" style={{ color: COLORS.inkSoft }}>{day.format(new Date(m.created_at))}</time></span>
-            <span className="font-mono">{t("inventory.historyLine", { change, after: round2(Number(m.stock_after_g)) })}</span>
+            <span>{t("inventory.historyLine", { change, after: round2(Number(m.stock_after_g)) })}</span>
           </li>
         );
       })}
@@ -114,7 +114,7 @@ export default function Inventory() {
     <div className="w-full max-w-3xl mx-auto p-6 sm:p-8" style={{ backgroundColor: COLORS.paper, color: COLORS.ink }}>
       <RoomHeader name={t("inventory.title")} className="!mb-3">
         {rows.length > 0 && (
-          <p className="text-xs font-mono mt-3" style={{ color: COLORS.inkSoft }}>{t("inventory.tracked", { count: rows.length })}</p>
+          <p className="text-xs mt-3" style={{ color: COLORS.inkSoft }}>{t("inventory.tracked", { count: rows.length })}</p>
         )}
       </RoomHeader>
       <p className="text-sm mb-3" style={{ color: COLORS.inkSoft }}>
@@ -136,7 +136,7 @@ export default function Inventory() {
       )}
 
       {lowStock.length > 0 && (
-        <div className="mb-4 px-4 py-3 border rounded text-sm font-mono" style={{ borderColor: COLORS.danger, color: COLORS.danger, backgroundColor: COLORS.dangerBg }}>
+        <div className="mb-4 px-4 py-3 border rounded text-sm" style={{ borderColor: COLORS.danger, color: COLORS.danger, backgroundColor: COLORS.dangerBg }}>
           {t("inventory.lowStock", { count: lowStock.length, names: lowStock.map((r) => r.fragrances?.name).join(", ") })}
         </div>
       )}
@@ -151,7 +151,7 @@ export default function Inventory() {
                   <div id={`inv-name-${r.fragrance_id}`} className="text-sm font-medium" style={{ color: COLORS.forestDeep }}>
                     {r.fragrances?.name || t("inventory.unknown")}
                   </div>
-                  <div className="text-xs font-mono mt-0.5" style={{ color: COLORS.inkSoft }}>
+                  <div className="text-xs mt-0.5" style={{ color: COLORS.inkSoft }}>
                     {TIERS[r.fragrances?.tier] ? t(`families.${r.fragrances.tier}.label`) : r.fragrances?.tier}
                   </div>
                 </div>
@@ -159,7 +159,7 @@ export default function Inventory() {
                   <div className="text-sm font-mono font-semibold" style={{ color: low ? COLORS.danger : COLORS.ink }}>
                     {round2(r.stock_g)} g
                   </div>
-                  <div className="text-xs font-mono" style={{ color: COLORS.inkSoft }}>
+                  <div className="text-xs" style={{ color: COLORS.inkSoft }}>
                     {t("inventory.threshold", { grams: round2(r.low_stock_threshold_g) })}
                   </div>
                 </div>

@@ -5,6 +5,8 @@ import { errorText } from "../../i18n/errorText";
 import { deleteCheckIn } from "../../lib/fragranceApi";
 import CheckInForm from "./CheckInForm";
 import WaitlistButton from "../WaitlistButton";
+import RatingMark from "../kx/RatingMark";
+import { actionLink, inlineLink } from "../kx/links";
 
 // A batch's own journal, inside its card: what was noted on which rest day,
 // and an ad-hoc check-in at any time. Skips are not listed.
@@ -34,14 +36,16 @@ export default function BatchJournal({ batch, canAdd = true, onDone, onRemoved }
           <ul className="text-sm">
             {entries.map((c) => (
               <li key={c.id} className="grid grid-cols-[6.5rem_minmax(0,1fr)_auto] gap-3 py-1.5 border-t first:border-t-0" style={{ borderColor: COLORS.line }}>
-                <span className="font-mono text-xs pt-0.5" style={{ color: COLORS.inkSoft }}>{t("journal.restDay", { day: c.day })}</span>
+                <span className="text-xs pt-0.5" style={{ color: COLORS.inkSoft }}>{t("journal.restDay", { day: c.day })}</span>
                 <span>
-                  <span className="block" style={{ color: COLORS.actionText }} aria-label={c.rating ? t("journal.ratingValue", { n: c.rating }) : t("journal.noRating")}>
-                    {c.rating ? "★".repeat(c.rating) : "–"}
-                  </span>
+                  {c.rating ? (
+                    <RatingMark value={c.rating} label={t("journal.ratingValue", { n: c.rating })} />
+                  ) : (
+                    <span className="block" aria-label={t("journal.noRating")} style={{ color: COLORS.actionText }}>–</span>
+                  )}
                   {c.note && <bdi dir="auto" className="block" style={{ color: COLORS.ink }}>{c.note}</bdi>}
                 </span>
-                <button type="button" onClick={() => remove(c.id)} className="text-xs font-mono underline shrink-0 min-h-[24px]" style={{ color: COLORS.inkSoft }}>
+                <button type="button" onClick={() => remove(c.id)} className={`${inlineLink} shrink-0`} style={{ color: COLORS.inkSoft }}>
                   {t("journal.remove")}
                 </button>
               </li>
@@ -49,7 +53,7 @@ export default function BatchJournal({ batch, canAdd = true, onDone, onRemoved }
           </ul>
         </>
       )}
-      {error && <p role="alert" className="text-xs font-mono mt-1" style={{ color: COLORS.danger }}>{error}</p>}
+      {error && <p role="alert" className="text-xs mt-1" style={{ color: COLORS.danger }}>{error}</p>}
       {!canAdd ? (
         <div className="mt-2 text-sm" style={{ color: COLORS.inkSoft }}>
           <p>{t("journal.proOnly")}</p>
@@ -58,7 +62,7 @@ export default function BatchJournal({ batch, canAdd = true, onDone, onRemoved }
       ) : adding ? (
         <CheckInForm batch={batch} onCancel={() => setAdding(false)} onDone={(c, meta) => { setAdding(false); onDone(batch.id, c, meta); }} />
       ) : (
-        <button type="button" onClick={() => setAdding(true)} className="mt-1 text-xs font-mono underline min-h-[24px]" style={{ color: COLORS.forest }}>
+        <button type="button" onClick={() => setAdding(true)} className={`${actionLink} mt-1`} style={{ color: COLORS.actionText }}>
           {t("journal.add")}
         </button>
       )}

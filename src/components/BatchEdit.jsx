@@ -3,6 +3,7 @@ import { COLORS } from "../lib/theme";
 import { useI18n } from "../i18n/I18nProvider";
 import { errorText } from "../i18n/errorText";
 import { editBatch } from "../lib/fragranceApi";
+import { actionLink } from "./kx/links";
 
 // The record around a logged batch, editable: name, date, lot, who, the
 // supplier, the actual pours and notes. Not the recipe (Make again is for
@@ -55,7 +56,7 @@ export default function BatchEdit({ batch, onSaved, onStatus }) {
 
   if (!open) {
     return (
-      <button type="button" onClick={start} className="text-xs font-mono underline min-h-[24px]" style={{ color: COLORS.forest }}>
+      <button type="button" onClick={start} className={actionLink} style={{ color: COLORS.actionText }}>
         {t("batches.edit.open")}
       </button>
     );

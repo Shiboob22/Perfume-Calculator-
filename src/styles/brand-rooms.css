@@ -100,4 +100,3 @@
 .k-journal-fill { background: var(--c-action-text); }
 .k-journal-fill[data-rest-state="aside"] { background: var(--c-field); }
 .k-journal-fill[data-rest-state="rested"] { background: var(--k-ready); }
-.k-journal-day { font-family: var(--k-font-figures); }

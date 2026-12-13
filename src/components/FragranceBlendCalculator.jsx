@@ -1072,7 +1072,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
                 <TextInput id="calc-actual-ethanol" type="number" step="0.01" min="0" value={actualEthG} onChange={(e) => setActualEthG(e.target.value)} placeholder={fmt2(result.shown.ethanolG)} />
               </div>
             </div>
-            <p className="text-xs mb-3 font-mono" style={{ color: COLORS.ink }}>
+            <p className={`text-xs mb-3 ${result.actual ? "font-mono" : ""}`} style={{ color: COLORS.ink }}>
               {result.actual
                 ? t(result.basis === "volume" ? "calc.actualRatioVolume" : "calc.actualRatioWeight", { oil: fmt2(result.actual.actualPct), ethanol: fmt2(100 - result.actual.actualPct), target: Number(concPct) })
                 : t("calc.actualHint")}

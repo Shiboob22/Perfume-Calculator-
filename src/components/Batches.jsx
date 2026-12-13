@@ -27,6 +27,7 @@ import WaitlistButton from "./WaitlistButton";
 import { makeAgainHref } from "../lib/oilHistory";
 import ListSkeleton from "./kx/ListSkeleton";
 import RoomHeader from "./kx/RoomHeader";
+import { actionLink, inlineLink } from "./kx/links";
 
 // The engine's rounding, so a stored batch reads as the calculator showed it.
 function round2(n) {
@@ -42,15 +43,15 @@ function BatchTiming({ batch }) {
   const isReady = ready && ready <= new Date();
   const countdown = readyCountdown(ready);
   return (
-    <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs font-mono">
+    <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs">
       <div>
         <span style={{ color: COLORS.inkSoft }}>{t("batches.created")} </span>
-        <span style={{ color: COLORS.ink }}>{formatExact(started, locale)}</span>
+        <span className="font-mono tabular-nums" style={{ color: COLORS.ink }}>{formatExact(started, locale)}</span>
       </div>
       {ready && (
         <div>
           <span style={{ color: COLORS.inkSoft }}>{t("batches.bestFrom")} </span>
-          <span style={{ color: COLORS.ink }}>{formatExact(ready, locale)}</span>
+          <span className="font-mono tabular-nums" style={{ color: COLORS.ink }}>{formatExact(ready, locale)}</span>
           {countdown && (
             <span className="ms-2" style={{ color: isReady ? COLORS.verdigrisText : COLORS.amberDeep }}>({t(`batches.countdown.${countdown.key}`, { count: countdown.count })})</span>
           )}
@@ -291,34 +292,34 @@ export default function Batches() {
               <div className="flex flex-wrap items-center gap-3 shrink-0 sm:ms-3">
                 <BatchEdit batch={b} onSaved={handleEdited} onStatus={setStatus} />
                 <button type="button" onClick={() => navigate(`${locale === "ar" ? "/ar" : ""}/journal?batch=${b.id}`)}
-                  className="text-xs font-mono underline min-h-[24px]" style={{ color: COLORS.forest }}>
+                  className={actionLink} style={{ color: COLORS.actionText }}>
                   {t("batches.openJournal")}
                 </button>
                 <button type="button" onClick={() => navigate(makeAgainHref(b))}
-                  className="text-xs font-mono underline min-h-[24px]" style={{ color: COLORS.forest }}>
+                  className={actionLink} style={{ color: COLORS.actionText }}>
                   {t("batches.again")}
                 </button>
                 <button
                   type="button"
                   onClick={() => downloadBatchCard(b, { t, locale }).catch((e) => setError(t("batchCard.failed", { error: errorText(t, e) })))}
-                  className="text-xs font-mono underline"
-                  style={{ color: COLORS.forest }}
+                  className={actionLink}
+                  style={{ color: COLORS.actionText }}
                 >
                   {t("batches.exportCard")}
                 </button>
                 {can(entitlements, "export.labels") && (
                   <button type="button" onClick={() => navigate(`/app/labels?batch=${b.id}`, { state: { batch: b } })}
-                    className="text-xs font-mono underline min-h-[24px]" style={{ color: COLORS.forest }}>
+                    className={actionLink} style={{ color: COLORS.actionText }}>
                     {t("labels.open")}
                   </button>
                 )}
                 {confirming === b.id ? (
-                  <span className="flex items-center gap-2 text-xs font-mono">
+                  <span className="flex items-center gap-2 text-sm">
                     <span style={{ color: COLORS.ink }}>{t("batches.confirmDelete")}</span>
-                    <button type="button" autoFocus onClick={() => handleDelete(b.id)} className="underline min-h-[24px]" style={{ color: COLORS.danger }}>
+                    <button type="button" autoFocus onClick={() => handleDelete(b.id)} className={inlineLink} style={{ color: COLORS.danger }}>
                       {t("batches.delete")}
                     </button>
-                    <button type="button" onClick={() => setConfirming(null)} className="underline min-h-[24px]" style={{ color: COLORS.inkSoft }}>
+                    <button type="button" onClick={() => setConfirming(null)} className={inlineLink} style={{ color: COLORS.inkSoft }}>
                       {t("batches.keep")}
                     </button>
                   </span>
@@ -326,7 +327,7 @@ export default function Batches() {
                   <button
                     type="button"
                     onClick={() => setConfirming(b.id)}
-                    className="text-xs font-mono underline min-h-[24px]"
+                    className={actionLink}
                     style={{ color: COLORS.inkSoft }}
                   >
                     {t("batches.delete")}
@@ -352,13 +353,13 @@ export default function Batches() {
               ))}
             </dl>
             {actualStrength(b) !== null && (
-              <div className="text-xs font-mono mt-1" style={{ color: COLORS.ink }}>
+              <div className="text-xs mt-1" style={{ color: COLORS.ink }}>
                 {t(`batches.actualPour.${actualStrength(b).basisKnown ? actualStrength(b).basis : "assumed"}`, { oil: round2(Number(b.actual_oil_g)), ethanol: round2(Number(b.actual_ethanol_g)), pct: round2(actualStrength(b).pct), target: b.concentration_pct })}
               </div>
             )}
             <BatchTiming batch={b} />
             {(b.oil_type || b.blended_by || b.lot) && (
-              <div className="text-xs font-mono mt-1" style={{ color: COLORS.inkSoft }}>
+              <div className="text-xs mt-1" style={{ color: COLORS.inkSoft }}>
                 {b.lot && <span className="me-4">{t("batches.lot", { lot: b.lot })}</span>}
                 {b.oil_type && <span className="me-4">{b.oil_type}</span>}
                 {b.blended_by && <span>{t("batches.by", { name: b.blended_by })}</span>}
@@ -397,19 +398,19 @@ export default function Batches() {
       </RoomHeader>
 
       {capped && (
-        <p className="text-xs font-mono mb-4" style={{ color: batches.length >= entitlements.batchCap ? COLORS.danger : COLORS.inkSoft }}>
+        <p className="text-xs mb-4" style={{ color: batches.length >= entitlements.batchCap ? COLORS.danger : COLORS.inkSoft }}>
           {t("plan.usage", { used: batches.length, cap: entitlements.batchCap })}
           {batches.length >= entitlements.batchCap ? ` ${t("plan.batchCap", { plan: t(`plan.names.${entitlements.plan}`), cap: entitlements.batchCap })}` : ""}
         </p>
       )}
       {capped && batches.length >= entitlements.batchCap && <WaitlistButton source="batch_cap" />}
 
-      {insightsError && <p className="text-sm font-mono mb-4" style={{ color: COLORS.danger }}>{insightsError}</p>}
+      {insightsError && <p className="text-sm mb-4" style={{ color: COLORS.danger }}>{insightsError}</p>}
       {insights && (
         <div className="mb-6 p-4 border rounded whitespace-pre-wrap text-sm" style={{ borderColor: COLORS.amberDeep, backgroundColor: COLORS.card, color: COLORS.ink }}>
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm font-semibold" style={{ color: COLORS.amberDeep }}>{t("batches.insightsLabel")}</span>
-            <button type="button" onClick={() => setInsights("")} className="text-xs font-mono underline" style={{ color: COLORS.inkSoft }}>
+            <button type="button" onClick={() => setInsights("")} className={inlineLink} style={{ color: COLORS.inkSoft }}>
               {t("batches.hide")}
             </button>
           </div>
@@ -424,7 +425,7 @@ export default function Batches() {
           <p className="font-semibold mb-2">{t("batches.refused.title", { count: refused.length })}</p>
           <ul className="space-y-2">
             {refused.map((item) => (
-              <li key={item.batch?.id} className="flex items-start justify-between gap-3 font-mono text-xs">
+              <li key={item.batch?.id} className="flex items-start justify-between gap-3 text-xs">
                 <span>{t("batches.refused.item", {
                   name: item.batch?.fragrance_name || t("bench.untitled"),
                   oil: round2(Number(item.batch?.actual_oil_g ?? item.batch?.oil_g)),

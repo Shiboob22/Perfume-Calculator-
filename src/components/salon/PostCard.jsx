@@ -8,6 +8,8 @@ import { authorName, benchHref, REASONS } from "../../lib/salon/validate";
 import { UNIT_LABELS } from "../../lib/calcPrefill";
 import { flagOn } from "../../lib/flags";
 import Button from "../kx/Button";
+import RatingMark from "../kx/RatingMark";
+import { actionLink } from "../kx/links";
 import { SelectField, inputClass, inputStyle } from "../wardrobe/ui";
 
 // One post in the feed or on a profile, laid out as a notebook page rather
@@ -75,9 +77,9 @@ export default function PostCard({ post, onRemoved }) {
       {post.kind === "review" && (
         <p className="mt-2 text-sm flex flex-wrap items-baseline gap-x-3" style={{ color: COLORS.inkSoft }}>
           {flagOn("atlas") && post.fragrance_id
-            ? <Link to={`/atlas/fragrance/${post.fragrance_id}`} className="underline underline-offset-2" style={{ color: COLORS.ink }}>{post.fragrance_name}</Link>
+            ? <Link to={`/atlas/fragrance/${post.fragrance_id}`} className="underline underline-offset-4" style={{ color: COLORS.ink }}>{post.fragrance_name}</Link>
             : <span style={{ color: COLORS.ink }}>{post.fragrance_name}</span>}
-          <span aria-label={t("salon.post.rating", { n: post.rating })} style={{ color: COLORS.actionText }}>{"★".repeat(post.rating)}{"☆".repeat(5 - post.rating)}</span>
+          <RatingMark value={post.rating} label={t("salon.post.rating", { n: post.rating })} />
         </p>
       )}
       {post.body && <p dir="auto" className="mt-4 text-lg leading-relaxed whitespace-pre-line max-w-prose" style={{ color: COLORS.ink }}>{post.body}</p>}
@@ -86,13 +88,13 @@ export default function PostCard({ post, onRemoved }) {
       <div className="flex flex-wrap items-center gap-x-5 gap-y-1 mt-4">
         {!hidden && (
           <button type="button" aria-pressed={liked} onClick={toggleLike} disabled={post.mine}
-            className="inline-flex items-center gap-1.5 text-sm min-h-[44px] underline underline-offset-2 disabled:no-underline disabled:cursor-default" style={{ color: liked ? COLORS.actionText : COLORS.inkSoft }}>
+            className={`${actionLink} gap-1.5 disabled:no-underline disabled:cursor-default`} style={{ color: liked ? COLORS.actionText : COLORS.inkSoft }}>
             {liked ? t("salon.post.unlike") : t("salon.post.like")} <span className="font-mono tabular-nums" dir="ltr">{likes}</span>
           </button>
         )}
-        {post.kind === "recipe" && !hidden && <Link to={benchHref(post)} className="text-sm underline underline-offset-2 min-h-[44px] inline-flex items-center" style={{ color: COLORS.forestDeep }}>{t("salon.post.openBench")}</Link>}
-        {!post.mine && !hidden && <button type="button" onClick={() => setMode(mode === "report" ? null : "report")} className="text-sm underline underline-offset-2 min-h-[44px]" style={{ color: COLORS.inkSoft }}>{t("salon.post.report")}</button>}
-        {post.mine && !hidden && <button type="button" onClick={() => setMode(mode === "delete" ? null : "delete")} className="text-sm underline underline-offset-2 min-h-[44px]" style={{ color: COLORS.danger }}>{t("salon.post.delete")}</button>}
+        {post.kind === "recipe" && !hidden && <Link to={benchHref(post)} className={actionLink} style={{ color: COLORS.actionText }}>{t("salon.post.openBench")}</Link>}
+        {!post.mine && !hidden && <button type="button" onClick={() => setMode(mode === "report" ? null : "report")} className={actionLink} style={{ color: COLORS.inkSoft }}>{t("salon.post.report")}</button>}
+        {post.mine && !hidden && <button type="button" onClick={() => setMode(mode === "delete" ? null : "delete")} className={actionLink} style={{ color: COLORS.danger }}>{t("salon.post.delete")}</button>}
       </div>
 
       {mode === "report" && (

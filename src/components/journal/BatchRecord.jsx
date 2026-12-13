@@ -13,6 +13,7 @@ import { currencyLabel } from "../../lib/currencies";
 import BatchEdit from "../BatchEdit";
 import SharePanel from "../SharePanel";
 import JournalSection from "./JournalSection";
+import { actionLink } from "../kx/links";
 
 // The batch's record inside the Journal room (J5), so the bottle has one
 // home: what was poured, the notes written at the bench, and every action
@@ -43,7 +44,7 @@ export default function BatchRecord({ b, onChange, onDeleted, promised = 0, read
   ].filter(Boolean);
   const yld = batchYield(b);
   const yieldKey = !yld ? null : yld.lossPct == null ? "only" : yld.lossPct > 0 ? "less" : yld.lossPct < 0 ? "more" : "same";
-  const link = "text-sm underline underline-offset-4 min-h-[44px] inline-flex items-center";
+  const link = actionLink;
 
   async function remove() {
     setConfirming(false);
@@ -78,7 +79,7 @@ export default function BatchRecord({ b, onChange, onDeleted, promised = 0, read
         </p>
       )}
       {(b.lot || b.oil_type || b.blended_by) && (
-        <p className="mt-2 text-xs font-mono" style={{ color: COLORS.inkSoft }}>
+        <p className="mt-2 text-xs" style={{ color: COLORS.inkSoft }}>
           {b.lot && <span className="me-4">{t("batches.lot", { lot: b.lot })}</span>}
           {b.oil_type && <span className="me-4">{b.oil_type}</span>}
           {b.blended_by && <span>{t("batches.by", { name: b.blended_by })}</span>}

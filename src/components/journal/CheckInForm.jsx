@@ -7,6 +7,7 @@ import { enqueueCheckIn, isOffline } from "../../lib/outbox";
 import { todayFor } from "../../lib/journal";
 import { isolate } from "../../lib/batchCard";
 import RatingRow from "../kx/RatingRow";
+import { inlineLink } from "../kx/links";
 
 const inputStyle = { background: COLORS.cardHi, color: COLORS.ink, borderColor: COLORS.field };
 
@@ -57,7 +58,7 @@ export default function CheckInForm({ batch, scheduledDay = null, onDone, onCanc
       {/* The same 1–5 row as the Journal, with its ends named (audit M6, owner 2026-11-23); 0 there is "no rating" here. */}
       <RatingRow value={rating ?? 0} onChange={(n) => setRating(n || null)} size="sm"
         label={t("journal.rating")} lead={t("journal.rating")} itemLabel={(n) => t("journal.ratingValue", { n })} />
-      {error && <p role="alert" className="text-xs font-mono" style={{ color: COLORS.danger }}>{error}</p>}
+      {error && <p role="alert" className="text-xs" style={{ color: COLORS.danger }}>{error}</p>}
       <div className="flex items-center gap-3">
         <button type="submit" disabled={busy || empty}
           className="kx-primary px-4 py-1.5 rounded text-sm font-semibold focus:outline-none focus:ring-2">
@@ -65,12 +66,12 @@ export default function CheckInForm({ batch, scheduledDay = null, onDone, onCanc
         </button>
         {scheduledDay != null && (
           <button type="button" disabled={busy} onClick={() => send(true)}
-            className="text-xs font-mono underline min-h-[24px]" style={{ color: COLORS.inkSoft }}>
+            className={`${inlineLink} min-h-[44px]`} style={{ color: COLORS.inkSoft }}>
             {t("journal.skip")}
           </button>
         )}
         {onCancel && (
-          <button type="button" onClick={onCancel} className="text-xs font-mono underline min-h-[24px]" style={{ color: COLORS.inkSoft }}>
+          <button type="button" onClick={onCancel} className={`${inlineLink} min-h-[44px]`} style={{ color: COLORS.inkSoft }}>
             {t("journal.cancel")}
           </button>
         )}

@@ -6,6 +6,7 @@ import { shareBatch, unshareBatch } from "../lib/fragranceApi";
 import { cleanText } from "../lib/publicText";
 import { recipePath } from "../lib/recipePage";
 import { suggestedRestDays, shareOf } from "../lib/journal";
+import { inlineLink } from "./kx/links";
 
 const inputStyle = { background: COLORS.cardHi, color: COLORS.ink, borderColor: COLORS.field };
 const INDEX_MIN = 40; // same rule as shared_recipes.indexable (0013)
@@ -65,7 +66,7 @@ export default function SharePanel({ batch, onShared, onStatus }) {
   if (!open) {
     return (
       <button type="button" onClick={() => setOpen(true)} aria-expanded="false"
-        className="text-xs font-mono underline min-h-[24px]" style={{ color: COLORS.forest }}>
+        className={inlineLink} style={{ color: COLORS.actionText }}>
         {live ? `${t("share.shared")} ✓` : t("share.open")}
       </button>
     );
@@ -75,7 +76,7 @@ export default function SharePanel({ batch, onShared, onStatus }) {
     <section aria-labelledby={`${uid}-title`} className="mt-3 p-4 border rounded" style={{ borderColor: COLORS.amberDeep, backgroundColor: COLORS.paper }}>
       <div className="flex items-start justify-between gap-3">
         <h4 id={`${uid}-title`} className="text-sm font-semibold" style={{ color: COLORS.forestDeep }}>{t("share.title")}</h4>
-        <button type="button" onClick={() => setOpen(false)} aria-expanded="true" className="text-xs font-mono underline min-h-[24px]" style={{ color: COLORS.inkSoft }}>
+        <button type="button" onClick={() => setOpen(false)} aria-expanded="true" className={inlineLink} style={{ color: COLORS.inkSoft }}>
           {t("share.close")}
         </button>
       </div>
@@ -84,7 +85,7 @@ export default function SharePanel({ batch, onShared, onStatus }) {
       <p className="text-xs mt-1" style={{ color: COLORS.ink }}><strong>{t("share.never")}</strong></p>
 
       {live && (
-        <div className="mt-3 flex flex-wrap items-center gap-3 text-xs font-mono">
+        <div className="mt-3 flex flex-wrap items-center gap-3 text-xs">
           <a href={url} target="_blank" rel="noopener" dir="ltr" className="underline break-all" style={{ color: COLORS.actionText }}>{url}</a>
           <button type="button" onClick={copy} className="underline min-h-[24px]" style={{ color: COLORS.forest }}>
             {typeof navigator !== "undefined" && navigator.share ? t("share.native") : t("share.copy")}
@@ -113,14 +114,14 @@ export default function SharePanel({ batch, onShared, onStatus }) {
           <input id={`${uid}-rest`} type="number" inputMode="numeric" min="0" max="365" step="1" value={rest} onChange={(e) => setRest(e.target.value)}
             className="mt-1 w-28 px-3 py-2 text-sm font-mono border rounded focus:outline-none focus:ring-2" style={inputStyle} />
         </div>
-        {error && <p role="alert" className="text-xs font-mono" style={{ color: COLORS.danger }}>{error}</p>}
+        {error && <p role="alert" className="text-xs" style={{ color: COLORS.danger }}>{error}</p>}
         <div className="flex flex-wrap items-center gap-3">
           <button type="submit" disabled={busy}
             className="kx-primary px-4 py-1.5 rounded text-sm font-semibold focus:outline-none focus:ring-2">
             {busy ? t("share.publishing") : live ? t("share.update") : t("share.publish")}
           </button>
           {live && (
-            <button type="button" disabled={busy} onClick={stop} className="text-xs font-mono underline min-h-[24px]" style={{ color: COLORS.danger }}>
+            <button type="button" disabled={busy} onClick={stop} className={inlineLink} style={{ color: COLORS.danger }}>
               {t("share.stop")}
             </button>
           )}
