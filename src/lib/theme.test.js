@@ -40,7 +40,42 @@ describe("motion tokens (Kyphira board)", async () => {
   });
 });
 
+// Board 06: three brand pairs fall short of 4.5:1, so they may carry large
+// text only (WCAG 1.4.3: 24 px, or 18.66 px bold). Small labels on tomato are
+// white, on cobalt enamel, on mustard ink; nothing small sits on ready.
+describe("brand grounds (board 06)", async () => {
+  const { INKS } = await import("../brand-tokens.js");
+  const LARGE_ONLY = [
+    ["enamel", "tomato", 4.0],
+    ["mustard", "cobalt", 4.18],
+    ["enamel", "ready", 4.43],
+  ];
+  for (const [text, ground, measured] of LARGE_ONLY) {
+    it(`${text} on ${ground} is ${measured}:1: large text only`, () => {
+      const r = ratio(INKS[text], INKS[ground]);
+      expect(r).toBeCloseTo(measured, 2);
+      expect(r).toBeLessThan(4.5);
+      expect(r).toBeGreaterThanOrEqual(3);
+    });
+  }
+
+  it("the small-text pairs the palette does use pass 4.5:1", () => {
+    for (const p of [PALETTES.light, PALETTES.dark]) {
+      expect(p.onAmber).not.toBe(INKS.enamel); // enamel on tomato is large-only
+      expect(ratio(p.onAmber, INKS.tomato)).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(INKS.enamel, INKS.cobalt)).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(INKS.ink, INKS.mustard)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});
+
 describe("the selected look (choice)", () => {
+  it("reads as selected without colour: fill or edge is 3:1 against an unselected choice", () => {
+    for (const p of [PALETTES.light, PALETTES.dark]) {
+      expect(Math.max(ratio(p.amber, p.cardHi), ratio(p.actionText, p.cardHi))).toBeGreaterThanOrEqual(3);
+    }
+  });
+
   it("its edge is at least 3:1 against every surface it sits on, in both editions (WCAG 1.4.11)", () => {
     for (const p of [PALETTES.light, PALETTES.dark]) {
       for (const bg of [p.paper, p.card, p.cardHi, p.sand]) expect(ratio(p.actionText, bg)).toBeGreaterThanOrEqual(3);
