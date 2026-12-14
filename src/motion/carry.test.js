@@ -5,11 +5,11 @@ describe("navDirection (motion M2: direction has meaning)", () => {
   it("goes forward deeper into a room and back out of it", () => {
     expect(navDirection("/atlas", "/atlas/fragrance/1")).toBe("forward");
     expect(navDirection("/atlas/fragrance/1", "/atlas")).toBe("back");
-    expect(navDirection("/bench", "/bench/journal")).toBe("forward");
-    expect(navDirection("/bench/journal", "/bench")).toBe("back");
+    expect(navDirection("/bench", "/bench/orders")).toBe("forward");
+    expect(navDirection("/bench/orders", "/bench")).toBe("back");
   });
   it("cross-fades between rooms, between pages at one depth, and on the same page", () => {
-    expect(navDirection("/journal", "/bench/journal")).toBe("fade");
+    expect(navDirection("/journal", "/bench/orders")).toBe("fade");
     expect(navDirection("/bench", "/journal")).toBe("fade");
     expect(navDirection("/atlas/fragrance/1", "/atlas/house/x")).toBe("fade");
     expect(navDirection("/journal?batch=a", "/journal?batch=b")).toBe("fade");
@@ -19,7 +19,7 @@ describe("navDirection (motion M2: direction has meaning)", () => {
   it("reads the Arabic paths the same way (the CSS mirrors the movement)", () => {
     expect(pathSegments("/ar/atlas/fragrance/1?x=1#h")).toEqual(["atlas", "fragrance", "1"]);
     expect(navDirection("/ar/atlas", "/ar/atlas/fragrance/1")).toBe("forward");
-    expect(navDirection("/ar/bench/journal", "/ar/bench")).toBe("back");
+    expect(navDirection("/ar/bench/orders", "/ar/bench")).toBe("back");
   });
   it("reads browser back and forward from the history position, back when unknown", () => {
     expect(popDirection(4, 3)).toBe("back");

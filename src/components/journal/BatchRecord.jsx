@@ -7,12 +7,13 @@ import { useEntitlements } from "../../lib/useEntitlements";
 import { can } from "../../lib/entitlements";
 import { deleteBatch } from "../../lib/fragranceApi";
 import { downloadBatchCard } from "../../lib/batchCard";
-import { batchEconomics, batchYield, fmt2, shownTotal } from "../../lib/calc";
+import { actualStrength, batchEconomics, batchYield, fmt2, shownTotal } from "../../lib/calc";
 import { makeAgainHref } from "../../lib/oilHistory";
 import { currencyLabel } from "../../lib/currencies";
 import BatchEdit from "../BatchEdit";
 import SharePanel from "../SharePanel";
 import JournalSection from "./JournalSection";
+import BatchJournal from "./BatchJournal";
 import { actionLink } from "../kx/links";
 
 // The batch's record inside the Journal room (J5), so the bottle has one
@@ -21,7 +22,7 @@ import { actionLink } from "../kx/links";
 // delete. The components are the same ones that page uses.
 const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
 
-export default function BatchRecord({ b, onChange, onDeleted, promised = 0, readyOn = "", fold = false }) {
+export default function BatchRecord({ b, onChange, onDeleted, promised = 0, readyOn = "", recipeName = "", canNote = true, fold = false }) {
   const { t, locale } = useI18n();
   const entitlements = useEntitlements();
   const [confirming, setConfirming] = useState(false);
@@ -45,6 +46,21 @@ export default function BatchRecord({ b, onChange, onDeleted, promised = 0, read
   const yld = batchYield(b);
   const yieldKey = !yld ? null : yld.lossPct == null ? "only" : yld.lossPct > 0 ? "less" : yld.lossPct < 0 ? "more" : "same";
   const link = actionLink;
+
+  // A note written here joins the record's own log. One check-in answers one
+  // milestone, so a second answer to the same schedule point replaces the first
+  // (the same rule the retired Batch history page kept).
+  function onLogged(_id, checkin, meta = {}) {
+    const rest = (b.batch_checkins ?? []).filter((c) => c.id !== checkin.id
+      && !(checkin.scheduled_day != null && c.scheduled_day === checkin.scheduled_day));
+    onChange({ id: b.id, batch_checkins: [...rest, checkin] });
+    setStatus(meta.queued ? t("journal.queued") : checkin.skipped ? t("journal.skipped") : t("journal.saved"));
+  }
+
+  function onLoggedRemoved(_id, cid) {
+    onChange({ id: b.id, batch_checkins: (b.batch_checkins ?? []).filter((c) => c.id !== cid) });
+    setStatus(t("journal.removed"));
+  }
 
   async function remove() {
     setConfirming(false);
@@ -85,6 +101,12 @@ export default function BatchRecord({ b, onChange, onDeleted, promised = 0, read
           {b.blended_by && <span>{t("batches.by", { name: b.blended_by })}</span>}
         </p>
       )}
+      {actualStrength(b) !== null && (
+        <p data-actual className="mt-2 text-xs" style={{ color: COLORS.ink }}>
+          {t(`batches.actualPour.${actualStrength(b).basisKnown ? actualStrength(b).basis : "assumed"}`, { oil: r2(b.actual_oil_g), ethanol: r2(b.actual_ethanol_g), pct: r2(actualStrength(b).pct), target: b.concentration_pct })}
+        </p>
+      )}
+      {recipeName && <p data-recipe className="mt-2 text-xs" style={{ color: COLORS.inkSoft }}>{t("batches.recipe", { label: recipeName })}</p>}
       {b.notes && <p dir="auto" className="mt-2 text-sm italic" style={{ color: COLORS.inkSoft }}>{b.notes}</p>}
 
       <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1">
@@ -112,6 +134,11 @@ export default function BatchRecord({ b, onChange, onDeleted, promised = 0, read
       </div>
       <p role="status" className="mt-2 text-sm empty:hidden" style={{ color: COLORS.actionText }}>{status}</p>
       {error && <p role="alert" className="mt-2 text-sm" style={{ color: COLORS.danger }}>{error}</p>}
+
+      {/* Every check-in on the batch, and one at any day (the retired page's own journal). */}
+      <JournalSection name="log" id="journal-log" title={t("journal.title")} fold={fold} className="mt-6 pt-4" style={{ borderTop: `1px solid ${COLORS.line}` }}>
+        <BatchJournal batch={b} canAdd={canNote} showTitle={false} onDone={onLogged} onRemoved={onLoggedRemoved} />
+      </JournalSection>
     </JournalSection>
   );
 }

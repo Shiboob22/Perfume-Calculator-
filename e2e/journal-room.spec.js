@@ -413,7 +413,7 @@ test("the batch record lives in the Journal: weights, the actions, and delete", 
   expect(deleted).toBe(id(4));
 });
 
-test("a seller sees the bottles promised on a batch; the records page links to the Journal", async ({ page }) => {
+test("a seller sees the bottles promised on a batch", async ({ page }) => {
   await signIn(page);
   await fakeApi(page);
   await page.route(/\/rest\/v1\/profiles/, (route) => json(route, [{ locale: "en", default_unit: "ml", default_bottle: 100, digits: "latn", onboarded_at: "2026-10-01T00:00:00Z", sells: true, currency: "EGP" }]));
@@ -433,12 +433,23 @@ test("a seller sees the bottles promised on a batch; the records page links to t
   await unfold(page);
   await expect(page.locator("[data-record]")).toBeVisible();
   await expect(page.locator("[data-promised]")).toHaveCount(0);
+});
 
-  // The records page sends a batch to its home in the Journal.
-  await page.goto("/bench/journal");
-  await page.getByRole("button", { name: en.batches.openJournal }).first().click();
-  await expect(page).toHaveURL(/\/journal\?batch=/);
-  await expect(page.locator("[data-record]")).toBeVisible();
+test("the record's own log takes a note on any rest day, and shows it in place", async ({ page }) => {
+  await signIn(page);
+  const sent = await fakeApi(page);
+  await page.goto("/journal?batch=" + id(4));
+  await unfold(page);
+  const log = page.locator("[data-log]");
+  await expect(log).toContainText("Petitgrain coming through.");
+  await log.getByRole("button", { name: en.journal.add }).click();
+  await log.getByRole("textbox").fill("Oud coming through now");
+  await log.getByRole("button", { name: en.journal.ratingValue.replace("{n}", "4") }).click();
+  await log.getByRole("button", { name: en.journal.save, exact: true }).click();
+  await expect(log).toContainText("Oud coming through now");
+  await expect(page.locator("[data-record]").getByRole("status").filter({ hasText: en.journal.saved })).toBeVisible();
+  expect(sent.checkins[0].note).toBe("Oud coming through now");
+  expect(sent.checkins[0].scheduled_day).toBeNull();
 });
 
 test("the room's small motions run, and stop under reduced motion", async ({ page }) => {

@@ -10,7 +10,6 @@ import LanguageToggle from "../components/LanguageToggle";
 
 const SCREENS = {
   calculator: lazy(() => import("../components/FragranceBlendCalculator")),
-  batches: lazy(() => import("../components/Batches")),
   inventory: lazy(() => import("../components/Inventory")),
   ask: lazy(() => import("../components/PerfumerChat")),
   search: lazy(() => import("../components/PerfumeSearch")),

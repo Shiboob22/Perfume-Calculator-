@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import en from "../src/i18n/messages/en.js";
 import { FEATURES } from "../src/lib/entitlements.js";
-import { USER, json, signIn } from "./helpers.js";
+import { USER, json, signIn, unfold } from "./helpers.js";
 
 // The fake API answers through page.route, which a controlling service worker
 // bypasses (WebKit); the shell's offline behaviour is covered in app.spec.js.
@@ -74,23 +74,19 @@ async function fakeApi(page, { plan = "pro", offline = false } = {}) {
   return sent;
 }
 
-test("journal: Batch history keeps the records and points to the Journal for notes (no second check-in strip)", async ({ page }) => {
+test("journal: the retired Batch history address opens the batch's record in the room", async ({ page }) => {
   await signIn(page);
   await fakeApi(page);
-  await page.goto("/bench/journal");
-  // The app tabs: the framed row on wide screens, the bottom bar on phones. The badge counts the Journal's notes.
-  const tab = page.getByRole("navigation", { name: new RegExp(`^(${en.app.tabsLabel}|${en.app.barLabel})$`) }).getByRole("link", { name: new RegExp(en.app.tabs.journal) });
-  await expect(tab).toBeVisible();
-  await expect(page.getByText("Oud Nights").first()).toBeVisible();
-  await expect(page.getByRole("region", { name: /due for a check-in/ })).toHaveCount(0);
-  await page.locator("[data-notes-in-journal]").click();
-  await expect(page).toHaveURL(/\/journal$/);
+  await page.goto(`/bench/journal?batch=${WOODY}`);
+  await expect(page).toHaveURL(new RegExp(`/journal\\?batch=${WOODY}$`));
+  await expect(page.locator("[data-journal-record]").getByRole("heading", { level: 2, name: "Oud Nights" })).toBeVisible();
+  await expect(page.locator("[data-record]")).toBeVisible();
 });
 
 test("journal: Pro sees the pattern, worded as the user's own history", async ({ page }) => {
   await signIn(page);
   await fakeApi(page);
-  await page.goto("/bench/journal");
+  await page.goto("/journal");
   const patterns = page.getByRole("region", { name: en.journal.pattern.title });
   await expect(patterns).toContainText("In your own log, your Woody batches rated highest around day 26 (3 batches, days 21–28).");
   await expect(patterns).toContainText(en.journal.pattern.source);
@@ -99,7 +95,7 @@ test("journal: Pro sees the pattern, worded as the user's own history", async ({
 test("journal: Free sees that a pattern is ready, not the day", async ({ page }) => {
   await signIn(page);
   await fakeApi(page, { plan: "free" });
-  await page.goto("/bench/journal");
+  await page.goto("/journal");
   const patterns = page.getByRole("region", { name: en.journal.pattern.title });
   await expect(patterns).toContainText("Your Woody pattern is ready.");
   await expect(patterns).not.toContainText("day 26");
@@ -109,7 +105,8 @@ test("journal: Free sees that a pattern is ready, not the day", async ({ page })
 test("sharing: publish with a public note, then stop sharing", async ({ page }) => {
   await signIn(page);
   const sent = await fakeApi(page);
-  await page.goto("/bench/journal");
+  await page.goto(`/journal?batch=${WOODY}`);
+  await unfold(page);
 
   await page.getByRole("button", { name: en.share.open }).click();
   const panel = page.getByRole("region", { name: en.share.title });

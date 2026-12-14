@@ -2,12 +2,12 @@ import { test, expect } from "@playwright/test";
 import en from "../src/i18n/messages/en.js";
 import ar from "../src/i18n/messages/ar.js";
 import { FEATURES } from "../src/lib/entitlements.js";
-import { USER, json, signIn } from "./helpers.js";
+import { USER, json, signIn, unfold } from "./helpers.js";
 
 // The figures face (Courier Prime) is for numbers, units and receipt lines;
 // words read in the body face. Two guards, from the screen-by-screen pass:
-// no Courier on text that holds no figure, and one link shape for the rows of
-// actions under a batch (the Journal's record and Batch history).
+// no Courier on text that holds no figure, and one link shape for the row of
+// actions under a batch (the Journal's record).
 test.use({ serviceWorkers: "block" });
 
 const PRO = { plan: "pro", name: "Pro", features: FEATURES, batchCap: null, formulaCap: null, ingredientCap: null, journalWindow: null, trial: null, batchesUsed: 1 };
@@ -74,7 +74,7 @@ for (const locale of ["en", "ar"]) {
 
   test(`${locale}: the figures face never sets a line without a figure`, async ({ page }) => {
     await app(page, { locale });
-    for (const path of ["/journal", "/bench/journal", "/app/inventory", "/salon", "/bench"]) {
+    for (const path of ["/journal", "/app/inventory", "/salon", "/bench"]) {
       await page.goto(path);
       await page.waitForLoadState("networkidle");
       const leaves = await courierLeaves(page);
@@ -84,7 +84,7 @@ for (const locale of ["en", "ar"]) {
     }
   });
 
-  test(`${locale}: the Journal record and Batch history give their actions one link shape`, async ({ page }) => {
+  test(`${locale}: the Journal record's row of actions has one shape`, async ({ page }) => {
     await app(page, { locale });
     const shape = async (locator) => locator.evaluate((el) => {
       const s = getComputedStyle(el);
@@ -96,15 +96,12 @@ for (const locale of ["en", "ar"]) {
       };
     });
 
-    await page.goto("/journal");
-    const a = await shape(page.getByText(m.batches.again, { exact: true }).first());
+    await page.goto(`/journal?batch=${BATCH.id}`);
+    await unfold(page);
+    const shapes = await Promise.all([m.batches.again, m.batches.exportCard, m.batches.delete]
+      .map((name) => shape(page.getByText(name, { exact: true }).first())));
 
-    await page.goto("/bench/journal");
-    const b = await shape(page.getByText(m.batches.again, { exact: true }).first());
-
-    expect(a).toEqual(b);
-    expect(a.family).toBe("body");
-    expect(a.underline).toBe(true);
-    expect(a.minHeight).toBe("44px");
+    for (const s of shapes) expect(s).toEqual(shapes[0]);
+    expect(shapes[0]).toEqual({ family: "body", underline: true, offset: "4px", minHeight: "44px" });
   });
 }

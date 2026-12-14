@@ -63,7 +63,7 @@ test("the row: the four, the rooms from 1024 px, More with the rest; Esc and a t
   await more.click();
   await expect(more).toHaveAttribute("aria-expanded", "true");
   // More uses each page's own title (audit M12).
-  for (const name of [en.batches.title, en.selector.title, en.inventory.title, en.chat.title, en.site.compounding.rooms.library.name, en.site.nav.pricing, en.nose.title]) {
+  for (const name of [en.selector.title, en.inventory.title, en.chat.title, en.site.compounding.rooms.library.name, en.site.nav.pricing, en.nose.title]) {
     await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
   }
   await page.keyboard.press("Escape");

@@ -40,6 +40,13 @@ function GuideRedirect() {
   return <Navigate to={pathname.replace(/\/guides(?=\/|$)/, "/library") + search} replace />;
 }
 
+// The Batch history page is retired (2026-12-13): its records live in the
+// Journal, so its addresses open the room, keeping a batch pick (?batch=…).
+function BatchHistoryRedirect() {
+  const { search } = useLocation();
+  return <Navigate to={`/journal${search}`} replace />;
+}
+
 function PublicRoutes() {
   return (
     <PublicLayout>
@@ -71,9 +78,10 @@ export default function Root() {
   return (
     <Routes>
       <Route path="/admin/:userId?" element={<Suspense fallback={<AppLoading />}><OwnerDashboard /></Suspense>} />
+      <Route path="/app/batches" element={<BatchHistoryRedirect />} />
       <Route path="/app/:tab?" element={appElement} />
       <Route path="/bench" element={appElement} />
-      <Route path="/bench/journal" element={appElement} />
+      <Route path="/bench/journal" element={<BatchHistoryRedirect />} />
       <Route path="/bench/orders" element={appElement} />
       <Route path="/ar/bench" element={arAppElement} />
       <Route path="/ar/bench/orders" element={arAppElement} />

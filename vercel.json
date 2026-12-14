@@ -17,7 +17,12 @@
     },
     {
       "source": "/app/batches",
-      "destination": "/bench/journal",
+      "destination": "/journal",
+      "statusCode": 301
+    },
+    {
+      "source": "/bench/journal",
+      "destination": "/journal",
       "statusCode": 301
     },
     {

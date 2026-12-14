@@ -201,7 +201,7 @@ describe("M3: hold", () => {
     expect(sk).toContain('role="status"');
     expect(sk).toContain('aria-hidden="true"');
     expect(sk).not.toMatch(/animate-|animation/);
-    for (const f of ["../components/journal/JournalRoom.jsx", "../components/Batches.jsx", "../components/Inventory.jsx", "../components/orders/OrderQueue.jsx"]) {
+    for (const f of ["../components/journal/JournalRoom.jsx", "../components/Inventory.jsx", "../components/orders/OrderQueue.jsx"]) {
       expect(src(f), f).toContain("<ListSkeleton");
     }
   });

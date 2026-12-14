@@ -3,7 +3,9 @@ import { test, expect } from "@playwright/test";
 
 const MOVES = [
   ["/app/calculator?size=100&unit=ml&conc=25", "/bench?size=100&unit=ml&conc=25"],
-  ["/app/batches", "/bench/journal"],
+  ["/app/batches", "/journal"],
+  ["/bench/journal", "/journal"],
+  ["/bench/journal?batch=abc", "/journal?batch=abc"],
   ["/guides", "/library"],
   ["/guides/the-calculation", "/library/the-calculation"],
   ["/ar/guides", "/ar/library"],
@@ -24,7 +26,7 @@ test("the old guide address ends on the new page", async ({ page }) => {
   await expect(page.locator("h1")).toBeVisible();
 });
 
-test("/bench opens the app shell, not a 404", async ({ request }) => {
+test("/bench and its pages open the app shell, not a 404", async ({ request }) => {
   for (const path of ["/bench", "/bench/journal"]) {
     const res = await request.get(path);
     expect(res.status()).toBe(200);

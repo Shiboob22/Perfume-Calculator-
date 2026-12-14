@@ -13,7 +13,7 @@ import { useReadyToBottle } from "./orders/OrdersCard";
 import { useMinWidth } from "../lib/useMinWidth";
 import {
   IconBalance, IconBook, IconBookmark, IconCart, IconChat, IconClose, IconCompass, IconCrosshair, IconDrop,
-  IconExit, IconFlacon, IconMore, IconNotebook, IconPerson, IconScaleDrop, IconSeal, IconSearch, IconShelf, IconHourglass, IconSteps,
+  IconExit, IconFlacon, IconMore, IconPerson, IconScaleDrop, IconSeal, IconSearch, IconShelf, IconHourglass, IconSteps,
 } from "./icons";
 
 // The app's own navigation. Phones get one bar at the bottom, in reach of
@@ -36,7 +36,6 @@ function destinations({ t, locale, flags }) {
     { id: "calculator", label: t("app.tabs.calculator"), icon: IconBalance },
     flags.nose && { id: "nose", label: t("site.nav.nose"), title: t("nose.title"), group: "rooms", icon: IconDrop },
     { id: "journal", label: t("app.tabs.journal"), icon: IconHourglass },
-    { id: "batches", label: t("app.tabs.batches"), title: t("batches.title"), group: "tools", icon: IconNotebook },
     flags.orders && { id: "orders", label: t("orders.title"), group: "tools", icon: IconSteps },
     { id: "selector", label: t("app.tabs.selector"), title: t("selector.title"), group: "tools", icon: IconCompass },
     { id: "inventory", label: t("app.tabs.inventory"), title: t("inventory.title"), group: "tools", icon: IconShelf },
@@ -105,9 +104,11 @@ export default function AppNav({ active, dueCount, flags: baseFlags, onSignOut }
   // Leaving the page closes the sheet.
   useEffect(() => { setOpen(false); }, [pathname]);
 
-  // The calculator keeps the address's query (a guide's ?size=…&conc=…).
+  // The calculator keeps its own query while you are on it (?size=…&conc=…), never
+  // another room's (?sort=, ?batch=).
   const barIndex = primary.findIndex((d) => d.id === active);
-  const to = (d) => d.path ?? `${tabPath(d.id)}${d.id === "calculator" ? search : ""}`;
+  const keepQuery = pathname === tabPath("calculator") ? search : "";
+  const to = (d) => d.path ?? `${tabPath(d.id)}${d.id === "calculator" ? keepQuery : ""}`;
 
   return (
     <>

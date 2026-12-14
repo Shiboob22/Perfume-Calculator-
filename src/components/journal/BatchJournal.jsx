@@ -10,7 +10,7 @@ import { actionLink, inlineLink } from "../kx/links";
 
 // A batch's own journal, inside its card: what was noted on which rest day,
 // and an ad-hoc check-in at any time. Skips are not listed.
-export default function BatchJournal({ batch, canAdd = true, onDone, onRemoved }) {
+export default function BatchJournal({ batch, canAdd = true, onDone, onRemoved, showTitle = true }) {
   const { t } = useI18n();
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState("");
@@ -30,7 +30,7 @@ export default function BatchJournal({ batch, canAdd = true, onDone, onRemoved }
     <div className="mt-3 pt-3 border-t" style={{ borderColor: COLORS.line }}>
       {entries.length > 0 && (
         <>
-          <h4 className="text-sm font-semibold mb-2" style={{ color: COLORS.amberDeep }}>{t("journal.title")}</h4>
+          {showTitle && <h4 className="text-sm font-semibold mb-2" style={{ color: COLORS.amberDeep }}>{t("journal.title")}</h4>}
           {/* A small timeline: the rest day in a fixed start column, then the
               rating and the note. */}
           <ul className="text-sm">

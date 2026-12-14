@@ -78,7 +78,7 @@ async function signedIn(page, { onboarded = true } = {}) {
 
 const PUBLIC = { home: "/", "home-ar": "/ar", guides: "/library", "guides-ar": "/ar/library", guide: "/library/at-the-bench", pricing: "/pricing", signin: "/app" };
 const APP = {
-  calculator: "/bench", batches: "/bench/journal", inventory: "/app/inventory", ask: "/app/ask",
+  calculator: "/bench", journal: "/journal", inventory: "/app/inventory", ask: "/app/ask",
   search: "/app/search", account: "/app/account", labels: "/app/labels?batch=11111111-1111-4111-8111-111111111111", bench: "/app/bench",
 };
 
@@ -102,7 +102,7 @@ for (const [size, width, height] of [["phone", 390, 844], ["desktop", 1280, 900]
   // The app's language is the saved preference, not the URL.
   const arabic = (p) => p.addInitScript(() => globalThis.localStorage.setItem("sh-locale", "ar"));
   await shoot("signin-ar", "/app", arabic);
-  await shoot("batches-ar", "/bench/journal", async (p) => { await arabic(p); await signedIn(p); });
+  await shoot("journal-ar", "/journal", async (p) => { await arabic(p); await signedIn(p); });
 }
 await browser.close();
 console.log(`screenshots: ${out}`);

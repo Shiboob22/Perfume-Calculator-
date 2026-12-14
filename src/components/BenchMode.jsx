@@ -532,11 +532,6 @@ export default function BenchMode({ demo = null }) {
                     {t("bench.after.journal")}
                   </button>
                 )}
-                {status === "saved" && (
-                  <button type="button" onClick={() => navigate("/bench/journal")} className="py-3 rounded border text-start px-4" style={{ borderColor: COLORS.field, color: COLORS.ink }}>
-                    {t("bench.after.batches")}
-                  </button>
-                )}
                 {status === "saved" && can(entitlements, "export.labels") && (
                   <button type="button" onClick={() => navigate(`/app/labels?batch=${logId.current}`)} className="py-3 rounded border text-start px-4" style={{ borderColor: COLORS.field, color: COLORS.ink }}>
                     {t("bench.after.label")}

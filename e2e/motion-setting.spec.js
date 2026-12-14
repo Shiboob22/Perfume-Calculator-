@@ -138,8 +138,8 @@ test("Off: nothing animates and no View Transition runs", async ({ page }) => {
   await page.goto("/journal");
   await expect(page.locator("[data-flip]")).toHaveCount(4);
   await sortChip(page, en.journal.page.sort.size).click();
-  await page.getByRole("link", { name: en.journal.page.records }).click();
-  await expect(page).toHaveURL(/\/bench\/journal/);
+  await page.getByRole("navigation", { name: new RegExp(`^(${en.app.tabsLabel}|${en.app.barLabel})$`) }).getByRole("link", { name: en.app.tabs.calculator, exact: true }).click();
+  await expect(page).toHaveURL(/\/bench$/);
   expect(await page.evaluate(() => window.__vts)).toEqual([]);
   const moving = await page.evaluate(() => [...document.querySelectorAll("*")].filter((e) => {
     const s = getComputedStyle(e);

@@ -55,7 +55,6 @@ const PAGES = [
   ["/app/selector", (m) => m.selector.title],
   ["/app/ask", (m) => m.chat.title],
   ["/app/account", (m) => m.account.title],
-  ["/bench/journal", (m) => m.batches.title],
 ];
 for (const [path, title] of PAGES) {
   test(`M4 ${path}: one h1, drawn as the rooms' heading`, async ({ page }) => {

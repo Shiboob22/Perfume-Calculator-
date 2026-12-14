@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import en from "../src/i18n/messages/en.js";
 import ar from "../src/i18n/messages/ar.js";
 import { FEATURES } from "../src/lib/entitlements.js";
-import { USER, json, signIn } from "./helpers.js";
+import { USER, json, signIn, unfold } from "./helpers.js";
 
 // UI/UX audit, the last polish batch (owner's go-ahead 2026-11-23): M10, M11,
 // L1–L3, L5, L6, L8–L10. M13 is in order-queue.spec.js.
@@ -151,18 +151,21 @@ test("L10: on a wide screen the Journal list's batch line wraps, nothing is cut 
 });
 
 // Owner, 2026-11-23: "Align the batch history stars and tour button too".
-test("Batch history's check-in uses the shared 1–5 row with its ends named", async ({ page }) => {
+// The check-in lives in the batch's log inside its Journal record (2026-12-13).
+test("the batch's own journal uses the shared 1–5 row with its ends named", async ({ page }) => {
   await app(page);
-  await page.goto("/bench/journal");
-  await page.getByRole("button", { name: en.journal.add }).first().click();
-  const group = page.getByRole("group", { name: en.journal.rating });
+  await page.goto(`/journal?batch=${BATCH.id}`);
+  await unfold(page);
+  const log = page.locator("[data-log]");
+  await log.getByRole("button", { name: en.journal.add }).click();
+  const group = log.getByRole("group", { name: en.journal.rating });
   await expect(group.locator("[data-rating-ends]")).toContainText(en.rating.low);
   await expect(group.locator("[data-rating-ends]")).toContainText(en.rating.high);
   await expect(page.getByText("★")).toHaveCount(0);
   const four = group.getByRole("button", { name: fill(en.journal.ratingValue, { n: 4 }) });
   await four.click();
   await expect(four).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByRole("button", { name: en.journal.save, exact: true })).toBeEnabled();
+  await expect(log.getByRole("button", { name: en.journal.save, exact: true })).toBeEnabled();
 });
 
 test("the tour card's Next is the amber main button", async ({ page }) => {

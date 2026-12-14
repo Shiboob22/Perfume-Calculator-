@@ -34,14 +34,12 @@ const SURFACE_CSS = surfaceCss();
 const loaders = {
   selector: () => import("./components/Selector"),
   calculator: () => import("./components/FragranceBlendCalculator"),
-  batches: () => import("./components/Batches"),
   journal: () => import("./components/journal/JournalRoom"),
   inventory: () => import("./components/Inventory"),
   ask: () => import("./components/PerfumerChat"),
 };
 const Selector = lazy(loaders.selector);
 const FragranceBlendCalculator = lazy(loaders.calculator);
-const Batches = lazy(loaders.batches);
 const JournalRoom = lazy(loaders.journal);
 const Inventory = lazy(loaders.inventory);
 const PerfumerChat = lazy(loaders.ask);
@@ -62,12 +60,12 @@ function prefetchTabs() {
   else setTimeout(run, 1500);
 }
 
-// The tabs of the app menu. The batch records (/bench/journal) are a page of
-// their own now, reached from the Journal and the More sheet.
+// The tabs of the app menu. Every batch's record lives in the Journal, so the
+// app has no history page of its own (2026-12-13).
 const TABS = ["search", "selector", "calculator", "journal", "inventory", "ask"];
 const DEFAULT_TAB = "calculator";
 
-// The signed-in app: /bench (calculator), /journal (rest tracker), /bench/journal (batches), /app/<tab>.
+// The signed-in app: /bench (calculator), /journal (rest tracker and records), /app/<tab>.
 export default function App() {
   const { t } = useI18n();
   const navigate = useNavigate();
@@ -78,7 +76,7 @@ export default function App() {
   // Pour along is full screen only with a batch to pour; opened with nothing it sits in the app (audit L6).
   const pourScreen = tab === "bench" && hasBenchPlan(navState);
   // cards and account are pages of their own, reached from links, not tabs.
-  const activeTab = TABS.includes(tab) ? tab : tab === "batches" || tab === "cards" || tab === "account" || tab === "labels" || tab === "wardrobe" || tab === "atlas" || tab === "salon" || tab === "nose" || tab === "orders" || tab === "bench" ? null : DEFAULT_TAB;
+  const activeTab = TABS.includes(tab) ? tab : tab === "cards" || tab === "account" || tab === "labels" || tab === "wardrobe" || tab === "atlas" || tab === "salon" || tab === "nose" || tab === "orders" || tab === "bench" ? null : DEFAULT_TAB;
   const wardrobeOn = flagOn("wardrobe");
   const atlasOn = flagOn("atlas");
   const salonOn = flagOn("salon");
@@ -95,17 +93,17 @@ export default function App() {
   // Each tab is its own page to screen readers and the tab switcher.
   const page = activeTab ?? tab;
   // Pages that draw their own h1 (RoomHeader, audit M4) get no hidden one.
-  const pageHeading = ["calculator", "journal", "selector", "account", "wardrobe", "atlas", "salon", "nose", "orders", "inventory", "ask", "batches", "labels"].includes(page) ? null
-    : TABS.includes(page) || page === "batches" ? t(`app.tabs.${page}`) : page === "labels" ? t("labels.title") : page === "cards" ? t("cards.open") : null;
+  const pageHeading = ["calculator", "journal", "selector", "account", "wardrobe", "atlas", "salon", "nose", "orders", "inventory", "ask", "labels"].includes(page) ? null
+    : TABS.includes(page) ? t(`app.tabs.${page}`) : page === "labels" ? t("labels.title") : page === "cards" ? t("cards.open") : null;
   useEffect(() => {
-    const name = TABS.includes(page) || page === "batches" ? t(`app.tabs.${page}`) : page === "account" ? t("account.title") : page === "labels" ? t("labels.title") : page === "wardrobe" ? t("wardrobe.title") : page === "atlas" ? t("atlas.title") : page === "salon" ? t("salon.title") : page === "nose" ? t("nose.title") : page === "orders" ? t("orders.title") : null;
+    const name = TABS.includes(page) ? t(`app.tabs.${page}`) : page === "account" ? t("account.title") : page === "labels" ? t("labels.title") : page === "wardrobe" ? t("wardrobe.title") : page === "atlas" ? t("atlas.title") : page === "salon" ? t("salon.title") : page === "nose" ? t("nose.title") : page === "orders" ? t("orders.title") : null;
     document.title = name ? `${name} — ${t("brand")}` : t("brand");
   }, [page, t]);
 
   // Batches logged without a connection are sent when the app opens and
   // whenever the connection returns.
   useEffect(() => {
-    // Refused batches are kept (see outbox.js); tell the Batches tab.
+    // Refused batches are kept (see outbox.js); tell the Journal.
     // Queued journal check-ins go with them, in order; a point answered
     // meanwhile on another device counts as sent.
     const sendCheckIn = (c) => saveCheckIn(c).catch((e) => { if (e.code !== "already_answered") throw e; });
@@ -116,8 +114,8 @@ export default function App() {
     window.addEventListener("online", send);
     return () => window.removeEventListener("online", send);
   }, []);
-  // Check-ins due, for the badge on the Batches tab: counted once signed in
-  // (CountDueCheckIns), then kept in step by the Batches tab itself.
+  // Check-ins due, for the badge on the Journal tab: counted once signed in
+  // (CountDueCheckIns), then kept in step by the Journal room itself.
   const [dueCount, setDueCount] = useState(0);
   useEffect(() => {
     const update = (e) => setDueCount(e.detail?.due ?? 0);
@@ -188,7 +186,6 @@ export default function App() {
           />
         )}
         {activeTab === "journal" && <JournalRoom />}
-        {tab === "batches" && <Batches />}
         {tab === "orders" && (ordersOn ? <Gate feature="orders"><OrderQueue /></Gate> : <Navigate to="/bench" replace />)}
         {activeTab === "inventory" && <Gate feature="inventory"><Inventory /></Gate>}
         {/* Kept mounted so the conversation survives switching tabs. */}

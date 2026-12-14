@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import en from "../src/i18n/messages/en.js";
 import ar from "../src/i18n/messages/ar.js";
 import { FEATURES } from "../src/lib/entitlements.js";
-import { USER, json, signIn } from "./helpers.js";
+import { USER, json, signIn, unfold } from "./helpers.js";
 
 // The fake API answers through page.route, which a controlling service worker
 // bypasses (WebKit); the shell's offline behaviour is covered in app.spec.js.
@@ -193,17 +193,18 @@ test("bench mode logs the full record and offers next steps", async ({ page }) =
 test("a batch is edited, and made again", async ({ page }) => {
   await signIn(page);
   const sent = await fakeApi(page);
-  await page.goto("/bench/journal");
+  await page.goto(`/journal?batch=${BATCH_ID}`);
+  await unfold(page);
   await page.getByRole("button", { name: en.batches.edit.open }).click();
   await page.getByLabel(en.batches.edit.name).fill("Oud Nights II");
   await page.evaluate(() => Promise.race([Promise.all(document.getAnimations().filter((a) => a.timeline instanceof DocumentTimeline && a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 1500))])); // entrances settle first: axe must not read a half-faded colour
   const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
   expect(axe.violations).toEqual([]);
   await page.getByRole("button", { name: en.batches.edit.save }).click();
-  await expect(page.getByText("Oud Nights II", { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Oud Nights II" })).toBeVisible();
   expect(sent.edits).toEqual([{ id: BATCH_ID, edit: { fragrance_name: "Oud Nights II" } }]);
 
-  await page.getByRole("button", { name: en.batches.again }).click();
+  await page.getByRole("link", { name: en.batches.again }).click();
   await expect(page).toHaveURL(/\/bench\?size=50&unit=ml&conc=25&family=woody&name=Oud\+Nights\+II/);
 });
 
@@ -213,7 +214,8 @@ test("Arabic: the edit form and the history panel", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("sh-locale", "ar"));
   await page.goto("/bench?name=Oud%20Nights");
   await expect(page.getByRole("heading", { name: ar.calc.history.title })).toBeVisible();
-  await page.goto("/bench/journal");
+  await page.goto(`/journal?batch=${BATCH_ID}`);
+  await unfold(page);
   await page.getByRole("button", { name: ar.batches.edit.open }).click();
   await expect(page.getByLabel(ar.batches.edit.lot)).toHaveValue("L-7");
   await page.evaluate(() => Promise.race([Promise.all(document.getAnimations().filter((a) => a.timeline instanceof DocumentTimeline && a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 1500))])); // entrances settle first: axe must not read a half-faded colour

@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { FEATURES } from "../src/lib/entitlements.js";
 import en from "../src/i18n/messages/en.js";
-import { USER, json, signIn } from "./helpers.js";
+import { USER, json, signIn, unfold } from "./helpers.js";
 
 test.use({ serviceWorkers: "block" });
 
@@ -167,12 +167,13 @@ test("leaving /atlas for /bench within 200 ms raises no error", async ({ page })
   expect(errors).toEqual([]);
 });
 
-test("Batches list: after a delete the rows are in visual order with no leftover transform", async ({ page }) => {
+test("Journal list: after a delete the rows are in visual order with no leftover transform", async ({ page }) => {
   await setup(page, { batches: BATCHES });
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(`/bench/journal${ON}`);
-  const rows = page.locator("nav li[data-flip]");
+  await page.goto(`/journal?batch=${BATCHES[0].id}${ON.replace("?", "&")}`);
+  const rows = page.locator("li[data-flip]");
   await expect(rows).toHaveCount(2);
+  await unfold(page);
   await page.getByRole("button", { name: en.batches.delete }).first().click();
   await page.getByRole("button", { name: en.batches.delete }).first().click();
   await expect(rows).toHaveCount(1);

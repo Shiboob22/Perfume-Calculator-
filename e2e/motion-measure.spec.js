@@ -77,7 +77,7 @@ const ROOMS = [
     await page.locator(`button[data-batch="${bid(5)}"]`).click();
   }],
   // The header's plan badge opens the upgrade sheet (a modal <dialog> rising).
-  ["planSheet", "/bench/journal", async (page) => { await page.locator("button[data-plan]").first().click(); await page.waitForTimeout(500); await page.keyboard.press("Escape"); }],
+  ["planSheet", "/journal", async (page) => { await page.locator("button[data-plan]").first().click(); await page.waitForTimeout(500); await page.keyboard.press("Escape"); }],
   ["account", "/app/account", async (page) => {
     const g = page.getByRole("group", { name: en.settings.motion.label }).last();
     await g.getByText(en.settings.motion.calm, { exact: true }).click();

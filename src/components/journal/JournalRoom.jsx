@@ -3,7 +3,11 @@ import { useLocation, useSearchParams } from "react-router-dom";
 import { Link, startNav, useFlip, useNavigate } from "../../motion";
 import { COLORS } from "../../lib/theme";
 import { useI18n } from "../../i18n/I18nProvider";
-import { listBatches } from "../../lib/fragranceApi";
+import { listBatches, listRecipes } from "../../lib/fragranceApi";
+import { recipeLabel, versionIndex } from "../../lib/recipes";
+import { batchInsights } from "../../lib/aiApi";
+import { errorText } from "../../i18n/errorText";
+import { refusedBatches, dismissRefused } from "../../lib/outbox";
 import { loadFailure, recall, remember } from "../../lib/lastLoaded";
 import { toggleRemind, setBatchState } from "../../lib/benchApi";
 import { saveNote, TAGS } from "../../lib/journalNotes";
@@ -20,7 +24,7 @@ import { listOrders } from "../../lib/ordersApi";
 import { TIER_COLORS, TIERS } from "../../lib/tiers";
 import { UNIT_LABELS } from "../../lib/calcPrefill";
 import {
-  MILESTONES, DOT_GLYPH, notesByMilestone, milestoneDots, milestoneIndex, restProgress, trackPosition, isFresh, tierFor,
+  MILESTONES, DOT_GLYPH, notesByMilestone, milestoneDots, milestoneIndex, restProgress, trackPosition, isFresh, tierFor, fmt2,
   JOURNAL_SORTS, journalSort, journalSortKey, journalSortDir, needsNote, oilKey,
 } from "../../lib/calc";
 import { useStartTrial } from "../plan/Upgrade";
@@ -30,10 +34,13 @@ import ErrorState from "../kx/ErrorState";
 import { Photo } from "../../site/Imagery";
 import RoomHeader from "../kx/RoomHeader";
 import { onChoiceKeys } from "../kx/choiceKeys";
+import { inlineLink } from "../kx/links";
 import { useSceneCtx } from "../../motion/gsap/index.js";
 import { noteSaved } from "./scene.js";
 import ListSkeleton from "../kx/ListSkeleton";
+import WaitlistButton from "../WaitlistButton";
 import TodayStrip from "./TodayStrip";
+import JournalPatterns from "./JournalPatterns";
 import ResearchNotes from "./ResearchNotes";
 import MaturationCurve from "./MaturationCurve";
 import OilOverlay from "./OilOverlay";
@@ -56,7 +63,9 @@ const SAVE_TEXT = { saved: "journal.page.saved", queued: "journal.page.savedOffl
 // check-in for that milestone's day, with tags); lib/calc/restTracker.ts
 // decides which note is which milestone's. Free sees its newest 3 batches
 // (journal_window, the same rule the API applies to notes), Pro all of them.
-// The batch records (edit, share, delete) stay at /bench/journal.
+// The room is every batch's one home: the record (edit, share, delete), its
+// notes and check-ins, the set's cost and the Pro insights all live here
+// since the Batch history page was retired (2026-12-13).
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -115,6 +124,14 @@ export default function JournalRoom() {
   const [stale, setStale] = useState(null);
   const [now] = useState(() => new Date());
   const listRef = useRef(null);
+  // The set's own figures and Pro insights, and the batches the server refused
+  // when they were logged offline: all of it lived on the Batch history page
+  // until it was retired (2026-12-13).
+  const [insights, setInsights] = useState("");
+  const [insightsLoading, setInsightsLoading] = useState(false);
+  const [insightsError, setInsightsError] = useState("");
+  const [refused, setRefused] = useState(() => refusedBatches());
+  const [recipeNames, setRecipeNames] = useState(() => new Map());
 
   const load = useCallback(() => {
     setLoadError(null);
@@ -136,6 +153,7 @@ export default function JournalRoom() {
   }, [loadError, stale, load]);
 
   const pro = can(entitlements, "fullJournal");
+  const capped = entitlements.loaded && !can(entitlements, "batches.unlimited") && entitlements.batchCap != null;
 
   // Sellers (Pro, the orders flag): bottles promised to buyers per batch, from the order queue.
   const { profile } = useProfile();
@@ -157,6 +175,28 @@ export default function JournalRoom() {
   const open = useMemo(() => journalOpen(entitlements, all), [entitlements, all]);
   const visible = useMemo(() => all.filter((b) => open.has(b.id)), [all, open]);
   const lockedN = all.length - visible.length;
+  const totalOilCost = all.reduce((sum, x) => sum + (Number(x.oil_cost) || 0), 0);
+  // A note saved anywhere in the room refreshes the patterns card.
+  const noteCount = all.reduce((n, x) => n + (x.batch_checkins?.length ?? 0), 0);
+  // The recipe a batch was made from (its version's name), for its record.
+  const madeFrom = useMemo(() => [...new Set(all.map((x) => x.recipe_version_id).filter(Boolean))].join(), [all]);
+  useEffect(() => {
+    if (!madeFrom) return undefined;
+    let live = true;
+    listRecipes().then((r) => { if (live) setRecipeNames(versionIndex(r)); }).catch(() => {});
+    return () => { live = false; };
+  }, [madeFrom]);
+  useEffect(() => {
+    const update = () => setRefused(refusedBatches());
+    window.addEventListener("sh-outbox-refused", update);
+    return () => window.removeEventListener("sh-outbox-refused", update);
+  }, []);
+  async function showInsights() {
+    setInsightsLoading(true); setInsightsError("");
+    try { setInsights(await batchInsights()); }
+    catch (e) { setInsightsError(errorText(t, e, "chat.unreachable")); }
+    finally { setInsightsLoading(false); }
+  }
 
   // One list in the chosen order (URL, then this device, then "needs a note").
   // Each sort but "needs a note" runs either way (?dir=asc|desc); a new
@@ -269,6 +309,26 @@ export default function JournalRoom() {
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-8 pt-6 sm:pt-10 flex flex-col gap-6 sm:gap-9 min-h-[100svh]">
       {header}
+      {refused.length > 0 && (
+        <div role="alert" data-refused className="p-4 rounded" style={{ border: `1px solid ${COLORS.danger}`, background: COLORS.dangerBg, color: COLORS.ink }}>
+          <p className="font-semibold mb-2">{t("batches.refused.title", { count: refused.length })}</p>
+          <ul className="space-y-2">
+            {refused.map((item) => (
+              <li key={item.batch?.id} className="flex items-start justify-between gap-3 text-xs">
+                <span>{t("batches.refused.item", {
+                  name: item.batch?.fragrance_name || t("bench.untitled"),
+                  oil: fmt2(Number(item.batch?.actual_oil_g ?? item.batch?.oil_g)),
+                  ethanol: fmt2(Number(item.batch?.actual_ethanol_g ?? item.batch?.ethanol_g)),
+                  error: errorText(t, { code: item.code, message: item.error }),
+                })}</span>
+                <button type="button" onClick={() => setRefused(dismissRefused(item.batch?.id))} className="underline shrink-0 min-h-[44px]" style={{ color: COLORS.inkSoft }}>
+                  {t("batches.refused.dismiss")}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {stale && (
         <p role="status" data-stale={stale} className={`${phoneList} flex flex-wrap items-center gap-x-3 text-sm`} style={{ color: COLORS.inkSoft }}>
           <span>{stale === "offline" ? t("app.load.staleOffline") : t("app.load.staleFailed")}</span>{retry}
@@ -292,6 +352,38 @@ export default function JournalRoom() {
         onUndo={(batch, checkinId) => setBatches((list) => list.map((x) => (x.id === batch.id
           ? { ...x, batch_checkins: (x.batch_checkins ?? []).filter((c) => c.id !== checkinId) } : x)))}
         onOpen={pick} noOf={noOf} locale={locale} t={t} /></div>
+      )}
+
+      {batches && all.length > 0 && (
+        <div className={`${phoneList} space-y-3`} data-set>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p data-summary className="text-sm" style={{ color: COLORS.inkSoft }}>{t("batches.summary", { count: all.length, cost: fmt2(totalOilCost) })}</p>
+            {can(entitlements, "ai.ask") && (
+              <button type="button" onClick={showInsights} disabled={insightsLoading}
+                className="min-h-[44px] px-4 text-sm rounded border disabled:opacity-50"
+                style={{ borderColor: COLORS.ink, color: COLORS.actionText }}>
+                {insightsLoading ? t("batches.thinking") : t("batches.insights")}
+              </button>
+            )}
+          </div>
+          {capped && (
+            <p className="text-xs" style={{ color: all.length >= entitlements.batchCap ? COLORS.danger : COLORS.inkSoft }}>
+              {t("plan.usage", { used: all.length, cap: entitlements.batchCap })}
+              {all.length >= entitlements.batchCap ? ` ${t("plan.batchCap", { plan: t(`plan.names.${entitlements.plan}`), cap: entitlements.batchCap })}` : ""}
+            </p>
+          )}
+          {capped && all.length >= entitlements.batchCap && <div><WaitlistButton source="batch_cap" /></div>}
+          {insightsError && <p role="alert" className="text-sm" style={{ color: COLORS.danger }}>{insightsError}</p>}
+          {insights && (
+            <div data-insights className="p-4 rounded text-sm whitespace-pre-wrap" style={{ border: `1px solid ${COLORS.line}`, background: COLORS.card, color: COLORS.ink }}>
+              <div className="flex items-center justify-between gap-3 mb-2">
+                <span className="font-semibold">{t("batches.insightsLabel")}</span>
+                <button type="button" onClick={() => setInsights("")} className={inlineLink} style={{ color: COLORS.inkSoft }}>{t("batches.hide")}</button>
+              </div>
+              {insights}
+            </div>
+          )}
+        </div>
       )}
 
       {b && (
@@ -361,9 +453,7 @@ export default function JournalRoom() {
                 })}
               </ul>
               {lockedN > 0 && <ProCard title={t("journal.page.locked", { count: lockedN })} body={t("journal.page.lockedBody")} t={t} />}
-              <Link to="/bench/journal" className="mt-4 inline-flex min-h-[44px] items-center text-sm underline underline-offset-4" style={{ color: COLORS.actionText }}>
-                {t("journal.page.records")}
-              </Link>
+              {batches && <JournalPatterns version={noteCount} />}
             </aside>
             <div className={`flex-[1_1_100%] lg:flex-1 min-w-0 ${phoneRecord}`} data-journal-record>
               <button type="button" onClick={backToList} data-journal-back
@@ -372,7 +462,8 @@ export default function JournalRoom() {
               </button>
             <BatchDetail key={b.id} b={b} day={dayOf(b)} pro={pro} canRemind={can(entitlements, "reminders")}
               oilBatches={oilBatches} canCompare={can(entitlements, "journal.insights")} onDeleted={removeBatch} promised={promised.get(b.id) ?? 0}
-              dateAt={dateAt} metaOf={metaOf} onChange={replaceBatch} t={t} locale={locale} />
+              recipeName={recipeNames.has(b.recipe_version_id) ? recipeLabel(recipeNames.get(b.recipe_version_id)) : ""}
+              canNote={open.has(b.id)} dateAt={dateAt} metaOf={metaOf} onChange={replaceBatch} t={t} locale={locale} />
             </div>
           </div>
         </>
@@ -381,7 +472,7 @@ export default function JournalRoom() {
   );
 }
 
-function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised, dateAt, metaOf, onChange, onDeleted, t, locale }) {
+function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised, recipeName, canNote, dateAt, metaOf, onChange, onDeleted, t, locale }) {
   const notes = notesByMilestone(b.batch_checkins);
   const fold = !useMinWidth(1024);
   const reachedAt = MILESTONES[milestoneIndex(day)].k;
@@ -570,7 +661,8 @@ function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised,
         lockedCard={<ProCard title={t("journal.page.oil.proTitle")} body={t("journal.page.oil.proBody")} t={t} />} />
       <BatchCompare batches={oilBatches} selectedId={b.id} locked={!canCompare} fold={fold} t={t}
         lockedCard={<ProCard title={t("journal.page.cmp.proTitle")} body={t("journal.page.cmp.proBody")} t={t} />} />
-      <BatchRecord b={b} onChange={onChange} onDeleted={onDeleted} promised={promised} readyOn={dateAt(b, 90)} fold={fold} />
+      <BatchRecord b={b} onChange={onChange} onDeleted={onDeleted} promised={promised} readyOn={dateAt(b, 90)} fold={fold}
+        recipeName={recipeName} canNote={canNote} />
     </section>
   );
 }

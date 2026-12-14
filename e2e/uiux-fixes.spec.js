@@ -55,7 +55,7 @@ test("H9: Search says so when the most-rated list fails, and Try again loads it"
   await expect(empty).toHaveCount(0);
 });
 
-test("H10: the Journal badge reads the same in the Journal and in Batch history", async ({ page }) => {
+test("H10: the Journal badge stays clear while only older milestones are open", async ({ page }) => {
   await signIn(page);
   // No milestone opened in the last week, but the older family schedule owes check-ins.
   const batches = [
@@ -68,8 +68,9 @@ test("H10: the Journal badge reads the same in the Journal and in Batch history"
   await page.goto("/journal");
   await expect(page.locator("[data-batch]")).toHaveCount(4);
   await expect(page.locator("[data-badge]")).toHaveCount(0);
+  // The retired Batch history address opens the room itself, with the same list and no badge.
   await page.goto("/bench/journal");
-  await expect(page.getByRole("heading", { level: 1 })).toBeAttached();
+  await expect(page).toHaveURL(/\/journal$/);
   await expect(page.getByText("Santal Dry").first()).toBeVisible();
   await expect(page.locator("[data-badge]")).toHaveCount(0);
 });

@@ -11,10 +11,9 @@ describe("routes", () => {
 
   it("maps tabs to URLs and back", () => {
     expect(tabPath("calculator")).toBe("/bench");
-    expect(tabPath("batches")).toBe("/bench/journal");
     expect(tabPath("search")).toBe("/app/search");
     expect(tabFromPath("/bench", undefined)).toBe("calculator");
-    expect(tabFromPath("/bench/journal", undefined)).toBe("batches");
+    expect(tabFromPath("/bench/journal", undefined)).toBe("journal"); // retired: the Batch history address opens the Journal
     expect(tabFromPath("/journal", undefined)).toBe("journal");
     expect(tabFromPath("/ar/journal", undefined)).toBe("journal");
     expect(tabFromPath("/ar/bench", undefined)).toBe("calculator");
@@ -60,7 +59,7 @@ describe("routes", () => {
   });
 
   it("leaves no link to a retired address in the source", () => {
-    const retired = [/["'`]\/(ar\/)?guides(["'`/?#])/, /\/app\/(calculator|batches)\b/];
+    const retired = [/["'`]\/(ar\/)?guides(["'`/?#])/, /\/app\/(calculator|batches)\b/, /\/bench\/journal\b/];
     const hits = [];
     const walk = (dir) => {
       for (const name of readdirSync(dir)) {

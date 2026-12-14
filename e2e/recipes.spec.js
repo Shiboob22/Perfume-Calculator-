@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import en from "../src/i18n/messages/en.js";
 import ar from "../src/i18n/messages/ar.js";
 import { FEATURES } from "../src/lib/entitlements.js";
-import { USER, json, signIn } from "./helpers.js";
+import { USER, json, signIn, unfold } from "./helpers.js";
 
 // The fake API answers through page.route, which a controlling service
 // worker bypasses (WebKit).
@@ -134,9 +134,10 @@ test("Make again from a batch made from a recipe reopens that version", async ({
     oil_g: 11.875, oil_ml: 12.5, ethanol_g: 30.375, ethanol_ml: 37.5, total_g: 42.25, total_ml: 50, basis: "volume", batch_checkins: [], shared_recipes: null,
   };
   await fakeApi(page, { recipes: [savedRecipe()], batches: [batch] });
-  await page.goto("/bench/journal");
-  await expect(page.getByText(en.batches.recipe.replace("{label}", "Oud Nights v1"))).toBeVisible();
-  await page.getByRole("button", { name: en.batches.again }).first().click();
+  await page.goto(`/journal?batch=${batch.id}`);
+  await unfold(page);
+  await expect(page.locator("[data-recipe]")).toContainText(en.batches.recipe.replace("{label}", "Oud Nights v1"));
+  await page.getByRole("link", { name: en.batches.again }).first().click();
   await expect(page).toHaveURL(new RegExp(`recipe=${V1}`));
   await expect(page.getByText(en.calc.recipes.linked.replace("{label}", "Oud Nights v1"))).toBeVisible();
 });

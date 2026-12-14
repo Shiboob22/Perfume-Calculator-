@@ -56,7 +56,7 @@ for (const locale of ["en", "ar"]) {
     const rooms = box.getByRole("region", { name: m.app.groups.rooms });
     const tools = box.getByRole("region", { name: m.app.groups.tools });
     await expect(rooms.getByRole("link", { name: m.site.compounding.rooms.library.name, exact: true })).toBeVisible();
-    for (const name of [m.batches.title, m.selector.title, m.inventory.title, m.chat.title]) {
+    for (const name of [m.selector.title, m.inventory.title, m.chat.title]) {
       await expect(tools.getByRole("link", { name, exact: true })).toBeVisible();
     }
     if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/more__${locale}__${isMobile ? "phone" : "desktop"}.png` });
