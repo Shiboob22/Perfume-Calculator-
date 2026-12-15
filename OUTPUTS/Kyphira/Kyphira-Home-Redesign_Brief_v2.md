@@ -1,6 +1,6 @@
 # Kyphira home redesign: the kitchen at the hour of pouring
 
-Brief v2, 2026-12-15. Concept for review. Nothing is built. Replaces v1's editorial-ledger direction (owner: "New direction", photo-led and cinematic).
+Brief v2, 2026-12-15. Approved; build step 1 done behind `home2` (see the build plan). Replaces v1's editorial-ledger direction (owner: "New direction", photo-led and cinematic).
 Mock-up (hero, Weigh and Pour, the ninety days, the rooms strip, the close; EN and AR, clickable): https://claude.ai/artifact/1gboMturDDzaTkWVbPo3AW
 
 ## What changes from v1, and why
@@ -20,7 +20,7 @@ Kept from v1: one scroll moment (the ninety days), no testimonials or invented n
 | 1 | Hero, full bleed. H1 "Grams, not guesses.", lead, Open the Bench, "Free to start.", Visit the Library. | `kitchen-pour` | The live batch card (LiveBench): four bottle sizes, four handbook strengths, the grams, No. 001 |
 | 2 | Trust strip on a dark band | none | The four existing lines |
 | 3 | Weigh it. | `kitchen-step-weigh` | The oil target in Courier, from the hero card's choice |
-| 4 | Pour it. | `kitchen-room-bench` | The alcohol target, and the line "Write down what you read, not what you aimed for." |
+| 4 | Pour it. | New Flow photo (prompt below); `kitchen-room-bench` until then | The alcohol target, and the line "Write down what you read, not what you aimed for." |
 | 5 | Then you wait. A cobalt band, the page's one scroll moment. | `kitchen-step-rest` (the incense film in the build) | Batch No. 001 moves through Day 1, Week 1, Week 2, Month 1 and Month 3. The track fills, an example curve draws, and at Month 3 the state turns Ready with the peak ringed. Replaces Weigh, Origin and Ninety days. |
 | 6 | Around the Bench: a photo strip (native horizontal scroll, snap, arrow buttons and keys) | `kitchen-room-*`, `kitchen-journal` | Bench and Journal tiles large, then Wardrobe, Library, Atlas, Nose and Salon. Each has its name in both languages. Flagged rooms show only with their flag, as today. |
 | 7 | Sell what you blend (not in the mock-up) | `kitchen-print`, `kitchen-guide-label` | Cost card, a bottle label with its QR, the buyer page. Describes existing Pro features and changes nothing about Free or Pro. |
@@ -28,7 +28,7 @@ Kept from v1: one scroll moment (the ninety days), no testimonials or invented n
 | 9 | Named for kyphi (not in the mock-up) | the sandstone film | The name's story and the chant behind an opt-in Listen button. No autoplay. |
 | 10 | Questions, then the close | `kitchen-window` | The current FAQ, then "Your next bottle, by the gram." with Open the Bench |
 
-The Library rows (`GuideRows`) move into the rooms strip's Library tile and the header link. They no longer get their own section.
+The Library rows (`GuideRows`) stay as a short section after the rooms strip (decision 3).
 
 ## Owner's answers (2026-12-15)
 
@@ -67,11 +67,19 @@ A full-bleed photo hero slowed the Arabic home before (LCP 3.0–3.2 s, 2026-11-
 
 Everything else is existing copy from `src/i18n/messages/`: `site.home.*`, `site.compounding.days.*` and `site.compounding.rooms.*`.
 
-## Decisions for the owner
+## Decisions for the owner (answered 2026-12-15)
 
-1. The H1: "Grams, not guesses." (the meta title), or keep "Weigh it. Pour it. Rest it." over the hero photo?
-2. Should the Pour chapter keep `kitchen-room-bench`, or wait for a Flow photo of the alcohol pour itself?
-3. Should the Library rows leave the home page and live only in the rooms strip and the header link?
+1. H1: **"Grams, not guesses."**
+2. Pour photo: **wait for a new Flow photo** of the alcohol pour (prompt below). Until it arrives the Pour chapter shows `kitchen-room-bench`, marked as a placeholder in the code.
+3. Library rows (owner: "you choose"): **they stay on the home page**, as a short section after the rooms strip. The guides are the indexable pillar, and the home page's links to them are the strongest internal links they have. Removing them would cost search traffic for little gain.
+
+### Flow prompt: the alcohol pour
+
+Same set, light and props as the other Flow photos. 16:9, 2000×1125 or larger.
+
+> Photorealistic documentary photo, 16:9, eye level, 35 mm lens, shallow depth of field. A worn white marble kitchen counter in an old Cairo apartment, warm late-afternoon sunlight raking in from a window on the left, long soft shadows. Faded cobalt-blue square ceramic tiles on the wall behind, slightly out of focus. On a small black digital kitchen scale stands a clear glass perfume flacon with a little golden-amber fragrance oil in the bottom. A man's hand, his off-white linen sleeve rolled to the forearm, pours a thin clear stream of perfumer's alcohol from a plain clear glass bottle into the flacon; the stream catches the light and the oil swirls where it lands. Beside the scale: a folded indigo linen cloth and a red enamel mug; wooden spoons in a terracotta jar at the back right. The flacon and the hand sit in the upper middle of the frame; the bottom third, left and right, is calm marble in soft shadow. Natural colour. No text, no labels, no logos, no readable numbers on the scale's display, no faces.
+
+The calm bottom third is where the chapter's title (start side) and the scale target (end side) sit, in both English and Arabic. Drop the file in `~/Downloads` and I'll encode it like the others (AVIF at 480/960/1344/1920 plus a JPEG fallback).
 
 ## What it is not
 
@@ -83,7 +91,7 @@ Everything else is existing copy from `src/i18n/messages/`: `site.home.*`, `site
 
 Behind a new flag (`home2`), so production keeps today's home until you switch it.
 
-1. Hero, trust strip, Weigh and Pour, reusing `HeroPhoto`, `Photo` and `LiveBench`.
+1. **Done 2026-12-15.** Hero, trust strip, Weigh and Pour (`src/site/home2/Home2.jsx`, reusing `Photo` and `LiveBench`). The later sections are the current home's until steps 2–4. e2e `e2e/home2.spec.js`.
 2. The ninety days: one scroll-driven scene, static fallback, e2e in EN and AR on phone and desktop, axe, reduced motion.
 3. The rooms strip (from `RoomsGrid` data) and the sellers band.
 4. Plans, the kyphi band with the opt-in chant, the FAQ and the close.
