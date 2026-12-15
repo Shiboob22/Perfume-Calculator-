@@ -1053,6 +1053,7 @@ export default {
       overBlend: "تجاوزت الهدف. لا تُخرج شيئًا: ستُعدَّل بقية الخلطة والإيثانول لتوافقها.",
       needTarget: "اسكب حتى تكون ضمن 1% من الهدف لتتابع.",
       material: "{name} على الميزان",
+      practice: "جرّب من غير ميزان", // AR: owner review (UI/UX polish phase A)
       sim: "ميزان للتجربة",
       hold: "اضغط مطوّلًا للسكب",
       coarse: "‎+1 غ",
@@ -1097,6 +1098,7 @@ export default {
       caution: "تنبيه — قابل للاشتعال",
       cautionText: "الإيثانول شديد الاشتعال. أبقِ مكان العمل بعيدًا عن اللهب والشرر والسجائر والأسطح الساخنة وأي مصادر اشتعال أخرى. اتبع معلومات السلامة المرفقة مع الإيثانول ومواد العطر.",
       confirm: "قرأت التنبيه ومكان العمل جاهز.",
+      needCaution: "علّم على خانة التنبيه عشان تكمّل", // AR: owner review (UI/UX polish phase A)
     },
     tare: {
       target: "بعد التصفير", // AR: owner review (web enhancements phase 5)
