@@ -444,3 +444,49 @@
   .k2-days-side { align-self: stretch; }
   .k2-days-side > .k2-batch { position: sticky; inset-block-start: 15svh; }
 }
+
+/* home2: the rooms as one row of photo tiles (RoomsGrid strip), native sideways scroll with snap. */
+.k-rooms-strip {
+  display: flex;
+  gap: var(--k-space-2);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-block-end: var(--k-space-1);
+  scrollbar-width: thin;
+}
+.k-rooms-strip > li { flex: 0 0 min(78vw, 320px); display: flex; scroll-snap-align: start; }
+.k-rooms-strip > li:is([data-room="bench"], [data-room="journal"]) { flex-basis: min(86vw, 480px); }
+.k-rooms-strip [data-room] .k-room-tile {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  justify-content: flex-end;
+  min-block-size: 420px;
+  color: var(--k-enamel);
+  background: #141211;
+  border: 0;
+}
+.k-rooms-strip .k-room-photo { position: absolute; inset: 0; z-index: -2; margin: 0; }
+.k-rooms-strip .k-room-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to top, rgb(20 18 17 / .9), rgb(20 18 17 / .1) 60%);
+}
+.k-rooms-strip .k-room-group { color: var(--k-mustard); }
+.k2-arrow {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 48px;
+  block-size: 48px;
+  border: 1.5px solid var(--c-ink);
+  border-radius: var(--k-radius-pill);
+  color: var(--c-ink);
+}
+.k2-arrow:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+/* IconArrow mirrors itself in Arabic; the back arrow turns it round in either direction. */
+.k2-back { transform: scaleX(-1); }
+[dir="rtl"] .k2-back { transform: none; }
+.k2-points { display: grid; gap: var(--k-space-2); margin: 0; padding: 0; list-style: none; font-size: var(--k-body-size); }
+.k2-points li { padding-inline-start: var(--k-space-3); border-inline-start: 3px solid var(--k-mustard); }

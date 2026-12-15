@@ -15,13 +15,21 @@ const WRAP = "max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-14";
 
 // Photo-led home (Brief v2, flag `home2`). Step 1: hero, trust strip, Weigh
 // and Pour; step 2: the ninety days. The sections after are the current
-// home's until steps 3–4.
+// home's until steps 3–4. Step 3: the rooms strip and the sellers band.
 export default function Home2() {
   const { t, locale } = useI18n();
   const to = (path) => localePath(locale, path);
   // The chapters' scale targets follow the hero card's bottle and strength.
   const [fig, setFig] = useState(() => benchFigures(BENCH_DEFAULT.size, BENCH_DEFAULT.pct));
   const faq = t.raw("site.home.faq");
+  // The rooms strip's buttons: about one screen of tiles, mirrored in Arabic (scrollLeft runs negative in RTL).
+  const slide = (dir) => {
+    const ul = document.querySelector("#rooms ul");
+    if (!ul) return;
+    const rtl = getComputedStyle(ul).direction === "rtl" ? -1 : 1;
+    const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    ul.scrollBy({ left: dir * rtl * ul.clientWidth * 0.8, behavior: smooth ? "smooth" : "auto" });
+  };
   const cta = (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
       <a href={`${to("/bench")}?ref=home`} className="kx-primary inline-flex items-center gap-2 px-6 min-h-[48px] font-semibold">
@@ -59,9 +67,17 @@ export default function Home2() {
       <DaysBand />
 
       <section className={`${WRAP} k-public-section`} aria-labelledby="home-rooms">
-        <h2 id="home-rooms" className="k-public-heading">{t("site.compounding.rooms.title")}</h2>
-        <p className="k-public-lead mt-2 mb-6">{t("site.compounding.rooms.text")}</p>
-        <RoomsGrid labelledBy="home-rooms" />
+        <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+          <div className="min-w-0">
+            <h2 id="home-rooms" className="k-public-heading">{t("site.compounding.rooms.title")}</h2>
+            <p className="k-public-lead mt-2">{t("site.compounding.rooms.text")}</p>
+          </div>
+          <div className="flex gap-2">
+            <button type="button" className="k2-arrow" aria-label={t("site.home.v2.rooms.prev")} onClick={() => slide(-1)}><IconArrow size={20} className="k2-back" /></button>
+            <button type="button" className="k2-arrow" aria-label={t("site.home.v2.rooms.next")} onClick={() => slide(1)}><IconArrow size={20} /></button>
+          </div>
+        </div>
+        <RoomsGrid labelledBy="home-rooms" strip />
       </section>
 
       <section className={`${WRAP} k-public-section`} aria-labelledby="home-library">
@@ -71,6 +87,25 @@ export default function Home2() {
         <Link to={to("/library")} className="k-public-link inline-flex items-center gap-2 mt-4 min-h-[44px]">
           {t("site.home.allGuides")} <IconArrow size={18} />
         </Link>
+      </section>
+
+      <section data-sell className="k2-photo k2-chapter kx-dark" aria-labelledby="k2-sell">
+        <Photo name="kitchen-print" sizes="100vw" ratio="auto" className="k2-bg" />
+        <div className={`${WRAP} k2-chapter-grid`}>
+          <div className="min-w-0">
+            <p className="k2-kicker">{t("site.home.v2.sell.step")}</p>
+            <h2 id="k2-sell" className="k2-display">{t("site.home.v2.sell.title")}</h2>
+            <p className="k-public-lead mt-4">{t("site.home.v2.sell.text")}</p>
+          </div>
+          <div className="min-w-0">
+            <ul className="k2-points">
+              {t.raw("site.home.v2.sell.points").map((line) => <li key={line}>{line}</li>)}
+            </ul>
+            <Link to={to("/pricing")} className="k-public-link inline-flex items-center gap-2 mt-4 min-h-[44px]">
+              {t("site.home.v2.sell.link")} <IconArrow size={18} />
+            </Link>
+          </div>
+        </div>
       </section>
 
       <section className={`${WRAP} k-public-section`} aria-labelledby="home-faq">

@@ -86,3 +86,25 @@ test.describe("ninety days", () => {
     await expect(page.locator("[data-peak]")).toHaveCount(1);
   });
 });
+
+// Step 3: the rooms as one row of photo tiles, and the sellers band.
+test.describe("rooms strip and sellers", () => {
+  for (const [locale, m] of [["en", en], ["ar", ar]]) {
+    test(`${locale}: the strip scrolls with its buttons; the sellers band links to Pricing`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.addInitScript(() => { for (const n of ["wardrobe", "atlas", "salon", "nose"]) localStorage.setItem(`kyphira.flag.${n}`, "1"); });
+      await open(page, locale);
+      const ul = page.locator("#rooms ul.k-rooms-strip");
+      await expect(ul.locator("li")).toHaveCount(7);
+      const before = await ul.evaluate((el) => el.scrollLeft);
+      await page.getByRole("button", { name: m.site.home.v2.rooms.next }).click();
+      await expect.poll(() => ul.evaluate((el) => Math.abs(el.scrollLeft))).toBeGreaterThan(Math.abs(before) + 100);
+      const sell = page.locator("[data-sell]");
+      await expect(sell.getByRole("heading", { level: 2 })).toHaveText(m.site.home.v2.sell.title);
+      await expect(sell.locator("li")).toHaveCount(3);
+      const href = await sell.getByRole("link", { name: m.site.home.v2.sell.link }).getAttribute("href");
+      expect(href).toBe(locale === "ar" ? "/ar/pricing" : "/pricing");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    });
+  }
+});

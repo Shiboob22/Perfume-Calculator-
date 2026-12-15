@@ -18,8 +18,8 @@ export const ROOMS = [
   { id: "salon", group: "share", href: "/salon", flag: "salon", photo: "kitchen-room-salon", pill: true },
 ];
 
-/** The home page's rooms, `#rooms`: one tile per open room, each a link, its name in both languages. */
-export default function RoomsGrid({ labelledBy }) {
+/** The home page's rooms, `#rooms`: one tile per open room, each a link, its name in both languages. `strip`: one row of photo tiles that scrolls sideways (the photo-led home). */
+export default function RoomsGrid({ labelledBy, strip = false }) {
   const { t, locale } = useI18n();
   const other = locale === "ar" ? "en" : "ar";
   // Build flags in the prerender and the first render; flags set on this device after (no hydration mismatch).
@@ -29,11 +29,11 @@ export default function RoomsGrid({ labelledBy }) {
   const k = (room, key) => t(`site.compounding.rooms.${room.id}.${key}`);
   return (
     <nav id="rooms" aria-labelledby={labelledBy} className="scroll-mt-8">
-      <ul className="k-rooms">
+      <ul className={strip ? "k-rooms-strip" : "k-rooms"}>
         {ROOMS.filter(open).map((room) => {
           const body = (
             <>
-              <Photo name={room.photo} ratio="2 / 1" sizes="(min-width: 1024px) 24vw, (min-width: 640px) 46vw, 92vw" className="k-room-photo" />
+              <Photo name={room.photo} ratio={strip ? "auto" : "2 / 1"} sizes={strip ? "(min-width: 640px) 480px, 86vw" : "(min-width: 1024px) 24vw, (min-width: 640px) 46vw, 92vw"} className="k-room-photo" />
               <span className="k-room-group">{t(`site.compounding.rooms.groups.${room.group}`)}</span>
               <span className="k-room-name">
                 {k(room, "name")}
