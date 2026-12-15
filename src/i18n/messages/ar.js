@@ -1964,7 +1964,11 @@ export default {
       example: "مثال",
       milestones: ["اليوم 0", "الأسبوع الأول", "الأسبوع الثاني", "الشهر الأول", "الشهر الثالث"],
       noseQuery: "دافئ وبودري",
-      matches: "المطابقات:",
+      matches: "المطابقات: عنبري، بودري", // AR: owner review (UI/UX polish phase D)
+      benchTotal: "المجموع {grams} {unit}", // AR: owner review (UI/UX polish phase D)
+      wearDays: "{days} أيام من الارتداء", // AR: owner review (UI/UX polish phase D)
+      recipe: "100 مل بتركيز 25%", // AR: owner review (UI/UX polish phase D)
+      recipeRest: "ارتاحت 28 يوم", // AR: owner review (UI/UX polish phase D)
       namesHidden: "أسماء العطور مخفية في المثال ده.",
       wardrobeWeek: "أسبوع من الارتداء، على زجاجات بلا أسماء.",
     },
