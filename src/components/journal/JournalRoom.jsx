@@ -268,7 +268,7 @@ export default function JournalRoom() {
   const header = (
     <div className={chosen ? "max-lg:contents" : ""}>
       <div className={chosen ? "max-lg:sr-only" : ""}>
-        <RoomHeader room="journal" numeral="III" name={t("journal.page.room")} title={t("journal.page.title")} mark={<Photo name="kitchen-journal" sizes="4rem" className="w-16 shrink-0 rounded-[var(--k-radius-card)]" />} className="k-room-heading !mb-0" />
+        <RoomHeader room="journal" numeral="III" name={t("journal.page.room")} title={t("journal.page.title")} mark={<Photo name="kitchen-journal" ratio="1 / 1" sizes="4rem" className="w-16 shrink-0 rounded-[var(--k-radius-card)]" />} className="k-room-heading !mb-0" />
       </div>
       {view === "batches" && !loadError && (showSummary || batches === null) && (
         <div className={`${phoneList} mt-3 flex min-h-[82px] flex-col items-start gap-2 sm:min-h-12 sm:flex-row sm:items-center sm:gap-4`}>

@@ -751,7 +751,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
       <RoomBeam at={0} className="mb-3 lg:mb-4" />
       <RoomHeader compact numeral="I" name={t("calc.room")} title={t("calc.heading")} mark={<div className="flex shrink-0 items-center gap-3">
         <StrengthMark strength={concPct} width={44} />
-        <Photo name="kitchen-room-bench" sizes="(min-width: 640px) 5rem, 3rem" className="w-12 rounded-[var(--k-radius-card)] sm:w-20" />
+        <Photo name="kitchen-room-bench" ratio="1 / 1" sizes="(min-width: 640px) 5rem, 3rem" className="w-12 rounded-[var(--k-radius-card)] sm:w-20" />
       </div>} className="k-room-heading !mb-4">
         {/* Until the tour is seen or a first batch is logged; then it lives in the More sheet and Account. */}
         {!tour.seen && !(entitlements.batchesUsed > 0) && <TakeTour onStart={tour.start} t={t} />}
