@@ -236,7 +236,9 @@ for (const locale of ["en", "ar"]) {
           expect(focus.disabled, focus.caption).toBe(false);
           expect(focus.visible, focus.caption).toBe(true);
           if (reached++ === 0) {
-            await info.attach(`${room}-${locale}-${width}-focus`, { body: await page.screenshot(), contentType: "image/png" });
+            const path = info.outputPath(`focus-${room}-${locale}-${width}.png`);
+            await page.screenshot({ path });
+            await info.attach(`${room}-${locale}-${width}-focus`, { path, contentType: "image/png" });
           }
         }
         expect(reached).toBeGreaterThan(0);
