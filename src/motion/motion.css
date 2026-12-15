@@ -24,6 +24,7 @@
 @keyframes mo-settle-up { from { translate: 0 var(--mo-d-m); } }
 @keyframes mo-dry { from { color: var(--c-action-text); } }
 @keyframes mo-breath { 50% { opacity: 1; } }
+@keyframes mo-set-down { from { box-shadow: 0 0 0 transparent; } }
 @keyframes mo-fade { from { opacity: 0; } }
 @keyframes mo-fade-out { to { opacity: 0; } }
 @keyframes mo-sheet-in { from { translate: 0 100%; } }
@@ -88,6 +89,11 @@
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   html[data-motion] .mo-lift { transition: translate var(--mo-base) var(--mo-ease); }
   html[data-motion] .mo-lift:is(:hover, :focus-within) { translate: 0 calc(var(--mo-d-xs) * -0.5); }
+}
+
+/* Wardrobe (Full only): a soft shadow gathers under tonight's answer as it is set down. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion]:not([data-mo-level]) [data-set-down].mo-reveal[data-mo="enter"] { box-shadow: 0 14px 28px -18px var(--c-ink); animation: mo-enter var(--mo-base) var(--mo-ease) backwards, mo-set-down var(--mo-slow) var(--mo-ease) var(--mo-fast) backwards; }
 }
 
 /* Home room tiles (Full only): the photo moves in, a rule draws under the name from the start edge. Keyboard focus gets the same. */

@@ -173,3 +173,22 @@ test("Arabic at 320 px: no sideways scroll, no axe violations on any section", a
     expect(axe.violations, section).toEqual([]);
   }
 });
+
+test("tonight's answer is set down with a shadow gathering under it (Full motion only)", async ({ page }) => {
+  await flagOn(page);
+  await page.addInitScript(() => localStorage.setItem("kyphira.flag.motion", "1"));
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await signIn(page);
+  await fakeApi(page, { bottles: [bottle(1, { name: "Citrus Day", family: "fresh" })] });
+  await page.goto("/wardrobe");
+  const answer = page.locator("[data-set-down]");
+  await expect(answer).toBeVisible();
+  const style = () => answer.evaluate((el) => ({ names: getComputedStyle(el).animationName, shadow: getComputedStyle(el).boxShadow }));
+  expect((await style()).names).toBe("mo-enter, mo-set-down");
+  expect((await style()).shadow).not.toBe("none");
+  // Calm: placed, no shadow.
+  await page.evaluate(() => localStorage.setItem("kyphira.motion", "calm"));
+  await page.reload();
+  await expect(answer).toBeVisible();
+  expect((await style()).shadow).toBe("none");
+});
