@@ -18,6 +18,8 @@ const ROOMS = [
   { tab: "salon", id: "salon", path: "/salon" },
 ];
 const FLAGS = ["wardrobe", "atlas", "salon", "nose"];
+// The app shell checks freshness and warms the catalog on every route.
+const SHELL_REQUESTS = new Set(["/version.json", "/api/search?popular=1", "/api/search?warm=1", "/api/similar?warm=1"]);
 
 async function open(page, locale, m, path) {
   await page.addInitScript(({ loc, flags }) => {
