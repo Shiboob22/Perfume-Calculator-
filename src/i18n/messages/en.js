@@ -808,7 +808,7 @@ export default {
     },
     // The Journal room (Bench SaaS Phase 5).
     page: {
-      roomRest: "{days} days",
+      batchRest: "{batch}, {progress}",
       room: "Journal",
       title: "Let it rest.",
       lead: "A batch keeps changing in the bottle. Note it as it does.",

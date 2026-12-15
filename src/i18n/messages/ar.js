@@ -806,7 +806,7 @@ export default {
     },
     // The Journal room (Bench SaaS Phase 5). Drafts for review.
     page: {
-      roomRest: "{days} يوم", // AR: owner review (web enhancements phase 6)
+      batchRest: "{batch}، {progress}", // AR: owner review (UI/UX polish phase C)
       room: "الدفتر",
       title: "دعه يرتاح.",
       lead: "الدفعة تتغيّر في الزجاجة. دوّن تغيّرها.",

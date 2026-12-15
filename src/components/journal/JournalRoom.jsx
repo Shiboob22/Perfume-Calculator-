@@ -24,7 +24,7 @@ import { listOrders } from "../../lib/ordersApi";
 import { TIER_COLORS, TIERS } from "../../lib/tiers";
 import { UNIT_LABELS } from "../../lib/calcPrefill";
 import {
-  MILESTONES, REST_DAYS, DOT_GLYPH, notesByMilestone, milestoneDots, milestoneIndex, restProgress, trackPosition, isFresh, tierFor, fmt2,
+  MILESTONES, DOT_GLYPH, notesByMilestone, milestoneDots, milestoneIndex, restProgress, trackPosition, isFresh, tierFor, fmt2,
   JOURNAL_SORTS, journalSort, journalSortKey, journalSortDir, needsNote, oilKey,
 } from "../../lib/calc";
 import { useStartTrial } from "../plan/Upgrade";
@@ -498,15 +498,27 @@ export default function JournalRoom() {
   );
 }
 
+function milestoneDotStyle(state, reached = state !== "future") {
+  const noted = state === "note";
+  return {
+    background: noted ? COLORS.amber : COLORS.card,
+    border: `1.5px ${reached ? "solid" : "dashed"} ${noted ? COLORS.amber : reached ? COLORS.ink : COLORS.field}`,
+  };
+}
+
 function JournalRestFigure({ batch, day, t }) {
   const dots = milestoneDots(batch.batch_checkins, day);
-  const names = MILESTONES.map((m, i) => `${t(`journal.page.milestones.${m.k}`)} ${t(`journal.page.dots.${dots[i]}`)}`).join(", ");
+  const names = MILESTONES.map((m, i) => `${t(`journal.page.milestones.${m.k}`)} ${t(`journal.page.dots.${dots[i]}`)}`).join(t("journal.page.tagSep"));
+  const progress = t("journal.page.progress", { n: restProgress(day).day });
   return (
-    <div data-room-figure className="flex w-full flex-wrap items-center gap-x-2 gap-y-1 sm:w-72">
-      <p dir="ltr" className="w-48 font-mono text-figure-s tabular-nums">{t("journal.page.roomRest", { days: `${restProgress(day).day} / ${REST_DAYS}` })}</p>
-      <span role="img" aria-label={t("journal.page.dotsLabel", { list: names })} className="inline-flex gap-1.5" style={{ color: COLORS.inkSoft }}>
-        {dots.map((dot, i) => (
-          <span key={MILESTONES[i].k} aria-hidden="true" className="grid h-4 w-3 place-items-center font-mono text-sm">{DOT_GLYPH[dot]}</span>
+    <div data-room-figure className="flex w-full flex-col items-start gap-2 sm:w-auto">
+      <p className="font-mono text-title-s tabular-nums">
+        {t("journal.page.batchRest", { batch: t("journal.page.no", { no: noOf(batch) }), progress })}
+      </p>
+      <span role="img" aria-label={t("journal.page.dotsLabel", { list: names })} className="inline-flex gap-1.5">
+        {dots.map((state, i) => (
+          <span key={MILESTONES[i].k} aria-hidden="true" data-milestone-dot={state}
+            className="h-3 w-3 rounded-full" style={milestoneDotStyle(state)} />
         ))}
       </span>
     </div>
@@ -633,7 +645,7 @@ function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised,
         <div className="min-w-0">
           <p className="flex flex-wrap gap-x-3 text-micro uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.actionText }}>
             <span dir="ltr">{t("journal.page.no", { no: noOf(b) })}</span><span>{family}</span>
-            <span dir="ltr" className="font-mono text-xs normal-case tracking-normal" data-journal-day>{t("journal.page.roomRest", { days: `${p.day} / ${REST_DAYS}` })}</span>
+            <span className="font-mono text-xs normal-case tracking-normal" data-journal-day>{t("journal.page.progress", { n: p.day })}</span>
           </p>
           <h2 id="journal-batch" data-mo-share-to={`batch-${b.id}`} className="k-room-section-title mt-1 text-figure leading-tight break-words">{b.fragrance_name}</h2>
           <p className="mt-1 text-sm" style={{ color: COLORS.inkSoft }}>{metaOf(b)}</p>
@@ -668,16 +680,15 @@ function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised,
               const has = Boolean(notes[x.k]);
               const past = x.days <= day;
               const on = x.k === m.k;
-              const state = t(`journal.page.dots.${has ? "note" : past ? "reached" : "future"}`);
+              const state = has ? "note" : past ? "reached" : "future";
               const name = t(`journal.page.milestones.${x.k}`);
               return (
                 <li key={x.k} className="flex flex-col items-center gap-1.5 text-center min-w-0">
                   <button type="button" onClick={() => setMs(x.k)} aria-pressed={on} data-node={x.k}
-                    aria-label={t("journal.page.nodeLabel", { name, date: dateAt(b, x.days), state })}
+                    aria-label={t("journal.page.nodeLabel", { name, date: dateAt(b, x.days), state: t(`journal.page.dots.${state}`) })}
                     className="hit-44 relative w-9 h-9 rounded-full inline-flex items-center justify-center text-xs"
                     style={{
-                      color: COLORS.onAmber, background: has ? COLORS.amber : COLORS.card,
-                      border: `1.5px ${past ? "solid" : "dashed"} ${has ? COLORS.amber : past ? COLORS.ink : COLORS.field}`,
+                      ...milestoneDotStyle(state, past), color: COLORS.onAmber,
                       boxShadow: on ? `0 0 0 3px ${COLORS.card}, 0 0 0 4.5px ${COLORS.ink}` : "none",
                     }}>
                     <span aria-hidden="true">{has ? "●" : ""}</span>

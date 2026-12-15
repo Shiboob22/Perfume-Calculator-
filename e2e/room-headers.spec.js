@@ -24,7 +24,8 @@ async function setup(page, locale) {
   }, { flags: rooms.filter((room) => room !== "journal"), loc: locale });
   const batch = {
     id: batchId, user_id: USER.id, batch_no: 1, fragrance_name: "Example batch", tier: "woody",
-    blend_date: "2026-12-01", created_at: "2026-12-01T12:00:00Z", batch_checkins: [],
+    blend_date: "2026-12-01", created_at: "2026-12-01T12:00:00Z",
+    batch_checkins: [{ id: "checkin-001", day: 0, scheduled_day: 0, note: "First impression" }],
   };
   const bottle = { id: bottleId, name: "Example bottle", status: "owned", kind: "bottle", family: "woody", clusters: [] };
   const wear = (worn_on) => ({ bottle_id: bottleId, worn_on });
@@ -117,8 +118,15 @@ for (const [locale, copy] of [["en", en], ["ar", ar]]) {
 
       if (room === "journal") {
         const figure = page.locator("[data-room-figure]");
-        await expect(figure).toContainText(copy.journal.page.roomRest.replace("{days}", "14 / 90"));
-        await expect(figure.getByRole("img")).toHaveAccessibleName(new RegExp(copy.journal.page.milestones.w2));
+        const { batchRest, no, progress, milestones, dots } = copy.journal.page;
+        const day = progress.replace("{n}", "14");
+        await expect(figure.getByText(batchRest.replace("{batch}", no.replace("{no}", "001")).replace("{progress}", day), { exact: true })).toBeVisible();
+        const marks = figure.getByRole("img");
+        await expect(marks).toHaveAccessibleName(new RegExp(`${milestones.w2} ${dots.reached}`));
+        await expect(marks.locator("[data-milestone-dot]")).toHaveCount(5);
+        await expect(marks.locator('[data-milestone-dot][aria-hidden="true"]')).toHaveText(["", "", "", "", ""]);
+        await expect(marks.locator('[data-milestone-dot="note"]')).toHaveCount(1);
+        await expect(marks.locator('[data-milestone-dot="future"]').first()).toHaveCSS("border-top-style", "dashed");
         const addNote = page.locator("[data-room-primary]");
         await expect(addNote).toHaveText(copy.journal.page.todayStrip.add);
         const strip = page.getByRole("region", { name: copy.journal.page.todayStrip.title });
@@ -133,6 +141,7 @@ for (const [locale, copy] of [["en", en], ["ar", ar]]) {
         await expect(upgrade).toBeHidden();
         await addNote.click();
         await expect(page.getByLabel(copy.journal.page.note, { exact: true })).toBeFocused();
+        await expect(page.locator("[data-journal-day]")).toHaveText(day);
       } else if (room === "wardrobe") {
         const week = header.getByRole("list", { name: copy.wardrobe.weekWear });
         await expect(week.getByRole("listitem")).toHaveCount(7);
