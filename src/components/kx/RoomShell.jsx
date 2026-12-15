@@ -25,7 +25,7 @@ export default function RoomShell({ numeral, room, name, title, headline, lead, 
       <RoomBeam at={at} />
       <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-14">
         <div className="lg:sticky lg:top-6 lg:self-start">
-          <RoomHeader numeral={numeral} room={room} name={name} title={title} headline={headline} mark={photo && <Photo name={photo} sizes="4rem" className="w-16 shrink-0 rounded-[var(--k-radius-card)] lg:hidden" />} compact className="k-room-heading">
+          <RoomHeader numeral={numeral} room={room} name={name} title={title} headline={headline} mark={photo && <Photo name={photo} ratio="1 / 1" sizes="4rem" className="w-16 shrink-0 rounded-[var(--k-radius-card)] lg:hidden" />} compact className="k-room-heading">
             {(figure || action) && <div className="mt-3 grid gap-3 justify-items-start">{figure}{action}</div>}
           </RoomHeader>
           {lead && <p className="text-sm max-w-prose" style={{ color: COLORS.inkSoft }}>{lead}</p>}
