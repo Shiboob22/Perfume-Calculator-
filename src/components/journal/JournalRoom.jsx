@@ -817,7 +817,7 @@ function NoteEditor({ b, m, day, note, onSaved, compact = false, fieldRef, t }) 
         </div>
       )}
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" onClick={save} disabled={status === "saving"}
+        <button type="button" onClick={save} disabled={status === "saving"} aria-busy={status === "saving" || undefined}
           className="kx-primary min-h-[48px] px-5 text-base font-medium rounded">
           {status === "saving" ? t("journal.page.saving") : t("journal.page.save")}
         </button>

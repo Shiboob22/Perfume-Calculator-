@@ -9,7 +9,7 @@ import Button from "../kx/Button";
 // Calculator modes b, c and d. All arithmetic is in src/lib/calc; these only
 // collect inputs and show results. `densities` = { oil, ethanol } in use.
 
-const inputCls = "w-full px-3 py-2 font-mono text-sm border focus:outline-none focus:ring-2";
+const inputCls = "w-full px-3 py-2 font-mono text-sm border";
 const inputStyle = { borderColor: COLORS.field, color: COLORS.ink, backgroundColor: COLORS.cardHi };
 
 function Num({ id, label, value, onChange, step = "0.01", placeholder }) {

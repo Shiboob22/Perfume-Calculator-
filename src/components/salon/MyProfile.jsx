@@ -6,6 +6,7 @@ import { getMyProfile, getProfile, removeMySalon, saveMyProfile } from "../../li
 import { profileRow, LIMITS } from "../../lib/salon/validate";
 import { profileHref } from "../../lib/salon/paths";
 import Button from "../kx/Button";
+import SaveState from "../kx/SaveState";
 import Field from "../kx/Field";
 import { inputClass, inputStyle } from "../wardrobe/ui";
 
@@ -83,6 +84,7 @@ export default function MyProfile() {
         <p role="status" className="text-sm" style={{ color: COLORS.verdigrisText }}>{status}</p>
         <div className="flex flex-wrap gap-3">
           <Button type="submit" loading={busy}>{t("salon.me.save")}</Button>
+          <SaveState state={busy && !confirm ? "working" : undefined} className="self-center empty:hidden">{t("app.loading")}</SaveState>
           {saved && form.isPublic && <Button as={Link} to={profileHref(form.handle)} variant="secondary">{t("salon.me.view")}</Button>}
         </div>
       </form>

@@ -176,7 +176,7 @@ function Grams({ id, label, value, onChange }) {
     <div className="mt-4">
       <label htmlFor={id} className="block text-sm mb-2" style={{ color: COLORS.ink }}>{label}</label>
       <input id={id} type="number" inputMode="decimal" step="0.01" min="0" value={value} onChange={(e) => onChange(e.target.value)}
-        className="w-full px-4 py-4 font-mono text-3xl text-center border rounded focus:outline-none focus:ring-2"
+        className="w-full px-4 py-4 font-mono text-3xl text-center border rounded"
         style={{ borderColor: COLORS.field, background: COLORS.cardHi, color: COLORS.ink }} />
     </div>
   );
@@ -348,7 +348,7 @@ export default function BenchMode({ demo = null }) {
     : step.key === "ethanol" ? fmt2(ps.ethanolTarget) : null;
 
   return (
-    <div data-bench-demo={demo ? "" : undefined} className={`${demo ? "" : "min-h-screen max-md:min-h-[100dvh] "}flex flex-col`} style={{ background: COLORS.paper, color: COLORS.ink, ...(demo ? { border: `1px solid ${COLORS.ink}`, borderRadius: 2 } : {}) }}>
+    <div data-room-interactions="" data-bench-demo={demo ? "" : undefined} className={`${demo ? "" : "min-h-screen max-md:min-h-[100dvh] "}flex flex-col`} style={{ background: COLORS.paper, color: COLORS.ink, ...(demo ? { border: `1px solid ${COLORS.ink}`, borderRadius: 2 } : {}) }}>
       <header className="k-room-band px-4 py-4 flex items-center gap-3">
         <div className="flex-1 min-w-0">
           <p className="text-sm font-mono">
@@ -561,7 +561,7 @@ export default function BenchMode({ demo = null }) {
               <dt style={{ color: COLORS.inkSoft }}>{t("bench.label.total")}</dt>
               <dd dir="ltr" className="text-start font-mono">{fmt2(labelled.total)} g</dd>
             </dl>
-            <button ref={logBtn} type="button" onClick={handleLog} disabled={Boolean(demo) || status === "saving" || status === "saved" || status === "queued"}
+            <button ref={logBtn} type="button" onClick={handleLog} aria-busy={status === "saving" || undefined} disabled={Boolean(demo) || status === "saving" || status === "saved" || status === "queued"}
               className="kx-primary mt-6 w-full py-4 rounded text-lg font-semibold">
               {status === "saving" ? t("bench.label.saving") : t("bench.label.log")}
             </button>

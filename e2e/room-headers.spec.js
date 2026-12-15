@@ -196,3 +196,109 @@ for (const [locale, copy] of [["en", en], ["ar", ar]]) {
     });
   }
 }
+
+for (const locale of ["en", "ar"]) {
+  for (const width of [375, 1280]) {
+    for (const room of ["bench", ...rooms, "library"]) {
+      test(`${locale}: ${room} keyboard focus at ${width}px`, async ({ page }, info) => {
+        test.skip(info.project.name !== "desktop", "the viewport is set explicitly");
+        test.setTimeout(60_000);
+        await page.setViewportSize({ width, height: 900 });
+        await page.emulateMedia({ colorScheme: locale === "ar" ? "dark" : "light" });
+        await setup(page, locale);
+        await page.goto(room === "library" && locale === "ar" ? "/ar/library" : `/${room}`);
+        const main = page.getByRole("main");
+        await expect(main.getByRole("heading", { level: 1 }).first()).toBeVisible();
+        await expect(page.locator("html")).toHaveAttribute("dir", locale === "ar" ? "rtl" : "ltr");
+        await expect(main.locator("[data-skeleton]")).toHaveCount(0);
+        await page.evaluate(() => document.fonts.ready);
+
+        let reached = 0;
+        let completed = false;
+        for (let i = 0; i < 160; i++) {
+          await page.keyboard.press("Tab");
+          const focus = await page.evaluate(() => {
+            const el = document.activeElement;
+            if (el === document.body) return { end: true };
+            if (!el?.closest("main")) return null;
+            const style = getComputedStyle(el);
+            return {
+              caption: el.getAttribute("aria-label") || el.id || el.textContent?.trim() || el.tagName,
+              visible: el.matches(":focus-visible") && style.outlineStyle === "solid" && parseFloat(style.outlineWidth) >= 2,
+              disabled: el.matches(":disabled"),
+            };
+          });
+          if (!focus) continue;
+          if (focus.end) {
+            completed = true;
+            break;
+          }
+          expect(focus.disabled, focus.caption).toBe(false);
+          expect(focus.visible, focus.caption).toBe(true);
+          if (reached++ === 0) {
+            await info.attach(`${room}-${locale}-${width}-focus`, { body: await page.screenshot(), contentType: "image/png" });
+          }
+        }
+        expect(reached).toBeGreaterThan(0);
+        expect(completed, "Tab returns to the document after the last control").toBe(true);
+
+        if (width === 375) {
+          for (const colorScheme of ["light", "dark"]) {
+            await page.emulateMedia({ colorScheme });
+            const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+            expect(violations.map(({ id, nodes }) => [id, nodes.map(({ target }) => target)]), colorScheme).toEqual([]);
+          }
+        }
+      });
+    }
+  }
+}
+
+test("Atlas actions show hover, press, and loading feedback", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "checks mouse hover and press");
+  await setup(page, "en");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => localStorage.setItem("kyphira.flag.motion", "1"));
+  let sendResults;
+  const results = new Promise((resolve) => { sendResults = resolve; });
+  await page.route("**/rest/v1/rpc/atlas_search", async (route) => {
+    await results;
+    await json(route, [fragrance]);
+  });
+  await page.goto("/atlas");
+  const search = page.getByRole("search");
+  const filter = search.getByText(en.atlas.search.filters, { exact: true });
+  await filter.hover();
+  await expect(filter).toHaveCSS("outline-width", "1px");
+  await page.mouse.down();
+  await expect(filter).toHaveCSS("scale", "0.985");
+  await page.mouse.up();
+  await search.getByRole("searchbox").fill("Amber");
+  await search.getByRole("button", { name: en.atlas.search.submit }).click();
+  await expect(page.locator("[data-skeleton]")).toContainText(en.app.loading);
+  sendResults();
+  await expect(page.getByRole("link", { name: fragrance.name })).toBeVisible();
+  await expect(page.locator("[data-skeleton]")).toHaveCount(0);
+});
+
+test("Nose disables suggestions while the search is running", async ({ page }) => {
+  await setup(page, "en");
+  let sendResults;
+  const results = new Promise((resolve) => { sendResults = resolve; });
+  await page.route("**/api/ai", async (route) => {
+    await results;
+    await json(route, { kind: "picks", picks: [{ ...fragrance, matched: ["Amber"] }] });
+  });
+  await page.goto("/nose");
+  const starter = page.getByRole("group", { name: en.nose.startersLabel }).getByRole("button").first();
+  await starter.click();
+  const busy = page.getByRole("button", { name: en.nose.asking, exact: true });
+  await expect(busy).toBeDisabled();
+  await expect(busy).toHaveAttribute("aria-busy", "true");
+  await expect(starter).toBeDisabled();
+  await expect(starter).toHaveCSS("cursor", "not-allowed");
+  await expect(page.getByText(en.nose.thinking, { exact: true })).toBeVisible();
+  sendResults();
+  await expect(starter).toBeEnabled();
+  await expect(busy).toHaveCount(0);
+});
