@@ -1,0 +1,267 @@
+<title>Kyphira home v2</title>
+<meta name="claude:search" content="A clickable mock-up of a photo-led homepage for Kyphira, a fragrance blending app. Full-bleed kitchen photographs carry the page; a live gram card, a ninety-day rest timeline and a strip of room photos sit over them. Switch between English and Arabic. A landing page concept, like a cinematic product site.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Courier+Prime:wght@400;700&family=Lalezar&family=Almarai:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--enamel:#F5F1E8;--ink:#232020;--cobalt:#2A4F86;--tomato:#D2462E;--mustard:#E3B23C;--ready:#4C7A4F;--night:#141211;
+--fd:"Bricolage Grotesque",system-ui,sans-serif;--fb:"Bricolage Grotesque",system-ui,sans-serif;--fn:"Courier Prime",ui-monospace,monospace}
+[lang=ar]{--fd:"Lalezar","Almarai",system-ui,sans-serif;--fb:"Almarai",system-ui,sans-serif;--fn:"Courier Prime","Almarai",monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--enamel);color:var(--ink);font:17px/1.55 var(--fb);overflow-x:clip}
+[lang=ar] body{line-height:1.75}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1,h2{font-family:var(--fd);font-weight:800;letter-spacing:-.04em;line-height:1.02;margin:0}
+[lang=ar] h1,[lang=ar] h2{font-weight:400;letter-spacing:0;line-height:1.2}
+.num{font-family:var(--fn);font-variant-numeric:tabular-nums}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--mustard);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 24px;border-radius:9999px;background:var(--tomato);color:#fff;font-weight:700;text-decoration:none;border:0}
+.free{font-weight:600}
+.link{color:inherit;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+
+/* header over the hero */
+header{position:absolute;inset-inline:0;top:0;z-index:5;color:var(--enamel)}
+header .wrap{display:flex;align-items:center;gap:20px;min-height:72px;padding-top:env(safe-area-inset-top,0px)}
+.logo{font-family:var(--fd);font-weight:800;font-size:22px;letter-spacing:-.03em;margin-inline-end:auto}
+header nav{display:flex;gap:18px;font-weight:600;font-size:15px}
+@media(max-width:760px){header nav{display:none}}
+.pill{border:1.5px solid currentColor;background:none;color:inherit;border-radius:9999px;min-height:44px;padding:0 16px;font-weight:700}
+
+/* photo band */
+.photo{position:relative;isolation:isolate;color:var(--enamel);background:var(--night)}
+.photo>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.photo::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgba(20,18,17,.88),rgba(20,18,17,.15) 55%,rgba(20,18,17,.45))}
+.hero{min-height:min(100svh,920px);display:flex;align-items:flex-end}
+.hero .wrap{width:100%;padding-block:120px 48px;display:grid;gap:32px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:end}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(52px,9vw,128px)}
+.lead{font-size:clamp(17px,1.6vw,20px);max-width:34em;margin:20px 0 0;opacity:.92}
+.ctas{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;margin-top:28px}
+
+/* glass card */
+.card{background:rgba(245,241,232,.94);color:var(--ink);border-radius:14px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.35);backdrop-filter:blur(6px)}
+.card .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px;font-weight:700}
+.card .no{font-family:var(--fn);color:var(--tomato)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chips button{min-height:44px;min-width:56px;padding:0 12px;border-radius:9999px;border:1.5px solid var(--ink);background:none;color:var(--ink);font-family:var(--fn);font-weight:700}
+.chips button[aria-pressed=true]{background:var(--tomato);border-color:var(--tomato);color:#fff}
+.rows{margin:12px 0 0;border-top:1px solid rgba(35,32,32,.2)}
+.rows div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid rgba(35,32,32,.2)}
+.rows dd{margin:0;font-family:var(--fn);font-weight:700;font-size:22px}
+.rows .total dd{font-size:30px;color:var(--cobalt)}
+.card small{display:block;margin-top:10px;font-size:13px;opacity:.75}
+
+/* trust */
+.trust{background:var(--night);color:var(--enamel)}
+.trust ul{list-style:none;margin:0;padding-block:22px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 24px;font-weight:600;font-size:15px}
+.trust li::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mustard);margin-inline-end:10px;vertical-align:middle}
+@media(max-width:900px){.trust ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* chapters */
+.chapter{min-height:min(88svh,820px);display:flex;align-items:flex-end}
+.chapter .wrap{width:100%;padding-block:96px 56px;display:grid;gap:28px;grid-template-columns:minmax(0,1fr) minmax(0,420px);align-items:end}
+@media(max-width:900px){.chapter .wrap{grid-template-columns:minmax(0,1fr)}}
+.chapter h2{font-size:clamp(48px,8vw,112px)}
+.kicker{font-weight:700;color:var(--mustard);font-size:16px;margin-bottom:10px}
+.target{font-family:var(--fn);font-weight:700;font-size:clamp(56px,9vw,96px);line-height:1;color:var(--mustard)}
+.target span{font-size:.4em;margin-inline-start:6px}
+
+/* ninety days */
+.days{background:var(--cobalt);color:var(--enamel)}
+.days .wrap{padding-block:clamp(56px,8vw,112px);display:grid;gap:40px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+@media(max-width:900px){.days .wrap{grid-template-columns:minmax(0,1fr)}}
+.days h2{font-size:clamp(44px,6vw,80px)}
+.days figure{margin:0;border-radius:14px;overflow:hidden;aspect-ratio:16/9}
+.days figure img{width:100%;height:100%;object-fit:cover;display:block}
+.batch{background:var(--enamel);color:var(--ink);border-radius:14px;padding:20px;margin-top:28px}
+.batch .top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700}
+.state{border-radius:9999px;padding:4px 12px;font-size:14px;font-weight:700;background:var(--mustard);color:var(--ink)}
+.state.ready{background:var(--ready);color:#fff}
+.track{position:relative;height:6px;border-radius:3px;background:rgba(35,32,32,.15);margin:28px 6px 8px}
+.fill{position:absolute;inset-block:0;inset-inline-start:0;border-radius:3px;background:var(--cobalt);transition:width .6s cubic-bezier(.22,1,.36,1)}
+.fill.ready{background:var(--ready)}
+.marks{position:absolute;inset:0}
+.marks i{position:absolute;top:50%;width:16px;height:16px;margin-top:-8px;margin-inline-start:-8px;border-radius:50%;background:var(--enamel);border:2px solid var(--ink)}
+.marks i.on{background:var(--cobalt);border-color:var(--cobalt)}
+.labels{display:flex;justify-content:space-between;font-family:var(--fn);font-size:13px;margin-top:14px}
+.note{min-height:3.2em;margin:16px 0 0;font-size:18px;font-weight:600}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.nav button{min-height:44px;padding:0 16px;border-radius:9999px;border:1.5px solid var(--ink);background:none;color:var(--ink);font-weight:700}
+svg.curve{display:block;width:100%;height:110px;margin-top:16px}
+.cap{font-size:13px;opacity:.75;margin:6px 0 0}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+
+/* rooms strip */
+.rooms .wrap{padding-block:clamp(56px,8vw,112px)}
+.rooms h2{font-size:clamp(40px,5vw,64px)}
+.rooms .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:24px}
+.strip{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;scrollbar-width:thin}
+.room{flex:0 0 min(78vw,340px);scroll-snap-align:start;position:relative;isolation:isolate;aspect-ratio:3/4;border-radius:14px;overflow:hidden;color:var(--enamel);display:flex;flex-direction:column;justify-content:flex-end;padding:20px;text-decoration:none}
+.room.big{flex-basis:min(86vw,520px)}
+.room img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.room::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgba(20,18,17,.85),transparent 60%)}
+.room b{font-family:var(--fd);font-size:28px;line-height:1.1;font-weight:800}
+[lang=ar] .room b{font-weight:400}
+.room em{font-style:normal;opacity:.8;font-size:15px}
+.room span{margin-top:4px}
+.arrows{display:flex;gap:8px}
+.arrows button{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--ink);background:none;font-size:20px;color:var(--ink)}
+[dir=rtl] .arrows button{transform:scaleX(-1)}
+
+/* close */
+.close{min-height:min(80svh,720px);display:flex;align-items:center}
+.close .wrap{width:100%;padding-block:96px}
+.close h2{font-size:clamp(48px,8vw,112px);max-width:10em}
+.note-mock{background:var(--mustard);color:var(--ink);font-size:14px;font-weight:600;text-align:center;padding:8px 16px}
+</style>
+
+<header><div class="wrap">
+  <span class="logo" data-t="brand"></span>
+  <nav><span data-t="navLib"></span><span data-t="navBench"></span><span data-t="navJournal"></span><span data-t="navRooms"></span></nav>
+  <button class="pill" id="lang" type="button"></button>
+</div></header>
+
+<section class="photo hero" aria-labelledby="h1">
+  <img src="m/pour.avif" alt="" fetchpriority="high">
+  <div class="wrap">
+    <div>
+      <h1 id="h1" data-t="h1"></h1>
+      <p class="lead" data-t="lead"></p>
+      <div class="ctas"><a class="btn" href="#days" data-t="cta"></a><span class="free" data-t="free"></span><a class="link" href="#rooms" data-t="lib"></a></div>
+    </div>
+    <div class="card" aria-live="polite">
+      <div class="top"><span data-t="cardTitle"></span><span class="no" data-t="no"></span></div>
+      <div class="chips" id="sizes" role="group"></div>
+      <div class="chips" id="strengths" role="group"></div>
+      <dl class="rows" id="rows"></dl>
+      <small data-t="source"></small>
+    </div>
+  </div>
+</section>
+
+<section class="trust" aria-label="Why Kyphira"><ul class="wrap" id="trust"></ul></section>
+
+<section class="photo chapter" aria-labelledby="c1">
+  <img src="m/weigh.avif" alt="" loading="lazy">
+  <div class="wrap">
+    <div><div class="kicker" data-t="k1"></div><h2 id="c1" data-t="c1"></h2><p class="lead" data-t="c1t"></p></div>
+    <div><div class="kicker" data-t="oilTarget"></div><div class="target" id="tOil"></div></div>
+  </div>
+</section>
+
+<section class="photo chapter" aria-labelledby="c2">
+  <img src="m/bench.avif" alt="" loading="lazy">
+  <div class="wrap">
+    <div><div class="kicker" data-t="k2"></div><h2 id="c2" data-t="c2"></h2><p class="lead" data-t="c2t"></p></div>
+    <div><div class="kicker" data-t="alcTarget"></div><div class="target" id="tAlc"></div></div>
+  </div>
+</section>
+
+<section class="days" id="days" aria-labelledby="c3">
+  <div class="wrap">
+    <div>
+      <div class="kicker" data-t="k3"></div>
+      <h2 id="c3" data-t="c3"></h2>
+      <p class="lead" data-t="daysLead"></p>
+      <div class="batch">
+        <div class="top"><span data-t="batchName"></span><span class="state" id="state"></span></div>
+        <div class="track"><div class="fill" id="fill"></div><div class="marks" id="marks"></div></div>
+        <div class="labels" id="labels"></div>
+        <p class="note" id="note" aria-live="polite"></p>
+        <svg class="curve" id="curve" aria-hidden="true"></svg>
+        <p class="cap" data-t="curveCap"></p>
+        <div class="nav"><button type="button" id="prev" data-t="prev"></button><button type="button" id="next" data-t="next"></button><button type="button" id="again" data-t="again"></button></div>
+      </div>
+    </div>
+    <figure><img src="m/rest.avif" alt="" loading="lazy"></figure>
+  </div>
+</section>
+
+<section class="rooms" id="rooms" aria-labelledby="c4">
+  <div class="wrap">
+    <div class="head"><div><div class="kicker" style="color:var(--tomato)" data-t="k4"></div><h2 id="c4" data-t="c4"></h2></div>
+      <div class="arrows"><button type="button" id="rl" aria-label="Previous">&larr;</button><button type="button" id="rr" aria-label="Next">&rarr;</button></div></div>
+    <div class="strip" id="strip"></div>
+  </div>
+</section>
+
+<section class="photo close" aria-labelledby="c5">
+  <img src="m/window.avif" alt="" loading="lazy">
+  <div class="wrap"><h2 id="c5" data-t="c5"></h2><div class="ctas"><a class="btn" href="#h1" data-t="cta"></a><span class="free" data-t="free"></span></div></div>
+</section>
+<div class="note-mock" data-t="mock"></div>
+
+<script>
+{
+const T={
+en:{dir:"ltr",mock:"Mock-up for review. Example batch; no data is saved.",brand:"Kyphira",navLib:"The Library",navBench:"The Bench",navJournal:"The Journal",navRooms:"All seven rooms",other:"عربي",
+h1:"Grams, not guesses.",lead:"Pick a bottle size and strength. Get the grams of fragrance concentrate and perfumer’s alcohol to put on your scale.",cta:"Open the Bench",free:"Free to start.",lib:"Visit the Library",
+cardTitle:"Your batch",no:"No. 001",oil:"Fragrance concentrate",alc:"Perfumer’s alcohol",tot:"Total on the scale",source:"Handbook densities: oil 0.95 g/mL, alcohol 0.81 g/mL. A measured density always wins.",
+trust:["Numbers from The Scent Handbook, Vol. III","Every claim keeps its evidence label","English and Arabic, built both ways","Free to start."],
+k1:"Step 1",c1:"Weigh it.",c1t:"Tare the flacon. Pour fragrance oil until the scale reads the target.",oilTarget:"Oil on the scale",
+k2:"Step 2",c2:"Pour it.",c2t:"Tare again. Add perfumer's alcohol. Write down what you read, not what you aimed for.",alcTarget:"Alcohol on the scale",
+k3:"Then",c3:"Then you wait.",daysLead:"Ninety days of rest, a note at each mark. The Journal keeps them.",batchName:"First batch, No. 001",resting:"Resting",ready:"Ready",
+marks:["Day 1","Week 1","Week 2","Month 1","Month 3"],notes:["Logged. The bottle starts its rest.","First note due. Smell it and write a line.","Second note.","Compare it with week one.","Ready. Your notes show where it peaked."],
+curveCap:"Example ratings, 1 to 5. Your own notes draw your curve.",prev:"Previous mark",next:"Next mark",again:"Start again",
+k4:"Seven rooms",c4:"Around the Bench",c5:"Your next bottle, by the gram.",g:"g",ml:"mL"},
+ar:{dir:"rtl",mock:"نموذج للمراجعة. خلطة للتوضيح، ومفيش أي بيانات بتتحفظ.",brand:"كيفيرا",navLib:"المكتبة",navBench:"الترابيزة",navJournal:"الدفتر",navRooms:"الغرف السبع",other:"English",
+h1:"بالجرام، مش بالتخمين.",lead:"اختار حجم الزجاجة وتركيز العطر. الترابيزة هتقول لك توزن كام جرام من مركّز العطر وكام جرام من كحول العطور.",cta:"افتح الترابيزة",free:"ابدأ مجانًا.",lib:"ادخل المكتبة",
+cardTitle:"خلطتك",no:"رقم 001",oil:"مركّز العطر",alc:"كحول العطور",tot:"الإجمالي على الميزان",source:"كثافات الكتيّب: الزيت 0.95 جم/مل، الكحول 0.81 جم/مل. الكثافة اللي بتقيسها بنفسك هي الأدق دايمًا.",
+trust:["الأرقام من The Scent Handbook، الجزء الثالث","كل معلومة عليها درجة الدليل","عربي وإنجليزي، كل واحد معمول لوحده","ابدأ مجانًا."],
+k1:"الخطوة 1",c1:"اوزِّنها",c1t:"صفّر الميزان والزجاجة عليه. صبّ زيت العطر لحد ما الميزان يوصل للرقم.",oilTarget:"الزيت على الميزان",
+k2:"الخطوة 2",c2:"صبَّها",c2t:"صفّر تاني. ضيف كحول العطور. اكتب الرقم اللي قريته، مش اللي كنت عايزه.",alcTarget:"الكحول على الميزان",
+k3:"بعد الصبّ",c3:"سيب الخلطة ترتاح.",daysLead:"تابع الخلطة على مدار 90 يوم. الدفتر بيحفظ ملاحظاتك في كل مرحلة.",batchName:"الدفعة الأولى، رقم 001",resting:"بترتاح",ready:"جاهزة",
+marks:["اليوم 1","الأسبوع 1","الأسبوع 2","الشهر 1","الشهر 3"],notes:["سجّل الخلطة وسيبها ترتاح.","شمّ العطر واكتب أول ملاحظة.","شمّه تاني وسجّل لو لاحظت فرق.","قارن الريحة بملاحظتك من الأسبوع الأول.","راجع ملاحظاتك وشوف الريحة اتغيّرت إزاي."],
+curveCap:"تقييمات للتوضيح، من 1 لـ 5. ملاحظاتك انت هي اللي بترسم المنحنى بتاعك.",prev:"المرحلة اللي فاتت",next:"المرحلة الجاية",again:"من الأول",
+k4:"سبع غرف",c4:"حوالين الترابيزة",c5:"إزازتك الجاية، بالجرام.",g:"جم",ml:"مل"}};
+const ROOMS=[["bench","The Bench","الترابيزة","Weigh the blend.","احسب وزن كل مكوّن.",1],["journal","The Journal","الدفتر","Track each batch's rest.","تابع راحة كل خلطة.",1],["wardrobe","The Wardrobe","الدولاب","Know what you own.","شوف العطور اللي عندك."],["library","The Library","المكتبة","Read the method.","اقرأ طريقة الخلط."],["atlas","The Atlas","الأطلس","Map the catalog.","دوّر في الكتالوج."],["nose","The Nose","الأنف","Describe a scent.","وصّف الريحة اللي بتدوّر عليها."],["salon","The Salon","الصالون","Share your notes.","شارك ملاحظاتك."]];
+const DAYS=[1,7,14,30,90],RATE=[2,2,3,4,5];
+let L="en",size=100,pct=25,mark=0;
+try{L=localStorage.getItem("k2lang")||"en"}catch(e){}
+const $=id=>document.getElementById(id),f=n=>n.toFixed(2);
+const grams=()=>{const o=size*pct/100*0.95,a=size*(1-pct/100)*0.81;return[o,a,o+a]};
+function chips(id,list,cur,fmt,set){$(id).innerHTML=list.map(v=>`<button type="button" aria-pressed="${v===cur}" data-v="${v}">${fmt(v)}</button>`).join("");$(id).onclick=e=>{const b=e.target.closest("button");if(b){set(+b.dataset.v);draw()}}}
+function draw(){
+  const t=T[L],[o,a,s]=grams();
+  chips("sizes",[10,30,50,100],size,v=>v+" "+t.ml,v=>size=v);
+  chips("strengths",[15,20,25,30],pct,v=>v+"%",v=>pct=v);
+  $("rows").innerHTML=[[t.oil,o],[t.alc,a],[t.tot,s,"total"]].map(([k,v,c])=>`<div class="${c||""}"><dt>${k}</dt><dd>${f(v)} ${t.g}</dd></div>`).join("");
+  $("tOil").innerHTML=`${f(o)}<span>${t.g}</span>`;$("tAlc").innerHTML=`${f(a)}<span>${t.g}</span>`;
+  const rdy=mark===4;
+  $("fill").style.width=Math.max(DAYS[mark]/90*100,3)+"%";$("fill").className="fill"+(rdy?" ready":"");
+  $("marks").innerHTML=DAYS.map((d,i)=>`<i class="${i<=mark?"on":""}" style="inset-inline-start:${d/90*100}%"></i>`).join("");
+  $("labels").innerHTML=[t.marks[0],t.marks[4]].map(x=>`<span>${x}</span>`).join("");
+  $("note").textContent=t.marks[mark]+". "+t.notes[mark];
+  $("state").textContent=rdy?t.ready:t.resting;$("state").className="state"+(rdy?" ready":"");
+  $("prev").disabled=mark===0;$("next").disabled=rdy;
+  curve();
+}
+function curve(){
+  const svg=$("curve"),W=svg.clientWidth||400,H=110,p=12,rtl=L==="ar";
+  const x=i=>{const v=p+DAYS[i]/90*(W-2*p);return rtl?W-v:v},y=r=>H-p-(r-1)/4*(H-2*p);
+  const pts=RATE.slice(0,mark+1).map((r,i)=>[x(i),y(r)]);
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  svg.innerHTML=`<line x1="${p}" x2="${W-p}" y1="${H-p}" y2="${H-p}" stroke="rgba(35,32,32,.25)"/>`+
+   (pts.length>1?`<polyline fill="none" stroke="#232020" stroke-width="2" points="${pts.map(q=>q.join(",")).join(" ")}"/>`:"")+
+   pts.map(([a,b],i)=>`<circle cx="${a}" cy="${b}" r="4" fill="#232020"/>`+(mark===4&&i===4?`<circle cx="${a}" cy="${b}" r="10" fill="none" stroke="#4C7A4F" stroke-width="2"/>`:"")).join("");
+}
+function lang(){
+  const t=T[L];document.documentElement.lang=L;document.documentElement.dir=t.dir;
+  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t[e.dataset.t]);
+  $("lang").textContent=t.other;$("lang").lang=L==="en"?"ar":"en";
+  $("trust").innerHTML=t.trust.map(x=>`<li>${x}</li>`).join("");
+  $("strip").innerHTML=ROOMS.map(([id,en,ar,le,la,big])=>`<a class="room${big?" big":""}" href="#rooms"><img src="m/${id}.avif" alt="" loading="lazy"><b>${L==="en"?en:ar}</b><em lang="${L==="en"?"ar":"en"}">${L==="en"?ar:en}</em><span>${L==="en"?le:la}</span></a>`).join("");
+  draw();
+}
+$("lang").onclick=()=>{L=L==="en"?"ar":"en";try{localStorage.setItem("k2lang",L)}catch(e){}lang()};
+$("prev").onclick=()=>{mark=Math.max(0,mark-1);draw()};
+$("next").onclick=()=>{mark=Math.min(4,mark+1);draw()};
+$("again").onclick=()=>{mark=0;draw()};
+const step=d=>{const s=$("strip"),r=getComputedStyle(s).direction==="rtl"?-1:1;s.scrollBy({left:d*r*s.clientWidth*.8,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})};
+$("rl").onclick=()=>step(-1);$("rr").onclick=()=>step(1);
+$("strip").onkeydown=e=>{if(e.key==="ArrowRight")step(1);if(e.key==="ArrowLeft")step(-1)};
+const ro=new ResizeObserver(curve);ro.observe($("curve"));
+lang();
+}
+</script>
