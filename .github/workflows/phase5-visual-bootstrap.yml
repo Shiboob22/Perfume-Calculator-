@@ -1,0 +1,38 @@
+name: Generate Linux visual baselines
+on:
+  push:
+    branches: [proof/phase-5-handover]
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://ci.invalid
+          VITE_SUPABASE_ANON_KEY: ci-placeholder
+      - run: npx playwright test e2e/visual.spec.js --update-snapshots --workers=2
+        env:
+          CI: "1"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-visual-baselines
+          path: e2e/__screenshots__/linux
+          if-no-files-found: error
+      - name: Record the Linux images on the proof branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- e2e/__screenshots__/linux
+          git commit -m "Generate visual reference images on Ubuntu"
+          git push origin HEAD:proof/phase-5-handover
