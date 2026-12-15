@@ -183,12 +183,22 @@ test("tonight's answer is set down with a shadow gathering under it (Full motion
   await page.goto("/wardrobe");
   const answer = page.locator("[data-set-down]");
   await expect(answer).toBeVisible();
-  const style = () => answer.evaluate((el) => ({ names: getComputedStyle(el).animationName, shadow: getComputedStyle(el).boxShadow }));
-  expect((await style()).names).toBe("mo-enter, mo-set-down");
+  const style = () => answer.evaluate((el) => ({ name: getComputedStyle(el, "::after").animationName, shadow: getComputedStyle(el, "::after").boxShadow }));
+  expect((await style()).name).toBe("mo-set-down");
   expect((await style()).shadow).not.toBe("none");
   // Calm: placed, no shadow.
   await page.evaluate(() => localStorage.setItem("kyphira.motion", "calm"));
   await page.reload();
   await expect(answer).toBeVisible();
   expect((await style()).shadow).toBe("none");
+});
+
+test("an empty collection shows the empty flacon", async ({ page }) => {
+  await flagOn(page);
+  await signIn(page);
+  await fakeApi(page);
+  await page.goto("/wardrobe");
+  await page.getByRole("button", { name: en.wardrobe.today.goCollection }).click();
+  await expect(page.getByText(en.wardrobe.collection.empty)).toBeVisible();
+  await expect(page.locator(".kx-empty-flacon")).toHaveCount(1);
 });

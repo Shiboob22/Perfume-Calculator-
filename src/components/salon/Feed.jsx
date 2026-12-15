@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useNavigationType, useSearchParams } from "react-router-dom";
 import { Link, Stagger } from "../../motion";
 import { COLORS, choice } from "../../lib/theme";
 import { onChoiceKeys } from "../kx/choiceKeys";
@@ -18,6 +18,8 @@ const PAGE = 20;
 // posts (their profile page).
 export default function Feed({ handle = null, emptyKey = "salon.feed.empty" }) {
   const { t } = useI18n();
+  const { state } = useLocation();
+  const writtenPost = useNavigationType() === "PUSH" ? state?.writtenPost : null;
   const [params, setParams] = useSearchParams();
   const tab = handle ? "all" : TABS.includes(params.get("tab")) ? params.get("tab") : "all";
   const [rows, setRows] = useState(null);
@@ -71,7 +73,7 @@ export default function Feed({ handle = null, emptyKey = "salon.feed.empty" }) {
       )}
       <Stagger as="ul" eager key={tab} className="grid gap-4 list-none p-0 m-0">
         {(rows ?? []).map((p) => (
-          <li key={p.id} data-page><PostCard post={p} onRemoved={(id) => setRows((r) => r.filter((x) => x.id !== id))} /></li>
+          <li key={p.id} data-page><PostCard post={p} drying={p.id === writtenPost && p.mine} onRemoved={(id) => setRows((r) => r.filter((x) => x.id !== id))} /></li>
         ))}
       </Stagger>
       {more && <div className="mt-6"><Button variant="secondary" loading={busy} onClick={loadMore}>{t("salon.more")}</Button></div>}

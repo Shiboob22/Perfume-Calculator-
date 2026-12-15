@@ -57,8 +57,8 @@ export default function Compose() {
     if (checked.errors) return setError(t("salon.compose.check", { fields: checked.errors.map((x) => t(`salon.compose.fields.${x}`)).join(", ") }));
     setError(""); setBusy(true);
     try {
-      await createPost(checked.value);
-      navigate("/salon");
+      const writtenPost = await createPost(checked.value);
+      navigate("/salon", { state: { writtenPost } });
     } catch (err) {
       const key = err?.code === "42501" ? "notAllowed" : ERROR_KEYS[err?.code] ?? "failed";
       setError(t(`salon.compose.${key}`, { fields: "" }));

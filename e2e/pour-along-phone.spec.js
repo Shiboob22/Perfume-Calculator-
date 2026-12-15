@@ -14,17 +14,20 @@ const examples = [
 for (const width of [null, 320]) {
   test.describe(width ? "320 px" : "default viewport", () => {
     for (const example of examples) checkPourAlong(example, width);
+    if (!width) checkPourAlong({ ...examples[0], motion: "full" }, width);
   });
 }
 
 function checkPourAlong({ locale, copy: { bench, units, calc }, amount, strength, oil, ethanol, total, motion }, width) {
-  test(`${locale}: Pour Along keeps the reading and Next in view at the scale`, async ({ page, isMobile }, info) => {
+  test(`${locale} (${motion}): Pour Along keeps the reading and Next in view at the scale`, async ({ page, isMobile }, info) => {
     test.skip(Boolean(width) && !isMobile, "narrow phone layout");
     test.setTimeout(60_000); // Includes axe, screenshots, and a second run with a reload.
     if (width) await page.setViewportSize({ ...page.viewportSize(), width });
+    if (motion === "full") await page.emulateMedia({ reducedMotion: "no-preference" });
     await signIn(page);
     await page.addInitScript(({ locale, amount, strength, motion }) => {
       localStorage.setItem("sh-locale", locale);
+      localStorage.setItem("kyphira.flag.motion", "1");
       localStorage.setItem("kyphira.motion", motion);
       sessionStorage.setItem("sh-bench", JSON.stringify({
         amount, unit: "ml", concPct: strength, densities: { oil: 0.95, ethanol: 0.81 },
@@ -109,6 +112,14 @@ function checkPourAlong({ locale, copy: { bench, units, calc }, amount, strength
     await screenshot("oil");
     await expect(practice).toHaveAttribute("aria-expanded", "true");
     await expect(hold).toBeVisible();
+    const meter = page.getByRole("meter");
+    const liquid = meter.locator("[data-state]");
+    await oilReading.fill(oil);
+    await expect.poll(async () => Number(await meter.getAttribute("aria-valuenow"))).toBeCloseTo(Number(oil), 2);
+    await expect(liquid).toHaveAttribute("data-state", "ok");
+    await expect(liquid).toHaveCSS("transition-duration", motion === "full" ? "0.25s" : "0s");
+    if (motion === "full") await expect(liquid).toHaveCSS("transition-property", "transform");
+    await expect(meter.locator("[aria-live]")).toHaveCount(0);
     await practice.click();
     await expect(hold).toBeHidden();
     await oilReading.fill(oil);

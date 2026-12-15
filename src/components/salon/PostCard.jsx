@@ -16,7 +16,7 @@ import { SelectField, inputClass, inputStyle } from "../wardrobe/ui";
 // than a social card: a running head (kind, date), the title in the serif,
 // the blend as a ruled grid of labelled figures, the note as prose. Like,
 // report (anyone else's) and delete (your own) stay quiet at the foot.
-export default function PostCard({ post, onRemoved }) {
+export default function PostCard({ post, onRemoved, drying = false }) {
   const { t, locale } = useI18n();
   const [liked, setLiked] = useState(post.liked);
   const [likes, setLikes] = useState(Number(post.likes));
@@ -82,7 +82,7 @@ export default function PostCard({ post, onRemoved }) {
           <RatingMark value={post.rating} label={t("salon.post.rating", { n: post.rating })} />
         </p>
       )}
-      {post.body && <p dir="auto" className="mt-4 text-lg leading-relaxed whitespace-pre-line max-w-prose" style={{ color: COLORS.ink }}>{post.body}</p>}
+      {post.body && <p data-drying={drying || undefined} dir="auto" className="mt-4 text-lg leading-relaxed whitespace-pre-line max-w-prose" style={{ color: COLORS.ink }}>{post.body}</p>}
       {hidden && <p role="status" className="mt-3 text-sm" style={{ color: COLORS.danger }}>{t("salon.post.hiddenNote")}</p>}
 
       <div className="flex flex-wrap items-center gap-x-5 gap-y-1 mt-4">

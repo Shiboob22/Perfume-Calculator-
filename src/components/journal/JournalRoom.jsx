@@ -38,6 +38,7 @@ import { onChoiceKeys } from "../kx/choiceKeys";
 import { inlineLink } from "../kx/links";
 import { useSceneCtx } from "../../motion/gsap/index.js";
 import { noteSaved } from "./scene.js";
+import EmptyFlacon from "../kx/EmptyFlacon";
 import ListSkeleton from "../kx/ListSkeleton";
 import WaitlistButton from "../WaitlistButton";
 import TodayStrip from "./TodayStrip";
@@ -356,6 +357,7 @@ export default function JournalRoom() {
 
       {batches && !visible.length && (
         <div className="kx-settle p-6 rounded" style={{ border: `1px solid ${COLORS.line}` }}>
+          <EmptyFlacon className="mb-3" />
           <p>{t("journal.page.empty")}</p>
           <Link to="/bench" className="mt-3 inline-flex min-h-[44px] items-center underline" style={{ color: COLORS.actionText }}>{t("journal.page.emptyAction")}</Link>
         </div>

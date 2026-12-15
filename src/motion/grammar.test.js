@@ -285,3 +285,14 @@ describe("M6: control", () => {
     expect(html).toContain('setAttribute("data-mo-level",l)');
   });
 });
+
+describe("Room motion", () => {
+  it("keeps room motion on decorative layers and ink drying on colour", () => {
+    const site = SHEETS["motion.css"];
+    expect(site).toMatch(/@keyframes mo-set-down \{ from \{ opacity: 0; \} \}/);
+    expect(site).toMatch(/@keyframes mo-dry \{ from \{ color: var\(--c-action-text\); \} \}/);
+    expect(site.match(/@keyframes mo-today-breath\b/g)).toHaveLength(1);
+    expect(site).toMatch(/\.k-scale-track \[data-state\] \{\s*transition: transform var\(--mo-fast\)/);
+    expect(site).toMatch(/\.mo-pyramid\[data-mo="in"\] \.mo-band \{\s*animation: mo-grow var\(--mo-slow\)/);
+  });
+});
