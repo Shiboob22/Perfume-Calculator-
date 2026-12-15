@@ -10,7 +10,7 @@ import { errorText } from '../i18n/errorText';
 import LanguageToggle from './LanguageToggle'
 import FlaconMark from './FlaconMark'
 import WorkedExample from './WorkedExample'
-import RoomGatePreview from './RoomGatePreview'
+import RoomGatePreview, { RoomGateSummary } from './RoomGatePreview'
 import { tabFromPath } from '../routes'
 import { localePath } from '../site/meta'
 
@@ -132,17 +132,23 @@ export default function AuthGate({ children }) {
         <div className="w-full max-w-5xl mx-auto px-4 sm:px-8"><RoomBeam /></div>
         <div className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-8 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] gap-10 items-start py-6 md:py-10">
           <div className="w-full max-w-sm">
-            {gateRoom && (
-              <div data-room-gate={gateRoom} className="mb-6">
-                <p className="text-lg font-semibold" style={{ color: COLORS.ink }}>
-                  {t(`site.compounding.rooms.${gateRoom}.name`)}{' '}
-                  <span lang={locale === 'ar' ? 'en' : 'ar'} dir={locale === 'ar' ? 'ltr' : 'rtl'} className="font-normal" style={{ color: COLORS.inkSoft }}>{t(`site.compounding.rooms.${gateRoom}.other`)}</span>
-                </p>
-                <p className="mt-1 text-sm" style={{ color: COLORS.inkSoft }}>{t(`site.compounding.rooms.${gateRoom}.line`)}</p>
-              </div>
-            )}
-            <TextReveal as="h1" eager text={t('auth.heading')} className="font-serif font-light text-4xl sm:text-5xl leading-[1.1] rtl:leading-[1.5]" style={{ color: COLORS.ink }} />
-            <p className="mt-3 text-sm leading-relaxed" style={{ color: COLORS.inkSoft }}>{t('auth.lead')}</p>
+            <div data-room-gate={gateRoom || undefined}>
+              <TextReveal as="h1" eager text={t(gateRoom ? `site.compounding.rooms.${gateRoom}.name` : 'auth.heading')}
+                className="font-serif font-light text-4xl sm:text-5xl leading-[1.1] rtl:leading-[1.5]" style={{ color: COLORS.ink }} />
+              {gateRoom && (
+                <>
+                  <p className="mt-1 text-sm" style={{ color: COLORS.inkSoft }}>
+                    <bdi lang={locale === 'ar' ? 'en' : 'ar'}>{t(`site.compounding.rooms.${gateRoom}.other`)}</bdi>
+                  </p>
+                  <p className="mt-2 text-sm" style={{ color: COLORS.inkSoft }}>{t(`site.compounding.rooms.${gateRoom}.line`)}</p>
+                  <RoomGateSummary roomId={gateRoom} />
+                </>
+              )}
+            </div>
+            <p className="mt-3 text-sm leading-relaxed" style={{ color: COLORS.inkSoft }}>
+              {gateRoom && <>{t('auth.heading')}{' '}</>}
+              {t('auth.lead')}
+            </p>
 
             {errorMsg && (
               <div role="alert" className={`mt-6 p-3 text-xs font-mono ${SHAPE.control}`} style={{ border: `1px solid ${COLORS.danger}`, color: COLORS.danger, background: COLORS.dangerBg }}>
