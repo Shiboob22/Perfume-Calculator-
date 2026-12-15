@@ -1864,6 +1864,12 @@ export default {
       trust: ["Numbers from The Scent Handbook, Vol. III", "Every claim keeps its evidence label", "English and Arabic, built both ways", "Free to start."],
       trustLabel: "Why Kyphira",
       closing: { title: "Your next bottle, by the gram." },
+      // Photo-led home (flag home2, Brief v2). Drafts.
+      v2: {
+        h1: "Grams, not guesses.",
+        weigh: { step: "Step 1", title: "Weigh it.", text: "Tare the flacon. Pour fragrance oil until the scale reads the target.", target: "Oil on the scale" },
+        pour: { step: "Step 2", title: "Pour it.", text: "Tare again. Add perfumer’s alcohol. Write down what you read, not what you aimed for.", target: "Alcohol on the scale" },
+      },
       ctaGuides: "Visit the Library",
       guidesTitle: "The Library",
       guidesLead: "The blending method from The Scent Handbook by Hisham Shiboob.",

@@ -94,7 +94,7 @@ export default function LiveBench({ onTotal }) {
     if (first) { clock.retarget(latest.current); return; }
     introPlayed = true;
     clock.retarget(latest.current, { jump: !view.current.on });
-    onTotal?.(f.total);
+    onTotal?.(f.total, f);
   }, [clock, size, pct]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The scroll scene's side gauge (when the card sits in it) reads this card's

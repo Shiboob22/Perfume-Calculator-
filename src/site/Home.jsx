@@ -8,7 +8,8 @@ import IdentityLines from "./IdentityLines";
 import RoomsGrid, { TrustStrip, FreeToStart } from "./RoomsGrid";
 import { GuideRows } from "./GuideRows";
 import Compounding from "@compounding-scene";
-import { useCompounding } from "./compounding/useCompounding";
+import { useCompounding, useBuildFlag } from "./compounding/useCompounding";
+import Home2 from "./home2/Home2";
 import Ambient, { useAmbient } from "./Ambient";
 import { IconArrow, IconBook, IconPlus } from "../components/icons";
 
@@ -21,7 +22,9 @@ export default function Home() {
   const faq = t.raw("site.home.faq");
   const compounding = useCompounding();
   const ambient = useAmbient();
+  const home2 = useBuildFlag("home2");
   useSmoothScroll();
+  if (home2) return <Home2 />;
 
   return (
     <div>

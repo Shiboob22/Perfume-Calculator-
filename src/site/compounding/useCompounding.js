@@ -5,8 +5,10 @@ import { flagOn } from "../../lib/flags";
 // prerender) reads the build flag only, so the HTML never differs between
 // server and browser; a device flag (?flag=compounding) switches it on after
 // hydration.
-export function useCompounding() {
-  const [on, setOn] = useState(() => flagOn("compounding", { storage: null }));
-  useEffect(() => { if (!on && flagOn("compounding")) setOn(true); }, [on]);
+export function useBuildFlag(name) {
+  const [on, setOn] = useState(() => flagOn(name, { storage: null }));
+  useEffect(() => { if (!on && flagOn(name)) setOn(true); }, [on, name]);
   return on;
 }
+
+export const useCompounding = () => useBuildFlag("compounding");
