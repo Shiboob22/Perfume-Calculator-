@@ -28,14 +28,15 @@ const site = (locale, p) => (locale === "ar" ? `/ar${p}` : p);
 /**
  * Every place the app can go, in menu order. `label` is the short name on the
  * bar and the wide row; `title` is the page's own title, used in the More menus;
+ * `wide` is the longer name the wide row uses where the bar has no room;
  * `group` sorts the More menus into rooms, tools, and plan and help (audit M12).
  */
 function destinations({ t, locale, flags }) {
   const all = [
     { id: "search", label: t("app.tabs.search"), icon: IconSearch },
-    { id: "calculator", label: t("app.tabs.calculator"), icon: IconBalance },
+    { id: "calculator", label: t("app.tabs.calculator"), wide: t("site.nav.calculator"), icon: IconBalance },
     flags.nose && { id: "nose", label: t("site.nav.nose"), title: t("nose.title"), group: "rooms", icon: IconDrop },
-    { id: "journal", label: t("app.tabs.journal"), icon: IconHourglass },
+    { id: "journal", label: t("app.tabs.journal"), wide: t("site.nav.journal"), icon: IconHourglass },
     flags.orders && { id: "orders", label: t("orders.title"), group: "tools", icon: IconSteps },
     { id: "selector", label: t("app.tabs.selector"), title: t("selector.title"), group: "tools", icon: IconCompass },
     { id: "inventory", label: t("app.tabs.inventory"), title: t("inventory.title"), group: "tools", icon: IconShelf },
@@ -120,21 +121,21 @@ export default function AppNav({ active, dueCount, flags: baseFlags, onSignOut }
               const on = active === d.id;
               const I = d.icon;
               return (
-                <li key={d.id} className="flex-1 min-w-0">
+                <li key={d.id} className="flex-auto min-w-0">
                   <Dest d={d} to={to(d)} current={on}
                     className={`mo-press relative w-full min-h-[48px] px-3 inline-flex items-center justify-center gap-2 text-sm whitespace-nowrap transition-colors kx-nav-tab`}
                     style={{ color: on ? COLORS.onInk : COLORS.inkSoft }}>
                     {/* The active tab's plate is its own element so a route change can slide it (src/motion). */}
                     <span aria-hidden="true" data-mo-ind="tab" data-on={on ? "" : undefined} className="kx-nav-tab absolute inset-0" style={{ background: on ? COLORS.inkBand : "transparent" }} />
                     <I size={18} accent={on ? COLORS.oil : undefined} className="relative" />
-                    <span className="relative truncate">{d.label}</span>
+                    <span className="relative truncate">{d.wide ?? d.label}</span>
                     {/* In the corner, out of the flow: a badge that arrives with the data moves nothing (motion M3). */}
                     {badgeFor(d.id) && <span className="absolute top-1 end-1">{badgeFor(d.id)}</span>}
                   </Dest>
                 </li>
               );
             })}
-            <li className="flex-1 min-w-0">
+            <li className="flex-auto min-w-0">
               <DropMenu label={t("app.more")} icon={IconMore} current={rowMore.some((d) => d.id === active)} data-more>
                 {(close) => grouped(rowMore).map(([g, list], i) => (
                   <section key={g} aria-labelledby={`more-${g}`} className={i ? "mt-1 pt-1" : undefined} style={i ? { borderTop: `1px solid ${COLORS.line}` } : undefined}>

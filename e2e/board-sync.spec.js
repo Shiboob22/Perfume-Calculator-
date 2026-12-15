@@ -35,9 +35,9 @@ test.describe("Homepage (Weighed)", () => {
         // A way past the scene for anyone who does not want to scroll it.
         const skip = page.getByRole("link", { name: m.site.compounding.reading.skip });
         if (await skip.count()) {
-          await expect(skip).toHaveAttribute("href", "#cmp-rooms");
-          await expect(page.locator("#cmp-rooms li")).toHaveCount(6);
-          await expect(page.locator("#cmp-rooms li").first()).toContainText(m.site.compounding.rooms.bench.name);
+          await expect(skip).toHaveAttribute("href", "#rooms");
+          await expect(page.locator("#rooms li")).toHaveCount(6);
+          await expect(page.locator("#rooms li").first()).toContainText(m.site.compounding.rooms.bench.name);
         }
         await shoot(page, "homepage", `${vname}-${lang}`);
       });

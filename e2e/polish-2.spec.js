@@ -93,7 +93,7 @@ for (const locale of ["en", "ar"]) {
     await expect(page.getByRole("heading", { level: 1, name: m.bench.title })).toBeVisible();
     await expect(page.locator("h1")).toHaveCount(1);
     await expect(page.getByRole("navigation", { name: isMobile ? m.app.barLabel : m.app.tabsLabel })).toBeVisible();
-    await page.locator("[data-bench-empty]").getByRole("button", { name: m.app.tabs.calculator }).click();
+    await page.locator("[data-bench-empty]").getByRole("button", { name: m.site.nav.openBench }).click();
     await expect(page).toHaveURL(/\/bench$/);
   });
 }

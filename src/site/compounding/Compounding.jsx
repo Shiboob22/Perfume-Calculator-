@@ -136,7 +136,7 @@ export default function Compounding() {
                   </Link>
                 </div>
                 <p className="mt-6 text-sm" style={{ color: COLORS.dim }}>{t("site.compounding.reading.hint")}</p>
-                <a href="#cmp-rooms" className="mt-1 inline-flex items-center min-h-[44px] text-sm underline underline-offset-4" style={{ color: "var(--st-accent)" }}>{t("site.compounding.reading.skip")}</a>
+                <a href="#rooms" className="mt-1 inline-flex items-center min-h-[44px] text-sm underline underline-offset-4" style={{ color: "var(--st-accent)" }}>{t("site.compounding.reading.skip")}</a>
               </div>
               <div className="grid gap-4">
                 <Photo name="kitchen-pour" priority sizes="(min-width: 1024px) 46vw, 92vw" ratio="2 / 1" className="rounded-[var(--k-radius-card)] [&>img]:object-[50%_64%]" />
@@ -176,7 +176,7 @@ export default function Compounding() {
             <TextReveal as="h2" id="st-rooms" className={TYPE.title} text={t("site.compounding.rooms.title")} />
             <p className="mt-4 font-serif text-lg measure" style={{ color: COLORS.inkSoft }}>{t("site.compounding.rooms.text")}</p>
           </div>
-          <nav id="cmp-rooms" aria-labelledby="st-rooms" className="rs-track mt-12 scroll-mt-8">
+          <nav id="rooms" aria-labelledby="st-rooms" className="rs-track mt-12 scroll-mt-8">
             <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-[var(--c-line)] border border-[var(--c-line)]">
               {ROOMS.map((room, i) => {
                 const open = !room.flag || flagOn(room.flag);

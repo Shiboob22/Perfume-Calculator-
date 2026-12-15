@@ -43,7 +43,7 @@ test("with no flags, none of the unfinished rooms is reachable or linked", async
     await expect(page, room.path).toHaveURL(/\/bench/);
     await expect(page.getByRole("link", { name: en.site.nav[room.nav], exact: true }), room.nav).toHaveCount(0);
   }
-  await expect(page.getByRole("link", { name: en.site.nav.calculator }).first()).toBeVisible();
+  await expect(page.locator('[data-tab="calculator"]:visible').first()).toBeVisible();
 });
 
 test("with every flag on, each room opens from the nav", async ({ page }) => {
@@ -51,7 +51,7 @@ test("with every flag on, each room opens from the nav", async ({ page }) => {
   await signIn(page);
   await fakeApi(page);
   await page.goto("/bench");
-  await expect(page.getByRole("link", { name: en.site.nav.calculator }).first()).toBeVisible();
+  await expect(page.locator('[data-tab="calculator"]:visible').first()).toBeVisible();
   for (const room of ROOMS) {
     // Phones show four rooms on the bottom bar; the rest are behind More.
     // More lists each room under its page title (audit M12).

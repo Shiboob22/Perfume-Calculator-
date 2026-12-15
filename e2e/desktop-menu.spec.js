@@ -55,7 +55,7 @@ test("the row: the four, the rooms from 1024 px, More with the rest; Esc and a t
   await page.setViewportSize({ width: 1280, height: 800 });
   await open(page);
   const nav = row(page, en);
-  for (const name of [en.app.tabs.search, en.app.tabs.calculator, en.orders.title, en.app.tabs.journal, en.site.nav.atlas, en.site.nav.salon, en.site.nav.wardrobe]) {
+  for (const name of [en.app.tabs.search, en.site.nav.calculator, en.orders.title, en.site.nav.journal, en.site.nav.atlas, en.site.nav.salon, en.site.nav.wardrobe]) {
     await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
   }
   const more = nav.getByRole("button", { name: en.app.more });

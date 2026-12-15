@@ -3,7 +3,7 @@ import { Link } from "../motion";
 import { BrandMark } from "./FlaconMark";
 import FlaconMark from "./FlaconMark";
 import ThemeToggle from "./ThemeToggle";
-import { IconBalance, IconBook, IconBookmark, IconCart, IconCrosshair, IconDrop, IconFlacon, IconFlameTriangle, IconHourglass, IconPerson, IconSeal } from "./icons";
+import { IconBalance, IconBook, IconBookmark, IconCart, IconCrosshair, IconDrop, IconFlacon, IconFlameTriangle, IconHourglass, IconMore, IconPerson, IconSeal } from "./icons";
 import { COLORS } from "../lib/theme";
 import { useI18n } from "../i18n/I18nProvider";
 import { cartCount } from "../lib/shop/cart";
@@ -66,6 +66,7 @@ export function SiteHeader({ zone, active, language, extra, badge, wardrobe = fa
           <NavLink to={site(locale, "/library")} active={active === "guides"} icon={IconBook}>{t("site.nav.guides")}</NavLink>
           <NavLink to={site(locale, "/bench")} cross active={active === "calculator"} icon={IconBalance}>{t("site.nav.calculator")}</NavLink>
           <NavLink to={site(locale, "/journal")} cross active={active === "journal"} icon={IconHourglass}>{t("site.nav.journal")}</NavLink>
+          <NavLink to={`${site(locale, "/")}#rooms`} cross icon={IconMore}>{t("site.nav.rooms")}</NavLink>
           <span data-sign-in={signedIn ? "open" : "in"} className="k-public-nav-account">
             <NavLink to={site(locale, "/bench")} cross icon={IconPerson}>{t(signedIn ? "site.nav.openBench" : "site.nav.signIn")}</NavLink>
           </span>

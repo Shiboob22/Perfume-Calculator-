@@ -141,7 +141,7 @@ test("changing room is a cross-fade", async ({ page }) => {
   await signIn(page);
   await fakeApi(page);
   await page.goto("/journal");
-  await page.getByRole("navigation", { name: new RegExp(`^(${en.app.tabsLabel}|${en.app.barLabel})$`) }).getByRole("link", { name: en.app.tabs.calculator, exact: true }).click();
+  await page.getByRole("navigation", { name: new RegExp(`^(${en.app.tabsLabel}|${en.app.barLabel})$`) }).locator("[data-tab=\"calculator\"]").click();
   await expect(page).toHaveURL(/\/bench$/);
   expect((await lastVt(page)).nav).toBe("fade");
 });
@@ -188,7 +188,7 @@ test("browser back returns to where the list was scrolled", async ({ page }) => 
   await page.waitForTimeout(100); // a frame, so the room has noted where it was left
   // Click it where it stands: a real click scrolls its target into view first, which
   // would leave the list at the top and nothing to come back to.
-  await page.getByRole("navigation", { name: new RegExp(`^(${en.app.tabsLabel}|${en.app.barLabel})$`) }).getByRole("link", { name: en.app.tabs.calculator, exact: true }).evaluate((el) => el.click());
+  await page.getByRole("navigation", { name: new RegExp(`^(${en.app.tabsLabel}|${en.app.barLabel})$`) }).locator("[data-tab=\"calculator\"]").evaluate((el) => el.click());
   await expect(page).toHaveURL(/\/bench$/);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(5); // a new page opens at its top
   await page.goBack();

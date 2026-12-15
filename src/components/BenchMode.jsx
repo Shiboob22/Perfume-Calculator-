@@ -252,7 +252,7 @@ export default function BenchMode({ demo = null }) {
       <div className="w-full max-w-3xl mx-auto p-6 sm:p-8" data-bench-empty>
         <RoomHeader name={t("bench.title")} />
         <p style={{ color: COLORS.inkSoft }}>{t("bench.noPlan")}</p>
-        <button type="button" onClick={() => navigate("/bench")} className="kx-primary mt-4 px-4 min-h-[44px] rounded text-sm font-semibold">{t("app.tabs.calculator")}</button>
+        <button type="button" onClick={() => navigate("/bench")} className="kx-primary mt-4 px-4 min-h-[44px] rounded text-sm font-semibold">{t("site.nav.openBench")}</button>
       </div>
     );
   }
