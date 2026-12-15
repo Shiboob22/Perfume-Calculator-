@@ -145,6 +145,8 @@ export default function JournalRoom() {
       });
   }, []);
   useEffect(load, [load]);
+  // The rest figure is often the page's first Courier text: fetch the face while the list loads, so it does not swap in after (CLS).
+  useEffect(() => { document.fonts?.load('400 1em "Courier Prime"').catch(() => {}); }, []);
   useEffect(() => { if (batches) remember("journal", batches); }, [batches]);
   // Back online: try again by itself.
   useEffect(() => {
@@ -271,7 +273,7 @@ export default function JournalRoom() {
         <RoomHeader room="journal" numeral="III" name={t("journal.page.room")} title={t("journal.page.title")} mark={<Photo name="kitchen-journal" ratio="1 / 1" sizes="4rem" className="w-16 shrink-0 rounded-[var(--k-radius-card)]" />} className="k-room-heading !mb-0" />
       </div>
       {view === "batches" && !loadError && (showSummary || batches === null) && (
-        <div className={`${phoneList} mt-3 flex min-h-[82px] flex-col items-start gap-2 sm:min-h-12 sm:flex-row sm:items-center sm:gap-4`}>
+        <div className={`${phoneList} mt-3 flex min-h-[100px] flex-col items-start gap-2 sm:min-h-12 sm:flex-row sm:items-center sm:gap-4`}>
           {showSummary && <>
             <JournalRestFigure batch={b} day={dayOf(b)} t={t} />
             <Button data-room-primary onClick={addNote} className="shrink-0">{t("journal.page.todayStrip.add")}</Button>
