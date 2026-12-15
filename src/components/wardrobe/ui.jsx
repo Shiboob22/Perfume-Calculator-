@@ -5,12 +5,12 @@ export const inputStyle = { background: COLORS.cardHi, color: COLORS.ink, border
 export const inputClass = "w-full min-h-[44px] px-3 rounded focus-visible:outline-none focus-visible:ring-2";
 
 // A labelled <select> in the product's form style.
-export function SelectField({ label, value, onChange, options, className = "" }) {
+export function SelectField({ label, value, onChange, options, selectRef, className = "" }) {
   const id = useId();
   return (
     <div className={className}>
       <label htmlFor={id} className="block text-sm mb-1.5" style={{ color: COLORS.inkSoft }}>{label}</label>
-      <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={inputClass} style={inputStyle}>
+      <select ref={selectRef} id={id} value={value} onChange={(e) => onChange(e.target.value)} className={inputClass} style={inputStyle}>
         {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
     </div>

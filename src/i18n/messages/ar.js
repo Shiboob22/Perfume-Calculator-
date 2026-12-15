@@ -143,6 +143,7 @@ export default {
     gourmand: { label: "غورماند", sub: "فانيليا · برالين · تبغ وعسل — إضافة عملية، ليست جزءًا من العجلة الكلاسيكية", note: "اتركه يرتاح ثلاثة أشهر — القواعد الحلوة الراتنجية تنضج وتفقد حدّة الكحول." },
   },
   wardrobe: {
+    weekWear: "لبس الأسبوع ده", // AR: owner review (web enhancements phase 6)
     title: "الدولاب", // AR: owner review
     lead: "زجاجاتك، وما ارتديته، وما تمدّ يدك إليه. لا يراها غيرك.",
     tabsLabel: "أقسام الدولاب", // AR: owner review
@@ -152,6 +153,8 @@ export default {
     loading: "جارٍ فتح خزانتك…",
     loadFailed: "تعذّر تحميل خزانتك. تحقّق من الاتصال وأعد التحميل.",
     today: {
+      logWearing: "سجّل العطر اللي حطّيته", // AR: owner review (web enhancements phase 6)
+      chooseBottle: "حطّيت عطر إيه؟", // AR: owner review (web enhancements phase 6)
       title: "ماذا أرتدي",
       lead: "الطقس، فالوقت، فالمكان، ثم الاعتدال: منهج الخزانة مطبّقًا على زجاجاتك.",
       temp: "درجة الحرارة، °م",
@@ -498,6 +501,7 @@ export default {
     fields: { name: "الاسم", brand: "الدار", tier: "العائلة", year: "السنة", gender: "الفئة", country: "البلد" },
     genders: { women: "نسائي", men: "رجالي", unisex: "للجنسين" },
     search: {
+      matchedAccord: "الأكورد اللي طابق البحث: {accord}", // AR: owner review (web enhancements phase 6)
       label: "ابحث في الأطلس",
       placeholder: "عطر أو دار أو نوتة",
       submit: "بحث",
@@ -802,6 +806,7 @@ export default {
     },
     // The Journal room (Bench SaaS Phase 5). Drafts for review.
     page: {
+      roomRest: "{days} يوم", // AR: owner review (web enhancements phase 6)
       room: "الدفتر",
       title: "دعه يرتاح.",
       lead: "الدفعة تتغيّر في الزجاجة. دوّن تغيّرها.",

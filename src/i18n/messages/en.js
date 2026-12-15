@@ -145,6 +145,7 @@ export default {
   },
   wardrobe: {
     title: "The Wardrobe",
+    weekWear: "This week's wears",
     lead: "Your bottles, what you wore, and what to reach for. Only you can see it.",
     tabsLabel: "Wardrobe sections",
     tabs: { today: "Tonight", collection: "Collection", stats: "Wear log", lists: "Lists" },
@@ -153,6 +154,8 @@ export default {
     loading: "Opening your wardrobe…",
     loadFailed: "Could not load your wardrobe. Check the connection and reload.",
     today: {
+      logWearing: "Log what I'm wearing",
+      chooseBottle: "Which bottle did you wear?",
       title: "What to wear",
       lead: "Weather, time, place, then restraint: the Wardrobe method, run on your own bottles.",
       temp: "Temperature, °C",
@@ -499,6 +502,7 @@ export default {
     fields: { name: "name", brand: "house", tier: "family", year: "year", gender: "gender", country: "country" },
     genders: { women: "Women", men: "Men", unisex: "Unisex" },
     search: {
+      matchedAccord: "Matched accord: {accord}",
       label: "Search the Atlas",
       placeholder: "A fragrance, a house or a note",
       submit: "Search",
@@ -804,6 +808,7 @@ export default {
     },
     // The Journal room (Bench SaaS Phase 5).
     page: {
+      roomRest: "{days} days",
       room: "Journal",
       title: "Let it rest.",
       lead: "A batch keeps changing in the bottle. Note it as it does.",

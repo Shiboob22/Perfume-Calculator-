@@ -68,7 +68,7 @@ for (const [locale, m] of [["en", en], ["ar", ar]]) {
     await expect(card.locator("[data-state-line]")).toBeVisible();
     await expect(card.locator("[data-ready-fill]")).toHaveCount(1);
     await expect(card.locator('[data-rest-state="rested"]')).toHaveCount(0);
-    await expect(card.locator("[data-journal-day]")).toHaveText(m.journal.page.progress.replace("{n}", "20"));
+    await expect(card.locator("[data-journal-day]")).toHaveText(m.journal.page.roomRest.replace("{days}", "20 / 90"));
     await expect(card.getByRole("button", { name: s.markReady })).toHaveCount(0);
 
     const { violations } = await new AxeBuilder({ page }).include("main").withTags(AXE).analyze();

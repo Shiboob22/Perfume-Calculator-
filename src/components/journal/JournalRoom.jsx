@@ -24,15 +24,16 @@ import { listOrders } from "../../lib/ordersApi";
 import { TIER_COLORS, TIERS } from "../../lib/tiers";
 import { UNIT_LABELS } from "../../lib/calcPrefill";
 import {
-  MILESTONES, DOT_GLYPH, notesByMilestone, milestoneDots, milestoneIndex, restProgress, trackPosition, isFresh, tierFor, fmt2,
+  MILESTONES, REST_DAYS, DOT_GLYPH, notesByMilestone, milestoneDots, milestoneIndex, restProgress, trackPosition, isFresh, tierFor, fmt2,
   JOURNAL_SORTS, journalSort, journalSortKey, journalSortDir, needsNote, oilKey,
 } from "../../lib/calc";
 import { useStartTrial } from "../plan/Upgrade";
 import { IconBell } from "../icons";
 import Chip from "../kx/Chip";
+import Button from "../kx/Button";
 import ErrorState from "../kx/ErrorState";
 import { Photo } from "../../site/Imagery";
-import RoomHeader from "../kx/RoomHeader";
+import RoomHeader, { OtherRoomName } from "../kx/RoomHeader";
 import { onChoiceKeys } from "../kx/choiceKeys";
 import { inlineLink } from "../kx/links";
 import { useSceneCtx } from "../../motion/gsap/index.js";
@@ -231,6 +232,8 @@ export default function JournalRoom() {
   const selId = view === "notes" ? null : params.get("batch");
   const chosen = visible.find((x) => x.id === selId) ?? null;
   const b = chosen ?? sorted[0] ?? null;
+  const [noteRequest, setNoteRequest] = useState(null);
+  const dayOf = (x) => todayFor(x, now);
   // Phones (below lg) show the list, or one batch's record on its own screen
   // when a row was picked; wide screens keep both side by side.
   const phoneList = chosen ? "hidden lg:block" : "";
@@ -253,15 +256,28 @@ export default function JournalRoom() {
     setParams((p) => { const q = new URLSearchParams(p); q.delete("batch"); return q; }, { replace: true });
   };
   const replaceBatch = (next) => setBatches((list) => list.map((x) => (x.id === next.id ? { ...x, ...next } : x)));
+  const addNote = (event) => {
+    setNoteRequest(b.id);
+    if (!chosen) pick(b.id, event.currentTarget);
+  };
+  const showSummary = view === "batches" && b && !loadError;
 
   // The room's header, the same whether or not the list loaded (audit M5, M16).
   // A batch open on a phone hides it but keeps the page's h1 for screen readers;
   // `contents` so the hidden header takes no gap in the column.
-  // The shared room header (audit F16, F17): a caption and the title, no
-  // numeral (the Journal is the Bench's record, not one of the six rooms).
   const header = (
     <div className={chosen ? "max-lg:contents" : ""}>
-      <div className={chosen ? "max-lg:sr-only" : ""}><RoomHeader numeral="III" name={t("journal.page.room")} title={t("journal.page.title")} mark={<Photo name="kitchen-journal" sizes="4rem" className="w-16 shrink-0 rounded-[var(--k-radius-card)]" />} className="k-room-heading !mb-0" /></div>
+      <div className={chosen ? "max-lg:sr-only" : ""}>
+        <RoomHeader room="journal" numeral="III" name={t("journal.page.room")} title={t("journal.page.title")} mark={<Photo name="kitchen-journal" sizes="4rem" className="w-16 shrink-0 rounded-[var(--k-radius-card)]" />} className="k-room-heading !mb-0" />
+      </div>
+      {view === "batches" && !loadError && (showSummary || batches === null) && (
+        <div className={`${phoneList} mt-3 flex min-h-[82px] flex-col items-start gap-2 sm:min-h-12 sm:flex-row sm:items-center sm:gap-4`}>
+          {showSummary && <>
+            <JournalRestFigure batch={b} day={dayOf(b)} t={t} />
+            <Button data-room-primary onClick={addNote} className="shrink-0">{t("journal.page.todayStrip.add")}</Button>
+          </>}
+        </div>
+      )}
       <p className={`${phoneList} mt-2 max-w-[52ch]`} style={{ color: COLORS.inkSoft }}>{t("journal.page.lead")}</p>
       {!loadError && can(entitlements, "reminders") && <div className={`${phoneList} mt-3`}><PushToggle t={t} /></div>}
       {/* Batches or research notes (V2 audit item 3): notes work with no batches too. */}
@@ -291,7 +307,6 @@ export default function JournalRoom() {
     );
   }
 
-  const dayOf = (x) => todayFor(x, now);
   const dateAt = (x, days) => {
     const start = batchStartedAt(x);
     if (!start) return "";
@@ -456,11 +471,22 @@ export default function JournalRoom() {
               {batches && <JournalPatterns version={noteCount} />}
             </aside>
             <div className={`flex-[1_1_100%] lg:flex-1 min-w-0 ${phoneRecord}`} data-journal-record>
-              <button type="button" onClick={backToList} data-journal-back
-                className="lg:hidden mb-2 inline-flex items-center gap-2 min-h-[44px] text-sm underline underline-offset-4" style={{ color: COLORS.actionText }}>
-                <span aria-hidden="true" className="rtl:-scale-x-100">←</span>{t("journal.page.backToList")}
-              </button>
+              {chosen && (
+                <div className="lg:hidden mb-2 flex flex-wrap items-center justify-between gap-x-3">
+                  <button type="button" onClick={backToList} data-journal-back
+                    className="inline-flex items-center gap-2 min-h-[44px] text-sm underline underline-offset-4" style={{ color: COLORS.actionText }}>
+                    <span aria-hidden="true" className="rtl:-scale-x-100">←</span>{t("journal.page.backToList")}
+                  </button>
+                  <span className="text-micro">
+                    {t("journal.page.room")} <OtherRoomName room="journal" />
+                  </span>
+                  <button type="button" onClick={addNote} className="min-h-[44px] text-sm underline underline-offset-4" style={{ color: COLORS.actionText }}>
+                    {t("journal.page.todayStrip.add")}
+                  </button>
+                </div>
+              )}
             <BatchDetail key={b.id} b={b} day={dayOf(b)} pro={pro} canRemind={can(entitlements, "reminders")}
+              noteRequested={chosen?.id === b.id && noteRequest === b.id} clearNoteRequest={setNoteRequest}
               oilBatches={oilBatches} canCompare={can(entitlements, "journal.insights")} onDeleted={removeBatch} promised={promised.get(b.id) ?? 0}
               recipeName={recipeNames.has(b.recipe_version_id) ? recipeLabel(recipeNames.get(b.recipe_version_id)) : ""}
               canNote={open.has(b.id)} dateAt={dateAt} metaOf={metaOf} onChange={replaceBatch} t={t} locale={locale} />
@@ -472,7 +498,22 @@ export default function JournalRoom() {
   );
 }
 
-function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised, recipeName, canNote, dateAt, metaOf, onChange, onDeleted, t, locale }) {
+function JournalRestFigure({ batch, day, t }) {
+  const dots = milestoneDots(batch.batch_checkins, day);
+  const names = MILESTONES.map((m, i) => `${t(`journal.page.milestones.${m.k}`)} ${t(`journal.page.dots.${dots[i]}`)}`).join(", ");
+  return (
+    <div data-room-figure className="flex w-full flex-wrap items-center gap-x-2 gap-y-1 sm:w-72">
+      <p dir="ltr" className="w-48 font-mono text-figure-s tabular-nums">{t("journal.page.roomRest", { days: `${restProgress(day).day} / ${REST_DAYS}` })}</p>
+      <span role="img" aria-label={t("journal.page.dotsLabel", { list: names })} className="inline-flex gap-1.5" style={{ color: COLORS.inkSoft }}>
+        {dots.map((dot, i) => (
+          <span key={MILESTONES[i].k} aria-hidden="true" className="grid h-4 w-3 place-items-center font-mono text-sm">{DOT_GLYPH[dot]}</span>
+        ))}
+      </span>
+    </div>
+  );
+}
+
+function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised, recipeName, canNote, dateAt, metaOf, onChange, onDeleted, noteRequested, clearNoteRequest, t, locale }) {
   const notes = notesByMilestone(b.batch_checkins);
   const fold = !useMinWidth(1024);
   const reachedAt = MILESTONES[milestoneIndex(day)].k;
@@ -506,6 +547,19 @@ function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised,
   const [compareOn, setCompareOn] = useState(false);
   const rootRef = useRef(null);
   const scene = useSceneCtx(rootRef);
+  const noteField = useRef(null);
+  useEffect(() => {
+    if (!noteRequested) return;
+    if (ms !== reachedAt) {
+      setMs(reachedAt);
+      return;
+    }
+    const frame = requestAnimationFrame(() => {
+      noteField.current?.focus();
+      clearNoteRequest(null);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [noteRequested, ms, reachedAt, clearNoteRequest]);
 
   async function remind() {
     if (!canRemind) { setAskPro(true); return; }
@@ -579,7 +633,7 @@ function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised,
         <div className="min-w-0">
           <p className="flex flex-wrap gap-x-3 text-micro uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.actionText }}>
             <span dir="ltr">{t("journal.page.no", { no: noOf(b) })}</span><span>{family}</span>
-            <span className="text-xs normal-case tracking-normal" data-journal-day>{t("journal.page.progress", { n: p.day })}</span>
+            <span dir="ltr" className="font-mono text-xs normal-case tracking-normal" data-journal-day>{t("journal.page.roomRest", { days: `${p.day} / ${REST_DAYS}` })}</span>
           </p>
           <h2 id="journal-batch" data-mo-share-to={`batch-${b.id}`} className="k-room-section-title mt-1 text-figure leading-tight break-words">{b.fragrance_name}</h2>
           <p className="mt-1 text-sm" style={{ color: COLORS.inkSoft }}>{metaOf(b)}</p>
@@ -648,7 +702,7 @@ function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised,
         </div>
         {m.days > day
           ? <p className="mt-3 text-sm" style={{ color: COLORS.inkSoft }}>{t("journal.page.future", { date: dateAt(b, m.days) })}</p>
-          : <NoteEditor key={`${b.id}:${m.k}`} b={b} m={m} day={day} note={notes[m.k]} onSaved={saved} pro={pro} compact={fold} t={t} />}
+          : <NoteEditor key={`${b.id}:${m.k}`} b={b} m={m} day={day} note={notes[m.k]} onSaved={saved} pro={pro} compact={fold} fieldRef={noteField} t={t} />}
         {compareOn && (
           <Compare notes={notes} withNotes={withNotes} b={b} dateAt={dateAt} t={t} />
         )}
@@ -674,7 +728,7 @@ const SENSE_SCALES = [["projection", STRENGTHS], ["sillage", STRENGTHS], ["longe
 const SENSE_KEYS = [...SENSE_LINES, ...SENSE_SCALES.map(([k]) => k)];
 const senseValue = (k, v, t) => (k === "longevity" ? t(`buyer.lasts.${v}`) : STRENGTHS.includes(v) ? t(`journal.page.sensory.strength.${v}`) : v);
 
-function NoteEditor({ b, m, day, note, onSaved, compact = false, t }) {
+function NoteEditor({ b, m, day, note, onSaved, compact = false, fieldRef, t }) {
   const [text, setText] = useState(note?.note ?? "");
   const [rating, setRating] = useState(note?.rating ?? 0);
   const [tags, setTags] = useState(() => [...(note?.tags ?? [])]);
@@ -707,7 +761,7 @@ function NoteEditor({ b, m, day, note, onSaved, compact = false, t }) {
     <div className={`flex flex-col ${compact ? "mt-2 gap-2" : "mt-4 gap-4"}`}>
       <div className="flex flex-col gap-1.5">
         <label htmlFor={id} className="text-sm" style={{ color: COLORS.inkSoft }}>{t("journal.page.note")}</label>
-        <textarea dir="auto" id={id} rows={compact ? 2 : 3} maxLength={280} value={text} onChange={(e) => { setText(e.target.value); setStatus(null); }}
+        <textarea ref={fieldRef} dir="auto" id={id} rows={compact ? 2 : 3} maxLength={280} value={text} onChange={(e) => { setText(e.target.value); setStatus(null); }}
           placeholder={t("journal.page.notePh")} className="px-3 py-2 rounded border text-base" style={{ borderColor: COLORS.field, background: COLORS.cardHi, color: COLORS.ink, resize: "vertical" }} />
       </div>
       <RatingRow value={rating} onChange={(n) => { setRating(n); setStatus(null); }} label={t("journal.page.rating")} itemLabel={(n) => t("journal.page.ratingN", { count: n })} size="sm" lead={t("journal.page.rating")} />

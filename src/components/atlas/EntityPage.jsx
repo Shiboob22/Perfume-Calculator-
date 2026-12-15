@@ -35,6 +35,7 @@ export default function EntityPage({ kind, entityKey, terms }) {
   }, [kind, entityKey, entity, page]);
 
   const name = termName(terms, kind, entityKey, locale, entity?.name ?? entityKey);
+  const accord = kind === "accord" ? entity?.name ?? entityKey : undefined;
   return (
     <section aria-labelledby="atlas-entity-h">
       <Link to="/atlas/browse" className="text-sm underline underline-offset-4 inline-flex items-center min-h-[44px]" style={{ color: COLORS.forest }}>{t("atlas.entity.back")}</Link>
@@ -49,7 +50,7 @@ export default function EntityPage({ kind, entityKey, terms }) {
         </ul>
       )}
       {state.status === "failed" && <p role="alert" className="text-sm" style={{ color: COLORS.danger }}>{t("atlas.loadFailed")}</p>}
-      {state.status === "done" && state.total > 0 && <ResultList rows={state.rows} total={state.total} page={page} onPage={(p) => setParams(p > 1 ? { page: String(p) } : {})} />}
+      {state.status === "done" && state.total > 0 && <ResultList rows={state.rows} accord={accord} total={state.total} page={page} onPage={(p) => setParams(p > 1 ? { page: String(p) } : {})} />}
     </section>
   );
 }

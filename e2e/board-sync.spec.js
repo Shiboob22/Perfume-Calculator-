@@ -135,9 +135,9 @@ test.describe("The Wardrobe", () => {
         await page.addInitScript(() => localStorage.setItem("kyphira.flag.wardrobe", "1"));
         await fakeApp(page, { locale: lang, bottles, wear });
         await page.goto("/wardrobe?section=collection");
-        // The room's count is the headline; the room's name is still the h1.
+        // This week's wear strip leads; the room's name is still the h1.
         await expect(page.getByRole("heading", { level: 1, name: m.wardrobe.title })).toBeVisible();
-        await expect(page.getByText(lang === "en" ? "3 bottles." : "3 زجاجات.")).toBeVisible();
+        await expect(page.getByRole("list", { name: m.wardrobe.weekWear })).toBeVisible();
         // A plate: its numeral and what is left in the bottle.
         await expect(page.getByText(m.wardrobe.leftOf.replace("{left}", "30").replace("{size}", "50"))).toBeVisible();
         await shoot(page, "wardrobe", `${vname}-${lang}-collection`);

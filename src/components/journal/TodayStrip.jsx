@@ -6,6 +6,7 @@ import { saveNote, TAGS } from "../../lib/journalNotes";
 import Sheet from "../kx/Sheet";
 import SaveState from "../kx/SaveState";
 import RatingRow from "../kx/RatingRow";
+import Button from "../kx/Button";
 import { play } from "../../lib/sound";
 
 // "Smell today": what is due, one card per batch, oldest window first, and a
@@ -41,10 +42,9 @@ export default function TodayStrip({ items, onSaved, onUndo, onOpen, noOf, local
                   {t("journal.page.todayStrip.card", { no: no(item), milestone: name(k) })}
                 </span>
               </button>
-              <button type="button" onClick={() => { setDone(null); setTarget({ item, k }); }}
-                className="kx-primary min-h-[44px] px-4 text-sm font-medium rounded">
+              <Button variant="secondary" onClick={() => { setDone(null); setTarget({ item, k }); }}>
                 {t("journal.page.todayStrip.add")}
-              </button>
+              </Button>
             </li>
           ))}
         </ul>

@@ -88,7 +88,7 @@ export default function Search() {
         {state.status === "failed" && <p role="alert" className="text-sm" style={{ color: COLORS.danger }}>{t("atlas.search.failed")}</p>}
         {state.status === "done" && (state.total === 0
           ? <p role="status" className="text-sm" style={{ color: COLORS.inkSoft }}>{t("atlas.search.none")}</p>
-          : <ResultList rows={state.rows} total={state.total} page={applied.page} onPage={(p) => setParams(toParams({ ...applied, page: p }))} />)}
+          : <ResultList rows={state.rows} accord={applied.accord} total={state.total} page={applied.page} onPage={(p) => setParams(toParams({ ...applied, page: p }))} />)}
       </div>
     </section>
   );

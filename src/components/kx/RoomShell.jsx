@@ -17,7 +17,7 @@ const ORDER = ["I", "II", "III", "IV", "V", "VI"];
 //
 // `nav` items are { id, label, active, to | onClick }; a `to` renders a link,
 // an `onClick` a button, both with aria-current on the active one.
-export default function RoomShell({ numeral, name, title, headline, lead, notice, nav, navLabel, photo, wide = false, light = true, children }) {
+export default function RoomShell({ numeral, room, name, title, headline, lead, notice, figure, action, nav, navLabel, photo, wide = false, light = true, children }) {
   const at = Math.max(0, ORDER.indexOf(numeral));
   return (
     <div className={`relative mx-auto px-4 sm:px-8 pt-6 pb-12 ${wide ? "max-w-6xl" : "max-w-5xl"}`}>
@@ -25,7 +25,9 @@ export default function RoomShell({ numeral, name, title, headline, lead, notice
       <RoomBeam at={at} />
       <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-14">
         <div className="lg:sticky lg:top-6 lg:self-start">
-          <RoomHeader numeral={numeral} name={name} title={title} headline={headline} mark={photo && <Photo name={photo} sizes="4rem" className="w-16 shrink-0 rounded-[var(--k-radius-card)] lg:hidden" />} compact className="k-room-heading" />
+          <RoomHeader numeral={numeral} room={room} name={name} title={title} headline={headline} mark={photo && <Photo name={photo} sizes="4rem" className="w-16 shrink-0 rounded-[var(--k-radius-card)] lg:hidden" />} compact className="k-room-heading">
+            {(figure || action) && <div className="mt-3 grid gap-3 justify-items-start">{figure}{action}</div>}
+          </RoomHeader>
           {lead && <p className="text-sm max-w-prose" style={{ color: COLORS.inkSoft }}>{lead}</p>}
           {notice}
           {photo && <Photo name={photo} sizes="15rem" ratio="16 / 9" className="mt-5 hidden rounded-[var(--k-radius-card)] lg:block" />}

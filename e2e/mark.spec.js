@@ -131,7 +131,7 @@ test("Ready day: the first time a rested batch is opened it turns to ready, once
   await expect(moment).toHaveText(en.journal.page.ready);
   await expect(page.locator("[data-ready-fill]")).toHaveClass(/kx-ready-fill/);
   await expect(page.locator("[data-ready-fill]")).toHaveCSS("background-color", "rgb(76, 122, 79)");
-  await expect(page.locator("[data-journal-day]")).toHaveText("Day 90 of 90");
+  await expect(page.locator("[data-journal-day]")).toHaveText("90 / 90 days");
   // A batch still resting has no moment.
   await page.goto(`/journal?batch=${bid(2)}`);
   await expect(page.getByRole("heading", { level: 2, name: "Batch 2" })).toBeVisible();
@@ -143,7 +143,7 @@ test("Ready day: the first time a rested batch is opened it turns to ready, once
   await expect(page.locator("[data-ready-moment]")).toHaveCount(0);
   // A set-aside bottle keeps a neutral track even after 90 days.
   await page.goto(`/journal?batch=${bid(3)}`);
-  await expect(page.locator("[data-journal-day]")).toHaveText("Day 90 of 90");
+  await expect(page.locator("[data-journal-day]")).toHaveText("90 / 90 days");
   await expect(page.locator("[data-track-fill]")).toHaveAttribute("data-rest-state", "aside");
   await expect(page.locator("[data-ready-fill]")).toHaveCount(0);
 });

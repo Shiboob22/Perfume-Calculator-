@@ -34,7 +34,7 @@ export default function Salon() {
   const tabs = [["feed", "/salon"], ["new", "/salon/new"], ["me", "/salon/me"], ...(admin ? [["moderation", "/salon/moderation"]] : [])];
 
   return (
-    <RoomShell numeral="V" photo="kitchen-room-salon" name={t("salon.title")} lead={t("salon.lead")} navLabel={t("salon.navLabel")}
+    <RoomShell room="salon" numeral="V" photo="kitchen-room-salon" name={t("salon.title")} headline={t("site.compounding.rooms.salon.pill")} lead={t("salon.lead")} navLabel={t("salon.navLabel")}
       notice={<Notice tone="warning" className="mt-4">{t("salon.safety")}</Notice>}
       nav={tabs.map(([id, to]) => ({ id, to, label: t(`salon.nav.${id}`), active: active === id }))}>
       {route.view === "feed" && mine === null && (

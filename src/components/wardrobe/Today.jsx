@@ -20,12 +20,12 @@ import { SelectField, inputClass, inputStyle } from "./ui";
 // What to wear today: the picker's ranked bottles with their reasons, and a
 // quick "wore this" log that records the occasion, time and temperature you
 // chose. Everything the picker says is explained; none of it is health advice.
-export default function Today({ bottles, wear, today, onLogged, onGoCollection }) {
+export default function Today({ bottles, wear, today, onLogged, logRequested, clearLogRequest }) {
   const { t } = useI18n();
   const [temp, setTemp] = useState("");
   const [time, setTime] = useState("");
   const [occasion, setOccasion] = useState("");
-  const [logging, setLogging] = useState(null); // bottle id with the log form open
+  const [logging, setLogging] = useState(null);
   const [sprays, setSprays] = useState("");
   const [note, setNote] = useState("");
   const [status, setStatus] = useState("");
@@ -33,6 +33,7 @@ export default function Today({ bottles, wear, today, onLogged, onGoCollection }
   const [busy, setBusy] = useState(false);
 
   const pickable = useMemo(() => wearable(bottles), [bottles]);
+  const pickedBottle = logging?.fromPicker ? pickable.find((b) => b.id === logging.id) : null;
   const ranked = useMemo(
     () => suggest(bottles, wear, { tempC: temp === "" ? undefined : Number(temp), time: time || undefined, occasion: occasion || undefined, today }),
     [bottles, wear, temp, time, occasion, today],
@@ -40,6 +41,8 @@ export default function Today({ bottles, wear, today, onLogged, onGoCollection }
   const top = ranked.slice(0, 3);
   const wornToday = new Set(wear.filter((w) => w.worn_on === today).map((w) => w.bottle_id));
   const rootRef = useRef(null);
+  const picker = useRef(null);
+  const pickerField = useRef(null);
   const scene = useSceneCtx(rootRef);
   const answerId = top[0]?.bottle.id;
   const lastAnswer = useRef(answerId);
@@ -50,7 +53,18 @@ export default function Today({ bottles, wear, today, onLogged, onGoCollection }
     const words = rootRef.current?.querySelectorAll("[data-word]");
     if (scene && words?.length) scene.add(() => answerWords(scene, words));
   }, [answerId, scene]);
+  useEffect(() => {
+    if (!logRequested || !picker.current) return;
+    picker.current.open = true;
+    pickerField.current?.focus();
+    clearLogRequest(false);
+  }, [logRequested, clearLogRequest]);
   const advice = sprayAdvice(temp === "" ? undefined : Number(temp));
+  const openLog = (id, fromPicker = false) => {
+    setLogging({ id, fromPicker });
+    setStatus("");
+    setError("");
+  };
 
   async function save(bottle) {
     const checked = wearRow({ bottle_id: bottle.id, worn_on: today, occasion, time_of_day: time, temp_c: temp, sprays, note }, today);
@@ -88,7 +102,6 @@ export default function Today({ bottles, wear, today, onLogged, onGoCollection }
         <h2 id="today-h" className="k-room-section-title text-2xl mb-3" style={{ color: COLORS.ink }}>{t("wardrobe.today.title")}</h2>
         <div className="p-6 text-center" style={{ background: COLORS.card, border: `1px dashed ${COLORS.line}` }}>
           <p className="text-sm mb-4 max-w-md mx-auto" style={{ color: COLORS.inkSoft }}>{t("wardrobe.today.empty")}</p>
-          <Button onClick={onGoCollection}>{t("wardrobe.today.goCollection")}</Button>
         </div>
       </section>
     );
@@ -98,6 +111,15 @@ export default function Today({ bottles, wear, today, onLogged, onGoCollection }
     <section ref={rootRef} aria-labelledby="today-h">
       <h2 id="today-h" className="k-room-section-title text-2xl mb-1" style={{ color: COLORS.ink }}>{t("wardrobe.today.title")}</h2>
       <p className="text-sm mb-5 max-w-prose" style={{ color: COLORS.inkSoft }}>{t("wardrobe.today.lead")}</p>
+      {pickable.length > 0 && (
+        <details ref={picker} className="mb-4">
+          <summary className="min-h-[44px] cursor-pointer text-sm underline underline-offset-4">{t("wardrobe.today.logWearing")}</summary>
+          <SelectField label={t("wardrobe.today.chooseBottle")} value={logging?.fromPicker ? logging.id : ""}
+            onChange={(id) => id ? openLog(id, true) : setLogging(null)} selectRef={pickerField}
+            options={[{ value: "", label: t("wardrobe.today.any") }, ...pickable.map((b) => ({ value: b.id, label: b.name }))]} />
+          {pickedBottle && logForm(pickedBottle)}
+        </details>
+      )}
 
       {/* The board's two controls up front: temperature as a stepper, the occasion as chips. Time of day stays folded. */}
       <Stepper label={t("wardrobe.today.temp")} className="max-w-xs" inputId="wear-temp" value={temp} unit="°C"
@@ -142,9 +164,9 @@ export default function Today({ bottles, wear, today, onLogged, onGoCollection }
               <ul className="mt-3 grid gap-1 text-sm list-disc ps-5" style={{ color: COLORS.inkSoft }}>
                 {r.reasons.map((x) => <li key={x.key + (x.cluster ?? x.band ?? x.time ?? "")}>{reasonText(t, x, { occasion })}</li>)}
               </ul>
-              {logging === r.bottle.id ? logForm(r.bottle) : (
+              {logging?.id === r.bottle.id && !logging.fromPicker ? logForm(r.bottle) : (
                 <div className="mt-4">
-                  <Button size="lg" onClick={() => { setLogging(r.bottle.id); setStatus(""); setError(""); }}
+                  <Button size="lg" variant="secondary" onClick={() => openLog(r.bottle.id)}
                     aria-label={t("wardrobe.today.wearOf", { name: r.bottle.name })}>
                     {wornToday.has(r.bottle.id) ? t("wardrobe.today.wornToday") : t("wardrobe.today.wore")}
                   </Button>
@@ -163,14 +185,14 @@ export default function Today({ bottles, wear, today, onLogged, onGoCollection }
                         <h4 className="font-serif text-xl" style={{ color: COLORS.ink }}>{r.bottle.name}</h4>
                         {r.reasons[0] && <p className="text-sm" style={{ color: COLORS.inkSoft }}>{reasonText(t, r.reasons[0], { occasion })}</p>}
                       </div>
-                      {logging !== r.bottle.id && (
-                        <Button variant="secondary" onClick={() => { setLogging(r.bottle.id); setStatus(""); setError(""); }}
+                      {(logging?.id !== r.bottle.id || logging.fromPicker) && (
+                        <Button variant="secondary" onClick={() => openLog(r.bottle.id)}
                           aria-label={t("wardrobe.today.wearOf", { name: r.bottle.name })}>
                           {wornToday.has(r.bottle.id) ? t("wardrobe.today.wornToday") : t("wardrobe.today.wore")}
                         </Button>
                       )}
                     </div>
-                    {logging === r.bottle.id && logForm(r.bottle)}
+                    {logging?.id === r.bottle.id && !logging.fromPicker && logForm(r.bottle)}
                   </li>
                 ))}
               </ol>
@@ -183,13 +205,6 @@ export default function Today({ bottles, wear, today, onLogged, onGoCollection }
         {t(`wardrobe.spray.${advice}`)}
       </Notice>
 
-      {pickable.length > top.length && (
-        <div className="mt-6">
-          <SelectField label={t("wardrobe.today.other")} value="" onChange={(id) => { if (id) { setLogging(id); setStatus(""); setError(""); } }}
-            options={[{ value: "", label: t("wardrobe.today.any") }, ...pickable.map((b) => ({ value: b.id, label: b.name }))]} />
-          {logging && !top.some((r) => r.bottle.id === logging) && logForm(pickable.find((b) => b.id === logging) ?? { id: logging, name: "" })}
-        </div>
-      )}
 
       <Confirm className="mt-4">{status}</Confirm>
       {error && <p role="alert" className="text-sm mt-2" style={{ color: COLORS.danger }}>{error}</p>}
