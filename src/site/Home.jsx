@@ -5,13 +5,13 @@ import { localePath } from "./meta";
 import { Photo } from "./Imagery";
 import LiveBench from "./LiveBench";
 import IdentityLines from "./IdentityLines";
+import RoomsGrid, { TrustStrip, FreeToStart } from "./RoomsGrid";
 import { GuideRows } from "./GuideRows";
 import Compounding from "@compounding-scene";
 import { useCompounding } from "./compounding/useCompounding";
 import Ambient, { useAmbient } from "./Ambient";
 import { IconArrow, IconBook, IconPlus } from "../components/icons";
 
-const ACTIONS = ["weigh", "pour", "rest"];
 const WRAP = "max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-14";
 
 export default function Home() {
@@ -38,6 +38,7 @@ export default function Home() {
                 <a href={`${to("/bench")}?ref=home`} className="kx-primary inline-flex items-center gap-2 px-6 min-h-[48px] font-semibold">
                   {t("site.home.ctaApp")} <IconArrow size={18} />
                 </a>
+                <FreeToStart />
                 <Link to={to("/library")} className="k-public-link inline-flex items-center gap-2 min-h-[44px]">
                   <IconBook size={18} /> {t("site.home.ctaGuides")}
                 </Link>
@@ -51,20 +52,15 @@ export default function Home() {
         </div>
       )}
 
-      <section className="k-public-method" aria-labelledby="home-method">
-        <div className={`${WRAP} k-public-section`}>
-          <h2 id="home-method" className="k-public-heading">{t("site.home.principlesLabel")}</h2>
-          <ol className="k-public-steps mt-6">
-            {ACTIONS.map((id) => (
-              <li key={id}>
-                <Photo name={`kitchen-step-${id}`} ratio="4 / 3" sizes="(min-width: 768px) 27vw, 80vw" className="rounded-[var(--k-radius-input)]" />
-                <h3>{t(`site.home.steps.${id}.title`)}</h3>
-                <p>{t(`site.home.steps.${id}.text`)}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
+      {/* The scroll scene has its own trust strip and rooms; the plain home gets the same. */}
+      {!compounding && <TrustStrip />}
+      {!compounding && (
+        <section className={`${WRAP} k-public-section`} aria-labelledby="home-rooms">
+          <h2 id="home-rooms" className="k-public-heading">{t("site.compounding.rooms.title")}</h2>
+          <p className="k-public-lead mt-2 mb-6">{t("site.compounding.rooms.text")}</p>
+          <RoomsGrid labelledBy="home-rooms" />
+        </section>
+      )}
 
       <section className={`${WRAP} k-public-section`} aria-labelledby="home-library">
         <h2 id="home-library" className="k-public-heading">{t("site.home.guidesTitle")}</h2>
@@ -104,6 +100,21 @@ export default function Home() {
           ))}
         </div>
       </section>
+
+      {/* The closing band (with the scroll scene on, its handoff band carries this line). */}
+      {!compounding && (
+        <section data-closing className="k-closing" aria-labelledby="home-closing">
+          <div className={`${WRAP} k-public-section flex flex-wrap items-center justify-between gap-6`}>
+            <h2 id="home-closing" className="k-public-display">{t("site.home.closing.title")}</h2>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              <a href={`${to("/bench")}?ref=home`} className="kx-primary inline-flex items-center gap-2 px-6 min-h-[48px] font-semibold">
+                {t("site.home.ctaApp")} <IconArrow size={18} />
+              </a>
+              <FreeToStart />
+            </div>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

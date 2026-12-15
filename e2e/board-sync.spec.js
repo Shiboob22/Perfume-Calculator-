@@ -36,7 +36,8 @@ test.describe("Homepage (Weighed)", () => {
         const skip = page.getByRole("link", { name: m.site.compounding.reading.skip });
         if (await skip.count()) {
           await expect(skip).toHaveAttribute("href", "#rooms");
-          await expect(page.locator("#rooms li")).toHaveCount(6);
+          // The Bench, Journal and Library always; the flagged rooms with their flags (home-rooms.spec checks all seven).
+          expect(await page.locator("#rooms li").count()).toBeGreaterThanOrEqual(3);
           await expect(page.locator("#rooms li").first()).toContainText(m.site.compounding.rooms.bench.name);
         }
         await shoot(page, "homepage", `${vname}-${lang}`);

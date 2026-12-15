@@ -245,3 +245,93 @@
     border-inline-start: 1px solid var(--c-line);
   }
 }
+
+/* A photo's box before its image arrives (lazy, below the fold): the bench's
+   level and scale ticks, drawn, so a full-page capture never shows a blank
+   panel. The image covers it once loaded; nothing extra is fetched. */
+.k-photo {
+  background:
+    repeating-linear-gradient(to right, var(--k-hairline) 0 1px, transparent 1px 14px) left 0 bottom 12% / 100% 10px no-repeat,
+    linear-gradient(var(--k-hairline), var(--k-hairline)) left 0 bottom calc(12% + 10px) / 100% 1px no-repeat,
+    var(--k-enamel-raised);
+}
+
+/* Trust strip under the hero. */
+.k-trust {
+  background: var(--c-card);
+  border-block: 1px solid var(--c-line);
+}
+.k-trust ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-space-1) var(--k-space-5);
+  padding-block: var(--k-space-2);
+  font-size: var(--k-body-small);
+  font-weight: 600;
+}
+
+/* The rooms grid (#rooms): 1, 2, then 4 columns; the Bench takes two (and two rows on wide screens). */
+.k-rooms {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--k-space-2);
+}
+.k-rooms > li { display: flex; }
+.k-room-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  inline-size: 100%;
+  padding: var(--k-space-3);
+  color: var(--c-ink);
+  background: var(--c-card);
+  border: 1px solid var(--c-line);
+  border-radius: var(--k-radius-card);
+}
+.k-room-tile:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+@media (hover: hover) { .k-room-tile:hover { border-color: var(--c-ink); } }
+.k-room-photo { margin-block-end: var(--k-space-1); border-radius: var(--k-radius-input); }
+.k-room-group { font-size: var(--k-body-small); font-weight: 700; color: var(--c-action-text); }
+.k-room-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--k-space-1);
+  font: 800 var(--k-heading-size) / 1.15 var(--k-font-display);
+  letter-spacing: var(--k-heading-tracking);
+}
+.k-room-name > span { font-size: 0.7em; font-weight: 700; letter-spacing: 0; unicode-bidi: isolate; }
+.k-room-name > span:lang(ar) { font-family: var(--k-font-ar-body); }
+.k-room-pill {
+  align-self: flex-start;
+  margin-block-start: auto;
+  padding: 6px 14px;
+  border-radius: var(--k-radius-pill);
+  background: var(--k-ink);
+  border: 1px solid var(--c-line);
+  color: var(--k-enamel);
+  font-size: var(--k-body-small);
+  font-weight: 700;
+}
+/* Fixed brand fills: enamel on cobalt 7.27, ink on mustard 8.24, enamel and mustard on ink. */
+[data-room="bench"] .k-room-tile { background: var(--k-cobalt); border-color: var(--k-cobalt); color: var(--k-enamel); }
+[data-room="journal"] .k-room-tile { background: var(--k-mustard); border-color: var(--k-mustard); color: var(--k-ink); }
+[data-room="nose"] .k-room-tile { background: var(--k-ink); border-color: var(--c-line); color: var(--k-enamel); }
+[data-room="wardrobe"] .k-room-tile { border-block-start: 8px solid var(--k-tomato); }
+:is([data-room="bench"], [data-room="journal"]) .k-room-group { color: inherit; }
+[data-room="nose"] .k-room-group { color: var(--k-mustard); }
+[data-room="bench"] .k-room-tile:focus-visible { outline-color: var(--k-mustard); }
+[data-room="bench"] .k-room-name { font-size: clamp(2rem, 4vw, 3rem); }
+[data-room="bench"] .k-room-photo { flex: 1 0 auto; }
+
+@media (min-width: 640px) {
+  .k-rooms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .k-rooms > [data-room="bench"] { grid-column: span 2; }
+}
+@media (min-width: 1024px) {
+  .k-rooms { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .k-rooms > [data-room="bench"] { grid-row: span 2; }
+}
+/* The closing band: ink on mustard (8.24:1) in both themes, clear of the cobalt footer. */
+.k-closing { background: var(--k-mustard); color: var(--k-ink); }
+.k-closing :focus-visible { outline-color: var(--k-ink); }

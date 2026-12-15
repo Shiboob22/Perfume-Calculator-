@@ -3,9 +3,7 @@ import { Link, Light, Magnetic, Tilt, TextReveal } from "../../motion";
 import { TYPE, COLORS } from "../../lib/theme";
 import { useI18n } from "../../i18n/I18nProvider";
 import { localePath } from "../meta";
-import { flagOn } from "../../lib/flags";
 import { fmt2 } from "../../lib/calc";
-import { GUIDES } from "../../content/guides";
 import { benchFigures, BENCH_DEFAULT } from "../benchFigures";
 import LiveBench from "../LiveBench";
 import IdentityLines from "../IdentityLines";
@@ -15,25 +13,14 @@ import Weigh from "./Weigh";
 import { Origin, NinetyDays } from "./Beats";
 import { Photo } from "../Imagery";
 import { useHero3D } from "./hero3d/gate";
-import "./rooms.css";
-import { M, V, sceneVars, useScrollFallback } from "./motion";
+import RoomsGrid, { TrustStrip, FreeToStart } from "../RoomsGrid";
+import { M, sceneVars, useScrollFallback } from "./motion";
 
 const WRAP = "max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-14";
 // Content sits clear of the gauge in the margin (the start side, so it mirrors in Arabic).
 const BODY = `${WRAP} ps-14 sm:ps-16 lg:ps-20 relative`;
 // The gauge and the marks read their colours from the scene, so both themes work.
 const SCENE_VARS = { "--st-ink": "var(--c-ink)", "--st-dim": "var(--c-dim)", "--st-accent": "var(--c-action-text)", "--st-resin": "var(--c-oil)", "--st-line": "var(--c-line)", "--st-bg": "var(--c-paper)" };
-
-// The six rooms, in order. `flag` rooms are links only when their flag is on;
-// `lib` is a public page with a locale prefix. `fig` is the number a room is known by.
-const ROOMS = [
-  { id: "bench", href: "/bench" },
-  { id: "wardrobe", href: "/wardrobe", flag: "wardrobe" },
-  { id: "library", href: "/library", lib: true },
-  { id: "atlas", href: "/atlas", flag: "atlas" },
-  { id: "salon", href: "/salon", flag: "salon" },
-  { id: "nose", href: "/nose", flag: "nose" },
-];
 
 // One stage: a section that is its own timeline box, with the gauge's static reading.
 function Stage({ id, children, className = "", bg = COLORS.paper, grams }) {
@@ -44,11 +31,6 @@ function Stage({ id, children, className = "", bg = COLORS.paper, grams }) {
       <div className={`${BODY} relative`}>{children(`st-${id}`)}</div>
     </section>
   );
-}
-
-// App rooms live outside the public router (full page load); the Library is a public page.
-function RoomLink({ room, href, children, ...rest }) {
-  return room.lib ? <Link to={href} {...rest}>{children}</Link> : <a href={href} {...rest}>{children}</a>;
 }
 
 const HERO_H1 = "k-public-display";
@@ -97,14 +79,12 @@ export default function Compounding() {
   const hero = t.raw("site.home.hero") || [];
   const { oil, alcohol, total, oilShare } = benchFigures(BENCH_DEFAULT.size, BENCH_DEFAULT.pct);
   const to = (p) => localePath(locale, p);
-  const roomHref = (room) => (room.lib ? to(room.href) : room.href);
   const scene = useRef(null);
   useScrollFallback(scene);
   const pour = usePour();
   // The bench card's total once a visitor changes it: the handoff's still gauge reads it.
   const [benchTotal, setBenchTotal] = useState(null);
   const nums = { oil: fmt2(oil), alcohol: fmt2(alcohol), total: fmt2(total) };
-  const fig = (id) => t(`site.compounding.rooms.${id}.fig`, { n: GUIDES.length });
 
   return (
     <div ref={scene} data-compounding role="group" aria-label={t("site.compounding.sceneLabel")} style={{ ...sceneVars(), ...SCENE_VARS }}>
@@ -131,6 +111,7 @@ export default function Compounding() {
                   <Magnetic as="a" href="/bench?ref=home" className="kx-primary inline-flex items-center gap-2 px-6 min-h-[52px] font-medium">
                     {t("site.home.ctaApp")} <IconArrow size={18} />
                   </Magnetic>
+                  <FreeToStart />
                   <Link to={to("/library")} className="inline-flex items-center gap-2 min-h-[44px] underline underline-offset-4" style={{ color: COLORS.ink }}>
                     <IconBook size={18} /> {t("site.home.ctaGuides")}
                   </Link>
@@ -159,6 +140,8 @@ export default function Compounding() {
       </Stage>
       )}
 
+      <TrustStrip />
+
       {/* The origin: smoke rises from kyphi, and the name's story rises out of it */}
       <Origin />
 
@@ -168,55 +151,28 @@ export default function Compounding() {
       {/* Then the rest: ninety days, a note at each of the Journal's milestones */}
       <NinetyDays />
 
-      {/* IV · Six rooms, each known by a number. Sideways across a pinned stage on wide screens (once), a plain grid elsewhere. */}
-      <section data-stage="rooms" data-pin aria-labelledby="st-rooms" className="rs relative overflow-clip" style={{ background: COLORS.paper, color: COLORS.ink }}>
+      {/* IV · The rooms, grouped by what you do there (the same grid as the plain home). */}
+      <section data-stage="rooms" aria-labelledby="st-rooms" className="relative overflow-clip py-16 lg:py-24" style={{ background: COLORS.paper, color: COLORS.ink }}>
         <Gauge stage="rooms" />
-        <div className="rs-stage py-16 lg:py-0">
-          <div className={BODY}>
-            <TextReveal as="h2" id="st-rooms" className={TYPE.title} text={t("site.compounding.rooms.title")} />
-            <p className="mt-4 font-serif text-lg measure" style={{ color: COLORS.inkSoft }}>{t("site.compounding.rooms.text")}</p>
-          </div>
-          <nav id="rooms" aria-labelledby="st-rooms" className="rs-track mt-12 scroll-mt-8">
-            <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-[var(--c-line)] border border-[var(--c-line)]">
-              {ROOMS.map((room, i) => {
-                const open = !room.flag || flagOn(room.flag);
-                const body = (
-                  <>
-                    <Photo name={`kitchen-room-${room.id}`} ratio="2 / 1" sizes="(min-width: 1024px) 28vw, (min-width: 640px) 42vw, 84vw" className="mb-3 rounded-[var(--k-radius-card)]" />
-                    {(room.id === "bench" || room.id === "library") && <span className="block font-mono text-[clamp(2rem,4vw,3rem)] leading-none tabular-nums rs-fig">{fig(room.id)}</span>}
-                    <span className="block mt-4 text-lg font-medium">{t(`site.compounding.rooms.${room.id}.name`)}</span>
-                    <span className="block mt-1 text-sm" style={{ color: COLORS.dim }}>{open ? t(`site.compounding.rooms.${room.id}.line`) : t("site.compounding.closed")}</span>
-                  </>
-                );
-                return (
-                  <V as="li" key={room.id} data-room={room.id} style={{ background: COLORS.paper }}>
-                    <M kf="plate" i={i} className="h-full">
-                      {open ? (
-                        <RoomLink room={room} href={roomHref(room)} className="block p-6 min-h-[150px] h-full hover:bg-[var(--c-card)] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2" style={{ outlineColor: COLORS.focus }}>{body}</RoomLink>
-                      ) : (
-                        <div className="block p-6 min-h-[150px] h-full opacity-80">{body}</div>
-                      )}
-                    </M>
-                  </V>
-                );
-              })}
-            </ul>
-          </nav>
-          <div className={BODY}><div aria-hidden="true" className="rs-meter"><i /></div></div>
+        <div className={BODY}>
+          <TextReveal as="h2" id="st-rooms" className={TYPE.title} text={t("site.compounding.rooms.title")} />
+          <p className="mt-4 mb-10 font-serif text-lg measure" style={{ color: COLORS.inkSoft }}>{t("site.compounding.rooms.text")}</p>
+          <RoomsGrid labelledBy="st-rooms" />
         </div>
       </section>
 
-      {/* V · Handoff: the live Bench */}
+      {/* V · Handoff: the live Bench, and the closing line */}
       <Stage id="handoff" bg={COLORS.card} className="py-16 lg:py-24" grams={benchTotal}>
         {(h) => (
           <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-10 lg:gap-16 items-center">
             <div>
-              <TextReveal as="h2" id={h} className={TYPE.title} text={t("site.compounding.handoff.title")} />
+              <TextReveal as="h2" id={h} className={TYPE.title} text={t("site.home.closing.title")} />
               <p className="mt-4 font-serif text-lg measure" style={{ color: COLORS.inkSoft }}>{t("site.compounding.handoff.text", nums)}</p>
               <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
                 <Magnetic as="a" href="/bench?ref=home" className="kx-primary inline-flex items-center gap-2 px-6 min-h-[52px] font-medium">
                   {t("site.compounding.handoff.cta", nums)} <IconArrow size={18} />
                 </Magnetic>
+                <FreeToStart />
               </div>
             </div>
             <LiveBench onTotal={setBenchTotal} />

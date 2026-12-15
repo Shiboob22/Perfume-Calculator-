@@ -152,7 +152,7 @@ export default function LiveBench({ onTotal }) {
       <div className="hb p-5 grid gap-4">
         <Segmented legend={t("site.home.bench.size")} value={size} onChange={setSize} mono cols="hb-sizes"
           options={BENCH_SIZES.map((s) => ({ value: s, label: `${s} mL` }))} />
-        <Segmented legend={t("site.home.bench.strength")} value={pct} onChange={setPct} cols="hb-strengths"
+        <Segmented legend={<>{t("site.home.bench.strength")} <span data-evidence className="ms-1 inline-block px-1.5 align-baseline" style={{ border: `1px solid ${COLORS.actionText}`, color: COLORS.actionText }}>{t("site.home.bench.evidence")}</span></>} value={pct} onChange={setPct} cols="hb-strengths"
           options={BENCH_STRENGTHS.map((s) => ({ value: s.pct, label: `${s.pct} ${s.name.replace(/^EDP /, "")}` }))} />
 
         <div className="hb-figs mt-2">

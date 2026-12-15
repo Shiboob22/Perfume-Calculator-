@@ -22,7 +22,11 @@ test("the alternate home scene gives each room its own photo placement", async (
   await page.addInitScript(() => localStorage.setItem("kyphira.flag.compounding", "1"));
   await page.goto("/");
   await expectDecoded(page.locator('[data-stage="reading"] img[src$="kitchen-pour.jpg"]'));
-  await expect(page.locator('[data-stage="rooms"] img[src*="kitchen-"]')).toHaveCount(6);
+  // One photo per open room (the rooms on depend on the build's flags).
+  const tiles = await page.locator('[data-stage="rooms"] #rooms li').count();
+  const srcs = await page.locator('[data-stage="rooms"] img[src*="kitchen-"]').evaluateAll((els) => els.map((el) => el.getAttribute("src")));
+  expect(srcs).toHaveLength(tiles);
+  expect(new Set(srcs).size).toBe(tiles);
 });
 
 test("the library uses a lazy still in reduced motion", async ({ page }) => {
@@ -35,15 +39,22 @@ test("the library uses a lazy still in reduced motion", async ({ page }) => {
   await expect(page.locator("main video")).toHaveCount(0);
 });
 
-test("the three method steps have distinct, lazy photos", async ({ page }) => {
+// The method steps left the home page (web enhancements, phase 3: the hero says it); the rooms carry the photos.
+test("the room tiles have distinct, lazy photos over a drawn placeholder", async ({ page }) => {
   await page.goto("/");
-  const steps = page.locator(".k-public-steps");
-  for (const name of ["weigh", "pour", "rest"]) {
-    const photo = steps.locator(`img[src$="kitchen-step-${name}.jpg"]`);
+  const photos = page.locator("#rooms img");
+  const n = await photos.count();
+  expect(n).toBeGreaterThanOrEqual(3);
+  for (let i = 0; i < n; i++) {
+    const photo = photos.nth(i);
     await photo.scrollIntoViewIfNeeded();
     await expectDecoded(photo);
     await expect(photo).toHaveAttribute("loading", "lazy");
+    await expect(photo.locator("..")).toHaveClass(/k-photo/);
   }
+  // Before it loads, the box shows the drawn level and ticks, never a blank panel.
+  const bg = await page.locator("#rooms picture").first().evaluate((el) => getComputedStyle(el).backgroundImage);
+  expect(bg).toContain("repeating-linear-gradient");
 });
 
 test("a guide uses its own photograph in English and Arabic", async ({ page }) => {

@@ -1780,17 +1780,19 @@ export default {
         lead: "تابع الخلطة على مدار 90 يوم. الدفتر بيحفظ ملاحظاتك في كل مرحلة.",
         notes: { d1: "سجّل الخلطة وسيبها ترتاح.", w1: "شمّ العطر واكتب أول ملاحظة.", w2: "شمّه تاني وسجّل لو لاحظت فرق.", m1: "قارن الريحة بملاحظتك من الأسبوع الأول.", m3: "راجع ملاحظاتك وشوف الريحة اتغيّرت إزاي." },
       },
-      handoff: { cta: "افتح الترابيزة (مثال {total} جرام)", title: "دلوقتي دورك.", text: "في المثال ده، وزن الخلطة {total} جرام لزجاجة 100 مل بتركيز 25%. جرّب حجم وتركيز يناسبوك." },
+      handoff: { cta: "افتح الترابيزة (مثال {total} جرام)", text: "في المثال ده، وزن الخلطة {total} جرام لزجاجة 100 مل بتركيز 25%. جرّب حجم وتركيز يناسبوك." },
       rooms: {
         step: "ست غرف",
         title: "حوالين الترابيزة", // AR: owner review
         text: "اقرأ طريقة الخلط، احسب الأوزان، واستكشف العطور.", // AR: owner review
-        bench: { name: "الترابيزة", line: "احسب وزن كل مكوّن.", fig: "0.01 جم" }, // AR: owner review
-        wardrobe: { name: "الدولاب", line: "شوف العطور اللي عندك." }, // AR: owner review
-        library: { name: "المكتبة", line: "اقرأ طريقة الخلط.", fig: "عدد الأدلة: {n}" }, // AR: owner review
-        atlas: { name: "الأطلس", line: "دوّر في الكتالوج." }, // AR: owner review
-        salon: { name: "الصالون", line: "شارك ملاحظاتك." },
-        nose: { name: "الأنف", line: "وصّف الريحة اللي بتدوّر عليها." }, // AR: owner review
+        groups: { make: "اعملها", wear: "حُطّها", know: "اعرفها", share: "شاركها" }, // AR: owner review (web enhancements phase 3)
+        bench: { name: "الترابيزة", other: "The Bench", line: "احسب وزن كل مكوّن.", fig: "0.01 جم" }, // AR: owner review
+        journal: { name: "الدفتر", other: "The Journal", line: "تابع راحة كل خلطة." }, // AR: owner review (web enhancements phase 3)
+        wardrobe: { name: "الدولاب", other: "The Wardrobe", line: "شوف العطور اللي عندك." }, // AR: owner review
+        library: { name: "المكتبة", other: "The Library", line: "اقرأ طريقة الخلط.", fig: "عدد الأدلة: {n}" }, // AR: owner review
+        atlas: { name: "الأطلس", other: "The Atlas", line: "دوّر في الكتالوج." }, // AR: owner review
+        salon: { name: "الصالون", other: "The Salon", line: "شارك ملاحظاتك.", pill: "خاص افتراضيًا" }, // AR: owner review (pill, web enhancements phase 3)
+        nose: { name: "الأنف", other: "The Nose", line: "وصّف الريحة اللي بتدوّر عليها." }, // AR: owner review
       },
     },
     about: {
@@ -1844,11 +1846,16 @@ export default {
       },
       principlesLabel: "من الميزان للرف", // AR: owner review
       ctaApp: "افتح الترابيزة", // AR: owner review
+      // AR: owner review (free, trust, closing: web enhancements phase 3)
+      free: "ابدأ مجانًا.",
+      trust: ["الأرقام من The Scent Handbook، الجزء الثالث", "كل معلومة عليها درجة الدليل", "عربي وإنجليزي، كل واحد معمول لوحده", "ابدأ مجانًا."],
+      trustLabel: "ليه كيفيرا",
+      closing: { title: "إزازتك الجاية، بالجرام." },
       ctaGuides: "ادخل المكتبة", // AR: owner review
       guidesTitle: "المكتبة", // AR: owner review
       guidesLead: "اقرأ طريقة الخلط من كتيّب The Scent Handbook بتاع هشام شيبوب.", // AR: owner review
       allGuides: "شوف كل الأدلة", // AR: owner review
-      bench: { label: "الترابيزة", size: "حجم الزجاجة", strength: "تركيز العطر", open: "افتح الوصفة دي على الترابيزة", full: "افتح الوصفة دي", safety: "الإيثانول شديد الاشتعال." }, // AR: owner review
+      bench: { label: "الترابيزة", size: "حجم الزجاجة", strength: "تركيزات الكتيّب", evidence: "الدليل: مرجّح", open: "افتح الوصفة دي على الترابيزة", full: "افتح الوصفة دي", safety: "الإيثانول شديد الاشتعال." }, // AR: owner review
       exampleLabel: "100 مل بتركيز 25%، EDP إنتنس", // AR: owner review
       exampleOil: "مركّز العطر",
       exampleAlcohol: "كحول العطور",
