@@ -95,4 +95,22 @@ Behind a new flag (`home2`), so production keeps today's home until you switch i
 2. **Done 2026-12-15.** The ninety days (`src/site/home2/DaysBand.jsx`): every mark's text in a list. From 1024 px with full motion, a sticky card follows the mark in the middle of the screen; elsewhere it rests at Month 3, Ready, with the peak ringed. No pin, native scroll. The Pour chapter now shows the owner's Flow photo `kitchen-step-alcohol`.
 3. **Done 2026-12-15.** The rooms strip (`RoomsGrid strip`: one row of photo tiles, native sideways scroll with snap, Previous/More buttons, `#rooms` kept for the header link) and the sellers band (`kitchen-print`, three lines on existing Pro features, a link to Pricing). The Library rows sit between them.
 4. **Done 2026-12-15.** Plans (the Pricing page's `PlanCards`), the kyphi band over `kitchen-about` (the sandstone film is not used: one photo per band, no film to load) with the chant opt-in (`Ambient autoplay={false}`: nothing plays until Listen; the current home keeps autoplay), the FAQ, and a photo close over `kitchen-window` with Open the Bench.
-5. Lighthouse before and after, screenshots, and the switch on your go-ahead.
+5. **Measured 2026-12-15; the switch waits for your go-ahead.** Results below. Screenshots (EN/AR, phone and desktop, full page and first screen) are in `OUTPUTS/Kyphira/Kyphira-Home-v2-Screens/` (local only). Two fixes came out of this step:
+   - Arabic pages now preload their body font, Almarai Regular (49 KB), next to Lalezar. Before, it swapped in late and the hero's lead rewrapped (CLS 0.015).
+   - The home page shows the plan cards without the 14-row comparison table. Pricing keeps the table.
+   - The photo scrim is a little darker in the middle, so the small kickers read over bright parts of the photos.
+
+### Lighthouse, mobile (2026-12-15)
+
+Lighthouse 13.8.0, mobile preset, simulated throttling, local headless Chromium. Runs were interleaved before/after. Both builds used the eight production flags; "after" adds `home2`. Medians, with the score range in brackets.
+
+| Page | Score before | Score after | LCP before → after | TBT before → after | CLS before → after |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| English `/` | 100 (100–100) | 100 (94–100) | 0.91 → 1.51 s | 52 → 50 ms | 0 → 0 |
+| Arabic `/ar` | 98 (97–100) | 100 (92–100) | 0.91 → 1.51 s | 145 → 66 ms | 0 → 0.001 |
+
+- **LCP:** the new page's LCP element is the hero photo (`kitchen-pour-960.avif`). It is preloaded, high priority and eager, and loads in about 30 ms on the local server. The 1.51 s median is under the 2.5 s target.
+- **Outliers:** one run in three simulated 3.0–3.4 s with the same observed timings, which is simulation noise. The current home's LCP is text, hence its 0.91 s.
+- **Arabic after:** these are the three runs after the font preload. Before the preload, CLS was 0.015 and the score was the same. What remains (0.0008) is the Arabic H1 settling.
+- **Accessibility and SEO:** 100 everywhere.
+- **Best Practices:** 96 on the new page. That is only the sandbox: `PlanCards` asks Supabase for the live plans, and the placeholder URL fails here. In production the same request is the one the Pricing page already makes.
