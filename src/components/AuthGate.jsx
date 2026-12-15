@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef } from 'react'
-import RoomBeam from './kx/RoomBeam'
 import { Link, TextReveal } from '../motion'
 import { isAuthRetryableFetchError } from '@supabase/auth-js'
 import { supabase, signInWithEmail, signInWithProvider } from '../lib/auth'
@@ -8,7 +7,9 @@ import { COLORS, SHAPE } from '../lib/theme'
 import { useI18n } from '../i18n/I18nProvider'
 import { errorText } from '../i18n/errorText';
 import LanguageToggle from './LanguageToggle'
-import FlaconMark from './FlaconMark'
+import { BrandMark } from './FlaconMark'
+import { Photo } from '../site/Imagery'
+import { ROOMS } from '../site/RoomsGrid'
 import WorkedExample from './WorkedExample'
 import RoomGatePreview, { RoomGateSummary } from './RoomGatePreview'
 import { tabFromPath } from '../routes'
@@ -121,112 +122,117 @@ export default function AuthGate({ children }) {
   if (!session) {
     return (
       <div className="min-h-screen flex flex-col" style={{ background: COLORS.paper }}>
-        <header className="flex items-center justify-between px-4 sm:px-8 py-5">
-          <Link to={localePath(locale, '/')} className="inline-flex items-center gap-2">
-            <FlaconMark size={24} />
-            <span className="font-serif italic text-lg" style={{ color: COLORS.forestDeep }}>{t('brand')}</span>
+        <header className="flex items-center justify-between px-4 sm:px-8 lg:px-14 py-4">
+          <Link to={localePath(locale, '/')} aria-label={t('site.nav.home')} className="inline-flex items-center min-h-[44px]">
+            <BrandMark locale={locale} tagline={false} height={30} />
           </Link>
           <LanguageToggle />
         </header>
 
-        <div className="w-full max-w-5xl mx-auto px-4 sm:px-8"><RoomBeam /></div>
-        <div className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-8 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] gap-10 items-start py-6 md:py-10">
-          <div className="w-full max-w-sm">
-            <div data-room-gate={gateRoom || undefined}>
-              <TextReveal as="h1" eager text={t(gateRoom ? `site.compounding.rooms.${gateRoom}.name` : 'auth.heading')}
-                className="font-serif font-light text-4xl sm:text-5xl leading-[1.1] rtl:leading-[1.5]" style={{ color: COLORS.ink }} />
-              {gateRoom && (
-                <>
-                  <p className="mt-1 text-sm" style={{ color: COLORS.inkSoft }}>
-                    <bdi lang={locale === 'ar' ? 'en' : 'ar'}>{t(`site.compounding.rooms.${gateRoom}.other`)}</bdi>
+        {/* The room's own photo beside the form, the example card over it on wide screens (home v2's look). */}
+        <main className="k-signin flex-1">
+          <Photo name={ROOMS.find((r) => r.id === gateRoom)?.photo ?? 'kitchen-pour'} priority ratio="auto"
+            sizes="(min-width: 768px) 55vw, 100vw" className="k-signin-photo" />
+          <div className="k-signin-form px-4 sm:px-8 lg:px-14 py-8 md:py-14">
+            <div className="w-full max-w-sm">
+              <div data-room-gate={gateRoom || undefined}>
+                <TextReveal as="h1" eager text={t(gateRoom ? `site.compounding.rooms.${gateRoom}.name` : 'auth.heading')}
+                  className="k-signin-title" style={{ color: COLORS.ink }} />
+                {gateRoom && (
+                  <>
+                    <p className="mt-1 text-sm" style={{ color: COLORS.inkSoft }}>
+                      <bdi lang={locale === 'ar' ? 'en' : 'ar'}>{t(`site.compounding.rooms.${gateRoom}.other`)}</bdi>
+                    </p>
+                    <p className="mt-2 text-sm" style={{ color: COLORS.inkSoft }}>{t(`site.compounding.rooms.${gateRoom}.line`)}</p>
+                    <RoomGateSummary roomId={gateRoom} />
+                  </>
+                )}
+              </div>
+              <p className="mt-3 text-sm leading-relaxed" style={{ color: COLORS.inkSoft }}>
+                {gateRoom && <>{t('auth.heading')}{' '}</>}
+                {t('auth.lead')}
+              </p>
+
+              {errorMsg && (
+                <div role="alert" className={`mt-6 p-3 text-xs font-mono ${SHAPE.control}`} style={{ border: `1px solid ${COLORS.danger}`, color: COLORS.danger, background: COLORS.dangerBg }}>
+                  {errorMsg}
+                </div>
+              )}
+
+              {sentMagicLink ? (
+                <div className="mt-8">
+                  <h2 ref={inboxRef} tabIndex={-1} className="font-serif italic rtl:not-italic text-xl mb-2" style={{ color: COLORS.forestDeep }}>{t('auth.checkInbox')}</h2>
+                  <p className="text-sm mb-4" style={{ color: COLORS.inkSoft }}>
+                    {t('auth.sentLinkTo')} <span dir="ltr" style={{ color: COLORS.ink }}>{email}</span>.
                   </p>
-                  <p className="mt-2 text-sm" style={{ color: COLORS.inkSoft }}>{t(`site.compounding.rooms.${gateRoom}.line`)}</p>
-                  <RoomGateSummary roomId={gateRoom} />
+                  <button
+                    onClick={() => setSentMagicLink(false)}
+                    className="text-sm underline min-h-[44px]"
+                    style={{ color: COLORS.actionText }}
+                  >
+                    {t('auth.useDifferent')}
+                  </button>
+                </div>
+              ) : (
+                <>
+                  {/* OAuth Providers */}
+                  <div className="mt-8">
+                    <button
+                      onClick={() => handleOAuth('google')}
+                      className={`w-full min-h-[48px] px-4 border text-sm transition-colors ${SHAPE.control}`}
+                      style={oauthBtn}
+                    >
+                      {t('auth.continueGoogle')}
+                    </button>
+                  </div>
+
+                  <div className="flex items-center my-6">
+                    <div className="flex-grow border-t" style={{ borderColor: COLORS.line }}></div>
+                    <span className="px-3 text-xs" style={{ color: COLORS.dim }}>{t('auth.orMagicLink')}</span>
+                    <div className="flex-grow border-t" style={{ borderColor: COLORS.line }}></div>
+                  </div>
+
+                  {/* Magic Link Form */}
+                  <form onSubmit={handleEmailSubmit} className="space-y-4">
+                    <div>
+                      <label htmlFor="auth-email" className="block text-xs mb-1.5" style={{ color: COLORS.inkSoft }}>
+                        {t('auth.emailLabel')}
+                      </label>
+                      <input
+                        id="auth-email"
+                        type="email"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder={t('auth.emailPlaceholder')}
+                        dir="ltr"
+                        autoComplete="email"
+                        className={`w-full px-3 min-h-[48px] text-base focus:outline-none focus:ring-2 ${SHAPE.control}`}
+                        style={{ background: COLORS.cardHi, border: `1px solid ${COLORS.field}`, color: COLORS.ink }}
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={submitting}
+                      className={`w-full min-h-[48px] px-4 text-sm font-semibold transition-colors ${SHAPE.control} ${submitting ? "bg-[var(--c-sand)] text-[var(--c-dim)]" : "bg-[var(--c-amber)] text-[var(--c-on-amber)] hover:bg-[var(--c-action-hover)]"}`}
+                    >
+                      {submitting ? t('auth.sendingLink') : t('auth.sendLink')}
+                    </button>
+                  </form>
                 </>
               )}
+
+              {/* Back where you came from on this site, else Home (audit L3; it said "Back to the guides" from anywhere). */}
+              {backTo
+                ? <a href={backTo} data-auth-back className="inline-block mt-8 text-sm hover:underline" style={{ color: COLORS.amberDeep }}>{t('auth.back')}</a>
+                : <Link to={localePath(locale, '/')} data-auth-back className="inline-block mt-8 text-sm hover:underline" style={{ color: COLORS.amberDeep }}>{t('auth.home')}</Link>}
             </div>
-            <p className="mt-3 text-sm leading-relaxed" style={{ color: COLORS.inkSoft }}>
-              {gateRoom && <>{t('auth.heading')}{' '}</>}
-              {t('auth.lead')}
-            </p>
-
-            {errorMsg && (
-              <div role="alert" className={`mt-6 p-3 text-xs font-mono ${SHAPE.control}`} style={{ border: `1px solid ${COLORS.danger}`, color: COLORS.danger, background: COLORS.dangerBg }}>
-                {errorMsg}
-              </div>
-            )}
-
-            {sentMagicLink ? (
-              <div className="mt-8">
-                <h2 ref={inboxRef} tabIndex={-1} className="font-serif italic rtl:not-italic text-xl mb-2" style={{ color: COLORS.forestDeep }}>{t('auth.checkInbox')}</h2>
-                <p className="text-sm mb-4" style={{ color: COLORS.inkSoft }}>
-                  {t('auth.sentLinkTo')} <span dir="ltr" style={{ color: COLORS.ink }}>{email}</span>.
-                </p>
-                <button
-                  onClick={() => setSentMagicLink(false)}
-                  className="text-sm underline min-h-[44px]"
-                  style={{ color: COLORS.actionText }}
-                >
-                  {t('auth.useDifferent')}
-                </button>
-              </div>
-            ) : (
-              <>
-                {/* OAuth Providers */}
-                <div className="mt-8">
-                  <button
-                    onClick={() => handleOAuth('google')}
-                    className={`w-full min-h-[48px] px-4 border text-sm transition-colors ${SHAPE.control}`}
-                    style={oauthBtn}
-                  >
-                    {t('auth.continueGoogle')}
-                  </button>
-                </div>
-
-                <div className="flex items-center my-6">
-                  <div className="flex-grow border-t" style={{ borderColor: COLORS.line }}></div>
-                  <span className="px-3 text-xs" style={{ color: COLORS.dim }}>{t('auth.orMagicLink')}</span>
-                  <div className="flex-grow border-t" style={{ borderColor: COLORS.line }}></div>
-                </div>
-
-                {/* Magic Link Form */}
-                <form onSubmit={handleEmailSubmit} className="space-y-4">
-                  <div>
-                    <label htmlFor="auth-email" className="block text-xs mb-1.5" style={{ color: COLORS.inkSoft }}>
-                      {t('auth.emailLabel')}
-                    </label>
-                    <input
-                      id="auth-email"
-                      type="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder={t('auth.emailPlaceholder')}
-                      dir="ltr"
-                      autoComplete="email"
-                      className={`w-full px-3 min-h-[48px] text-base focus:outline-none focus:ring-2 ${SHAPE.control}`}
-                      style={{ background: COLORS.cardHi, border: `1px solid ${COLORS.field}`, color: COLORS.ink }}
-                    />
-                  </div>
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className={`w-full min-h-[48px] px-4 text-sm font-semibold transition-colors ${SHAPE.control} ${submitting ? "bg-[var(--c-sand)] text-[var(--c-dim)]" : "bg-[var(--c-amber)] text-[var(--c-on-amber)] hover:bg-[var(--c-action-hover)]"}`}
-                  >
-                    {submitting ? t('auth.sendingLink') : t('auth.sendLink')}
-                  </button>
-                </form>
-              </>
-            )}
-
-            {/* Back where you came from on this site, else Home (audit L3; it said "Back to the guides" from anywhere). */}
-            {backTo
-              ? <a href={backTo} data-auth-back className="inline-block mt-8 text-sm hover:underline" style={{ color: COLORS.amberDeep }}>{t('auth.back')}</a>
-              : <Link to={localePath(locale, '/')} data-auth-back className="inline-block mt-8 text-sm hover:underline" style={{ color: COLORS.amberDeep }}>{t('auth.home')}</Link>}
           </div>
 
-          {gateRoom ? <RoomGatePreview roomId={gateRoom} /> : <WorkedExample />}
-        </div>
+          <div className="k-signin-card px-4 sm:px-8 pb-10 md:p-0">
+            {gateRoom ? <RoomGatePreview roomId={gateRoom} /> : <WorkedExample />}
+          </div>
+        </main>
       </div>
     )
   }

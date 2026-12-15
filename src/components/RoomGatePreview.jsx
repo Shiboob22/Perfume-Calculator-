@@ -160,12 +160,7 @@ export default function RoomGatePreview({ roomId }) {
   const { t } = useI18n();
   if (roomId === "bench") {
     // The Bench gate shows the worked example the gate already carries.
-    return (
-      <div data-room-preview="bench">
-        <p className="mb-3"><ExampleChip t={t} /></p>
-        <WorkedExample />
-      </div>
-    );
+    return <WorkedExample data-room-preview="bench" badge={<ExampleChip t={t} />} />;
   }
   const Preview = PREVIEWS[roomId];
   return Preview ? <Preview t={t} roomId={roomId} /> : null;
