@@ -26,6 +26,7 @@ export default function BatchRecord({ b, onChange, onDeleted, promised = 0, read
   const { t, locale } = useI18n();
   const entitlements = useEntitlements();
   const [confirming, setConfirming] = useState(false);
+  const [editNonce, setEditNonce] = useState(0); // "Add prices…" opens Edit on the first price field (0051)
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const prefix = locale === "ar" ? "/ar" : "";
@@ -89,6 +90,12 @@ export default function BatchRecord({ b, onChange, onDeleted, promised = 0, read
           </div>
         ))}
       </dl>
+      {can(entitlements, "calculator.advanced") && !econ && (
+        <p className="mt-2">
+          <button type="button" data-add-prices className={actionLink} style={{ color: COLORS.actionText }}
+            onClick={() => setEditNonce((n) => n + 1)}>{t("batches.addPrices")}</button>
+        </p>
+      )}
       {yld && (
         <p data-yield className="mt-2 text-sm">
           {t(`journal.page.record.yield.${yieldKey}`, { yield: fmt2(yld.yieldMl), made: fmt2(yld.madeMl ?? 0), pct: fmt2(Math.abs(yld.lossPct ?? 0)), ml })}
@@ -110,7 +117,7 @@ export default function BatchRecord({ b, onChange, onDeleted, promised = 0, read
       {b.notes && <p dir="auto" className="mt-2 text-sm italic" style={{ color: COLORS.inkSoft }}>{b.notes}</p>}
 
       <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1">
-        <BatchEdit batch={b} onSaved={(id, row) => onChange({ id, ...row })} onStatus={setStatus} />
+        <BatchEdit batch={b} onSaved={(id, row) => onChange({ id, ...row })} onStatus={setStatus} focusField="price_per_gram" openNonce={editNonce} />
         <Link to={`${prefix}${makeAgainHref(b)}`} className={link} style={{ color: COLORS.actionText }}>{t("batches.again")}</Link>
         <button type="button" className={link} style={{ color: COLORS.actionText }}
           onClick={() => downloadBatchCard(b, { t, locale }).catch((e) => setError(t("batchCard.failed", { error: errorText(t, e) })))}>

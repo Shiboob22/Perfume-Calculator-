@@ -36,7 +36,7 @@ function sellerFields(seller) {
  */
 export function buildBatch({
   id, fragranceId, name, tier, blendDate, concPct, target, densities,
-  actualOilG, actualEthG, oilType, pricePerGram, oilCost, notes, blendedBy, lot, amount, unit, seller, recipeVersionId, pours, orderIds,
+  actualOilG, actualEthG, oilType, pricePerGram, oilCost, notes, blendedBy, lot, amount, unit, seller, recipeVersionId, pours, orderIds, ethanolType,
 }) {
   const e = target.exact;
   // A density left blank was replaced by a fallback to compute; the batch
@@ -68,6 +68,9 @@ export function buildBatch({
     amount: pos(amount),
     unit: unit || null,
     ...sellerFields(seller),
+    // The ethanol type's name (0051), every plan; the price per litre is a
+    // seller cost and rides in sellerFields for Pro only.
+    ...(text(ethanolType) ? { ethanol_type: text(ethanolType) } : {}),
     // A blend's per-material pours (0032); a simple formula sends none.
     ...(Array.isArray(pours) && pours.length ? { pours } : {}),
     // The API keeps it only if the version is the caller's (0023).

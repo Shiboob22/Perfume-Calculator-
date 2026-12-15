@@ -1,8 +1,10 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { COLORS } from "../lib/theme";
 import { useI18n } from "../i18n/I18nProvider";
 import { errorText } from "../i18n/errorText";
 import { editBatch } from "../lib/fragranceApi";
+import { useEntitlements } from "../lib/useEntitlements";
+import { can } from "../lib/entitlements";
 import { actionLink } from "./kx/links";
 
 // The record around a logged batch, editable: name, date, lot, who, the
@@ -20,22 +22,43 @@ const FIELDS = [
   ["yield_ml", "yield", "number"],
   ["overhead_cost", "overhead", "number"],
   ["wastage_pct", "wastage", "number"],
+  // Easy pricing (0051): the oil price and the ethanol type belong to every
+  // plan; the two stored prices below are Pro (calculator.advanced), the
+  // same gate the API applies.
+  ["price_per_gram", "pricePerGram", "number"],
+  ["ethanol_type", "ethanolType", "text"],
+];
+const PRICE_FIELDS_PRO = [
+  ["ethanol_price_per_l", "ethanolPricePerL", "number"],
+  ["packaging_cost", "packagingCost", "number"],
 ];
 
 const asText = (v) => (v == null ? "" : String(v));
 
-export default function BatchEdit({ batch, onSaved, onStatus }) {
+export default function BatchEdit({ batch, onSaved, onStatus, focusField = "", openNonce = 0 }) {
   const { t } = useI18n();
+  const entitlements = useEntitlements();
+  const fields = can(entitlements, "calculator.advanced") ? [...FIELDS, ...PRICE_FIELDS_PRO] : FIELDS;
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({});
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const formRef = useRef(null);
 
   function start() {
-    setForm(Object.fromEntries([...FIELDS.map(([k]) => k), "notes"].map((k) => [k, asText(batch[k])])));
+    setForm(Object.fromEntries([...fields.map(([k]) => k), "notes"].map((k) => [k, asText(batch[k])])));
     setError("");
     setOpen(true);
   }
+
+  // The Journal's "Add prices…" line opens the form on the first price.
+  useEffect(() => { if (openNonce > 0) start(); }, [openNonce]); // eslint-disable-line react-hooks/exhaustive-deps -- start reads the batch as it is
+  useEffect(() => {
+    if (!open || !focusField) return;
+    const el = formRef.current?.querySelector(`[name="${focusField}"]`);
+    el?.focus();
+    el?.select?.();
+  }, [open, focusField]);
 
   async function save(e) {
     e.preventDefault();
@@ -65,14 +88,14 @@ export default function BatchEdit({ batch, onSaved, onStatus }) {
   const field = "w-full px-3 py-2 text-sm border rounded";
   const fieldStyle = { borderColor: COLORS.field, background: COLORS.cardHi, color: COLORS.ink };
   return (
-    <form onSubmit={save} className="basis-full mt-3 p-4 border rounded grid gap-3 sm:grid-cols-2" style={{ borderColor: COLORS.line, background: COLORS.card }}>
+    <form ref={formRef} onSubmit={save} className="basis-full mt-3 p-4 border rounded grid gap-3 sm:grid-cols-2" style={{ borderColor: COLORS.line, background: COLORS.card }}>
       <h3 className="sm:col-span-2 font-serif text-xl" style={{ color: COLORS.forestDeep }}>{t("batches.edit.title")}</h3>
-      {FIELDS.map(([k, label, type]) => (
+      {fields.map(([k, label, type]) => (
         <label key={k} className="text-xs grid gap-1" style={{ color: COLORS.inkSoft }}>
           {t(`batches.edit.${label}`)}
-          <input type={type} value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })}
+          <input name={k} type={type} value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })}
             {...(type === "number" ? { inputMode: "decimal", step: "0.01", min: "0", dir: "ltr" } : {})}
-            required={k === "fragrance_name" || k === "blend_date"} maxLength={k === "lot" ? 60 : 120}
+            required={k === "fragrance_name" || k === "blend_date"} maxLength={k === "lot" || k === "ethanol_type" ? 60 : 120}
             className={field} style={fieldStyle} />
           {k === "blend_date" && <span>{t("batches.edit.dateNote")}</span>}
           {k === "yield_ml" && <span>{t("batches.edit.yieldNote")}</span>}

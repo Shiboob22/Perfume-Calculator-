@@ -669,6 +669,24 @@ begin
   if not ok then raise exception 'RLS_ISOLATION FAILED: anon can read research notes'; end if; checks := checks + 1;
   perform set_config('role', 'none', true);
 
+  -- Ethanol types (0051): each user reads and writes only their own; anon nothing.
+  insert into public.ethanol_types (user_id, name, price_per_l) values (a, 'Supplier A 96%', 180);
+  perform set_config('request.jwt.claims', json_build_object('sub', b, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claim.sub', b::text, true);
+  perform set_config('role', 'authenticated', true);
+  select count(*) into n from public.ethanol_types;
+  if n <> 0 then raise exception 'RLS_ISOLATION FAILED: B sees % of A''s ethanol types', n; end if; checks := checks + 1;
+  ok := false;
+  begin insert into public.ethanol_types (user_id, name) values (a, 'Forged');
+  exception when insufficient_privilege then ok := true; end;
+  if not ok then raise exception 'RLS_ISOLATION FAILED: B wrote an ethanol type as A'; end if; checks := checks + 1;
+  perform set_config('role', 'anon', true);
+  ok := false;
+  begin perform 1 from public.ethanol_types limit 1;
+  exception when insufficient_privilege then ok := true; end;
+  if not ok then raise exception 'RLS_ISOLATION FAILED: anon can read ethanol types'; end if; checks := checks + 1;
+  perform set_config('role', 'none', true);
+
   raise exception 'RLS_ISOLATION PASSED: % checks (rolled back, nothing kept)', checks;
 end
 $$;

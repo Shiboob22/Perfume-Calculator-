@@ -89,7 +89,46 @@ describe('/api/inventory', () => {
         expect(res.statusCode, kind).toBe(200);
       }
       expect(moved().map((r) => r.args)).toEqual(['bought', 'lost', 'counted'].map((kind) =>
-        ({ p_user: USER, p_fragrance: OIL, p_kind: kind, p_grams: 5, p_id: MOVE })));
+        ({ p_user: USER, p_fragrance: OIL, p_kind: kind, p_grams: 5, p_id: MOVE, p_price: null })));
+    });
+
+    it('a bought price paid becomes the oil price per gram (0051)', async () => {
+      db.rows('fragrance_notes').push({ user_id: USER, fragrance_id: OIL, price_per_gram: 9, notes: 'keep me' });
+      const res = await call('PATCH', { body: { fragrance_id: OIL, kind: 'bought', grams: 100, paid: 240 } });
+      expect(res.statusCode).toBe(200);
+      expect(res.body.price_per_gram).toBeCloseTo(2.4, 12);
+      expect(moved().at(-1)?.args).toMatchObject({ p_kind: 'bought', p_grams: 100, p_price: 240 });
+      const write = db.writes.find((w) => w.table === 'fragrance_notes' && w.op === 'upsert');
+      expect(write?.value).toMatchObject({ user_id: USER, fragrance_id: OIL, price_per_gram: 2.4 });
+    });
+
+    it('refuses a bad paid and writes no price for one (0051)', async () => {
+      for (const paid of [-1, '240', 10_000_001, NaN]) {
+        const res = await call('PATCH', { body: { fragrance_id: OIL, kind: 'bought', grams: 10, paid } });
+        expect(res.statusCode, String(paid)).toBe(400);
+      }
+      expect(moved()).toEqual([]);
+      // Nothing bought, nothing to price: the move stands, no price written.
+      const res = await call('PATCH', { body: { fragrance_id: OIL, kind: 'bought', grams: 0, paid: 50 } });
+      expect(res.statusCode).toBe(200);
+      expect(res.body).not.toHaveProperty('price_per_gram');
+      expect(db.writes.filter((w) => w.table === 'fragrance_notes')).toEqual([]);
+      // A price on a loss is not a purchase: ignored.
+      const lost = await call('PATCH', { body: { fragrance_id: OIL, kind: 'lost', grams: 1, paid: 50 } });
+      expect(lost.statusCode).toBe(200);
+      expect(moved().at(-1)?.args.p_price).toBeNull();
+    });
+
+    it('the list carries each oil\'s last priced purchase (0051)', async () => {
+      db.rows('inventory').push({ user_id: USER, fragrance_id: OIL, stock_g: 40, low_stock_threshold_g: 10 });
+      db.rows('inventory_movements').push(
+        { id: 'm1', user_id: USER, fragrance_id: OIL, kind: 'bought', delta_g: 50, price_paid: null, created_at: '2026-12-01T00:00:00Z' },
+        { id: 'm2', user_id: USER, fragrance_id: OIL, kind: 'bought', delta_g: 100, price_paid: 240, created_at: '2026-12-02T00:00:00Z' },
+        { id: 'm3', user_id: USER, fragrance_id: OIL, kind: 'bought', delta_g: 20, price_paid: 60, created_at: '2026-12-03T00:00:00Z' },
+      );
+      const res = await call('GET');
+      expect(res.statusCode).toBe(200);
+      expect(res.body.items[0].last_paid).toEqual({ paid: 60, grams: 20, at: '2026-12-03T00:00:00Z' });
     });
 
     it('still takes the older signed restock_g', async () => {

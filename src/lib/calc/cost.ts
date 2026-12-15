@@ -152,6 +152,52 @@ export function costFor(input: CostInput) {
 export const FRIEND_OFFS = Object.freeze([10, 20, 30]);
 
 /**
+ * Easy pricing (0051): what was paid for a bought amount, as a unit price
+ * (per gram, per piece, per litre — the caller's amount says which). Null
+ * when either side is blank, not a number, paid is negative or the amount
+ * is zero or less: there is no unit price for nothing. Unrounded; rounding
+ * is for display only.
+ */
+export function unitPrice(paid: unknown, amount: unknown): number | null {
+  const num = (v: unknown) => (typeof v === "string" ? (v.trim() === "" ? NaN : Number(v)) : typeof v === "number" ? v : NaN);
+  const p = num(paid);
+  const a = num(amount);
+  if (!Number.isFinite(p) || !Number.isFinite(a) || p < 0 || a <= 0) return null;
+  return p / a;
+}
+
+/** A supply row as perBottlePack reads it. */
+export interface PricedSupply {
+  unit_cost?: number | string | null;
+  per_bottle?: boolean | null;
+  [key: string]: unknown;
+}
+
+/**
+ * The supplies that go in every bottle and have a cost each: the ones whose
+ * costs add up to the packaging per bottle.
+ */
+export function perBottleSupplies(supplies: readonly PricedSupply[] | null | undefined): PricedSupply[] {
+  if (!Array.isArray(supplies)) return [];
+  return supplies.filter((s) => {
+    if (!s || s.per_bottle !== true) return false;
+    const c = typeof s.unit_cost === "string" ? (s.unit_cost.trim() === "" ? NaN : Number(s.unit_cost)) : Number(s.unit_cost);
+    return s.unit_cost != null && Number.isFinite(c) && c >= 0;
+  });
+}
+
+/**
+ * Bottle and packaging per bottle, from the supplies marked as going in
+ * every bottle: the sum of their unit costs. Null when none of them has a
+ * cost, so the field stays the user's to type.
+ */
+export function perBottlePack(supplies: readonly PricedSupply[] | null | undefined): number | null {
+  const priced = perBottleSupplies(supplies);
+  if (!priced.length) return null;
+  return priced.reduce((sum, s) => sum + Number(s.unit_cost), 0);
+}
+
+/**
  * A friend price on the cost card: a typed price wins, else `off` % off the
  * suggested retail (to the cent). Null when neither is set or nothing is
  * priced yet. `belowCost` when the friend pays less than the bottle costs.

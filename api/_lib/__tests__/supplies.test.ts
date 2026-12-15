@@ -51,7 +51,7 @@ describe('/api/inventory?resource=supplies', () => {
     const move = crypto.randomUUID();
     const res = await call('PATCH', { id: ID, kind: 'bought', amount: '20', move_id: move });
     expect(res.statusCode).toBe(200);
-    expect(db.rpcs.at(-1)).toEqual({ name: 'move_supply', args: { p_user: USER, p_supply: ID, p_kind: 'bought', p_amount: 20, p_id: move } });
+    expect(db.rpcs.at(-1)).toEqual({ name: 'move_supply', args: { p_user: USER, p_supply: ID, p_kind: 'bought', p_amount: 20, p_id: move, p_price: null } });
   });
 
   it('refuses a bad kind or amount, allows counting to zero', async () => {
@@ -65,6 +65,33 @@ describe('/api/inventory?resource=supplies', () => {
   it('answers 404 for someone else\'s supply', async () => {
     db.rpcHandlers.move_supply = () => ({ data: { id: null }, error: null });
     expect((await call('PATCH', { id: ID, kind: 'used', amount: 1 })).statusCode).toBe(404);
+  });
+
+  it('a bought price paid becomes the cost each (0051)', async () => {
+    db.rpcHandlers.move_supply = (a) => ({ data: { id: a.p_supply, stock: 60 }, error: null });
+    const res = await call('PATCH', { id: ID, kind: 'bought', amount: 50, paid: '120' });
+    expect(res.statusCode).toBe(200);
+    expect(res.body.supply.unit_cost).toBeCloseTo(2.4, 12);
+    expect(db.rpcs.at(-1)?.args).toMatchObject({ p_kind: 'bought', p_amount: 50, p_price: 120 });
+    expect(db.rows('supplies')[0].unit_cost).toBeCloseTo(2.4, 12);
+    expect((await call('PATCH', { id: ID, kind: 'bought', amount: 1, paid: -5 })).body.code).toBe('invalid_amount');
+    expect((await call('PATCH', { id: ID, kind: 'bought', amount: 1, paid: 'x' })).body.code).toBe('invalid_amount');
+  });
+
+  it('sets or clears the cost each and the per-bottle mark (0051)', async () => {
+    expect((await call('PATCH', { id: ID, unit_cost: 3.5 })).body.supply.unit_cost).toBe(3.5);
+    expect((await call('PATCH', { id: ID, unit_cost: '' })).body.supply.unit_cost).toBeNull();
+    expect((await call('PATCH', { id: ID, unit_cost: -1 })).body.code).toBe('invalid_amount');
+    expect((await call('PATCH', { id: ID, per_bottle: true })).body.supply.per_bottle).toBe(true);
+    expect((await call('PATCH', { id: ID, per_bottle: 'yes' })).body.code).toBe('invalid_amount');
+    expect((await call('PATCH', { id: ID })).body.code).toBe('invalid_amount');
+  });
+
+  it('history carries what was paid (0051)', async () => {
+    db.rows('supply_movements').push({ id: 'm1', user_id: USER, supply_id: ID, kind: 'bought', delta: 50, stock_after: 60, price_paid: 120, created_at: '2026-12-01T00:00:00Z' });
+    const res = await call('GET', undefined, { history: ID });
+    expect(res.statusCode).toBe(200);
+    expect(res.body.movements[0].price_paid).toBe(120);
   });
 
   it('sets or clears the warning level', async () => {

@@ -6,7 +6,7 @@ const KEY = "sh-calc-draft-v1";
 // What a draft may hold, and what each field must look like to be used.
 const FIELDS = {
   fragName: "string", tierKey: "string", batchSize: "any", batchUnit: "string", concPct: "any",
-  mode: "string", ethanolPricePerL: "any", bottleCost: "any", bottles: "any",
+  mode: "string", ethanolPricePerL: "any", ethanolTypeId: "string", bottleCost: "any", bottles: "any",
   packagingCost: "any", overheadCost: "any", wastagePct: "any", labourMinutes: "any", labourRate: "any", salePrice: "any", currency: "string",
   oilType: "string", pricePerGram: "any", notes: "string",
   actualOilG: "any", actualEthG: "any", blendedBy: "string", blendDate: "string",

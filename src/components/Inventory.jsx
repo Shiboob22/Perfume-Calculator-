@@ -17,6 +17,9 @@ function round2(n) {
   return (Math.round(n * 100) / 100).toFixed(2);
 }
 
+// A movement's day, in the page's language (Western digits, as the lists do it).
+const fmtDay = (locale, iso) => new Intl.DateTimeFormat(locale === "ar" ? "ar-u-nu-latn" : locale, { day: "numeric", month: "short", year: "numeric" }).format(new Date(iso));
+
 // One oil's last changes, newest first: date, what happened, the change, what was left.
 function StockHistory({ state }) {
   const { t, locale } = useI18n();
@@ -32,7 +35,7 @@ function StockHistory({ state }) {
         return (
           <li key={m.id} className="py-2 flex flex-wrap justify-between gap-x-4" style={{ borderColor: COLORS.line }}>
             <span>{t(`inventory.historyKinds.${m.kind}`)} <time dateTime={m.created_at} className="ms-2" style={{ color: COLORS.inkSoft }}>{day.format(new Date(m.created_at))}</time></span>
-            <span>{t("inventory.historyLine", { change, after: round2(Number(m.stock_after_g)) })}</span>
+            <span>{t("inventory.historyLine", { change, after: round2(Number(m.stock_after_g)) })}{m.price_paid != null && <span className="ms-2" style={{ color: COLORS.inkSoft }}>{t("inventory.historyPaid", { paid: round2(Number(m.price_paid)) })}</span>}</span>
           </li>
         );
       })}
@@ -41,12 +44,14 @@ function StockHistory({ state }) {
 }
 
 export default function Inventory() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [loadError, setLoadError] = useState(null); // the list itself could not load
   const [restockAmounts, setRestockAmounts] = useState({});
+  const [paidAmounts, setPaidAmounts] = useState({}); // what this purchase cost in total (0051), per oil
+  const [paidLocal, setPaidLocal] = useState({}); // last priced purchase recorded in this visit, per oil
   const [kinds, setKinds] = useState({}); // what happened, per oil: bought | lost | counted
   const [busy, setBusy] = useState(null); // the oil whose change is being sent (no double send)
   const [history, setHistory] = useState({}); // per oil: { rows } | { failed } once opened
@@ -83,11 +88,20 @@ export default function Inventory() {
     const amount = parseFloat(restockAmounts[fragranceId]);
     // Weighed can be 0 (the bottle is empty); adding or losing nothing is no change.
     if (!Number.isFinite(amount) || amount < 0 || (amount === 0 && kind !== "counted")) return;
+    // What the purchase cost, when typed: a bad value is left out rather
+    // than holding up the stock move itself.
+    const paidRaw = kind === "bought" ? paidAmounts[fragranceId] : "";
+    const paidNum = paidRaw === "" || paidRaw == null ? NaN : Number(paidRaw);
+    const paid = Number.isFinite(paidNum) && paidNum >= 0 ? paidNum : undefined;
     setBusy(fragranceId);
     setError(null);
     try {
-      const item = await moveStock(fragranceId, kind, amount);
+      const item = await moveStock(fragranceId, kind, amount, paid);
       setRestockAmounts((a) => ({ ...a, [fragranceId]: "" }));
+      if (paid !== undefined && item.price_per_gram != null) {
+        setPaidLocal((p) => ({ ...p, [fragranceId]: { paid, grams: amount, at: new Date().toISOString() } }));
+        setPaidAmounts((a) => ({ ...a, [fragranceId]: "" }));
+      }
       setRows((prev) => prev.map((r) => (r.fragrance_id === fragranceId ? { ...r, stock_g: Number(item.stock_g) } : r)));
       if (history[fragranceId]) loadHistory(fragranceId);
     } catch (e) {
@@ -202,6 +216,19 @@ export default function Inventory() {
                     </button>
                   </span>
                 </div>
+                {(kinds[r.fragrance_id] || "bought") === "bought" && (
+                  <label className="w-36">
+                    <span id={`inv-paid-${r.fragrance_id}`} className="block text-xs mb-1" style={{ color: COLORS.inkSoft }}>{t("inventory.paid")}</span>
+                    <input
+                      type="number" step="any" min="0" inputMode="decimal" data-inventory-paid
+                      aria-labelledby={`inv-paid-${r.fragrance_id} inv-name-${r.fragrance_id}`}
+                      value={paidAmounts[r.fragrance_id] || ""}
+                      onChange={(e) => setPaidAmounts((a) => ({ ...a, [r.fragrance_id]: e.target.value }))}
+                      className="w-full px-2 min-h-[44px] font-mono text-sm border rounded"
+                      style={{ borderColor: COLORS.field, backgroundColor: COLORS.cardHi, color: COLORS.ink }}
+                    />
+                  </label>
+                )}
                 <label className="w-28">
                   <span id={`inv-warn-${r.fragrance_id}`} className="block text-xs mb-1" style={{ color: COLORS.inkSoft }}>{t("inventory.warnField")}</span>
                   <input
@@ -215,6 +242,11 @@ export default function Inventory() {
                 </label>
               </div>
 
+              {(paidLocal[r.fragrance_id] || r.last_paid) && (
+                <p data-last-paid className="mt-2 text-xs" style={{ color: COLORS.inkSoft }}>
+                  {t("inventory.lastPaid", { paid: round2(Number((paidLocal[r.fragrance_id] || r.last_paid).paid)), grams: round2(Number((paidLocal[r.fragrance_id] || r.last_paid).grams)), date: fmtDay(locale, (paidLocal[r.fragrance_id] || r.last_paid).at) })}
+                </p>
+              )}
               <details data-stock-history className="mt-3" onToggle={(e) => { if (e.currentTarget.open && !history[r.fragrance_id]) loadHistory(r.fragrance_id); }}>
                 <summary className="cursor-pointer inline-flex items-center min-h-[44px] text-sm underline underline-offset-4" style={{ color: COLORS.actionText }}>
                   {t("inventory.history")}

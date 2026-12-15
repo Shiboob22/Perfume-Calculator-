@@ -119,7 +119,12 @@ function validBlendDate(d: string, now = Date.now()): boolean {
   const t = Date.parse(`${d}T00:00:00Z`);
   return !Number.isNaN(t) && t <= now + 2 * 86_400_000 - 1;
 }
-export function editRow(edit: any): { row: Record<string, unknown> } | { error: string; field: string } {
+// entitlements gates the two stored prices (0051): ethanol_price_per_l and
+// packaging_cost are seller costs, stored only with calculator.advanced —
+// the same rule sellerCosts() applies on insert, so a Free edit carrying
+// them has them ignored, not refused. price_per_gram and ethanol_type are
+// the record around the blend and belong to every plan.
+export function editRow(edit: any, entitlements?: any): { row: Record<string, unknown> } | { error: string; field: string } {
   if (!edit || typeof edit !== 'object' || Array.isArray(edit)) return { error: 'Nothing to change.', field: 'edit' };
   const row: Record<string, unknown> = {};
   const textField = (k: string, max: number, required = false) => {
@@ -146,10 +151,15 @@ export function editRow(edit: any): { row: Record<string, unknown> } | { error: 
     row[k] = v;
     return null;
   };
-  const bad = textField('fragrance_name', 120, true) || textField('notes', 2000) || textField('blended_by', 120)
+  let bad = textField('fragrance_name', 120, true) || textField('notes', 2000) || textField('blended_by', 120)
     || textField('oil_type', 120) || textField('lot', 60) || gramsField('actual_oil_g') || gramsField('actual_ethanol_g')
     || gramsField('yield_ml') // 0047: what the batch gave once bottled, mL (same bounds)
+    || textField('ethanol_type', 60) // 0051: the type's name, every plan
+    || numField('price_per_gram', 0, 1000000) // 0051: every plan, same bound as insert
     || numField('overhead_cost', 0, 10000000) || numField('wastage_pct', 0, 99.99); // 0048
+  if (!bad && can(entitlements, 'calculator.advanced')) {
+    bad = numField('ethanol_price_per_l', 0, 1000000) || numField('packaging_cost', 0, 1000000); // 0051, Pro
+  }
   if (bad) return { error: `Check ${bad}.`, field: bad };
   if ('blend_date' in edit) {
     const d = String(edit.blend_date ?? '');
@@ -191,7 +201,8 @@ export function batchRow(b: any): { row: Record<string, unknown> } | { error: st
     || num('total_g', 0, 100000, false) || num('total_ml', 0, 100000, false)
     || optional('price_per_gram', 1e6) || optional('oil_cost', 1e7)
     || optional('actual_oil_g', 100000) || optional('actual_ethanol_g', 100000)
-    || text('oil_type', 120) || text('notes', 2000) || text('blended_by', 120);
+    || text('oil_type', 120) || text('notes', 2000) || text('blended_by', 120)
+    || text('ethanol_type', 60); // 0051: the ethanol type's name, every plan
   if (bad) return { error: `Check ${bad}.`, field: bad };
   const d = String(b.blend_date ?? '');
   if (!validBlendDate(d)) return { error: 'Check blend_date.', field: 'blend_date' };
@@ -413,7 +424,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
 
       if (b.edit !== undefined) {
-        const edited = editRow(b.edit);
+        const edited = editRow(b.edit, await loadEntitlements(supabase, userId));
         if ('error' in edited) return fail(res, 400, 'invalid_edit', edited.error, { field: edited.field });
         if (await overLimit(supabase, res, 'batch', userId)) return;
         const { data, error } = await supabase

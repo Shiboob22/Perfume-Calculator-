@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   blendMix, ingredientAmounts, balanceShares, densityOf, INGREDIENT_TYPES, INGREDIENT_KEYS,
   costFor, friendPrice, MAX_MARGIN_PCT, pourScaleAt, ingredientTarget, blendEthanolTarget, POUR_BAND,
+  unitPrice, perBottlePack, perBottleSupplies,
   byVolume, byWeight, alcoholForOil, round2, STRENGTH_TIERS, tierFor,
 } from "./index";
 import { ETHANOL_DENSITY } from "../formulation";
@@ -256,5 +257,51 @@ describe("friendPrice", () => {
     expect(friendPrice({ perBottle: 86.55, retail: 220, off: 20, price: "80" })).toEqual({ price: 80, profit: -6.55, belowCost: true });
     expect(friendPrice({ perBottle: 86.55, retail: 220, price: "" })).toBeNull();
     expect(friendPrice({ perBottle: 86.55, retail: 220, off: 10, price: "-5" }).price).toBe(198);
+  });
+});
+
+describe("unitPrice (easy pricing, 0051)", () => {
+  it("divides what was paid by what was bought, unrounded", () => {
+    expect(unitPrice(240, 100)).toBe(2.4);
+    expect(unitPrice("240", "100")).toBe(2.4);
+    expect(unitPrice(10, 3)).toBe(10 / 3);
+    expect(unitPrice(0, 100)).toBe(0);
+  });
+  it("is null for a blank or zero amount", () => {
+    expect(unitPrice(240, "")).toBeNull();
+    expect(unitPrice(240, 0)).toBeNull();
+    expect(unitPrice(240, null)).toBeNull();
+    expect(unitPrice(240, undefined)).toBeNull();
+  });
+  it("is null for a blank, negative or non-number paid", () => {
+    expect(unitPrice("", 100)).toBeNull();
+    expect(unitPrice(null, 100)).toBeNull();
+    expect(unitPrice(-5, 100)).toBeNull();
+    expect(unitPrice("abc", 100)).toBeNull();
+    expect(unitPrice(240, "abc")).toBeNull();
+    expect(unitPrice(Infinity, 100)).toBeNull();
+    expect(unitPrice(240, -10)).toBeNull();
+    expect(unitPrice(true, 100)).toBeNull();
+  });
+});
+
+describe("perBottlePack (easy pricing, 0051)", () => {
+  const bottle = { name: "30 mL bottle", per_bottle: true, unit_cost: 12 };
+  const cap = { name: "Cap", per_bottle: true, unit_cost: "3.50" };
+  const label = { name: "Label", per_bottle: true, unit_cost: null };
+  const sprayer = { name: "Sprayer", per_bottle: false, unit_cost: 40 };
+  it("sums the unit costs of the priced per-bottle supplies", () => {
+    expect(perBottlePack([bottle, cap, label, sprayer])).toBeCloseTo(15.5, 9);
+    expect(perBottleSupplies([bottle, cap, label, sprayer]).map((s: any) => s.name)).toEqual(["30 mL bottle", "Cap"]);
+  });
+  it("is null when no per-bottle supply has a cost", () => {
+    expect(perBottlePack([label, sprayer])).toBeNull();
+    expect(perBottlePack([])).toBeNull();
+    expect(perBottlePack(null)).toBeNull();
+    expect(perBottlePack(undefined)).toBeNull();
+  });
+  it("ignores mixed nulls, blanks and negatives", () => {
+    expect(perBottlePack([{ per_bottle: true, unit_cost: "" }, { per_bottle: true, unit_cost: -2 }, bottle])).toBe(12);
+    expect(perBottlePack([{ per_bottle: true, unit_cost: 0 }])).toBe(0);
   });
 });

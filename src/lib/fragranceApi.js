@@ -305,21 +305,25 @@ export async function listInventory() {
     low_stock_threshold_g: Number(item.low_threshold_g || 10),
     fragrances: { name: item.name, tier: item.tier },
     updated_at: item.updated_at,
+    last_paid: item.last_paid || null,
   }));
 }
 
 // One stock change (0044): kind is bought | lost | counted | batch. The move
 // id makes a re-sent request count once; the server keeps the history row.
-export async function moveStock(fragranceId, kind, grams) {
+// `paid` (0051, bought only): what the amount cost in total; the server
+// stores it on the movement and makes paid/grams the oil's price per gram,
+// returned here as price_per_gram on the item.
+export async function moveStock(fragranceId, kind, grams, paid) {
   const headers = await authHeaders();
   const res = await fetch('/api/inventory', {
     method: 'PATCH',
     headers,
-    body: JSON.stringify({ fragrance_id: fragranceId, kind, grams, move_id: crypto.randomUUID() }),
+    body: JSON.stringify({ fragrance_id: fragranceId, kind, grams, ...(paid != null ? { paid } : {}), move_id: crypto.randomUUID() }),
   });
   if (!res.ok) throw await apiError(res);
   const data = await res.json();
-  return data.item;
+  return data.price_per_gram != null ? { ...data.item, price_per_gram: data.price_per_gram } : data.item;
 }
 
 // The last 50 changes of one oil, newest first.
@@ -340,9 +344,11 @@ async function suppliesCall(method, { body, query = '' } = {}) {
 export const supplyLow = (s) => s.warn_below != null && Number(s.stock) <= Number(s.warn_below);
 export const listSupplies = async () => (await suppliesCall('GET')).supplies || [];
 export const addSupply = async (fields) => (await suppliesCall('POST', { body: fields })).supply;
-export const moveSupply = async (id, kind, amount) =>
-  (await suppliesCall('PATCH', { body: { id, kind, amount, move_id: crypto.randomUUID() } })).supply;
+export const moveSupply = async (id, kind, amount, paid) =>
+  (await suppliesCall('PATCH', { body: { id, kind, amount, ...(paid != null ? { paid } : {}), move_id: crypto.randomUUID() } })).supply;
 export const setSupplyWarn = async (id, warn_below) => (await suppliesCall('PATCH', { body: { id, warn_below } })).supply;
+export const setSupplyUnitCost = async (id, unit_cost) => (await suppliesCall('PATCH', { body: { id, unit_cost } })).supply;
+export const setSupplyPerBottle = async (id, per_bottle) => (await suppliesCall('PATCH', { body: { id, per_bottle } })).supply;
 export const deleteSupply = (id) => suppliesCall('DELETE', { query: `&id=${encodeURIComponent(id)}` });
 export const listSupplyHistory = async (id) =>
   (await suppliesCall('GET', { query: `&history=${encodeURIComponent(id)}` })).movements || [];
