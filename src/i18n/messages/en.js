@@ -1030,6 +1030,7 @@ export default {
     byline: "By Hisham Shiboob",
   },
   bench: {
+    targetAnnouncement: "{step}. Aim for {grams} grams.",
     // Pour along (Bench SaaS Phase 4).
     tabs: { label: "Steps", prepare: "Prepare", tare: "Tare", oil: "Oil", ethanol: "Ethanol", mix: "Mix", qc: "Check", done: "Log" },
     pour: {
@@ -1095,6 +1096,7 @@ export default {
     },
     tare: {
       title: "Bottle on the scale, then TARE",
+      target: "After tare",
       text: "Make sure the bottle is clean and completely dry. Place it centrally on the scale, wait for the reading to stabilize, then press TARE. The display should read 0.00 g.",
     },
     oil: {
@@ -1111,6 +1113,7 @@ export default {
     alcohol: {
       title: "Add the alcohol",
       target: "Alcohol target",
+      warning: "Keep alcohol away from flame.",
       adjusted: "Recalculated for the {oil} g of oil you poured, so the strength stays at {pct}%.",
       text: "Add the ethanol slowly, stop at the target and let the display stabilize. Then close the bottle immediately.",
       actual: "What the scale shows (g)",

@@ -31,6 +31,8 @@ export default {
         "title-m": ["28px", { lineHeight: "1.2" }],   // sheet headlines
         "figure-s": ["26px", { lineHeight: "1" }],    // compact stepper figure
         figure: ["32px", { lineHeight: "1" }],        // stepper figure, batch number
+        "figure-pour": ["clamp(56px, 18vw, 96px)", { lineHeight: "1" }],
+        "figure-xl": ["min(6rem, calc((100cqi - 1.75rem) / (var(--pour-digits) * 0.6)))", { lineHeight: "1" }],
       },
       fontFamily: {
         serif: ["var(--k-font-display)"],

@@ -1029,6 +1029,7 @@ export default {
     byline: "بقلم Hisham Shiboob",
   },
   bench: {
+    targetAnnouncement: "{step}. المطلوب {grams} جرام.", // AR: owner review (web enhancements phase 5)
     // Pour along (Bench SaaS Phase 4). Drafts for review.
     tabs: { label: "الخطوات", prepare: "التجهيز", tare: "التصفير", oil: "الزيت", ethanol: "الإيثانول", mix: "الخلط", qc: "الفحص", done: "التسجيل" },
     pour: {
@@ -1093,6 +1094,7 @@ export default {
       confirm: "قرأت التنبيه ومكان العمل جاهز.",
     },
     tare: {
+      target: "بعد التصفير", // AR: owner review (web enhancements phase 5)
       title: "الزجاجة على الميزان، ثم TARE",
       text: "تأكد أن الزجاجة نظيفة وجافة تمامًا. ضعها في منتصف الميزان، وانتظر حتى تستقر القراءة، ثم اضغط TARE. يجب أن تقرأ الشاشة 0.00 غ.",
     },
@@ -1108,6 +1110,7 @@ export default {
       text: "مع بقاء الزيت في الوعاء، اضغط TARE مرة أخرى. يعود الميزان إلى 0.00 غ.",
     },
     alcohol: {
+      warning: "أبعد الكحول عن اللهب.", // AR: owner review (web enhancements phase 5)
       title: "أضف الكحول",
       target: "هدف الكحول",
       adjusted: "أُعيد حسابه لـ {oil} غ من الزيت الذي سكبته، ليبقى التركيز {pct}%.",

@@ -60,11 +60,12 @@ function today() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-function Big({ label, grams }) {
+function Big({ label, grams, phone = false, phoneOnly = false }) {
   return (
-    <div className="my-6 text-center">
+    <div className={`my-6 text-center ${phone ? "max-md:my-4 max-md:[container-type:inline-size]" : ""} ${phoneOnly ? "md:hidden" : ""}`}>
       <p className="text-base" style={{ color: COLORS.amberDeep }}>{label}</p>
-      <p dir="ltr" className="font-mono font-semibold leading-none mt-2" style={{ fontSize: "clamp(56px, 18vw, 96px)", color: COLORS.forestDeep }}>
+      <p dir="ltr" className={`font-mono font-semibold text-figure-pour mt-2 ${phone ? "max-md:text-figure-xl max-md:whitespace-nowrap" : ""}`}
+        style={{ "--pour-digits": grams.length, color: COLORS.forestDeep }}>
         {grams}<span className="text-2xl ms-2" style={{ color: COLORS.inkSoft }}>g</span>
       </p>
     </div>
@@ -187,6 +188,7 @@ export default function BenchMode({ demo = null }) {
   const { t, locale } = useI18n();
   const navigate = useNavigate();
   const location = useLocation();
+  const isDemo = Boolean(demo);
   const [plan] = useState(() => (demo ? demo.plan : loadPlan(location.state)));
   const [saved] = useState(() => (plan && !demo ? loadProgress(plan) : null));
   const [i, setI] = useState(saved?.i ?? (demo ? TARE_STEP : 0));
@@ -196,8 +198,13 @@ export default function BenchMode({ demo = null }) {
   const firstStep = useRef(true);
   useEffect(() => {
     if (firstStep.current) { firstStep.current = false; return; }
-    titleRef.current?.focus();
-  }, [i]);
+    if (!isDemo && window.matchMedia("(width < 768px)").matches) {
+      titleRef.current?.focus({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: "instant" });
+    } else {
+      titleRef.current?.focus();
+    }
+  }, [i, isDemo]);
   const [cautionRead, setCautionRead] = useState(saved?.cautionRead ?? false);
   // What the scale showed for each material (one entry for a simple formula).
   const [poured, setPoured] = useState(() => (Array.isArray(saved?.poured) ? saved.poured : saved?.oilG ? [saved.oilG] : []));
@@ -326,9 +333,12 @@ export default function BenchMode({ demo = null }) {
     : step.key === "ethanol" ? t("bench.alcohol.title") : step.key === "done" ? t("bench.label.title") : t(`bench.${step.key}.title`);
   const Title = demo ? "h2" : "h1";
   const rulesAt = step.key === "pour" ? (step.index === 0 ? "pour" : "pourNext") : step.key === "ethanol" ? "pourNext" : step.key;
+  const targetGrams = step.key === "tare" ? "0.00"
+    : step.key === "pour" ? fmt2(ps.targets[step.index])
+    : step.key === "ethanol" ? fmt2(ps.ethanolTarget) : null;
 
   return (
-    <div data-bench-demo={demo ? "" : undefined} className={`${demo ? "" : "min-h-screen "}flex flex-col`} style={{ background: COLORS.paper, color: COLORS.ink, ...(demo ? { border: `1px solid ${COLORS.ink}`, borderRadius: 2 } : {}) }}>
+    <div data-bench-demo={demo ? "" : undefined} className={`${demo ? "" : "min-h-screen max-md:min-h-[100dvh] "}flex flex-col`} style={{ background: COLORS.paper, color: COLORS.ink, ...(demo ? { border: `1px solid ${COLORS.ink}`, borderRadius: 2 } : {}) }}>
       <header className="k-room-band px-4 py-4 flex items-center gap-3">
         <div className="flex-1 min-w-0">
           <p className="text-sm font-mono">
@@ -344,8 +354,13 @@ export default function BenchMode({ demo = null }) {
       </header>
       <StepTabs steps={steps} at={at} name={tabName} t={t} />
 
-      <main className="flex-1 w-full max-w-xl mx-auto px-5 py-6">
+      <main className={`flex-1 w-full max-w-xl mx-auto px-5 py-6 ${demo ? "" : "max-md:px-4 max-md:py-4"}`}>
         <Title ref={titleRef} tabIndex={-1} className="k-room-section-title text-4xl break-words" style={{ color: COLORS.forestDeep }}>{title}</Title>
+        {!demo && (
+          <p role="status" aria-live="polite" aria-atomic="true" className="sr-only md:hidden">
+            {targetGrams !== null && <span key={at}>{t("bench.targetAnnouncement", { step: title, grams: targetGrams })}</span>}
+          </p>
+        )}
 
         {step.key === "prepare" && (
           <>
@@ -365,6 +380,7 @@ export default function BenchMode({ demo = null }) {
 
         {step.key === "tare" && (
           <>
+            {!demo && <Big label={t("bench.tare.target")} grams={targetGrams} phone phoneOnly />}
             <p className="mt-6 text-lg leading-relaxed">{t("bench.tare.text")}</p>
             <div className="mt-4">
               <ScaleDisplay label={t("bench.pour.sim")} grams={Number(practiceTare) || 0}>
@@ -377,7 +393,7 @@ export default function BenchMode({ demo = null }) {
 
         {step.key === "pour" && (
           <>
-            <Big label={isBlend ? t("bench.pour.target") : t("bench.oil.target")} grams={fmt2(ps.targets[step.index])} />
+            <Big label={isBlend ? t("bench.pour.target") : t("bench.oil.target")} grams={targetGrams} phone={!demo} />
             {ps.scales[step.index] > 1.0005 && (
               <p role="note" className="mb-3 px-3 py-2.5 text-caption" style={{ border: `1px solid ${COLORS.line}`, background: COLORS.card, color: COLORS.verdigrisText ?? COLORS.verdigris }}>
                 {t("bench.pour.scaled", { x: ps.scales[step.index].toFixed(3) })}
@@ -399,7 +415,8 @@ export default function BenchMode({ demo = null }) {
 
         {step.key === "ethanol" && (
           <>
-            <Big label={t("bench.alcohol.target")} grams={fmt2(ps.ethanolTarget)} />
+            <Big label={t("bench.alcohol.target")} grams={targetGrams} phone={!demo} />
+            <p className="mb-3 text-sm font-semibold" style={{ color: COLORS.danger }}>{t("bench.alcohol.warning")}</p>
             {ps.ethanolAdjusted && (
               <p role="note" className="mb-3 px-3 py-2.5 text-caption" style={{ border: `1px solid ${COLORS.line}`, background: COLORS.card, color: COLORS.verdigrisText ?? COLORS.verdigris }}>
                 {isBlend ? t("bench.pour.adjustedBlend", { g: fmt2(concentrateG), pct }) : t("bench.alcohol.adjusted", { oil: fmt2(concentrateG), pct })}
@@ -552,14 +569,15 @@ export default function BenchMode({ demo = null }) {
         {!demo && <p className="mt-6 text-micro" style={{ color: COLORS.dim }}>{supported && held ? t("bench.awake") : t("bench.awakeUnsupported")}</p>}
       </main>
 
-      <footer className="sticky bottom-0 px-4 py-3 flex gap-3" style={{ background: COLORS.paper, borderTop: `1px solid ${COLORS.line}` }}>
+      <footer className={`sticky bottom-0 px-4 py-3 flex gap-3 ${demo ? "" : "max-md:z-10 max-md:pb-[max(0.75rem,env(safe-area-inset-bottom))]"}`}
+        style={{ background: COLORS.paper, borderTop: `1px solid ${COLORS.line}` }}>
         <button type="button" onClick={() => setI(Math.max(at - 1, 0))} disabled={at === 0}
           className="px-5 py-4 rounded border disabled:opacity-30" style={{ borderColor: COLORS.field, color: COLORS.ink }}>
           {t("bench.back")}
         </button>
         {/* Kept on the last step (disabled) so focus has somewhere to stay. */}
         <button type="button" onClick={() => setI(Math.min(at + 1, steps.length - 1))} disabled={!canNext || last}
-          className="kx-primary flex-1 py-4 rounded text-lg font-semibold">
+          className={`kx-primary flex-1 py-4 rounded text-lg font-semibold ${demo ? "" : "max-md:min-h-14"}`}>
           {t("bench.next")}
         </button>
       </footer>
