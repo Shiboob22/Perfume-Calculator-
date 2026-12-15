@@ -80,13 +80,14 @@ test("phones fold the four sections under their titles; one tap opens each; wide
   await open(page);
   const phone = info.project.name === "phone";
   for (const k of FOLDS) {
-    const fold = page.locator(`[data-${k}] details[data-fold]`);
+    // `> details`: the record holds its own nested fold (the resting journal).
+    const fold = page.locator(`[data-${k}] > details[data-fold]`);
     if (!phone) {
       await expect(fold).toHaveCount(0);
       continue;
     }
     await expect(fold).not.toHaveAttribute("open", "");
-    await fold.locator("summary").click();
+    await fold.locator("> summary").click();
     await expect(fold).toHaveAttribute("open", "");
   }
   // Opened, the sections work as before.
