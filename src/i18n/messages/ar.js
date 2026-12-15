@@ -1890,7 +1890,7 @@ export default {
     notFound: { title: "الصفحة غير موجودة", home: "العودة إلى الصفحة الرئيسية" },
     guides: {
       eyebrow: "الدليل {n} من {total} · {minutes}", tryBench: "جرّبها على الترابيزة",
-      metaTitle: "الأدلة — كيفيرا",
+      metaTitle: "المكتبة — كيفيرا", // AR: owner review
       metaDescription: "الطريقة من The Scent Handbook: خلط العطر بالوزن، ووضعه كما ينبغي. بقلم Hisham Shiboob، مجانية للقراءة.",
       title: "المكتبة",
       lead: "الطريقة من The Scent Handbook، مجانية للقراءة.",
