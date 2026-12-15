@@ -92,7 +92,7 @@ The calm bottom third is where the chapter's title (start side) and the scale ta
 Behind a new flag (`home2`), so production keeps today's home until you switch it.
 
 1. **Done 2026-12-15.** Hero, trust strip, Weigh and Pour (`src/site/home2/Home2.jsx`, reusing `Photo` and `LiveBench`). The later sections are the current home's until steps 2–4. e2e `e2e/home2.spec.js`.
-2. The ninety days: one scroll-driven scene, static fallback, e2e in EN and AR on phone and desktop, axe, reduced motion.
+2. **Done 2026-12-15.** The ninety days (`src/site/home2/DaysBand.jsx`): every mark's text in a list. From 1024 px with full motion, a sticky card follows the mark in the middle of the screen; elsewhere it rests at Month 3, Ready, with the peak ringed. No pin, native scroll. The Pour chapter now shows the owner's Flow photo `kitchen-step-alcohol`.
 3. The rooms strip (from `RoomsGrid` data) and the sellers band.
 4. Plans, the kyphi band with the opt-in chant, the FAQ and the close.
 5. Lighthouse before and after, screenshots, and the switch on your go-ahead.
