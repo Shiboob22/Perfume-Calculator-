@@ -41,7 +41,7 @@ function Contents({ guides }) {
                 {t(parts.length > 1 ? "site.guides.parts" : "site.guides.part", { n: partNumbers(parts) })}
               </span>
               <span className="flex min-w-0 items-start gap-3">
-                {GUIDE_PHOTOS[g.slug] && <Photo name={GUIDE_PHOTOS[g.slug]} sizes="3.5rem" className="w-14 shrink-0 rounded-[var(--k-radius-input)]" />}
+                {GUIDE_PHOTOS[g.slug] && <Photo name={GUIDE_PHOTOS[g.slug]} ratio="1 / 1" sizes="3.5rem" className="w-14 shrink-0 rounded-[var(--k-radius-input)]" />}
                 <span className="min-w-0">
                   <span className="k-room-section-title block text-xl leading-snug group-hover:underline underline-offset-4" style={{ color: COLORS.forestDeep }}>{g[locale].title}</span>
                   <span className="block mt-1 text-sm leading-relaxed" style={{ color: COLORS.inkSoft }}>{g[locale].summary}</span>
