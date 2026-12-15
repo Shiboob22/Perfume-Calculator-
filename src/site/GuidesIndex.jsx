@@ -131,7 +131,7 @@ export default function GuidesIndex() {
       <div className="k-room-panel mt-8 mb-12 p-4 flex flex-col md:flex-row md:items-center gap-4">
         <label htmlFor="guide-search" className="sr-only">{t("site.guides.search")}</label>
         <input id="guide-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("site.guides.search")}
-          className={`w-full md:max-w-sm px-4 py-3 text-sm focus:outline-none focus:ring-2 ${SHAPE.control}`}
+          className={`w-full md:max-w-sm px-4 py-3 text-sm ${SHAPE.control}`}
           style={{ background: COLORS.cardHi, border: `1px solid ${COLORS.field}`, color: COLORS.ink }} />
         {/* Toggle buttons (aria-pressed), not radios: radios promise an
             arrow-key model these buttons don't have. */}

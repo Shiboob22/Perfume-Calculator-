@@ -7,6 +7,7 @@ import { searchAtlas } from "../../lib/atlasApi";
 import { createPost, getMyProfile } from "../../lib/salonApi";
 import { postRow, recipeLine, snapshotFromRecipe, LIMITS } from "../../lib/salon/validate";
 import Button from "../kx/Button";
+import SaveState from "../kx/SaveState";
 import Field from "../kx/Field";
 import { SelectField, inputClass, inputStyle } from "../wardrobe/ui";
 
@@ -139,7 +140,10 @@ export default function Compose() {
           <p id="salon-body-hint" className="text-xs mt-1" style={{ color: COLORS.dim }}>{t("salon.compose.bodyHint")}</p>
         </div>
         {error && <p role="alert" className="text-sm" style={{ color: COLORS.danger }}>{error}</p>}
-        <div className="flex gap-3"><Button type="submit" loading={busy}>{t("salon.compose.publish")}</Button></div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button type="submit" loading={busy}>{t("salon.compose.publish")}</Button>
+          <SaveState state={busy ? "working" : undefined} className="empty:hidden">{t("app.loading")}</SaveState>
+        </div>
       </form>
     </section>
   );

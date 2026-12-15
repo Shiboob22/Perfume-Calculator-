@@ -27,7 +27,7 @@ export default function Notice({ tone = "info", title, children, onDismiss, dism
       </div>
       {onDismiss && !warning && (
         <button type="button" onClick={() => leave(onDismiss)} aria-label={dismissLabel}
-          className="kx-button min-w-[44px] min-h-[44px] -m-3 inline-flex items-center justify-center text-lg focus-visible:outline-none focus-visible:ring-2" style={{ color: COLORS.ink }}>
+          className="kx-button min-w-[44px] min-h-[44px] -m-3 inline-flex items-center justify-center text-lg" style={{ color: COLORS.ink }}>
           <span aria-hidden="true">×</span>
         </button>
       )}

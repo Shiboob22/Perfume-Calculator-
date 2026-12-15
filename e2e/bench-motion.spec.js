@@ -76,6 +76,12 @@ test("holding + keeps stepping, and the bottle grows with the batch", async ({ p
   await expect(svg).toHaveAttribute("data-scale-k", Math.cbrt(size / 100).toFixed(3));
   await expect(instrument(page).locator("[data-engrave]")).toHaveAttribute("data-engrave", `${size} mL`);
   await expect(stable(page)).toHaveAttribute("data-stable", "true");
+  const input = page.getByRole("spinbutton", { name: en.calc.batchSize });
+  await more.press("Space");
+  await expect(input).toHaveValue(String(size + 5));
+  // Assistive technologies can activate the native button without a pointer event.
+  await more.evaluate((button) => button.click());
+  await expect(input).toHaveValue(String(size + 10));
 });
 
 test.describe("reduced motion", () => {

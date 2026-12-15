@@ -5,6 +5,7 @@ import { submitFragrance } from "../../lib/atlasApi";
 import { contributionPayload } from "../../lib/atlas/contribute";
 import { FAMILIES } from "../../lib/wardrobe/framework";
 import Button from "../kx/Button";
+import SaveState from "../kx/SaveState";
 import Field from "../kx/Field";
 import { SelectField, inputClass, inputStyle } from "../wardrobe/ui";
 
@@ -69,6 +70,7 @@ export default function Contribute() {
         <p role="status" className="text-sm" style={{ color: COLORS.verdigrisText }}>{sent}</p>
         <div className="flex flex-wrap gap-3">
           <Button type="submit" loading={busy}>{t("atlas.contribute.send")}</Button>
+          <SaveState state={busy ? "working" : undefined} className="self-center empty:hidden">{t("app.loading")}</SaveState>
         </div>
       </form>
     </section>

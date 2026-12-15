@@ -7,6 +7,7 @@ import { sprayAdvice, suggest, wearable } from "../../lib/wardrobe/suggest";
 import { reasonText } from "../../lib/wardrobe/reasons";
 import { wearRow } from "../../lib/wardrobe/validate";
 import Button from "../kx/Button";
+import SaveState from "../kx/SaveState";
 import { Reveal, splitWords } from "../../motion";
 import { useSceneCtx } from "../../motion/gsap/index.js";
 import { answerWords } from "./scene.js";
@@ -88,6 +89,7 @@ export default function Today({ bottles, wear, today, onLogged, logOpen }) {
       <div className="flex flex-wrap gap-3">
         <Button type="submit" loading={busy}>{t("wardrobe.today.save")}</Button>
         <Button variant="ghost" onClick={() => { setLogging(null); setError(""); }}>{t("wardrobe.today.cancel")}</Button>
+        <SaveState state={busy ? "working" : undefined} className="self-center empty:hidden">{t("app.loading")}</SaveState>
       </div>
     </form>
   );

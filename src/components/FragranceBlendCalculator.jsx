@@ -788,7 +788,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
         <div className="p-4 sm:p-6 border max-w-xl" style={{ backgroundColor: COLORS.card, borderColor: COLORS.line }}>
           <Field label={t("calc.family")} htmlFor="calc-family-mode">
             <select id="calc-family-mode" value={tierKey} onChange={(e) => { chosen.current.family = true; setTierKey(e.target.value); }}
-              className="w-full px-3 min-h-[48px] text-base border focus:outline-none focus:ring-2"
+              className="w-full px-3 min-h-[48px] text-base border"
               style={{ borderColor: COLORS.field, color: COLORS.ink, backgroundColor: COLORS.cardHi }}>
               {Object.keys(TIERS).map((key) => (
                 <option key={key} value={key}>{t(`families.${key}.label`)}</option>
@@ -885,7 +885,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
               value={tierKey}
               onChange={(e) => { chosen.current.family = true; setTierKey(e.target.value); setConcPct(TIERS[e.target.value].defaultConc); }}
               aria-describedby="calc-family-sub"
-              className="w-full px-3 min-h-[48px] text-base border focus:outline-none focus:ring-2"
+              className="w-full px-3 min-h-[48px] text-base border"
               style={{ borderColor: COLORS.field, color: COLORS.ink, backgroundColor: COLORS.cardHi }}
             >
               {Object.keys(TIERS).map((key) => (

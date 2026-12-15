@@ -12,6 +12,7 @@ import Lists from "./Lists";
 import Privacy from "./Privacy";
 import RoomShell from "../kx/RoomShell";
 import Button from "../kx/Button";
+import ListSkeleton from "../kx/ListSkeleton";
 
 const SECTIONS = ["today", "collection", "stats", "lists"];
 
@@ -52,7 +53,7 @@ export default function Wardrobe() {
       action={action}
       nav={SECTIONS.map((s) => ({ id: s, label: t(`wardrobe.tabs.${s}`), active: section === s, onClick: () => go(s) }))}>
       {state.loading ? (
-        <p className="text-xs font-mono" role="status" style={{ color: COLORS.inkSoft }}>{t("wardrobe.loading")}</p>
+        <ListSkeleton label={t("wardrobe.loading")} rows={3} framed />
       ) : state.failed ? (
         <p role="alert" className="text-sm" style={{ color: COLORS.danger }}>{t("wardrobe.loadFailed")}</p>
       ) : (
