@@ -83,6 +83,20 @@
   html[data-motion] .mo-lift:is(:hover, :focus-within) { translate: 0 calc(var(--mo-d-xs) * -0.5); }
 }
 
+/* Home room tiles (Full only): the photo moves in, a rule draws under the name from the start edge. Keyboard focus gets the same. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion]:not([data-mo-level]) .k-room-tile .k-photo img { transition: scale var(--mo-base) var(--mo-ease); }
+  html[data-motion]:not([data-mo-level]) .k-room-tile .k-room-name { position: relative; }
+  html[data-motion]:not([data-mo-level]) .k-room-tile .k-room-name::after { content: ""; position: absolute; inset-inline: 0; inset-block-end: -4px; block-size: 2px; background: currentColor; transform: scaleX(0); transform-origin: left center; transition: transform var(--mo-fast) var(--mo-ease); }
+  html[data-motion][dir="rtl"]:not([data-mo-level]) .k-room-tile .k-room-name::after { transform-origin: right center; }
+  html[data-motion]:not([data-mo-level]) .k-room-tile:focus-visible .k-photo img { scale: 1.03; }
+  html[data-motion]:not([data-mo-level]) .k-room-tile:focus-visible .k-room-name::after { transform: scaleX(1); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html[data-motion]:not([data-mo-level]) .k-room-tile:hover .k-photo img { scale: 1.03; }
+  html[data-motion]:not([data-mo-level]) .k-room-tile:hover .k-room-name::after { transform: scaleX(1); }
+}
+
 /* Shared timings for what already transitions (links, buttons, fields). Focus rings stay instant. */
 html[data-motion] :is(a, button, summary, [role="button"]) { transition-duration: var(--mo-fast); transition-timing-function: var(--mo-ease); }
 html[data-motion] :is(input, textarea, select) { transition: border-color var(--mo-fast) var(--mo-ease), background-color var(--mo-fast) var(--mo-ease); }
