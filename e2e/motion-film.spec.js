@@ -86,6 +86,8 @@ test("the motion film", async ({ page }, info) => {
   await page.locator("[data-journal-door]").click();
   await hold(1600);
   await still(2, "journal");
+  const back = page.getByRole("button", { name: en.journal.page.backToList });
+  if (await back.isVisible()) await back.click();
   const chips = page.getByRole("group", { name: en.journal.page.sort.label });
   await chips.getByRole("button", { name: en.journal.page.sort.size, exact: true }).click();
   await hold(120);
