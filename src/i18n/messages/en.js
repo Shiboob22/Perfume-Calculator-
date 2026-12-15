@@ -1869,6 +1869,7 @@ export default {
         h1: "Grams, not guesses.",
         weigh: { step: "Step 1", title: "Weigh it.", text: "Tare the flacon. Pour fragrance oil until the scale reads the target.", target: "Oil on the scale" },
         pour: { step: "Step 2", title: "Pour it.", text: "Tare again. Add perfumer’s alcohol. Write down what you read, not what you aimed for.", target: "Alcohol on the scale" },
+        days: { batch: "First batch, No. 001", resting: "Resting", ready: "Ready", caption: "Example ratings, 1 to 5. Your own notes draw your curve." },
       },
       ctaGuides: "Visit the Library",
       guidesTitle: "The Library",

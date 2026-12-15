@@ -381,3 +381,66 @@
   .k2-hero-grid { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
   .k2-chapter-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 420px); }
 }
+
+/* home2: "Then you wait." The card is sticky beside the marks on wide screens; DaysBand.jsx moves it only there. */
+.k2-days { background: var(--k-cobalt); color: var(--k-enamel); }
+.k2-days-grid {
+  display: grid;
+  gap: var(--k-space-5);
+  padding-block: var(--k-space-8);
+}
+.k2-marks { list-style: none; margin: var(--k-space-5) 0 0; padding: 0; display: grid; gap: var(--k-space-3); }
+.k2-marks li {
+  display: grid;
+  gap: 4px;
+  padding-inline-start: var(--k-space-3);
+  border-inline-start: 3px solid rgb(245 241 232 / .3);
+  font-size: var(--k-body-size);
+}
+.k2-marks li[data-on] { border-color: var(--k-mustard); }
+/* Mustard on cobalt is 4.18:1, large text only: small labels here stay enamel. */
+.k2-days .k2-kicker, .k2-marks strong { color: var(--k-enamel); }
+.k2-batch {
+  padding: var(--k-space-3);
+  color: var(--k-ink);
+  background: var(--k-enamel);
+  border-radius: var(--k-radius-card);
+}
+.k2-state { padding: 2px 12px; border-radius: var(--k-radius-pill); background: var(--k-mustard); color: var(--k-ink); font-size: var(--k-body-small); }
+.k2-state[data-state="ready"] { background: var(--k-ready); color: #fff; }
+.k2-track { position: relative; block-size: 6px; margin: var(--k-space-3) 8px 0; border-radius: 3px; background: rgb(35 32 32 / .15); }
+.k2-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  background: var(--k-cobalt);
+  transform-origin: left center;
+  transition: transform var(--mo-slow) var(--mo-ease);
+}
+[dir="rtl"] .k2-fill { transform-origin: right center; }
+.k2-fill[data-ready] { background: var(--k-ready); }
+.k2-track i {
+  position: absolute;
+  inset-block-start: 50%;
+  inline-size: 16px;
+  block-size: 16px;
+  margin-block-start: -8px;
+  margin-inline-start: -8px;
+  border: 2px solid var(--k-ink);
+  border-radius: 50%;
+  background: var(--k-enamel);
+}
+.k2-track i[data-on] { background: var(--k-cobalt); border-color: var(--k-cobalt); }
+.k2-batch-note { min-block-size: 3.2em; margin-block-start: var(--k-space-2); font-weight: 600; }
+.k2-curve { display: block; inline-size: 100%; block-size: auto; margin-block-start: var(--k-space-2); }
+.k2-curve line { stroke: rgb(35 32 32 / .25); }
+.k2-curve path { fill: none; stroke: var(--k-ink); stroke-width: 2; }
+.k2-curve circle { fill: var(--k-ink); }
+.k2-curve .k2-peak { fill: none; stroke: var(--k-ready); stroke-width: 2; }
+@media (prefers-reduced-motion: reduce) { .k2-fill { transition: none; } }
+@media (min-width: 1024px) {
+  .k2-days-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .k2-marks li { min-block-size: 40svh; align-content: center; }
+  .k2-days-side { align-self: stretch; }
+  .k2-days-side > .k2-batch { position: sticky; inset-block-start: 15svh; }
+}

@@ -45,3 +45,44 @@ test("flag off: the current home stays", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("[data-home2]")).toHaveCount(0);
 });
+
+// Step 2: "Then you wait." Every mark's text is in the list; the card follows
+// the scroll only on wide screens with full motion, else it rests at Month 3.
+test.describe("ninety days", () => {
+  const MARKS = ["d1", "w1", "w2", "m1", "m3"];
+
+  for (const [locale, m] of [["en", en], ["ar", ar]]) {
+    test(`${locale}: five marks with their notes`, async ({ page }) => {
+      await open(page, locale);
+      const items = page.locator("[data-days] [data-mark]");
+      await expect(items).toHaveCount(5);
+      for (const [i, k] of MARKS.entries()) {
+        await expect(items.nth(i)).toContainText(m.journal.page.milestones[k]);
+        await expect(items.nth(i)).toContainText(m.site.compounding.days.notes[k]);
+      }
+    });
+  }
+
+  test("wide screen: the card follows the mark in the middle of the screen", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await open(page, "en");
+    const center = (i) => page.evaluate((n) => {
+      const r = document.querySelector(`[data-mark="${n}"]`).getBoundingClientRect();
+      scrollBy(0, r.top + r.height / 2 - innerHeight / 2);
+    }, i);
+    await center(1);
+    await expect(page.locator("[data-state]")).toHaveText(en.site.home.v2.days.resting);
+    await center(4);
+    await expect(page.locator("[data-state]")).toHaveText(en.site.home.v2.days.ready);
+    await expect(page.locator("[data-peak]")).toHaveCount(1);
+  });
+
+  test("reduced motion: the card rests at Month 3, ready, the peak ringed", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await open(page, "en");
+    await page.locator("[data-mark='1']").scrollIntoViewIfNeeded();
+    await expect(page.locator("[data-state]")).toHaveText(en.site.home.v2.days.ready);
+    await expect(page.locator("[data-peak]")).toHaveCount(1);
+  });
+});

@@ -4,6 +4,7 @@ import { useI18n } from "../../i18n/I18nProvider";
 import { localePath } from "../meta";
 import { Photo } from "../Imagery";
 import LiveBench from "../LiveBench";
+import DaysBand from "./DaysBand";
 import RoomsGrid, { TrustStrip, FreeToStart } from "../RoomsGrid";
 import { GuideRows } from "../GuideRows";
 import { benchFigures, BENCH_DEFAULT } from "../benchFigures";
@@ -13,7 +14,8 @@ import { IconArrow, IconBook, IconPlus } from "../../components/icons";
 const WRAP = "max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-14";
 
 // Photo-led home (Brief v2, flag `home2`). Step 1: hero, trust strip, Weigh
-// and Pour. The sections after Pour are the current home's until steps 2–4.
+// and Pour; step 2: the ninety days. The sections after are the current
+// home's until steps 3–4.
 export default function Home2() {
   const { t, locale } = useI18n();
   const to = (path) => localePath(locale, path);
@@ -54,6 +56,7 @@ export default function Home2() {
 
       <Chapter id="weigh" photo="kitchen-step-weigh" target={fig.oil} />
       <Chapter id="pour" photo="kitchen-step-alcohol" target={fig.alcohol} />
+      <DaysBand />
 
       <section className={`${WRAP} k-public-section`} aria-labelledby="home-rooms">
         <h2 id="home-rooms" className="k-public-heading">{t("site.compounding.rooms.title")}</h2>
