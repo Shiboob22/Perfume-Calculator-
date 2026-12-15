@@ -22,6 +22,7 @@
 @keyframes mo-draw { from { transform: scaleX(0); } }
 @keyframes mo-settle { from { translate: 0 calc(var(--mo-d-m) * -1); } }
 @keyframes mo-settle-up { from { translate: 0 var(--mo-d-m); } }
+@keyframes mo-dry { from { color: var(--c-action-text); } }
 @keyframes mo-fade { from { opacity: 0; } }
 @keyframes mo-fade-out { to { opacity: 0; } }
 @keyframes mo-sheet-in { from { translate: 0 100%; } }
@@ -61,6 +62,8 @@
   html[data-motion] .mo-line[data-mo="in"] { animation: mo-draw var(--mo-slow) var(--mo-ease-io) backwards; }
 
   /* The page's chrome settles in once, on load: translate only, so the first paint is whole (no fade on the LCP). */
+  /* Ink drying: a saved note's words settle from resin to ink. Feedback, so Calm keeps it. */
+  html[data-motion] [data-drying] { animation: mo-dry var(--mo-dry) var(--mo-ease) backwards; }
   html[data-motion] [data-mo-chrome="header"] { animation: mo-settle var(--mo-slow) var(--mo-ease) backwards; }
   html[data-motion] [data-mo-chrome="bar"] { animation: mo-settle-up var(--mo-slow) var(--mo-ease) backwards; }
 

@@ -748,6 +748,7 @@ function NoteEditor({ b, m, day, note, onSaved, compact = false, fieldRef, t }) 
   const [sense, setSense] = useState(() => Object.fromEntries(SENSE_KEYS.map((k) => [k, note?.[k] ?? ""])));
   const [more, setMore] = useState(() => SENSE_KEYS.some((k) => note?.[k]));
   const [status, setStatus] = useState(null); // null | saving | saved | error | empty
+  const [drying, setDrying] = useState(false); // the saved words settle from resin to ink
   const setOne = (k, v) => { setSense((x) => ({ ...x, [k]: v })); setStatus(null); };
   const chip = (on) => ({ border: `1px solid ${on ? COLORS.ink : COLORS.line}`, background: on ? COLORS.ink : "transparent", color: on ? COLORS.paper : COLORS.inkSoft });
 
@@ -762,6 +763,7 @@ function NoteEditor({ b, m, day, note, onSaved, compact = false, fieldRef, t }) 
       });
       onSaved(checkin);
       setStatus(queued ? "queued" : "saved");
+      setDrying(true);
       play("note");
     } catch {
       setStatus("error");
@@ -774,7 +776,8 @@ function NoteEditor({ b, m, day, note, onSaved, compact = false, fieldRef, t }) 
     <div className={`flex flex-col ${compact ? "mt-2 gap-2" : "mt-4 gap-4"}`}>
       <div className="flex flex-col gap-1.5">
         <label htmlFor={id} className="text-sm" style={{ color: COLORS.inkSoft }}>{t("journal.page.note")}</label>
-        <textarea ref={fieldRef} dir="auto" id={id} rows={compact ? 2 : 3} maxLength={280} value={text} onChange={(e) => { setText(e.target.value); setStatus(null); }}
+        <textarea ref={fieldRef} dir="auto" id={id} rows={compact ? 2 : 3} maxLength={280} value={text} onChange={(e) => { setText(e.target.value); setStatus(null); setDrying(false); }}
+          data-drying={drying ? "" : undefined} onAnimationEnd={() => setDrying(false)}
           placeholder={t("journal.page.notePh")} className="px-3 py-2 rounded border text-base" style={{ borderColor: COLORS.field, background: COLORS.cardHi, color: COLORS.ink, resize: "vertical" }} />
       </div>
       <RatingRow value={rating} onChange={(n) => { setRating(n); setStatus(null); }} label={t("journal.page.rating")} itemLabel={(n) => t("journal.page.ratingN", { count: n })} size="sm" lead={t("journal.page.rating")} />

@@ -477,6 +477,25 @@ test("the room's small motions run, and stop under reduced motion", async ({ pag
   expect(await saved.evaluate((el) => getComputedStyle(el).animationName)).toBe("kx-settle");
 });
 
+test("ink drying: a saved note's words settle from resin to ink, once per save", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("kyphira.flag.motion", "1"));
+  await signIn(page);
+  await fakeApi(page);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/journal?batch=" + id(4));
+  const detail = page.getByRole("region", { name: "Neroli Eau" });
+  const box = detail.getByLabel(en.journal.page.note, { exact: true });
+  await box.fill("Warmer.");
+  expect(await box.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+  await detail.getByRole("button", { name: en.journal.page.save }).click();
+  await expect(box).toHaveAttribute("data-drying", "");
+  expect(await box.evaluate((el) => getComputedStyle(el).animationName)).toBe("mo-dry");
+  await expect(box).not.toHaveAttribute("data-drying", { timeout: 3000 }); // gone when the ink has dried
+  // Typing again is not a save: nothing dries.
+  await box.fill("Warmer still.");
+  expect(await box.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+});
+
 test("M1: one saved state, a sheet that leaves faster than it came, and none of it under reduced motion", async ({ page }) => {
   await signIn(page);
   await fakeApi(page, { batches: withRecent() });
