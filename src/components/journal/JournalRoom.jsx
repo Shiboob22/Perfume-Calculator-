@@ -38,6 +38,7 @@ import { onChoiceKeys } from "../kx/choiceKeys";
 import { inlineLink } from "../kx/links";
 import { useSceneCtx } from "../../motion/gsap/index.js";
 import { noteSaved } from "./scene.js";
+import EmptyFlacon from "../kx/EmptyFlacon";
 import ListSkeleton from "../kx/ListSkeleton";
 import WaitlistButton from "../WaitlistButton";
 import TodayStrip from "./TodayStrip";
@@ -356,6 +357,7 @@ export default function JournalRoom() {
 
       {batches && !visible.length && (
         <div className="kx-settle p-6 rounded" style={{ border: `1px solid ${COLORS.line}` }}>
+          <EmptyFlacon className="mb-3" />
           <p>{t("journal.page.empty")}</p>
           <Link to="/bench" className="mt-3 inline-flex min-h-[44px] items-center underline" style={{ color: COLORS.actionText }}>{t("journal.page.emptyAction")}</Link>
         </div>
@@ -748,6 +750,7 @@ function NoteEditor({ b, m, day, note, onSaved, compact = false, fieldRef, t }) 
   const [sense, setSense] = useState(() => Object.fromEntries(SENSE_KEYS.map((k) => [k, note?.[k] ?? ""])));
   const [more, setMore] = useState(() => SENSE_KEYS.some((k) => note?.[k]));
   const [status, setStatus] = useState(null); // null | saving | saved | error | empty
+  const [drying, setDrying] = useState(false); // the saved words settle from resin to ink
   const setOne = (k, v) => { setSense((x) => ({ ...x, [k]: v })); setStatus(null); };
   const chip = (on) => ({ border: `1px solid ${on ? COLORS.ink : COLORS.line}`, background: on ? COLORS.ink : "transparent", color: on ? COLORS.paper : COLORS.inkSoft });
 
@@ -762,6 +765,7 @@ function NoteEditor({ b, m, day, note, onSaved, compact = false, fieldRef, t }) 
       });
       onSaved(checkin);
       setStatus(queued ? "queued" : "saved");
+      setDrying(true);
       play("note");
     } catch {
       setStatus("error");
@@ -774,7 +778,8 @@ function NoteEditor({ b, m, day, note, onSaved, compact = false, fieldRef, t }) 
     <div className={`flex flex-col ${compact ? "mt-2 gap-2" : "mt-4 gap-4"}`}>
       <div className="flex flex-col gap-1.5">
         <label htmlFor={id} className="text-sm" style={{ color: COLORS.inkSoft }}>{t("journal.page.note")}</label>
-        <textarea ref={fieldRef} dir="auto" id={id} rows={compact ? 2 : 3} maxLength={280} value={text} onChange={(e) => { setText(e.target.value); setStatus(null); }}
+        <textarea ref={fieldRef} dir="auto" id={id} rows={compact ? 2 : 3} maxLength={280} value={text} onChange={(e) => { setText(e.target.value); setStatus(null); setDrying(false); }}
+          data-drying={drying ? "" : undefined} onAnimationEnd={() => setDrying(false)}
           placeholder={t("journal.page.notePh")} className="px-3 py-2 rounded border text-base" style={{ borderColor: COLORS.field, background: COLORS.cardHi, color: COLORS.ink, resize: "vertical" }} />
       </div>
       <RatingRow value={rating} onChange={(n) => { setRating(n); setStatus(null); }} label={t("journal.page.rating")} itemLabel={(n) => t("journal.page.ratingN", { count: n })} size="sm" lead={t("journal.page.rating")} />
@@ -812,7 +817,7 @@ function NoteEditor({ b, m, day, note, onSaved, compact = false, fieldRef, t }) 
         </div>
       )}
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" onClick={save} disabled={status === "saving"}
+        <button type="button" onClick={save} disabled={status === "saving"} aria-busy={status === "saving" || undefined}
           className="kx-primary min-h-[48px] px-5 text-base font-medium rounded">
           {status === "saving" ? t("journal.page.saving") : t("journal.page.save")}
         </button>

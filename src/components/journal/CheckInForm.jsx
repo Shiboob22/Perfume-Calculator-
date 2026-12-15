@@ -54,14 +54,14 @@ export default function CheckInForm({ batch, scheduledDay = null, onDone, onCanc
       </label>
       <input id={`${uid}-note`} type="text" dir="auto" maxLength={280} value={note} onChange={(e) => setNote(e.target.value)}
         placeholder={t("journal.notePlaceholder")} autoComplete="off" enterKeyHint="done"
-        className="w-full px-3 py-2 text-sm border rounded focus:outline-none focus:ring-2" style={inputStyle} />
+        className="w-full px-3 py-2 text-sm border rounded" style={inputStyle} />
       {/* The same 1–5 row as the Journal, with its ends named (audit M6, owner 2026-11-23); 0 there is "no rating" here. */}
       <RatingRow value={rating ?? 0} onChange={(n) => setRating(n || null)} size="sm"
         label={t("journal.rating")} lead={t("journal.rating")} itemLabel={(n) => t("journal.ratingValue", { n })} />
       {error && <p role="alert" className="text-xs" style={{ color: COLORS.danger }}>{error}</p>}
       <div className="flex items-center gap-3">
-        <button type="submit" disabled={busy || empty}
-          className="kx-primary px-4 py-1.5 rounded text-sm font-semibold focus:outline-none focus:ring-2">
+        <button type="submit" disabled={busy || empty} aria-busy={busy || undefined}
+          className="kx-primary px-4 py-1.5 rounded text-sm font-semibold">
           {busy ? t("journal.saving") : t("journal.save")}
         </button>
         {scheduledDay != null && (

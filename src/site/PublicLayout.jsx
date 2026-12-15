@@ -32,7 +32,7 @@ export default function PublicLayout({ children }) {
   const marketing = path === "/" || path === "/about";
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ backgroundColor: COLORS.paper, color: COLORS.ink }}>
+    <div data-room-interactions={active === "guides" ? "" : undefined} className="min-h-screen flex flex-col" style={{ backgroundColor: COLORS.paper, color: COLORS.ink }}>
       <Progress />
       <SiteHeader zone="site" active={active} marketing={marketing} shop={flagOn("shop")} language={
         <Link to={localePath(other, path)} lang={other} hrefLang={other} title={t("site.nav.languageLabel")}

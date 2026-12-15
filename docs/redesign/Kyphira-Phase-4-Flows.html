@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kyphira Phase 4 flow audit</title>
+<style>
+  body { color: var(--foreground, #211e1b); font: 1rem/1.55 var(--font-sans, system-ui, sans-serif); }
+  main { max-width: 54rem; margin: 0 auto; overflow-wrap: anywhere; }
+  h1 { font-size: 1.45rem; line-height: 1.15; margin: 0 0 .5rem; }
+  p { margin: .6rem 0 1rem; }
+  table { width: 100%; border-collapse: collapse; margin: .6rem 0 1rem; font-size: .9rem; }
+  th, td { border-bottom: 1px solid var(--border, #d5cec3); padding: .55rem .4rem; text-align: start; vertical-align: top; }
+  td { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  th:first-child, td:first-child { padding-inline-start: 0; }
+  thead { color: var(--muted-foreground, #655f57); }
+  strong { color: var(--foreground, #211e1b); }
+  details { border-top: 1px solid var(--border, #d5cec3); }
+  summary { padding: .6rem 0; cursor: pointer; font-weight: 600; }
+  .muted { color: var(--muted-foreground, #655f57); font-size: .875rem; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (max-width: 420px) {
+    table { font-size: .8rem; }
+    th, td { padding: .45rem .2rem; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Kyphira Phase 4 flow audit</h1>
+  <p>Before and after counts matched across Pixel 7 emulation at 412 px and desktop at 1280 px, in English and Arabic. All 16 runs completed on each build.</p>
+  <table aria-label="Before and after interaction counts">
+    <thead><tr><th scope="col">Journey</th><th scope="col">Screens</th><th scope="col">Taps</th><th scope="col">Typed fields</th><th scope="col">Waits</th></tr></thead>
+    <tbody><tr><th scope="row">Sign-up to first batch</th><td>8</td><td>9</td><td>2</td><td>4</td></tr>
+<tr><th scope="row">Saved batch to first note</th><td>3 <span aria-hidden="true">→</span><span class="sr-only"> to </span> <strong>2</strong></td><td>4 <span aria-hidden="true">→</span><span class="sr-only"> to </span> <strong>3</strong></td><td>1</td><td>2</td></tr>
+<tr><th scope="row">Order to printed label</th><td>12</td><td>22 <span aria-hidden="true">→</span><span class="sr-only"> to </span> <strong>21</strong></td><td>4</td><td>5</td></tr>
+<tr><th scope="row">Buyer QR to reorder</th><td>3</td><td>9 <span aria-hidden="true">→</span><span class="sr-only"> to </span> <strong>8</strong></td><td>3</td><td>3</td></tr></tbody>
+  </table>
+  <p class="muted">Taps include opening controls, selecting options, and focusing text fields that do not already have focus. Screens include distinct steps and modal forms. Each named wait measures the time to the next usable state in one local run.</p>
+  <details>
+  <summary>Sign-up to first batch</summary>
+  <p>Each new onboarding question now takes keyboard focus so the next question is announced.</p>
+  <p class="muted">Timed waits included link requested, magic-link return, onboarding saved, batch saved.</p>
+  <table aria-label="Observed wait totals for Sign-up to first batch">
+    <thead><tr><th scope="col">Run</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+    <tbody><tr><th scope="row">Pixel 7 · EN</th><td>705 ms</td><td>504 ms</td></tr><tr><th scope="row">Pixel 7 · AR</th><td>660 ms</td><td>589 ms</td></tr><tr><th scope="row">1280 px · EN</th><td>699 ms</td><td>758 ms</td></tr><tr><th scope="row">1280 px · AR</th><td>537 ms</td><td>502 ms</td></tr></tbody>
+  </table>
+</details>
+<details>
+  <summary>Saved batch to first note</summary>
+  <p>The Bench opens the record it just saved. The separate Journal list step drops out of this journey.</p>
+  <p class="muted">Timed waits included Journal ready, note saved.</p>
+  <table aria-label="Observed wait totals for Saved batch to first note">
+    <thead><tr><th scope="col">Run</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+    <tbody><tr><th scope="row">Pixel 7 · EN</th><td>106 ms</td><td>31 ms</td></tr><tr><th scope="row">Pixel 7 · AR</th><td>98 ms</td><td>32 ms</td></tr><tr><th scope="row">1280 px · EN</th><td>179 ms</td><td>60 ms</td></tr><tr><th scope="row">1280 px · AR</th><td>142 ms</td><td>60 ms</td></tr></tbody>
+  </table>
+</details>
+<details>
+  <summary>Order to printed label</summary>
+  <p>The new-order sheet focuses Buyer. The printable label builds its buyer QR with the label itself.</p>
+  <p class="muted">Timed waits included order saved, mix logged, linked order loaded, bottle marked, label ready.</p>
+  <table aria-label="Observed wait totals for Order to printed label">
+    <thead><tr><th scope="col">Run</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+    <tbody><tr><th scope="row">Pixel 7 · EN</th><td>179 ms</td><td>141 ms</td></tr><tr><th scope="row">Pixel 7 · AR</th><td>216 ms</td><td>194 ms</td></tr><tr><th scope="row">1280 px · EN</th><td>109 ms</td><td>125 ms</td></tr><tr><th scope="row">1280 px · AR</th><td>133 ms</td><td>103 ms</td></tr></tbody>
+  </table>
+</details>
+<details>
+  <summary>Buyer QR to reorder</summary>
+  <p>Order again focuses Name as soon as its form opens.</p>
+  <p class="muted">Timed waits included bottle loaded, feedback sent, reorder sent.</p>
+  <table aria-label="Observed wait totals for Buyer QR to reorder">
+    <thead><tr><th scope="col">Run</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+    <tbody><tr><th scope="row">Pixel 7 · EN</th><td>94 ms</td><td>1,639 ms</td></tr><tr><th scope="row">Pixel 7 · AR</th><td>1,090 ms</td><td>187 ms</td></tr><tr><th scope="row">1280 px · EN</th><td>129 ms</td><td>1,683 ms</td></tr><tr><th scope="row">1280 px · AR</th><td>1,218 ms</td><td>1,213 ms</td></tr></tbody>
+  </table>
+</details>
+  <p class="muted">Baseline commit <code>699dc6f</code>. Playwright used mocked API responses, a simulated inbox return, and a browser print stub. Recorded waits cover those local interactions. The weighing steps used the displayed target values and the bottling path used the existing early-bottling confirmation.</p>
+  <p class="muted">Run the updated journeys with <code>npx playwright test e2e/counted-flows.spec.js</code> against the production build.</p>
+</main>
+</body>
+</html>

@@ -7,6 +7,7 @@ import { searchAtlas } from "../../lib/atlasApi";
 import { createPost, getMyProfile } from "../../lib/salonApi";
 import { postRow, recipeLine, snapshotFromRecipe, LIMITS } from "../../lib/salon/validate";
 import Button from "../kx/Button";
+import SaveState from "../kx/SaveState";
 import Field from "../kx/Field";
 import { SelectField, inputClass, inputStyle } from "../wardrobe/ui";
 
@@ -57,8 +58,8 @@ export default function Compose() {
     if (checked.errors) return setError(t("salon.compose.check", { fields: checked.errors.map((x) => t(`salon.compose.fields.${x}`)).join(", ") }));
     setError(""); setBusy(true);
     try {
-      await createPost(checked.value);
-      navigate("/salon");
+      const writtenPost = await createPost(checked.value);
+      navigate("/salon", { state: { writtenPost } });
     } catch (err) {
       const key = err?.code === "42501" ? "notAllowed" : ERROR_KEYS[err?.code] ?? "failed";
       setError(t(`salon.compose.${key}`, { fields: "" }));
@@ -139,7 +140,10 @@ export default function Compose() {
           <p id="salon-body-hint" className="text-xs mt-1" style={{ color: COLORS.dim }}>{t("salon.compose.bodyHint")}</p>
         </div>
         {error && <p role="alert" className="text-sm" style={{ color: COLORS.danger }}>{error}</p>}
-        <div className="flex gap-3"><Button type="submit" loading={busy}>{t("salon.compose.publish")}</Button></div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button type="submit" loading={busy}>{t("salon.compose.publish")}</Button>
+          <SaveState state={busy ? "working" : undefined} className="empty:hidden">{t("app.loading")}</SaveState>
+        </div>
       </form>
     </section>
   );

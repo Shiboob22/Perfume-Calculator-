@@ -12,8 +12,10 @@ export default defineConfig({
   fullyParallel: true,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["github"], ["list"]] : "list",
-  // Visual baselines (e2e/visual.spec.js) are macOS renders, one folder per project.
-  snapshotPathTemplate: "{testDir}/__screenshots__/{projectName}/{arg}{ext}",
+  // Linux visual baselines use the same browser and font environment as CI.
+  snapshotPathTemplate: process.platform === "linux"
+    ? "{testDir}/__screenshots__/linux/{projectName}/{arg}{ext}"
+    : "{testDir}/__screenshots__/{projectName}/{arg}{ext}",
   // Every spec starts with the Bench tour already seen (it would start by
   // itself on a first visit); e2e/bench-tour.spec.js clears it.
   use: { baseURL: "http://localhost:4173", trace: "retain-on-failure", storageState: "e2e/state/tour-seen.json" },

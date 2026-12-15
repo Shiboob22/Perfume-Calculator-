@@ -13,6 +13,7 @@ Matter on a bench: liquid pours and settles, ink draws and dries, weight lands a
 | `--mo-fast` (`--dur-fast`) | 150 ms | Press, hover, focus, colour change, a tooltip |
 | `--mo-base` (`--dur-base`) | 250 ms | Anything the user triggers that moves: a sheet, a menu, a toggle, a row |
 | `--mo-slow` (`--dur-slow`) | 600 ms | An entrance on view, a drawn line, a curve, a track fill |
+| `--mo-dry` | 1200 ms | Ink drying after a save and the empty flacon fill |
 | `--mo-ambient` (`--dur-ambient`) | 2000 ms | A loop (loading dots, a breath). Never faster than this |
 | `--mo-ease` (`--ease-out`) | `cubic-bezier(.22,1,.36,1)` | Everything that arrives, answers or settles |
 | `--mo-ease-io` (`--ease-in-out`) | `cubic-bezier(.65,0,.35,1)` | Things that travel, and loops |
@@ -23,9 +24,9 @@ Matter on a bench: liquid pours and settles, ink draws and dries, weight lands a
 
 1. **A user's action never waits on a movement.** Input is live from the first frame. Anything the user triggers is at most `base` (250 ms). Only entrances on view and drawn lines use `slow`.
 2. **Exits are faster than entrances.** Rule of thumb: an exit takes about two thirds of its entrance.
-3. **Only `transform`, `opacity`, `filter` and stroke offsets move.** No keyframe animates size, position offsets, margin or padding (tested).
+3. **Geometry moves by transform or stroke offset.** Opacity softens shadows and halos. Ink drying changes text colour. No keyframe animates size, position offsets, margin or padding (tested).
 4. **Text is never left half-transparent.** An entrance on text moves; it does not wait at partial opacity (the contrast failure behind the `.reveal` rule). Fades are for things that are not text, or are over in `fast`.
-5. **The fold never animates.** Anything on screen when the page opens is already in place.
+5. **Content on the fold starts in place.** Decorative layers can draw in without moving the content around them.
 6. **Calculator figures never animate.** The one exception is the Bench's LCD, whose numbers are owner-specified constants (`BENCH_MOTION` in `src/lib/calc/flacon.ts`).
 7. **Every animation has a reduced-motion form.** Movement sits inside `@media (prefers-reduced-motion: no-preference)` (or `motion-safe:`), so reduced motion gets the end state at once. A loop is still, not slow (tested).
 8. **Direction follows the page.** Anything that grows from an edge uses `--mo-dir` or a mirrored `[dir="rtl"]` origin (tested). Arabic starts at the right.
@@ -56,7 +57,7 @@ Matter on a bench: liquid pours and settles, ink draws and dries, weight lands a
 ## Carry (M2)
 
 - **Direction**: going deeper into a room (Atlas to a fragrance, the Bench to its batches) comes in from the end edge; coming out of it, from the start edge; another room, or the same page, is a cross-fade. The old view leaves on `fast`, the new arrives on `base`, 16 px along the reading direction (`--mo-dir`: the left in Arabic). Worked out from the two paths (`navDirection()` in `src/motion/carry.js`); browser back and forward read the history position.
-- **Shared element**: the source is marked `data-mo-share="<key>"`, the destination `data-mo-share-to="<key>"`. They take the one name `mo-share` only while the transition runs, one at a time, and only when both are on screen; it travels on `base` with the in-out curve. Today: a Journal row's name into the batch detail, a fragrance card's name into its Atlas page (the card carries the name, so the heading is there before the page loads), a formula's name in the Bench rail into the Bench's name field.
+- **Shared element**: the source is marked `data-mo-share="<key>"`, the destination `data-mo-share-to="<key>"`. They take the one name `mo-share` only while the transition runs, one at a time, and only when both are on screen; it travels on `base` with the in-out curve. Today: a Journal row's name into the batch detail, a fragrance card's name into its Atlas page (the card carries the name, so the heading is there before the page loads), a formula's name in the Bench rail into the Bench's name field, and the room label from the navigation into the room heading.
 - **Coming back**: browser back and forward return to where that page was scrolled (kept per history entry for the tab), waiting for a list that loads after the route, and giving up if the reader scrolls first.
 - **Fallbacks**: reduced motion is a cut; a browser without View Transitions gets the page fade it had; a low-power phone gets the cross-fade without travel or shared element.
 
@@ -73,7 +74,10 @@ Matter on a bench: liquid pours and settles, ink draws and dries, weight lands a
 - **The product's signature, "a logged batch is filed into the Journal"** (`fileBatch()` in `src/motion/signature.js`): when a batch is logged on the Bench or in Pour along, a small capped flacon presses its cap home, its label is written ("No. 072", in the page's language and direction), and it travels on an arc to the Journal tab, which takes it with a 4 px settle. 900 ms (the slow step and two fast ones). From the flacon when it is on screen, else from the Log button; to the Journal tab on screen, else to "Open the Journal" (the wide tab row scrolls away). Never in the way: `aria-hidden`, no pointer events, any tap or key finishes it; the status line says "Logged as No. 072" at once either way. Reduced motion, the layer off or a low-power device: the words only. A duplicate log (the same batch sent twice) does not play it.
 - **Journal, Ready day**: the first time a batch is opened after its 90 days (once per batch, on the device), verdigris draws over the full track just behind its fill and "Ready" settles in; done by 850 ms.
 - **Search**: the result you open grows from its row into the detail's heading (M2's `carry()`); on a phone the detail opens below the list, off screen, so it is a plain swap.
-- **Wardrobe**: tonight's answer is set down from above (`Reveal from="down"`), not risen.
+- **Wardrobe**: tonight's answer is set down from above and its shadow fades in under Full.
+- **Atlas**: decorative layers draw top, heart and base from the inline start as the pyramid comes into view under Full. The links stay still and readable.
+- **Pour Along**: the practice scale's liquid follows the reading by transform under Full and settles at the 1% band. The figures and meter update immediately.
+- **Ink and flacon**: saved Journal words and a newly published Salon post dry from resin to ink under Full and Calm. The first owed Journal card glows once each day. Empty Journal, Orders, Inventory and Wardrobe states show a flacon that fills once under Full.
 - **Nose**: the answers already arrive in order of match (`Stagger`), unchanged.
 - **Upgrade**: the cost card's blur already clears on the slow step when the plan changes on the page (the tour uses the same transition), unchanged.
 

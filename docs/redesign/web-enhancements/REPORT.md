@@ -35,6 +35,8 @@ Lighthouse 13.8.0 ran three times for each route and commit with the mobile pres
 
 Accessibility, Best Practices, and SEO each scored 100 in all twelve runs. The Arabic median performance score fell by 10 points and median total blocking time increased. The Arabic score ranges overlap. Mobile field performance was outside this local audit.
 
+**Rechecked 2026-12-15: no Arabic regression.** Both commits were built with the eight production flags and `/ar` was run five times on each, interleaved so background load fell on both alike (Lighthouse 13.8.0, mobile, load average about 6). `89f27c1`: scores 69–82, median 75, TBT median 1,093 ms. `ad509e9` (main): scores 76–93, median 90, TBT median 328 ms. The entry bundle grew by under 1 KB gzipped and the Arabic HTML shrank. Three runs of one build gave TBT from 41 to 1,922 ms, so the drop in the table above is load noise. What varies is one task: hydration in the entry bundle (react-dom 127 KB, the English catalog 95 KB, the guide and legal text 69 KB, minified), which takes 100 ms on a quiet machine and up to 1.7 s on a loaded one. `scripts/check-bundle.mjs` now fails the build if the entry bundle passes 176 KB gzipped.
+
 ## Copy review
 
 The table lists strings added or updated in the two message catalogs since the baseline. The Arabic column is draft copy for owner review. The `.other` keys intentionally contain the alternate language. The wide app bar reuses the public Bench and Journal labels.

@@ -6,6 +6,7 @@ import { searchAtlas } from "../../lib/atlasApi";
 import { EMPTY_FILTERS, isEmpty, parseFilters, toParams } from "../../lib/atlas/filters";
 import { FAMILIES } from "../../lib/wardrobe/framework";
 import Button from "../kx/Button";
+import ListSkeleton from "../kx/ListSkeleton";
 import Field from "../kx/Field";
 import Chip from "../kx/Chip";
 import ResultList from "./ResultList";
@@ -84,7 +85,7 @@ export default function Search() {
 
       <div className="mt-8">
         {state.status === "idle" && <p className="text-sm" style={{ color: COLORS.inkSoft }}>{t("atlas.search.start")}</p>}
-        {state.status === "loading" && <p role="status" className="text-xs font-mono" style={{ color: COLORS.inkSoft }}>…</p>}
+        {state.status === "loading" && <ListSkeleton label={t("app.loading")} rows={3} />}
         {state.status === "failed" && <p role="alert" className="text-sm" style={{ color: COLORS.danger }}>{t("atlas.search.failed")}</p>}
         {state.status === "done" && (state.total === 0
           ? <p role="status" className="text-sm" style={{ color: COLORS.inkSoft }}>{t("atlas.search.none")}</p>

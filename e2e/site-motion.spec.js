@@ -112,3 +112,70 @@ test("shop: loading keeps the shape of the products, and the cart count settles 
     await expect(page.locator('[data-cart-count="2"]')).toHaveClass(/kx-settle/);
   }
 });
+
+// Phase 1: home room tiles answer hover and keyboard focus alike.
+const tile = (page) => page.locator(".k-room-tile").first();
+const tileState = (page) =>
+  tile(page).evaluate((el) => {
+    const after = getComputedStyle(el.querySelector(".k-room-name"), "::after");
+    return {
+      scale: getComputedStyle(el.querySelector(".k-photo img")).scale,
+      drawn: after.content !== "none" && new DOMMatrix(after.transform).a === 1,
+      origin: after.transformOrigin.split(" ")[0],
+      width: el.querySelector(".k-room-name").getBoundingClientRect().width,
+    };
+  });
+
+for (const [path, dir] of [
+  ["/", "ltr"],
+  ["/ar", "rtl"],
+]) {
+  test(`room tiles (${dir}): the photo moves in and the rule draws on hover and on keyboard focus`, async ({
+    page,
+  }) => {
+    await motion(page);
+    await page.goto(path);
+    await tile(page).scrollIntoViewIfNeeded();
+    expect(await tileState(page)).toMatchObject({
+      scale: "none",
+      drawn: false,
+    });
+    const canHover = await page.evaluate(
+      () => matchMedia("(hover: hover)").matches,
+    );
+    if (canHover) {
+      await tile(page).hover();
+      await expect.poll(async () => (await tileState(page)).drawn).toBe(true);
+      await expect.poll(async () => (await tileState(page)).scale).toBe("1.03");
+      const s = await tileState(page);
+      expect(parseFloat(s.origin)).toBeCloseTo(dir === "rtl" ? s.width : 0, 0); // draws from the start edge
+      await page.mouse.move(0, 0);
+      await expect.poll(async () => (await tileState(page)).drawn).toBe(false);
+    } // touch screens have no hover: only focus answers there
+    await tile(page).focus(); // focus() from script counts as keyboard focus for :focus-visible
+    await expect.poll(async () => (await tileState(page)).drawn).toBe(true);
+    await expect.poll(async () => (await tileState(page)).scale).toBe("1.03");
+  });
+}
+
+for (const [name, opts, level] of [
+  ["reduced motion", { reducedMotion: "reduce" }, null],
+  ["Calm", {}, "calm"],
+]) {
+  test(`room tiles stay still under ${name}`, async ({ browser }) => {
+    const page = await browser.newPage(opts);
+    await motion(page);
+    if (level)
+      await page.addInitScript(
+        (l) => localStorage.setItem("kyphira.motion", l),
+        level,
+      );
+    await page.goto("/");
+    await tile(page).hover();
+    expect(await tileState(page)).toMatchObject({
+      scale: "none",
+      drawn: false,
+    });
+    await page.close();
+  });
+}

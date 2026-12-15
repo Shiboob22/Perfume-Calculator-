@@ -586,6 +586,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
   // send reached the server but the answer was lost, the retry is
   // recognised as the same batch instead of logging it twice.
   const logId = useRef(null);
+  const savedBatchId = useRef(null);
   const logBtn = useRef(null);
   // The product's signature (motion M4): the batch, capped and labelled, is filed
   // into the Journal tab. From the flacon when it is on screen, else from the
@@ -616,6 +617,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
       await saveFragranceNotes(fragrance.id, { oilType, pricePerGram: pricePerGram || null, notes, measuredDensity: measuredDensityValue });
       const tracksStock = can(entitlements, "inventory");
       const saved = await logBatch({ ...row(fragrance.id), ...(tracksStock ? { deduct_oil_g: result.usedOilG } : {}) });
+      savedBatchId.current = saved.id ?? logId.current;
       logId.current = null;
       // The batch is saved from here on: nothing below may report it as unsaved,
       // or a retry would log it twice.
@@ -749,7 +751,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
   return (
     <div className="w-full max-w-6xl xl:max-w-7xl mx-auto px-4 py-5 sm:p-8" style={{ backgroundColor: COLORS.paper, color: COLORS.ink }}>
       <RoomBeam at={0} className="mb-3 lg:mb-4" />
-      <RoomHeader compact numeral="I" name={t("calc.room")} title={t("calc.heading")} mark={<div className="flex shrink-0 items-center gap-3">
+      <RoomHeader compact numeral="I" shareRoom="bench" name={t("calc.room")} title={t("calc.heading")} mark={<div className="flex shrink-0 items-center gap-3">
         <StrengthMark strength={concPct} width={44} />
         <Photo name="kitchen-room-bench" ratio="1 / 1" sizes="(min-width: 640px) 5rem, 3rem" className="w-12 rounded-[var(--k-radius-card)] sm:w-20" />
       </div>} className="k-room-heading !mb-4">
@@ -788,7 +790,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
         <div className="p-4 sm:p-6 border max-w-xl" style={{ backgroundColor: COLORS.card, borderColor: COLORS.line }}>
           <Field label={t("calc.family")} htmlFor="calc-family-mode">
             <select id="calc-family-mode" value={tierKey} onChange={(e) => { chosen.current.family = true; setTierKey(e.target.value); }}
-              className="w-full px-3 min-h-[48px] text-base border focus:outline-none focus:ring-2"
+              className="w-full px-3 min-h-[48px] text-base border"
               style={{ borderColor: COLORS.field, color: COLORS.ink, backgroundColor: COLORS.cardHi }}>
               {Object.keys(TIERS).map((key) => (
                 <option key={key} value={key}>{t(`families.${key}.label`)}</option>
@@ -885,7 +887,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
               value={tierKey}
               onChange={(e) => { chosen.current.family = true; setTierKey(e.target.value); setConcPct(TIERS[e.target.value].defaultConc); }}
               aria-describedby="calc-family-sub"
-              className="w-full px-3 min-h-[48px] text-base border focus:outline-none focus:ring-2"
+              className="w-full px-3 min-h-[48px] text-base border"
               style={{ borderColor: COLORS.field, color: COLORS.ink, backgroundColor: COLORS.cardHi }}
             >
               {Object.keys(TIERS).map((key) => (
@@ -1149,7 +1151,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
 
           <div className="mt-5 grid grid-cols-2 gap-2">
             {logStatus === "saved" ? (
-              <button type="button" data-journal-door onClick={() => navigate("/journal")}
+              <button type="button" data-journal-door onClick={() => navigate(`/journal?${new URLSearchParams({ batch: savedBatchId.current })}`)}
                 className="inline-flex items-center justify-center gap-2 px-4 min-h-[52px] text-sm font-medium"
                 style={{ backgroundColor: COLORS.mist, color: COLORS.forest, border: `1px solid ${COLORS.forest}` }}>
                 <IconBookmarkCheck size={18} /> {t("calc.savedOpen")}

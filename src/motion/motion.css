@@ -22,6 +22,10 @@
 @keyframes mo-draw { from { transform: scaleX(0); } }
 @keyframes mo-settle { from { translate: 0 calc(var(--mo-d-m) * -1); } }
 @keyframes mo-settle-up { from { translate: 0 var(--mo-d-m); } }
+@keyframes mo-dry { from { color: var(--c-action-text); } }
+@keyframes mo-today-breath { 50% { opacity: 1; } }
+@keyframes mo-set-down { from { opacity: 0; } }
+@keyframes mo-fill-up { from { transform: scaleY(0); } }
 @keyframes mo-fade { from { opacity: 0; } }
 @keyframes mo-fade-out { to { opacity: 0; } }
 @keyframes mo-sheet-in { from { translate: 0 100%; } }
@@ -61,11 +65,16 @@
   html[data-motion] .mo-line[data-mo="in"] { animation: mo-draw var(--mo-slow) var(--mo-ease-io) backwards; }
 
   /* The page's chrome settles in once, on load: translate only, so the first paint is whole (no fade on the LCP). */
+  /* Ink drying: a saved note's words settle from resin to ink. Feedback, so Calm keeps it. */
+  html[data-motion] [data-drying] { animation: mo-dry var(--mo-dry) var(--mo-ease) backwards; }
+  /* One breath: the first card owed today glows once, a resin halo by opacity. Feedback, so Calm keeps it. */
+  html[data-motion] [data-breath] { position: relative; }
+  html[data-motion] [data-breath]::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: var(--k-radius-input, 4px); box-shadow: 0 0 0 2px var(--c-action-text), 0 0 18px var(--c-action-text); opacity: 0; animation: mo-today-breath var(--mo-ambient) var(--mo-ease-io) var(--mo-base) backwards; }
   html[data-motion] [data-mo-chrome="header"] { animation: mo-settle var(--mo-slow) var(--mo-ease) backwards; }
   html[data-motion] [data-mo-chrome="bar"] { animation: mo-settle-up var(--mo-slow) var(--mo-ease) backwards; }
 
   /* Hover, press and open/close share one set of timings. */
-  html[data-motion] :is(button, [role="button"], a.mo-press):not(:disabled, [aria-disabled="true"]):active { translate: 0 1px; }
+  html[data-motion] :is(button, [role="button"], a.mo-press, :where([data-room-interactions]) :is(a[href], summary)):not(:disabled, [aria-disabled="true"]):active { translate: 0 1px; }
   html[data-motion] .mo-sheet-scrim { animation: mo-fade var(--mo-base) var(--mo-ease) backwards; }
   html[data-motion] .mo-sheet-panel { animation: mo-sheet-in var(--mo-base) var(--mo-ease) backwards; }
   html[data-motion] [data-leaving] > .mo-sheet-scrim { animation: mo-fade-out var(--mo-fast) var(--mo-ease) forwards; }
@@ -81,6 +90,50 @@
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   html[data-motion] .mo-lift { transition: translate var(--mo-base) var(--mo-ease); }
   html[data-motion] .mo-lift:is(:hover, :focus-within) { translate: 0 calc(var(--mo-d-xs) * -0.5); }
+}
+
+/* Wardrobe (Full only): a soft shadow gathers under tonight's answer as it is set down. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion]:not([data-mo-level]) [data-set-down] { position: relative; }
+  html[data-motion]:not([data-mo-level]) [data-set-down]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    box-shadow: 0 14px 28px -18px var(--c-ink);
+    animation: mo-set-down var(--mo-slow) var(--mo-ease) var(--mo-fast) backwards;
+  }
+}
+
+/* Pour Along: the liquid follows the reading. The figures and meter value update immediately. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion]:not([data-mo-level]) .k-scale-track [data-state] {
+    transition: transform var(--mo-fast) var(--mo-ease);
+    transform: scale(var(--pour-fill), calc(0.65 + var(--pour-fill) * 0.35));
+  }
+  html[data-motion]:not([data-mo-level]) .k-scale-track [data-state="ok"] {
+    transition-duration: var(--mo-base);
+  }
+}
+
+/* Empty states (Full only): the outlined flacon fills to its meniscus once, then stays. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion]:not([data-mo-level]) .kx-empty-flacon-fill { transform-box: fill-box; transform-origin: 50% 100%; animation: mo-fill-up var(--mo-dry) var(--mo-ease) var(--mo-base) backwards; }
+}
+
+/* Home room tiles (Full only): the photo moves in, a rule draws under the name from the start edge. Keyboard focus gets the same. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion]:not([data-mo-level]) .k-room-tile .k-photo img { transition: scale var(--mo-base) var(--mo-ease); }
+  html[data-motion]:not([data-mo-level]) .k-room-tile .k-room-name { position: relative; }
+  html[data-motion]:not([data-mo-level]) .k-room-tile .k-room-name::after { content: ""; position: absolute; inset-inline: 0; inset-block-end: -4px; block-size: 2px; background: currentColor; transform: scaleX(0); transform-origin: left center; transition: transform var(--mo-fast) var(--mo-ease); }
+  html[data-motion][dir="rtl"]:not([data-mo-level]) .k-room-tile .k-room-name::after { transform-origin: right center; }
+  html[data-motion]:not([data-mo-level]) .k-room-tile:focus-visible .k-photo img { scale: 1.03; }
+  html[data-motion]:not([data-mo-level]) .k-room-tile:focus-visible .k-room-name::after { transform: scaleX(1); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html[data-motion]:not([data-mo-level]) .k-room-tile:hover .k-photo img { scale: 1.03; }
+  html[data-motion]:not([data-mo-level]) .k-room-tile:hover .k-room-name::after { transform: scaleX(1); }
 }
 
 /* Shared timings for what already transitions (links, buttons, fields). Focus rings stay instant. */
@@ -160,13 +213,13 @@ html[data-motion]::view-transition-old(mo-share), html[data-motion]::view-transi
 }
 /* Press and release feel the same everywhere: one fast step (150 ms) either way. */
 @media (prefers-reduced-motion: no-preference) {
-  html[data-motion] :is(button, [role="button"], a.mo-press, .mo-magnetic):not(:disabled, [aria-disabled="true"]):active { scale: .985; transition-duration: var(--mo-fast); }
+  html[data-motion] :is(button, [role="button"], a.mo-press, .mo-magnetic, :where([data-room-interactions]) :is(a[href], summary)):not(:disabled, [aria-disabled="true"]):active { scale: .985; transition-duration: var(--mo-fast); }
 }
 
 /* ── Reading and scroll progress: one hairline under the header, drawn by scroll ── */
 .mo-progress { position: fixed; inset-inline: 0; top: 0; height: 2px; z-index: 60; pointer-events: none; background: var(--c-action-text); transform-origin: 0 50%; transform: scaleX(0); }
 :root[dir="rtl"] .mo-progress { transform-origin: 100% 50%; }
-@keyframes mo-progress { to { transform: scaleX(1); } }
+@keyframes mo-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: scroll()) {
     html[data-motion] .mo-progress { animation: mo-progress linear both; animation-timeline: scroll(root block); }
@@ -184,7 +237,7 @@ html[data-motion] .mo-light.kx-room-light { inset-inline-end: auto; inset-inline
 
 /* ── Room signatures: one quiet idea each, all transform/opacity ──
    Wardrobe: a bottle's fill gauge fills as its card enters. Salon: the page rule is inked in.
-   Atlas: the pyramid's light grows band by band. Nose: matched accords light up after the card lands.
+   Nose: matched accords light up after the card lands.
    Scrubbed where the browser has view timelines; static and complete everywhere else. */
 @keyframes mo-grow { from { transform: scaleX(0); } }
 @keyframes mo-ember { from { transform: scale(0); opacity: 0; } }
@@ -192,7 +245,11 @@ html[data-motion] .mo-light.kx-room-light { inset-inline-end: auto; inset-inline
   @supports (animation-timeline: view()) {
     html[data-motion]:not([data-mo-low]) .mo-gauge { animation: mo-grow linear both; animation-timeline: view(); animation-range: entry 15% entry 100%; }
     html[data-motion]:not([data-mo-low]) .mo-ink { animation: mo-grow linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
-    html[data-motion]:not([data-mo-low]) .mo-band { animation: mo-grow linear both; animation-timeline: view(); animation-range: entry calc(var(--i, 0) * 12%) entry calc(70% + var(--i, 0) * 12%); }
+  }
+  html[data-motion]:not([data-mo-low], [data-mo-level]) .mo-pyramid[data-mo="hidden"] .mo-band { transform: scaleX(0); }
+  html[data-motion]:not([data-mo-low], [data-mo-level]) .mo-pyramid[data-mo="in"] .mo-band {
+    animation: mo-grow var(--mo-slow) var(--mo-ease) backwards;
+    animation-delay: calc(var(--i, 0) * var(--mo-step));
   }
   html[data-motion] .mo-ember { animation: mo-ember var(--mo-slow) var(--mo-ease) backwards; animation-delay: calc(var(--mo-step) * 8 + var(--i, 0) * var(--mo-step) * 1.5); }
 }

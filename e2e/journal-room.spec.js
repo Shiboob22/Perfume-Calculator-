@@ -216,7 +216,12 @@ test("a note written offline waits on the phone and is sent when the connection 
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("sh-outbox")).length)).toBe(0);
 });
 
-test("Smell today: due batches, a quick note in three taps, and a quiet day", async ({ page }) => {
+test("Smell today: due batches, a quick note, and a quiet day", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("kyphira.flag.motion", "1");
+    localStorage.setItem("kyphira.motion", "calm");
+  });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await signIn(page);
   const sent = await fakeApi(page, { batches: withRecent() });
   await page.goto("/journal");
@@ -236,8 +241,12 @@ test("Smell today: due batches, a quick note in three taps, and a quiet day", as
   const sheet = page.getByRole("dialog", { name: "No. 004, Week 2" });
   await sheet.getByRole("button", { name: p.ratingN.other.replace("{count}", "4") }).click();
   await sheet.getByRole("button", { name: p.tag.rounder }).click();
+  await sheet.getByLabel(p.note, { exact: true }).fill("Holds its citrus.");
   await sheet.getByRole("button", { name: p.save }).click();
   await expect(strip.getByRole("status").filter({ hasText: "Noted No. 004, Week 2." })).toBeVisible();
+  await expect(strip.locator("[data-drying]")).toHaveText("Holds its citrus.");
+  await expect(strip.locator("[data-drying]")).toHaveCSS("animation-name", "mo-dry");
+  await expect(strip.locator("[role=status] [data-drying]")).toHaveCount(0);
   await expect(strip.locator(`[data-today-card="${id(4)}"]`)).toHaveCount(0);
   expect(sent.checkins[0]).toMatchObject({ batch_id: id(4), day: 20, scheduled_day: 14, rating: 4, tags: ["rounder"], upsert: true });
 
@@ -475,6 +484,59 @@ test("the room's small motions run, and stop under reduced motion", async ({ pag
   const saved = detail.getByRole("status").getByText(en.journal.page.saved);
   await expect(saved).toBeVisible();
   expect(await saved.evaluate((el) => getComputedStyle(el).animationName)).toBe("kx-settle");
+});
+
+test("Smell today: the first card owed breathes once, on the first visit of the day", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("kyphira.flag.motion", "1"));
+  await signIn(page);
+  await fakeApi(page, { batches: withRecent() });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/journal");
+  const strip = page.getByRole("region", { name: en.journal.page.todayStrip.title });
+  const first = strip.locator(`[data-today-card="${id(4)}"]`);
+  await expect(first).toHaveAttribute("data-breath", "");
+  await expect(strip.locator("[data-breath]")).toHaveCount(1);
+  expect(await first.evaluate((el) => getComputedStyle(el, "::after").animationName)).toBe("mo-today-breath");
+  expect(await first.evaluate((el) => getComputedStyle(el, "::after").animationIterationCount)).toBe("1");
+  // The same day again: still.
+  await page.reload();
+  await expect(strip.locator("[data-today-card]").first()).toBeVisible();
+  await expect(strip.locator("[data-breath]")).toHaveCount(0);
+});
+
+test("empty Journal: an outlined flacon fills once (Full), drawn full and still under Calm", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("kyphira.flag.motion", "1"));
+  await signIn(page);
+  await fakeApi(page, { batches: [] });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/journal");
+  await expect(page.getByText(en.journal.page.empty)).toBeVisible();
+  const fill = page.locator(".kx-empty-flacon .kx-empty-flacon-fill");
+  await expect(page.locator(".kx-empty-flacon")).toHaveAttribute("aria-hidden", "true");
+  expect(await fill.evaluate((el) => getComputedStyle(el).animationName)).toBe("mo-fill-up");
+  await page.evaluate(() => localStorage.setItem("kyphira.motion", "calm"));
+  await page.reload();
+  await expect(page.getByText(en.journal.page.empty)).toBeVisible();
+  expect(await fill.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+});
+
+test("ink drying: a saved note's words settle from resin to ink, once per save", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("kyphira.flag.motion", "1"));
+  await signIn(page);
+  await fakeApi(page);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/journal?batch=" + id(4));
+  const detail = page.getByRole("region", { name: "Neroli Eau" });
+  const box = detail.getByLabel(en.journal.page.note, { exact: true });
+  await box.fill("Warmer.");
+  expect(await box.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+  await detail.getByRole("button", { name: en.journal.page.save }).click();
+  await expect(box).toHaveAttribute("data-drying", "");
+  expect(await box.evaluate((el) => getComputedStyle(el).animationName)).toBe("mo-dry");
+  await expect(box).not.toHaveAttribute("data-drying", { timeout: 3000 }); // gone when the ink has dried
+  // Typing again is not a save: nothing dries.
+  await box.fill("Warmer still.");
+  expect(await box.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
 });
 
 test("M1: one saved state, a sheet that leaves faster than it came, and none of it under reduced motion", async ({ page }) => {

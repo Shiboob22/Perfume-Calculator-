@@ -5,6 +5,7 @@ import { searchFragrances } from "../../lib/fragranceApi";
 import { CLUSTERS, FAMILIES, PROJECTIONS } from "../../lib/wardrobe/framework";
 import { bottleRow } from "../../lib/wardrobe/validate";
 import Button from "../kx/Button";
+import SaveState from "../kx/SaveState";
 import Field from "../kx/Field";
 import { SelectField, inputClass, inputStyle } from "./ui";
 
@@ -101,6 +102,7 @@ export default function BottleForm({ initial, status = "owned", compact = false,
       <div className="flex flex-wrap gap-3">
         <Button type="submit" loading={busy}>{initial?.id ? t("wardrobe.collection.saveEdit") : t("wardrobe.collection.save")}</Button>
         <Button variant="ghost" onClick={onCancel}>{t("wardrobe.collection.cancel")}</Button>
+        <SaveState state={busy ? "working" : undefined} className="self-center empty:hidden">{t("app.loading")}</SaveState>
       </div>
     </form>
   );

@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useNavigationType, useSearchParams } from "react-router-dom";
 import { Link, Stagger } from "../../motion";
 import { COLORS, choice } from "../../lib/theme";
 import { onChoiceKeys } from "../kx/choiceKeys";
 import { useI18n } from "../../i18n/I18nProvider";
 import { getFeed } from "../../lib/salonApi";
 import Button from "../kx/Button";
+import ListSkeleton from "../kx/ListSkeleton";
 import PostCard from "./PostCard";
 import { useRoomScene } from "../../motion/gsap/index.js";
 import { pagesIn } from "./scene.js";
@@ -18,6 +19,8 @@ const PAGE = 20;
 // posts (their profile page).
 export default function Feed({ handle = null, emptyKey = "salon.feed.empty" }) {
   const { t } = useI18n();
+  const { state } = useLocation();
+  const writtenPost = useNavigationType() === "PUSH" ? state?.writtenPost : null;
   const [params, setParams] = useSearchParams();
   const tab = handle ? "all" : TABS.includes(params.get("tab")) ? params.get("tab") : "all";
   const [rows, setRows] = useState(null);
@@ -62,7 +65,7 @@ export default function Feed({ handle = null, emptyKey = "salon.feed.empty" }) {
         </div>
       )}
       {failed && <p role="alert" className="text-sm mb-3" style={{ color: COLORS.danger }}>{t("salon.loadFailed")}</p>}
-      {rows === null && <p role="status" className="text-sm" style={{ color: COLORS.inkSoft }}>{t("salon.loading")}</p>}
+      {rows === null && <ListSkeleton label={t("salon.loading")} rows={3} framed />}
       {rows && rows.length === 0 && !failed && (
         <p className="text-sm" style={{ color: COLORS.inkSoft }}>
           {tab === "following" ? t("salon.feed.emptyFollowing") : t(emptyKey)}{" "}
@@ -71,7 +74,7 @@ export default function Feed({ handle = null, emptyKey = "salon.feed.empty" }) {
       )}
       <Stagger as="ul" eager key={tab} className="grid gap-4 list-none p-0 m-0">
         {(rows ?? []).map((p) => (
-          <li key={p.id} data-page><PostCard post={p} onRemoved={(id) => setRows((r) => r.filter((x) => x.id !== id))} /></li>
+          <li key={p.id} data-page><PostCard post={p} drying={p.id === writtenPost && p.mine} onRemoved={(id) => setRows((r) => r.filter((x) => x.id !== id))} /></li>
         ))}
       </Stagger>
       {more && <div className="mt-6"><Button variant="secondary" loading={busy} onClick={loadMore}>{t("salon.more")}</Button></div>}

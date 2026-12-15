@@ -6,8 +6,8 @@
 // slow settles. Nothing bounces. Only `transform` and `opacity` move.
 
 export const TOKENS = Object.freeze({
-  /** Milliseconds. fast: hover/press. base: UI in and out. slow: an entrance. ambient: a loop (2 s or more). */
-  duration: Object.freeze({ fast: 150, base: 250, slow: 600, ambient: 2000 }),
+  /** Milliseconds. fast: hover/press. base: UI in and out. slow: an entrance. dry: saved words settling from resin to ink. ambient: a loop (2 s or more). */
+  duration: Object.freeze({ fast: 150, base: 250, slow: 600, dry: 1200, ambient: 2000 }),
 
   /** `out` is the standard ease (a quick start, a long settle); `inOut` is for things that travel. */
   ease: Object.freeze({ out: "cubic-bezier(.22,1,.36,1)", inOut: "cubic-bezier(.65,0,.35,1)" }),

@@ -153,7 +153,7 @@ export default function App() {
           // Bench mode is full screen: no header or tabs at the scale.
           <Suspense fallback={<TabLoading />}><BenchMode /></Suspense>
         ) : (
-        <div className="kx-bench-top min-h-screen pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0" style={{ backgroundColor: COLORS.paper }}>
+        <div data-room-interactions="" className="kx-bench-top min-h-screen pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0" style={{ backgroundColor: COLORS.paper }}>
       <SiteHeader zone="app" badge={<PlanBadge />}
         extra={<AccountMenu current={tab === "account"} onSignOut={() => signOut()} />} />
       <AppNav active={activeTab ?? tab ?? null} dueCount={dueCount}

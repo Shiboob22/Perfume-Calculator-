@@ -62,6 +62,17 @@ for (const file of files.filter((f) => /assets\/index-[^/]+\.js$/.test(f))) {
   }
 }
 
+// Every public page loads the entry bundle before it can answer a tap, so it may
+// not grow: 172.4 KB gzipped (measured here) with production flags on
+// 2026-12-15; CI's default-flag build is smaller. Lazy-load new public code
+// instead of raising this.
+const ENTRY_KB = 176;
+for (const file of files.filter((f) => /assets\/index-[^/]+\.js$/.test(f))) {
+  const kb = gzipSync(readFileSync(file)).length / 1024;
+  console.log(`Entry bundle ${file}: ${kb.toFixed(1)} KB gzip`);
+  if (kb > ENTRY_KB) problems.push(`${file}: entry bundle is ${kb.toFixed(1)} KB gzipped, over the ${ENTRY_KB} KB budget`);
+}
+
 // three.js (the home page's 3D pour) is its own chunk, loaded with import()
 // after the page is up: neither the entry bundle nor anything the HTML
 // preloads may carry it.

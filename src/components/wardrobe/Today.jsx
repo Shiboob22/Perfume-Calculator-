@@ -7,6 +7,7 @@ import { sprayAdvice, suggest, wearable } from "../../lib/wardrobe/suggest";
 import { reasonText } from "../../lib/wardrobe/reasons";
 import { wearRow } from "../../lib/wardrobe/validate";
 import Button from "../kx/Button";
+import SaveState from "../kx/SaveState";
 import { Reveal, splitWords } from "../../motion";
 import { useSceneCtx } from "../../motion/gsap/index.js";
 import { answerWords } from "./scene.js";
@@ -88,6 +89,7 @@ export default function Today({ bottles, wear, today, onLogged, logOpen }) {
       <div className="flex flex-wrap gap-3">
         <Button type="submit" loading={busy}>{t("wardrobe.today.save")}</Button>
         <Button variant="ghost" onClick={() => { setLogging(null); setError(""); }}>{t("wardrobe.today.cancel")}</Button>
+        <SaveState state={busy ? "working" : undefined} className="self-center empty:hidden">{t("app.loading")}</SaveState>
       </div>
     </form>
   );
@@ -141,7 +143,7 @@ export default function Today({ bottles, wear, today, onLogged, logOpen }) {
         <>
           {/* One answer, large; the next two quieter beneath it. */}
           {top.slice(0, 1).map((r) => (
-            <Reveal as="article" eager from="down" key={r.bottle.id} aria-labelledby="today-answer" className="k-room-panel p-6">
+            <Reveal as="article" eager from="down" key={r.bottle.id} aria-labelledby="today-answer" className="k-room-panel p-6" data-set-down="">
               <div className="flex items-baseline justify-between gap-3">
                 <p className="text-sm" style={{ color: COLORS.dim }}>{t("wardrobe.today.picks")}</p>
                 <span className="font-mono tabular-nums text-xs" dir="ltr" style={{ color: COLORS.dim }}>{t("wardrobe.today.score", { score: r.score.toFixed(1) })}</span>

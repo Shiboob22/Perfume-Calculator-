@@ -230,3 +230,28 @@ test("Arabic at 320 px: Arabic names, no sideways scroll, no axe violations", as
   await expect(page.getByRole("link", { name: "ليمون" })).toBeVisible();   // the Arabic note name
   await expect(page.getByRole("link", { name: ar.atlas.fragrance.by.replace("{house}", "ميزون تست") })).toBeVisible();
 });
+
+test("the pyramid bands draw top to base once, while the note links stay visible", async ({ page }) => {
+  await flags(page, "atlas", "motion");
+  await page.addInitScript(() => Object.defineProperty(navigator, "hardwareConcurrency", { get: () => 8 }));
+  await signIn(page);
+  await fakeApi(page);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(`/atlas/fragrance/${ID1}`);
+  const figure = page.getByRole("figure", { name: en.atlas.fragrance.pyramid });
+  const bands = figure.locator(".mo-band");
+  await figure.scrollIntoViewIfNeeded();
+  await expect(figure).toHaveAttribute("data-mo", "in");
+  const timing = () => bands.evaluateAll((items) => items.map((el) => {
+    const { animationName, animationDelay, animationTimeline } = getComputedStyle(el);
+    return [animationName, Number.parseFloat(animationDelay), animationTimeline];
+  }));
+  const drawings = await timing();
+  expect(drawings).toHaveLength(3);
+  expect(drawings.every(([name, , timeline]) => name === "mo-grow" && timeline === "auto")).toBe(true);
+  expect(drawings[0][1]).toBeLessThan(drawings[1][1]);
+  expect(drawings[1][1]).toBeLessThan(drawings[2][1]);
+  await expect(figure.getByRole("link", { name: "Lemon" })).toHaveCSS("opacity", "1");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect((await timing()).every(([name]) => name === "none")).toBe(true);
+});

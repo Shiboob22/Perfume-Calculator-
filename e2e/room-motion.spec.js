@@ -195,3 +195,35 @@ test("Wardrobe Tonight: the answer's words are fully visible 1 s after choosing 
   expect(await words.count()).toBeGreaterThan(0);
   expect(await words.evaluateAll((els) => els.map((e) => getComputedStyle(e).opacity))).toEqual(Array(await words.count()).fill("1"));
 });
+
+for (const width of [375, 1440]) {
+  test(`room names carry from navigation into their headers at ${width}px`, async ({ page }) => {
+    await setup(page);
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.addInitScript(() => {
+      localStorage.setItem("kyphira.flag.motion", "1");
+      window.roomShares = [];
+      const start = document.startViewTransition.bind(document);
+      document.startViewTransition = (update) => {
+        const source = document.querySelector('[data-mo-share][style*="mo-share"]')?.dataset.moShare;
+        const transition = start(update);
+        transition.ready.then(() => {
+          const destination = document.querySelector('[data-mo-share-to][style*="mo-share"]')?.dataset.moShareTo;
+          window.roomShares.push([source, destination]);
+        }, () => {});
+        return transition;
+      };
+    });
+    await page.goto("/bench");
+    const nav = page.getByRole("navigation", { name: width < 768 ? en.app.barLabel : en.app.tabsLabel });
+    await nav.locator('[data-tab="journal"]').click();
+    await expect.poll(() => page.evaluate(() => window.roomShares)).toEqual([["room-journal", "room-journal"]]);
+    await expect(page.locator("html")).not.toHaveAttribute("data-mo-vt");
+    await nav.getByRole("button", { name: en.app.more }).click();
+    await page.locator('[data-tab="guides"]:visible').click();
+    await expect.poll(() => page.evaluate(() => window.roomShares)).toEqual([
+      ["room-journal", "room-journal"], ["room-library", "room-library"],
+    ]);
+  });
+}
