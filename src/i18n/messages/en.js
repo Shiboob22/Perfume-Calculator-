@@ -146,6 +146,7 @@ export default {
   wardrobe: {
     title: "The Wardrobe",
     weekWear: "This week's wears",
+    weekdays: ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri"],
     lead: "Your bottles, what you wore, and what to reach for. Only you can see it.",
     tabsLabel: "Wardrobe sections",
     tabs: { today: "Tonight", collection: "Collection", stats: "Wear log", lists: "Lists" },

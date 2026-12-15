@@ -94,6 +94,15 @@ async function firstScreen(page, info, room, locale) {
     await page.emulateMedia({ colorScheme: "dark" });
     if (info.project.name === "phone") await page.setViewportSize({ ...viewport, width: 320 });
     await auditViewport(page);
+    if (room === "wardrobe" && info.project.name === "phone") {
+      const clipped = await page.locator("[data-wear-day] time").evaluateAll((days) => days.some((day) => {
+        const cell = day.getBoundingClientRect();
+        const name = day.querySelector("[aria-hidden]").getBoundingClientRect();
+        return name.left < cell.left - 1 || name.right > cell.right + 1;
+      }));
+      expect(clipped).toBe(false);
+      await page.screenshot({ path: info.outputPath("wardrobe-ar-320.png") });
+    }
     await page.setViewportSize(viewport);
     await page.emulateMedia({ colorScheme: "light" });
   }
@@ -145,6 +154,7 @@ for (const [locale, copy] of [["en", en], ["ar", ar]]) {
       } else if (room === "wardrobe") {
         const week = header.getByRole("list", { name: copy.wardrobe.weekWear });
         await expect(week.getByRole("listitem")).toHaveCount(7);
+        await expect(week.locator('time > [aria-hidden="true"]')).toHaveText(copy.wardrobe.weekdays);
         await expect(week.locator('[data-wear-day="2026-12-12"]')).toContainText("2");
         await expect(week.locator('[data-wear-day="2026-12-11"]')).toHaveCount(0);
         const log = page.getByRole("button", { name: copy.wardrobe.today.logWearing, exact: true });

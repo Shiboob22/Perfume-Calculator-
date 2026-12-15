@@ -47,7 +47,8 @@ export default function Wardrobe() {
 
   return (
     <RoomShell room="wardrobe" numeral="II" photo="kitchen-room-wardrobe" name={t("wardrobe.title")} lead={t("wardrobe.lead")} navLabel={t("wardrobe.tabsLabel")}
-      figure={loaded && <WeekWear today={today} wear={wear} locale={locale} label={t("wardrobe.weekWear")} />}
+      figure={loaded && <WeekWear today={today} wear={wear} locale={locale} label={t("wardrobe.weekWear")}
+        weekdays={t.raw("wardrobe.weekdays")} />}
       action={action}
       nav={SECTIONS.map((s) => ({ id: s, label: t(`wardrobe.tabs.${s}`), active: section === s, onClick: () => go(s) }))}>
       {state.loading ? (
@@ -68,13 +69,12 @@ export default function Wardrobe() {
   );
 }
 
-function WeekWear({ today, wear, locale, label }) {
+function WeekWear({ today, wear, locale, label, weekdays }) {
   const first = new Date(`${today}T12:00:00`);
   // The room tracks local calendar days. The week starts on Saturday in Egypt.
   first.setDate(first.getDate() - (first.getDay() + 1) % 7);
   const counts = new Map();
   for (const row of wear) counts.set(row.worn_on, (counts.get(row.worn_on) ?? 0) + 1);
-  const weekday = new Intl.DateTimeFormat(locale, { weekday: locale === "ar" ? "narrow" : "short" });
   const dateLabel = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", numberingSystem: "latn" });
 
   return (
@@ -90,7 +90,7 @@ function WeekWear({ today, wear, locale, label }) {
             <li key={key} data-wear-day={key} aria-current={key === today ? "date" : undefined}
               className="min-w-0 border-t-2 py-1 text-center" style={{ borderColor: count ? COLORS.actionText : COLORS.line }}>
               <time dateTime={key} className="text-micro block" style={{ color: COLORS.inkSoft }}>
-                <span aria-hidden="true">{weekday.format(date)}</span><span className="sr-only">{dateLabel.format(date)}</span>
+                <span aria-hidden="true">{weekdays[offset]}</span><span className="sr-only">{dateLabel.format(date)}</span>
               </time>
               <span dir="ltr" className="font-mono text-base tabular-nums">{count}</span>
             </li>
