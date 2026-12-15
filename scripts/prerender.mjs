@@ -21,13 +21,15 @@ function write(file, html) {
 }
 
 const assets = readdirSync(join(DIST, "assets"));
-const displayFonts = { en: "BricolageGrotesque", ar: "Lalezar-Regular" };
+// Arabic also preloads its body face: Almarai swaps in late otherwise and a lead can rewrap (a layout shift).
+const displayFonts = { en: ["BricolageGrotesque"], ar: ["Lalezar-Regular", "Almarai-Regular"] };
 
 function displayPreload(locale) {
-  const prefix = displayFonts[locale];
-  const file = assets.find((name) => name.startsWith(prefix) && name.endsWith(".woff2"));
-  if (!file) throw new Error(`prerender: no built display font starting ${prefix}`);
-  return `<link rel="preload" href="/assets/${file}" as="font" type="font/woff2" crossorigin />`;
+  return displayFonts[locale].map((prefix) => {
+    const file = assets.find((name) => name.startsWith(prefix) && name.endsWith(".woff2"));
+    if (!file) throw new Error(`prerender: no built display font starting ${prefix}`);
+    return `<link rel="preload" href="/assets/${file}" as="font" type="font/woff2" crossorigin />`;
+  }).join("\n    ");
 }
 
 const arabicHead = assets
