@@ -1,9 +1,9 @@
 // Visual regression: every public page in both directions, light and dark.
 // Refresh on the same Linux runner and bundled Chromium as CI:
-// CI=1 npx playwright test e2e/visual.spec.js --update-snapshots
+// CI=1 VISUAL=1 npx playwright test e2e/visual.spec.js --update-snapshots
 import { test, expect } from "@playwright/test";
 
-test.skip(process.platform !== "linux", "reference images are rendered on Linux");
+test.skip(process.platform !== "linux" || (!!process.env.CI && !process.env.VISUAL), "visual checks run in their Linux CI job");
 test.use({ reducedMotion: "reduce", serviceWorkers: "block" });
 
 const PAGES = ["/", "/pricing", "/library", "/library/the-calculation", "/privacy", "/terms", "/no-such-page"];
