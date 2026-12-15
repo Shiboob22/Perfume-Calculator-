@@ -56,6 +56,7 @@ test("the scroll homepage plays the same default track", async ({ page }) => {
   await page.goto("/ar/");
   await expect(page.locator('[data-stage="origin"] [data-ambient]')).toHaveCount(1);
   await expect(page.locator("[data-ambient]")).toHaveCount(1);
+  await page.mouse.click(5, 5);
   await track;
 });
 
@@ -64,9 +65,12 @@ test("plays by default: starts on load (or the first press anywhere), Stop is re
   const fetched = [];
   page.on("request", (r) => r.url().includes("/media/bench-sound.m4a") && fetched.push(r.url()));
   await page.goto("/");
-  await expect.poll(() => fetched.length, { timeout: 8000 }).toBe(1); // no press needed to load
-  await page.mouse.click(5, 5); // a first press elsewhere lets the sound in where the browser holds it
   const button = page.locator("[data-ambient]");
+  await expect(button).toHaveText(/Listen/);
+  expect(await page.evaluate(() => window.__contexts)).toBe(0);
+  expect(fetched).toHaveLength(0);
+  await page.mouse.click(5, 5); // the first press starts the sound even outside the player
+  await expect.poll(() => fetched.length, { timeout: 8000 }).toBe(1);
   await expect(button).toHaveAttribute("aria-pressed", "true", { timeout: 8000 });
   await expect(button).toHaveText(/Stop the sound/);
   await expect.poll(() => level(page), { timeout: 8000 }).toBeGreaterThan(-40); // real sound, not silence
@@ -127,6 +131,7 @@ test("a failed load says so and offers a reload (a page left open across a deplo
   await page.route("**/media/bench-sound.m4a", (r) => r.fulfill({ status: 404, body: "" }));
   await page.goto("/");
   const button = page.locator("[data-ambient]");
+  await button.click();
   await expect(page.locator("[data-ambient-failed]")).toHaveText("Couldn’t load the sound.");
   await expect(button).toHaveText(/Reload and try again/);
   await expect(button).toHaveAttribute("aria-pressed", "false");

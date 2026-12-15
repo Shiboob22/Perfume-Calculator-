@@ -11,9 +11,8 @@ export function useAmbient() {
 }
 
 // Listen / Stop for the homepage bench rhythm (src/site/templeSound.js, its own chunk, and the track).
-// Plays by default (owner, 2026-11-25): it starts when the home page opens; where the browser
-// holds sound until the first tap or key press (nearly all of them), that first press anywhere
-// on the page lets it in. Stop is remembered on the device (STOPPED), and Listen clears it.
+// Plays when autoplay is allowed, or on the first tap or key press anywhere on the page.
+// Stop is remembered on the device (STOPPED), and Listen clears it.
 // Not offered under Motion Off; silent with the tab hidden (templeSound.js).
 const STOPPED = "kyphira.ambientStopped";
 // Browsers count a press as a gesture on different events: a mouse on pointerdown, a finger only on pointerup/touchend/click.
@@ -25,12 +24,14 @@ export default function Ambient() {
   const [playing, setPlaying] = useState(false); // started, and audible (not waiting for a first press)
   const [failed, setFailed] = useState(false);
   const stop = useRef(null);
+  const clearStartGesture = useRef(null);
   const ctx = useRef(null);
   const loading = useRef(false);
   const gone = useRef(false);
 
   const start = async () => {
     if (loading.current || stop.current) return; // never a second copy
+    clearStartGesture.current?.();
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     const session = navigator.audioSession; // iPhone: "playback" is not muted by the ringer switch
@@ -63,8 +64,29 @@ export default function Ambient() {
     setShown(!off);
     let stopped = false;
     try { stopped = localStorage.getItem(STOPPED) === "1"; } catch { /* private mode */ }
-    if (!off && !stopped) start();
-    return () => { gone.current = true; stop.current?.(); stop.current = null; };
+    if (!off && !stopped) {
+      if (navigator.userActivation?.hasBeenActive || navigator.getAutoplayPolicy?.("audiocontext") === "allowed") {
+        start();
+      } else {
+        // Creating the audio context can block hydration even when playback would be suspended.
+        const onGesture = (event) => {
+          if (!event.isTrusted || event.target?.closest?.("[data-ambient]")) return;
+          if (event.type === "pointerdown" && event.pointerType !== "mouse") return;
+          start();
+        };
+        GESTURES.forEach((event) => document.addEventListener(event, onGesture, true));
+        clearStartGesture.current = () => {
+          GESTURES.forEach((event) => document.removeEventListener(event, onGesture, true));
+          clearStartGesture.current = null;
+        };
+      }
+    }
+    return () => {
+      gone.current = true;
+      clearStartGesture.current?.();
+      stop.current?.();
+      stop.current = null;
+    };
   }, []);
 
   const toggle = () => {

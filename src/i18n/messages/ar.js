@@ -144,6 +144,7 @@ export default {
   },
   wardrobe: {
     weekWear: "لبس الأسبوع ده", // AR: owner review (web enhancements phase 6)
+    weekdays: ["سبت", "أحد", "اثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة"], // AR: owner review (UI/UX polish phase E)
     title: "الدولاب", // AR: owner review
     lead: "زجاجاتك، وما ارتديته، وما تمدّ يدك إليه. لا يراها غيرك.",
     tabsLabel: "أقسام الدولاب", // AR: owner review
