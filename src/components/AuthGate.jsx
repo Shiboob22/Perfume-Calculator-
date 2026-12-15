@@ -10,7 +10,17 @@ import { errorText } from '../i18n/errorText';
 import LanguageToggle from './LanguageToggle'
 import FlaconMark from './FlaconMark'
 import WorkedExample from './WorkedExample'
+import RoomGatePreview from './RoomGatePreview'
+import { tabFromPath } from '../routes'
 import { localePath } from '../site/meta'
+
+// The room this gate guards, when the visitor followed a link into one
+// (web enhancements, phase 4): the tab's id where it matches a room in the
+// home grid's copy, else null and the gate stays generic.
+const GATE_ROOMS = { calculator: 'bench', journal: 'journal', wardrobe: 'wardrobe', atlas: 'atlas', nose: 'nose', salon: 'salon' }
+function gateRoomForPath(pathname) {
+  return GATE_ROOMS[tabFromPath(pathname, undefined)] || null
+}
 
 // The page the visitor came from on this site, if it is another page.
 function sameSiteReferrer() {
@@ -38,6 +48,7 @@ export default function AuthGate({ children }) {
   const { t, locale } = useI18n()
   const [session, setSession] = useState(storedSession)
   const [backTo] = useState(() => sameSiteReferrer())
+  const [gateRoom] = useState(() => gateRoomForPath(location.pathname))
   const [loading, setLoading] = useState(() => !session)
   const inboxRef = useRef(null)
   const [email, setEmail] = useState('')
@@ -121,6 +132,15 @@ export default function AuthGate({ children }) {
         <div className="w-full max-w-5xl mx-auto px-4 sm:px-8"><RoomBeam /></div>
         <div className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-8 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] gap-10 items-start py-6 md:py-10">
           <div className="w-full max-w-sm">
+            {gateRoom && (
+              <div data-room-gate={gateRoom} className="mb-6">
+                <p className="text-lg font-semibold" style={{ color: COLORS.ink }}>
+                  {t(`site.compounding.rooms.${gateRoom}.name`)}{' '}
+                  <span lang={locale === 'ar' ? 'en' : 'ar'} dir={locale === 'ar' ? 'ltr' : 'rtl'} className="font-normal" style={{ color: COLORS.inkSoft }}>{t(`site.compounding.rooms.${gateRoom}.other`)}</span>
+                </p>
+                <p className="mt-1 text-sm" style={{ color: COLORS.inkSoft }}>{t(`site.compounding.rooms.${gateRoom}.line`)}</p>
+              </div>
+            )}
             <TextReveal as="h1" eager text={t('auth.heading')} className="font-serif font-light text-4xl sm:text-5xl leading-[1.1] rtl:leading-[1.5]" style={{ color: COLORS.ink }} />
             <p className="mt-3 text-sm leading-relaxed" style={{ color: COLORS.inkSoft }}>{t('auth.lead')}</p>
 
@@ -199,7 +219,7 @@ export default function AuthGate({ children }) {
               : <Link to={localePath(locale, '/')} data-auth-back className="inline-block mt-8 text-sm hover:underline" style={{ color: COLORS.amberDeep }}>{t('auth.home')}</Link>}
           </div>
 
-          <WorkedExample />
+          {gateRoom ? <RoomGatePreview roomId={gateRoom} /> : <WorkedExample />}
         </div>
       </div>
     )

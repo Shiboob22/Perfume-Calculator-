@@ -1948,7 +1948,16 @@ export default {
     orMagicLink: "أو برابط سحري",
     emailLabel: "البريد الإلكتروني",
     emailPlaceholder: "you@example.com",
-    sendLink: "إرسال الرابط السحري",
+    sendLink: "ابعتلي لينك الدخول", // AR: owner review (web enhancements phase 4)
+    // AR: owner review (web enhancements phase 4): room-gate example labels.
+    gate: {
+      example: "مثال",
+      milestones: ["اليوم 0", "الأسبوع الأول", "الأسبوع الثاني", "الشهر الأول", "الشهر الثالث"],
+      noseQuery: "دافئ وبودري",
+      matches: "المطابقات:",
+      namesHidden: "أسماء العطور مخفية في المثال ده.",
+      wardrobeWeek: "أسبوع من الارتداء، على زجاجات بلا أسماء.",
+    },
     sendingLink: "جارٍ إرسال الرابط…",
     sendFailed: "تعذّر إرسال الرابط السحري.",
     oauthFailed: "تعذّر تسجيل الدخول باستخدام {provider}.",

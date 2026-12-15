@@ -1950,7 +1950,17 @@ export default {
     orMagicLink: "or magic link",
     emailLabel: "Email address",
     emailPlaceholder: "you@example.com",
-    sendLink: "Send magic link",
+    sendLink: "Email me a sign-in link",
+    // Room-specific gates (web enhancements, phase 4): the room's name and
+    // line come from site.compounding.rooms; these label its example preview.
+    gate: {
+      example: "Example",
+      milestones: ["Day 0", "Week 1", "Week 2", "Month 1", "Month 3"],
+      noseQuery: "warm, powdery",
+      matches: "Matches:",
+      namesHidden: "Perfume names are hidden in this example.",
+      wardrobeWeek: "A week of wear, on unnamed bottles.",
+    },
     sendingLink: "Sending link…",
     sendFailed: "Failed to send magic link.",
     oauthFailed: "Failed to sign in with {provider}.",
