@@ -108,3 +108,30 @@ test.describe("rooms strip and sellers", () => {
     });
   }
 });
+
+// Step 4: plans, the kyphi band with the chant on Listen only, the photo close.
+test.describe("plans, kyphi and close", () => {
+  test("the plan cards, the kyphi band, and a close with Open the Bench", async ({ page }) => {
+    await open(page, "en");
+    await expect(page.locator("#k2-plans")).toContainText(en.site.pricing.titleEm);
+    await expect(page.locator("[data-kyphi] h2")).toHaveText(en.site.home.kyphi.title);
+    await expect(page.locator("[data-closing] h2")).toHaveText(en.site.home.closing.title);
+    await expect(page.locator("[data-closing]").getByRole("link", { name: en.site.home.ctaApp })).toHaveAttribute("href", "/bench?ref=home");
+  });
+
+  test("the chant waits for Listen: a press anywhere else starts nothing", async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem("kyphira.flag.home2", "1");
+      window.__acs = 0;
+      const AC = window.AudioContext;
+      window.AudioContext = class extends AC { constructor(...a) { super(...a); window.__acs++; } };
+    });
+    await page.goto("/");
+    const listen = page.locator("[data-kyphi] [data-ambient]");
+    await expect(listen).toHaveText(en.site.ambient.listen);
+    await page.locator("h1").click();
+    await page.keyboard.press("Tab");
+    expect(await page.evaluate(() => window.__acs)).toBe(0);
+    await expect(listen).toHaveAttribute("aria-pressed", "false");
+  });
+});

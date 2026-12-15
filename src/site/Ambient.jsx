@@ -13,12 +13,13 @@ export function useAmbient() {
 // Listen / Stop for the homepage bench rhythm (src/site/templeSound.js, its own chunk, and the track).
 // Plays when autoplay is allowed, or on the first tap or key press anywhere on the page.
 // Stop is remembered on the device (STOPPED), and Listen clears it.
+// `autoplay={false}` (the photo-led home): silent until Listen is pressed.
 // Not offered under Motion Off; silent with the tab hidden (templeSound.js).
 const STOPPED = "kyphira.ambientStopped";
 // Browsers count a press as a gesture on different events: a mouse on pointerdown, a finger only on pointerup/touchend/click.
 const GESTURES = ["pointerdown", "pointerup", "touchend", "click", "keydown"];
 
-export default function Ambient() {
+export default function Ambient({ autoplay = true }) {
   const { t } = useI18n();
   const [shown, setShown] = useState(false); // not in the prerender: Motion Off is read on the device
   const [playing, setPlaying] = useState(false); // started, and audible (not waiting for a first press)
@@ -64,7 +65,7 @@ export default function Ambient() {
     setShown(!off);
     let stopped = false;
     try { stopped = localStorage.getItem(STOPPED) === "1"; } catch { /* private mode */ }
-    if (!off && !stopped) {
+    if (autoplay && !off && !stopped) {
       if (navigator.userActivation?.hasBeenActive || navigator.getAutoplayPolicy?.("audiocontext") === "allowed") {
         start();
       } else {
@@ -87,7 +88,7 @@ export default function Ambient() {
       stop.current?.();
       stop.current = null;
     };
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- autoplay is fixed for the page
 
   const toggle = () => {
     // A failed load is nearly always a page left open across a deploy (its code chunks are gone): load the live release.

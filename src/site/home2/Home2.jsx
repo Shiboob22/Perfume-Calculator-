@@ -5,6 +5,8 @@ import { localePath } from "../meta";
 import { Photo } from "../Imagery";
 import LiveBench from "../LiveBench";
 import DaysBand from "./DaysBand";
+import PlanCards from "../PlanCards";
+import Ambient, { useAmbient } from "../Ambient";
 import RoomsGrid, { TrustStrip, FreeToStart } from "../RoomsGrid";
 import { GuideRows } from "../GuideRows";
 import { benchFigures, BENCH_DEFAULT } from "../benchFigures";
@@ -13,15 +15,16 @@ import { IconArrow, IconBook, IconPlus } from "../../components/icons";
 
 const WRAP = "max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-14";
 
-// Photo-led home (Brief v2, flag `home2`). Step 1: hero, trust strip, Weigh
-// and Pour; step 2: the ninety days. The sections after are the current
-// home's until steps 3–4. Step 3: the rooms strip and the sellers band.
+// Photo-led home (Brief v2, flag `home2`): hero, trust strip, Weigh and Pour,
+// the ninety days, the rooms strip, the Library, sellers, plans, the kyphi
+// band (chant on Listen only), questions and the photo close.
 export default function Home2() {
   const { t, locale } = useI18n();
   const to = (path) => localePath(locale, path);
   // The chapters' scale targets follow the hero card's bottle and strength.
   const [fig, setFig] = useState(() => benchFigures(BENCH_DEFAULT.size, BENCH_DEFAULT.pct));
   const faq = t.raw("site.home.faq");
+  const ambient = useAmbient();
   // The rooms strip's buttons: about one screen of tiles, mirrored in Arabic (scrollLeft runs negative in RTL).
   const slide = (dir) => {
     const ul = document.querySelector("#rooms ul");
@@ -108,6 +111,27 @@ export default function Home2() {
         </div>
       </section>
 
+      <section data-plans className={`${WRAP} k-public-section`} aria-labelledby="k2-plans">
+        <h2 id="k2-plans" className="k-public-heading">{t("site.pricing.title")} {t("site.pricing.titleEm")}</h2>
+        <p className="k-public-lead mt-2 mb-6">{t("site.pricing.lead")}</p>
+        <PlanCards />
+      </section>
+
+      <section data-kyphi className="k2-photo k2-chapter kx-dark" aria-labelledby="k2-kyphi">
+        <Photo name="kitchen-about" sizes="100vw" ratio="auto" className="k2-bg" />
+        <div className={`${WRAP} k2-chapter-grid`}>
+          <div className="min-w-0">
+            <p className="k2-kicker">{t("site.home.kyphi.label")}</p>
+            <h2 id="k2-kyphi" className="k-public-heading">{t("site.home.kyphi.title")}</h2>
+            <p className="k-public-lead mt-2">{t("site.home.kyphi.text")}</p>
+            <Link to={to("/about")} className="k-public-link inline-flex items-center gap-2 mt-4 min-h-[44px]">
+              {t("site.aboutNav")} <IconArrow size={18} />
+            </Link>
+          </div>
+          <div className="min-w-0">{ambient && <Ambient autoplay={false} />}</div>
+        </div>
+      </section>
+
       <section className={`${WRAP} k-public-section`} aria-labelledby="home-faq">
         <h2 id="home-faq" className="k-public-heading mb-6">{t("site.home.faqTitle")}</h2>
         <div className="k-public-faq">
@@ -122,10 +146,13 @@ export default function Home2() {
         </div>
       </section>
 
-      <section data-closing className="k-closing" aria-labelledby="home-closing">
-        <div className={`${WRAP} k-public-section flex flex-wrap items-center justify-between gap-6`}>
-          <h2 id="home-closing" className="k-public-display">{t("site.home.closing.title")}</h2>
-          {cta}
+      <section data-closing className="k2-photo k2-chapter kx-dark" aria-labelledby="home-closing">
+        <Photo name="kitchen-window" sizes="100vw" ratio="auto" className="k2-bg" />
+        <div className={`${WRAP} k2-chapter-grid`}>
+          <div className="min-w-0">
+            <h2 id="home-closing" className="k2-display">{t("site.home.closing.title")}</h2>
+            <div className="mt-6">{cta}</div>
+          </div>
         </div>
       </section>
     </div>
