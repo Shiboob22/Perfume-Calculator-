@@ -121,8 +121,9 @@ export default function AuthGate({ children }) {
 
   if (!session) {
     return (
-      <div className="min-h-screen flex flex-col" style={{ background: COLORS.paper }}>
-        <header className="flex items-center justify-between px-4 sm:px-8 lg:px-14 py-4">
+      <div className="relative min-h-screen flex flex-col" style={{ background: COLORS.paper }}>
+        {/* No strip of its own: it floats over the page so the photo runs to the top. */}
+        <header className="k-signin-head absolute inset-x-0 top-0 z-10 flex items-center justify-between px-4 sm:px-8 lg:px-14 py-4">
           <Link to={localePath(locale, '/')} aria-label={t('site.nav.home')} className="inline-flex items-center min-h-[44px]">
             <BrandMark locale={locale} tagline={false} height={30} />
           </Link>

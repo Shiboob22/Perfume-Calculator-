@@ -494,8 +494,12 @@
 /* Sign-in (AuthGate.jsx): the room's photo beside the form, as on the home page.
    Phones: a short photo band, the form, then the example card. From 768 px: form | photo, the card over the photo. */
 .k-signin { display: grid; grid-template-areas: "photo" "form" "card"; grid-template-columns: minmax(0, 1fr); }
-.k-signin-photo { grid-area: photo; position: relative; block-size: 132px; }
-.k-signin-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(20 18 17 / .1), rgb(20 18 17 / .4)); }
+.k-signin-photo { grid-area: photo; position: relative; block-size: 176px; }
+/* Darker at the top, where the floating header's white language switch (and the logo on phones) sits. */
+.k-signin-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(20 18 17 / .6), rgb(20 18 17 / .15) 45%, rgb(20 18 17 / .4)); }
+/* The language switch is always over the photo; the logo is too on phones (beside the form from 768 px). Inline colour beats a class. */
+.k-signin-head > button { color: #fff !important; }
+@media (max-width: 767px) { .k-signin-head .kyphira-logo { content: var(--logo-reversed); } }
 .k-signin-form { grid-area: form; }
 .k-signin-card { grid-area: card; }
 .k-signin-title {
