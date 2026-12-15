@@ -86,8 +86,9 @@ export default function ScaleDisplay({ label, caption, grams, rows, target = nul
         {p && (
           <div dir="ltr" className="px-px mt-3">
             <div role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={Number(target)} aria-valuenow={Math.max(0, Math.min(value, Number(target)))}
-              className="k-scale-track h-2 w-full">
-              <div className="h-full" data-state={state} style={{ width: `${p.fraction * 100}%` }} />
+              className="k-scale-track relative h-2 w-full" style={{ "--pour-band": `${tolerance * 100}%` }}>
+              <div aria-hidden="true" className="h-full" data-state={state}
+                style={{ "--pour-fill": p.fraction }} />
             </div>
           </div>
         )}

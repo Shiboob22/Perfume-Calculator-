@@ -1,4 +1,5 @@
 import React, { useRef, useState } from "react";
+import EmptyFlacon from "../kx/EmptyFlacon";
 import { COLORS } from "../../lib/theme";
 import { useI18n } from "../../i18n/I18nProvider";
 import { addBottle, deleteBottle, updateBottle } from "../../lib/wardrobeApi";
@@ -64,19 +65,23 @@ export default function Collection({ bottles, wear, today, setBottles, onGone })
     } catch { setError(t("wardrobe.collection.deleteFailed")); }
   }
 
+  const add = <Button onClick={() => { setMode("add"); setStatus(""); setError(""); }}>{t("wardrobe.collection.add")}</Button>;
+
   return (
     <section aria-labelledby="coll-h">
       <h2 id="coll-h" className="k-room-section-title text-2xl mb-4" style={{ color: COLORS.ink }}>{t("wardrobe.collection.title")}</h2>
       {mode === "add" ? (
         <BottleForm today={today} onSave={(row) => save(row)} onCancel={() => setMode(null)} />
-      ) : (
-        <Button onClick={() => { setMode("add"); setStatus(""); setError(""); }}>{t("wardrobe.collection.add")}</Button>
-      )}
+      ) : owned.length > 0 && add}
       <Confirm className="mt-3">{status}</Confirm>
       {error && <p role="alert" className="text-sm mt-2" style={{ color: COLORS.danger }}>{error}</p>}
 
       {owned.length === 0 && mode !== "add" && (
-        <p className="mt-6 p-6 text-sm text-center" style={{ background: COLORS.card, border: `1px dashed ${COLORS.line}`, color: COLORS.inkSoft }}>{t("wardrobe.collection.empty")}</p>
+        <div className="mt-6 p-6 text-sm text-center" style={{ background: COLORS.card, border: `1px dashed ${COLORS.line}`, color: COLORS.inkSoft }}>
+          <EmptyFlacon className="mb-3 mx-auto" />
+          <p>{t("wardrobe.collection.empty")}</p>
+          <div className="mt-3">{add}</div>
+        </div>
       )}
       <div ref={gridRef}>
       <Stagger as="ul" eager className="mt-6 grid gap-4 sm:grid-cols-2">

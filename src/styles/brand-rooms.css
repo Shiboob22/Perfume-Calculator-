@@ -77,7 +77,8 @@
 .k-scale-stable[data-stable="true"] { color: var(--k-cobalt); }
 .k-scale-unit { border: 1px solid var(--k-hairline); color: var(--k-cobalt); }
 .k-scale-track { background: var(--k-hairline); }
-.k-scale-track > [data-state] { background: var(--k-cobalt); }
+.k-scale-track > [data-state] { background: var(--k-cobalt); transform: scaleX(var(--pour-fill)); transform-origin: 0 100%; border-radius: 0 2px 0 0; }
+.k-scale-track::after { content: ""; position: absolute; inset: 0 0 0 auto; width: var(--pour-band); border-left: 1px solid var(--c-line); pointer-events: none; }
 .k-scale-track > [data-state="over"] { background: var(--k-tomato); }
 
 .k-receipt-reading {

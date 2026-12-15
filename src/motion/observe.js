@@ -28,10 +28,10 @@ function entranceObserver() {
 
 /**
  * Hides `el` and shows it when it is reached, once, if it starts below the
- * fold. On the fold (or with no IntersectionObserver) it is left alone, so the
- * first screen never animates and nothing is ever stuck hidden. Returns a cleanup.
+ * fold. Content on the first screen is left alone by default. Decorative layers
+ * can also play there with animateVisible. Returns a cleanup.
  */
-export function watch(el) {
+export function watch(el, { animateVisible = false } = {}) {
   if (!el || typeof IntersectionObserver === "undefined" || !motionOn()) return undefined;
   const state = el.getAttribute("data-mo");
   // Already played, or set to play on mount: leave it. Already hidden (a
@@ -39,7 +39,10 @@ export function watch(el) {
   if (state && state !== "hidden") return undefined;
   if (!state) {
     const top = el.getBoundingClientRect().top;
-    if (top < window.innerHeight * (1 - TOKENS.view.lead)) return undefined;
+    if (top < window.innerHeight * (1 - TOKENS.view.lead)) {
+      if (animateVisible) reveal(el);
+      return undefined;
+    }
     el.setAttribute("data-mo", "hidden");
   }
   const io = entranceObserver();

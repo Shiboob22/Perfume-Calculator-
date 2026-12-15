@@ -64,7 +64,9 @@ async function fakeApi(page, { locale = "en", admin = false, mine = null, queue 
     if (path.endsWith("/rpc/salon_feed")) {
       const args = req.postDataJSON();
       seen.feed.push(args);
-      const list = POSTS.filter((p) => !args.p_kind || p.kind === args.p_kind);
+      const latest = seen.posts.at(-1);
+      const published = latest && !postError ? [{ ...POSTS[0], ...latest, id: "new", mine: true, likes: 0 }] : [];
+      const list = [...published, ...POSTS].filter((p) => !args.p_kind || p.kind === args.p_kind);
       return json(route, args.p_following ? [] : list);
     }
     if (path.endsWith("/rpc/salon_profile")) return json(route, info);
@@ -185,8 +187,9 @@ test("making a profile: private by default, links refused, public when asked", a
   expect(seen.removed).toEqual(["posts", "profile"]);
 });
 
-test("a recipe post carries only the blend, never the private note", async ({ page }) => {
-  await flags(page, "salon");
+test("a recipe post carries only the blend and its new words dry in the feed", async ({ page }) => {
+  await flags(page, "salon", "motion");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await signIn(page);
   const seen = await fakeApi(page, { mine: PUBLIC });
   await page.goto("/salon/new");
@@ -196,6 +199,7 @@ test("a recipe post carries only the blend, never the private note", async ({ pa
   await page.getByLabel(en.salon.compose.bodyLabel).fill("Bright and quick.");
   await page.getByRole("button", { name: en.salon.compose.publish }).click();
   await expect(page).toHaveURL(/\/salon$/);
+  await expect(page.getByText("Bright and quick.", { exact: true })).toHaveCSS("animation-name", "mo-dry");
   expect(seen.posts).toHaveLength(1);
   expect(seen.posts[0]).toMatchObject({ kind: "recipe", title: "Citrus Morning", body: "Bright and quick.", family: "fresh", snapshot: { amount: 50, unit: "ml", concentration_pct: 20 } });
   expect(JSON.stringify(seen.posts[0])).not.toContain("PRIVATE NOTE");

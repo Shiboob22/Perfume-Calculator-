@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import EmptyFlacon from "../kx/EmptyFlacon";
 import { useSearchParams } from "react-router-dom";
 import { COLORS, SHAPE } from "../../lib/theme";
 import { useI18n } from "../../i18n/I18nProvider";
@@ -132,15 +133,16 @@ export default function OrderQueue() {
     if (ok) setEditing(null);
   }
 
+  const empty = rows !== null && open === 0 && bottling.groups.length === 0 && bottling.orphaned.length === 0;
+  const add = <Button onClick={() => setEditing({})} disabled={rows === null}>{t("orders.add")}</Button>;
+
   return (
     <div className="w-full max-w-3xl mx-auto px-4 sm:px-8 py-6">
       <RoomHeader name={t("orders.title")} headline={rows === null ? (loadFailed ? t("orders.title") : t("orders.loading")) : t("orders.headline", { count: open })}>
         <p className="max-w-[60ch] mt-2" style={{ color: COLORS.inkSoft }}>{t("orders.lead")}</p>
       </RoomHeader>
 
-      <div className="flex flex-wrap gap-3 mb-6">
-        <Button onClick={() => setEditing({})} disabled={rows === null}>{t("orders.add")}</Button>
-      </div>
+      {!empty && <div className="flex flex-wrap gap-3 mb-6">{add}</div>}
       {error && <p role="alert" className="mb-4 text-sm" style={{ color: COLORS.danger }}>{error}</p>}
       {rows === null && loadFailed && <ErrorState className="mb-8" offline={loadFailed.offline} text={loadFailed.text} onRetry={loadOrders} />}
       {rows === null && !error && !loadFailed && <ListSkeleton label={t("orders.loading")} rows={3} framed className="mb-8" />}
@@ -245,8 +247,12 @@ export default function OrderQueue() {
         </section>
       )}
 
-      {rows !== null && open === 0 && bottling.groups.length === 0 && bottling.orphaned.length === 0 && (
-        <Card className="mb-6"><p style={{ color: COLORS.inkSoft }}>{t("orders.empty")}</p></Card>
+      {empty && (
+        <Card className="mb-6">
+          <EmptyFlacon className="mb-3" />
+          <p style={{ color: COLORS.inkSoft }}>{t("orders.empty")}</p>
+          <div className="mt-3">{add}</div>
+        </Card>
       )}
 
       {plan.oil.length > 0 && (

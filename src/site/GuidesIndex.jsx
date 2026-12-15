@@ -107,7 +107,7 @@ export default function GuidesIndex() {
           <span aria-hidden="true" dir="ltr" className={`${TYPE.numeral} not-italic text-lg`}>III</span>
           <span className="uppercase tracking-[0.14em] rtl:tracking-normal">{t("site.compounding.rooms.library.name")}</span>
         </p>
-        <h1 className={`${TYPE.display} mb-5`}>{t("site.guides.title")}</h1>
+        <h1 data-mo-share-to="room-library" className={`${TYPE.display} mb-5`}>{t("site.guides.title")}</h1>
         <p className={`measure ${TYPE.lead}`}>{t("site.guides.lead")} {t("site.guides.by")}.</p>
       </div>
 

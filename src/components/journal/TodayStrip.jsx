@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { COLORS, choice } from "../../lib/theme";
 import { dueToday, nextUp } from "../../lib/calc";
 import { BADGE_WINDOW_DAYS } from "../../lib/journal";
@@ -6,6 +6,7 @@ import { saveNote, TAGS } from "../../lib/journalNotes";
 import Sheet from "../kx/Sheet";
 import SaveState from "../kx/SaveState";
 import RatingRow from "../kx/RatingRow";
+import { motionOn, reduced } from "../../motion";
 import { play } from "../../lib/sound";
 
 // "Smell today": what is due, one card per batch, oldest window first, and a
@@ -17,24 +18,39 @@ import { play } from "../../lib/sound";
 // closes at once, with "Saving…"; the server's answer turns it into saved (or
 // saved on this phone, through the outbox). If the server refuses it, the note
 // comes back out, the card returns and its draft is kept for the next try.
+// The first owed card glows once a day, on the first visit that day (no loop).
+const BREATH_KEY = "kyphira.todayBreath";
+const today = () => new Date().toLocaleDateString("en-CA"); // local YYYY-MM-DD
+const readBreath = () => { try { return localStorage.getItem(BREATH_KEY) !== today(); } catch { return false; } };
+
 export default function TodayStrip({ items, onSaved, onUndo, noOf, locale, t }) {
   const [target, setTarget] = useState(null); // { item, k }
-  const [done, setDone] = useState(null); // { state, text }
+  const [done, setDone] = useState(null); // { state, text, note? }
   const [drafts, setDrafts] = useState({}); // `${batchId}:${k}` → a draft the server refused
   // Only milestones opened in the last week, like the nav badge; older ones stay in the list below.
   const due = dueToday(items, BADGE_WINDOW_DAYS);
   const next = due.length ? null : nextUp(items);
   const name = (k) => t(`journal.page.milestones.${k}`);
   const no = (item) => t("journal.page.no", { no: noOf(item.b) });
+  const [breathingId, setBreathingId] = useState(null);
+  const firstId = due[0]?.item.b.id;
+  useEffect(() => {
+    if (!firstId || !motionOn() || reduced() || !readBreath()) return;
+    try {
+      localStorage.setItem(BREATH_KEY, today());
+      setBreathingId(firstId);
+    } catch { /* storage unavailable */ }
+  }, [firstId]);
 
   return (
     <section aria-labelledby="journal-today" data-today-strip className="p-4 sm:p-5 rounded" style={{ border: `1px solid ${COLORS.line}`, background: COLORS.card }}>
       <h2 id="journal-today" className="font-serif text-2xl">{t("journal.page.todayStrip.title")}</h2>
       <SaveState state={done?.state} className="empty:hidden">{done?.text}</SaveState>
+      {done?.note && <p data-drying dir="auto" className="mt-1 break-words">{done.note}</p>}
       {due.length > 0 ? (
         <ul className="mt-3 flex flex-col gap-2">
           {due.map(({ item, k }) => (
-            <li key={item.b.id} data-today-card={item.b.id} style={{ borderTop: `1px solid ${COLORS.line}` }}>
+            <li key={item.b.id} data-today-card={item.b.id} data-breath={breathingId === item.b.id ? "" : undefined} style={{ borderTop: `1px solid ${COLORS.line}` }}>
               <button type="button" aria-haspopup="dialog" onClick={() => { setDone(null); setTarget({ item, k }); }}
                 className="block w-full min-h-[44px] py-2 text-start">
                 <span className="block font-medium truncate">{item.b.fragrance_name}</span>
@@ -68,10 +84,11 @@ export default function TodayStrip({ items, onSaved, onUndo, noOf, locale, t }) 
               setDrafts((d) => { const n = { ...d }; delete n[slot]; return n; });
               setDone({ state: "working", text: t("journal.page.todayStrip.saving", words) });
               setTarget(null);
+              if (breathingId === item.b.id) setBreathingId(null);
               saveNote(draft).then(({ checkin, queued }) => {
                 onSaved(item.b, checkin);
                 play("note");
-                setDone({ state: queued ? "queued" : "saved", text: t(queued ? "journal.page.savedOffline" : "journal.page.todayStrip.saved", words) });
+                setDone({ state: queued ? "queued" : "saved", text: t(queued ? "journal.page.savedOffline" : "journal.page.todayStrip.saved", words), note: draft.note });
               }, () => {
                 onUndo?.(item.b, draft.id);
                 play("fail");

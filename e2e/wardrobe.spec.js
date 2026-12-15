@@ -173,3 +173,32 @@ test("Arabic at 320 px: no sideways scroll, no axe violations on any section", a
     expect(axe.violations, section).toEqual([]);
   }
 });
+
+test("tonight's answer is set down with a shadow gathering under it (Full motion only)", async ({ page }) => {
+  await flagOn(page);
+  await page.addInitScript(() => localStorage.setItem("kyphira.flag.motion", "1"));
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await signIn(page);
+  await fakeApi(page, { bottles: [bottle(1, { name: "Citrus Day", family: "fresh" })] });
+  await page.goto("/wardrobe");
+  const answer = page.locator("[data-set-down]");
+  await expect(answer).toBeVisible();
+  const style = () => answer.evaluate((el) => ({ name: getComputedStyle(el, "::after").animationName, shadow: getComputedStyle(el, "::after").boxShadow }));
+  expect((await style()).name).toBe("mo-set-down");
+  expect((await style()).shadow).not.toBe("none");
+  // Calm: placed, no shadow.
+  await page.evaluate(() => localStorage.setItem("kyphira.motion", "calm"));
+  await page.reload();
+  await expect(answer).toBeVisible();
+  expect((await style()).shadow).toBe("none");
+});
+
+test("an empty collection shows the empty flacon", async ({ page }) => {
+  await flagOn(page);
+  await signIn(page);
+  await fakeApi(page);
+  await page.goto("/wardrobe");
+  await page.getByRole("button", { name: en.wardrobe.today.goCollection }).click();
+  await expect(page.getByText(en.wardrobe.collection.empty)).toBeVisible();
+  await expect(page.locator(".kx-empty-flacon")).toHaveCount(1);
+});

@@ -749,7 +749,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
   return (
     <div className="w-full max-w-6xl xl:max-w-7xl mx-auto px-4 py-5 sm:p-8" style={{ backgroundColor: COLORS.paper, color: COLORS.ink }}>
       <RoomBeam at={0} className="mb-3 lg:mb-4" />
-      <RoomHeader compact numeral="I" name={t("calc.room")} title={t("calc.heading")} mark={<div className="flex shrink-0 items-center gap-3">
+      <RoomHeader compact numeral="I" shareRoom="bench" name={t("calc.room")} title={t("calc.heading")} mark={<div className="flex shrink-0 items-center gap-3">
         <StrengthMark strength={concPct} width={44} />
         <Photo name="kitchen-room-bench" ratio="1 / 1" sizes="(min-width: 640px) 5rem, 3rem" className="w-12 rounded-[var(--k-radius-card)] sm:w-20" />
       </div>} className="k-room-heading !mb-4">

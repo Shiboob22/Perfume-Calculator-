@@ -294,6 +294,10 @@ The Ninety days bottle is now a drawn glass flacon (`RestingFlacon` in `src/site
 
 Dropped: the colour deepening and the haze. At rest the bottle shows the afternoon light, the cap closed and the label full.
 
+## 10d. Dropped landing beats (2026-12-15, owner: "do it")
+
+L6, L2 and L9 are dropped. The web-enhancements round rebuilt the home page after this brainstorm: the public header scrolls with the page (not sticky), and the sandstone and atomiser films are no longer on any page. The home room tiles got a hover and focus response instead (photo in by 3 %, a rule drawn under the name; `src/motion/motion.css`, Full only).
+
 ## 11. For the owner
 
 - Which of the top 5 to build first (the recommendation is the order above).
