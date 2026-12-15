@@ -6,7 +6,6 @@ import { saveNote, TAGS } from "../../lib/journalNotes";
 import Sheet from "../kx/Sheet";
 import SaveState from "../kx/SaveState";
 import RatingRow from "../kx/RatingRow";
-import Button from "../kx/Button";
 import { play } from "../../lib/sound";
 
 // "Smell today": what is due, one card per batch, oldest window first, and a
@@ -18,7 +17,7 @@ import { play } from "../../lib/sound";
 // closes at once, with "Saving…"; the server's answer turns it into saved (or
 // saved on this phone, through the outbox). If the server refuses it, the note
 // comes back out, the card returns and its draft is kept for the next try.
-export default function TodayStrip({ items, onSaved, onUndo, onOpen, noOf, locale, t }) {
+export default function TodayStrip({ items, onSaved, onUndo, noOf, locale, t }) {
   const [target, setTarget] = useState(null); // { item, k }
   const [done, setDone] = useState(null); // { state, text }
   const [drafts, setDrafts] = useState({}); // `${batchId}:${k}` → a draft the server refused
@@ -35,16 +34,14 @@ export default function TodayStrip({ items, onSaved, onUndo, onOpen, noOf, local
       {due.length > 0 ? (
         <ul className="mt-3 flex flex-col gap-2">
           {due.map(({ item, k }) => (
-            <li key={item.b.id} data-today-card={item.b.id} className="flex flex-wrap items-center gap-3 py-2" style={{ borderTop: `1px solid ${COLORS.line}` }}>
-              <button type="button" onClick={() => onOpen(item.b.id)} className="flex-1 min-w-[10rem] min-h-[44px] text-start">
+            <li key={item.b.id} data-today-card={item.b.id} style={{ borderTop: `1px solid ${COLORS.line}` }}>
+              <button type="button" aria-haspopup="dialog" onClick={() => { setDone(null); setTarget({ item, k }); }}
+                className="block w-full min-h-[44px] py-2 text-start">
                 <span className="block font-medium truncate">{item.b.fragrance_name}</span>
                 <span className="block text-sm" style={{ color: COLORS.inkSoft }}>
                   {t("journal.page.todayStrip.card", { no: no(item), milestone: name(k) })}
                 </span>
               </button>
-              <Button variant="secondary" onClick={() => { setDone(null); setTarget({ item, k }); }}>
-                {t("journal.page.todayStrip.add")}
-              </Button>
             </li>
           ))}
         </ul>

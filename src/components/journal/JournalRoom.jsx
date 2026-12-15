@@ -283,7 +283,7 @@ export default function JournalRoom() {
       {/* Batches or research notes (V2 audit item 3): notes work with no batches too. */}
       <div role="group" aria-label={t("journal.notes.viewLabel")} onKeyDown={onChoiceKeys} className={`${phoneList} mt-4 flex gap-2`}>
         {["batches", "notes"].map((v) => (
-          <Chip key={v} pressed={view === v} onToggle={() => pickView(v)}>{t(`journal.notes.view.${v}`)}</Chip>
+          <Chip key={v} variant="outlined" pressed={view === v} onToggle={() => pickView(v)}>{t(`journal.notes.view.${v}`)}</Chip>
         ))}
       </div>
     </div>
@@ -366,7 +366,7 @@ export default function JournalRoom() {
           ? { ...x, batch_checkins: [...(x.batch_checkins ?? []).filter((c) => c.id !== checkin.id), checkin] } : x)))}
         onUndo={(batch, checkinId) => setBatches((list) => list.map((x) => (x.id === batch.id
           ? { ...x, batch_checkins: (x.batch_checkins ?? []).filter((c) => c.id !== checkinId) } : x)))}
-        onOpen={pick} noOf={noOf} locale={locale} t={t} /></div>
+        noOf={noOf} locale={locale} t={t} /></div>
       )}
 
       {batches && all.length > 0 && (
@@ -408,7 +408,7 @@ export default function JournalRoom() {
               <h2 id="journal-batches" className="font-serif text-2xl">{t("journal.page.batches")}</h2>
               <div role="group" aria-label={t("journal.page.sort.label")} onKeyDown={onChoiceKeys} className="mt-3 flex gap-2 overflow-x-auto pb-1">
                 {JOURNAL_SORTS.map((k) => (
-                  <Chip key={k} pressed={sort === k} onToggle={() => pickSort(k)} className="whitespace-nowrap">{t(`journal.page.sort.${k}`)}</Chip>
+                  <Chip key={k} variant="outlined" pressed={sort === k} onToggle={() => pickSort(k)} className="whitespace-nowrap">{t(`journal.page.sort.${k}`)}</Chip>
                 ))}
               </div>
               {dir && (

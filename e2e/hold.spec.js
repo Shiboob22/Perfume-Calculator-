@@ -42,7 +42,7 @@ async function fakeApi(page, { batches, batchesDelay = 0, checkin = () => ({ sta
     if (path === "/api/checkins" && req.method() === "POST") {
       const body = req.postDataJSON();
       sent.push(body);
-      const { status, delay = 0 } = checkin(body);
+      const { status, delay = 0 } = await checkin(body);
       if (delay) await new Promise((r) => setTimeout(r, delay));
       if (status >= 400) return json(route, { error: "refused", code: "refused" }, status);
       const row = { ...body };
@@ -67,14 +67,30 @@ const slides = (page) => page.evaluate(() => document.getAnimations()
 const sortChip = (page, name) => page.getByRole("group", { name: p.sort.label }).getByRole("button", { name, exact: true });
 
 test("a re-sort of the Journal slides the rows to their places on the base step", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__journalSlides = [];
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (frames, options) {
+      const animation = animate.call(this, frames, options);
+      if (this.hasAttribute("data-flip")) {
+        window.__journalSlides.push({
+          duration: animation.effect.getTiming().duration,
+          from: animation.effect.getKeyframes()[0].transform,
+        });
+      }
+      return animation;
+    };
+  });
   await motion(page);
   await signIn(page);
   await fakeApi(page, { batches: [batch(1, 80, 100), batch(2, 40, 30), batch(3, 20, 50), batch(4, 5, 10)] });
   await page.goto("/journal");
   await expect(page.locator("[data-flip]")).toHaveCount(4);
+  await page.evaluate(() => { window.__journalSlides.length = 0; });
   await sortChip(page, p.sort.size).click();
-  await expect.poll(async () => (await slides(page)).length).toBeGreaterThan(0);
-  const moving = await slides(page);
+  const recorded = () => page.evaluate(() => window.__journalSlides);
+  await expect.poll(async () => (await recorded()).length).toBeGreaterThan(0);
+  const moving = await recorded();
   for (const s of moving) {
     expect(s.duration).toBe(250);
     expect(s.from).toMatch(/^translate\(/);
@@ -120,7 +136,7 @@ test("a quick note is in the Journal at once, then saved; the badge settles to t
   await page.goto("/journal");
   const strip = page.getByRole("region", { name: p.todayStrip.title });
   const card = strip.locator(`[data-today-card="${bid(1)}"]`);
-  await card.getByRole("button", { name: p.todayStrip.add }).click();
+  await card.getByRole("button").click();
   const sheet = page.getByRole("dialog");
   await sheet.getByRole("button", { name: en.journal.page.ratingN.other.replace("{count}", "4") }).click();
   await sheet.getByRole("button", { name: p.save, exact: true }).click();
@@ -137,18 +153,20 @@ test("a quick note is in the Journal at once, then saved; the badge settles to t
 test("a note the server refuses comes back out, with its words kept for the next try", async ({ page }) => {
   await motion(page);
   await signIn(page);
-  await fakeApi(page, { batches: [batch(1, 8)], checkin: () => ({ status: 403, delay: 300 }) });
+  const refusal = Promise.withResolvers();
+  await fakeApi(page, { batches: [batch(1, 8)], checkin: () => refusal.promise });
   await page.goto("/journal");
   const strip = page.getByRole("region", { name: p.todayStrip.title });
   const card = strip.locator(`[data-today-card="${bid(1)}"]`);
-  await card.getByRole("button", { name: p.todayStrip.add }).click();
+  await card.getByRole("button").click();
   const sheet = page.getByRole("dialog");
   await sheet.getByRole("textbox").fill("Cedar coming through.");
   await sheet.getByRole("button", { name: p.save, exact: true }).click();
   await expect(card).toHaveCount(0);
+  refusal.resolve({ status: 403 });
   await expect(strip.locator('[data-save-state="failed"]')).toBeVisible();
   await expect(card).toHaveCount(1);
-  await card.getByRole("button", { name: p.todayStrip.add }).click();
+  await card.getByRole("button").click();
   await expect(page.getByRole("dialog").getByRole("textbox")).toHaveValue("Cedar coming through.");
 });
 

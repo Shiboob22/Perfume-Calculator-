@@ -51,13 +51,27 @@ async function setup(page, locale) {
 
 async function auditViewport(page) {
   const result = await page.evaluate(() => {
-    const active = [...document.querySelectorAll("main .kx-primary")].filter((action) => {
+    const swatch = document.createElement("span");
+    swatch.hidden = true;
+    swatch.style.color = "var(--c-amber)";
+    swatch.style.backgroundColor = "var(--c-action-hover)";
+    document.body.append(swatch);
+    const colors = getComputedStyle(swatch);
+    const fills = new Set([colors.color, colors.backgroundColor]);
+    swatch.remove();
+    const active = [...document.querySelectorAll(
+      'button, a[href], summary, input[type="button"], input[type="submit"], [role="button"], [role="link"]',
+    )].filter((action) => {
+      const style = getComputedStyle(action);
+      if (!fills.has(style.backgroundColor) || style.opacity === "0") return false;
       const r = action.getBoundingClientRect();
-      return r.width > 0 && r.height > 0 && r.top >= 0 && r.bottom <= innerHeight
-        && action.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+      const left = Math.max(r.left, 0), right = Math.min(r.right, innerWidth);
+      const top = Math.max(r.top, 0), bottom = Math.min(r.bottom, innerHeight);
+      return right > left && bottom > top
+        && action.contains(document.elementFromPoint((left + right) / 2, (top + bottom) / 2));
     });
     return {
-      labels: active.map((action) => action.textContent.trim()),
+      labels: active.map((action) => (action.getAttribute("aria-label") || action.textContent || action.value || "").trim()),
       fits: document.documentElement.scrollWidth <= document.documentElement.clientWidth,
     };
   });
@@ -70,12 +84,10 @@ async function auditViewport(page) {
 async function firstScreen(page, info, room, locale) {
   await expect(page.locator("html")).toHaveAttribute("dir", locale === "ar" ? "rtl" : "ltr");
   await auditViewport(page);
-  if (info.project.name === "phone") {
-    await page.evaluate(() => document.fonts.ready);
-    const shot = info.outputPath(`${room}-${locale}.png`);
-    await page.screenshot({ path: shot });
-    await info.attach(`${room} room header`, { path: shot, contentType: "image/png" });
-  }
+  await page.evaluate(() => document.fonts.ready);
+  const shot = info.outputPath(`${room}-${locale}.png`);
+  await page.screenshot({ path: shot });
+  await info.attach(`${room} room header`, { path: shot, contentType: "image/png" });
   if (locale === "ar") {
     const viewport = page.viewportSize();
     await page.emulateMedia({ colorScheme: "dark" });
@@ -89,29 +101,51 @@ async function firstScreen(page, info, room, locale) {
 for (const [locale, copy] of [["en", en], ["ar", ar]]) {
   for (const room of rooms) {
     test(`${locale}: ${room} opens with the room identity and one primary action at most`, async ({ page }, info) => {
+      test.setTimeout(60_000); // Includes up to two axe scans and room interactions.
       await setup(page, locale);
       await page.goto(room === "atlas" ? "/atlas?accord=aMBer" : room === "salon" ? "/salon/me" : `/${room}`);
       const header = page.locator(`[data-room-header="${room}"]`);
       await expect(header.getByRole("heading", { level: 1 })).toHaveCount(1);
+      const plan = page.getByRole("button", { name: copy.upgrade.badgeFree, exact: true });
       const other = header.locator("[data-room-other]");
       await expect(other).toHaveText(copy.site.compounding.rooms[room].other);
       await expect(other).toHaveAttribute("lang", locale === "en" ? "ar" : "en");
+
+      await expect(plan).toBeVisible();
+      await expect(plan).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+      await expect(plan).toHaveCSS("border-top-style", "solid");
 
       if (room === "journal") {
         const figure = page.locator("[data-room-figure]");
         await expect(figure).toContainText(copy.journal.page.roomRest.replace("{days}", "14 / 90"));
         await expect(figure.getByRole("img")).toHaveAccessibleName(new RegExp(copy.journal.page.milestones.w2));
+        const addNote = page.locator("[data-room-primary]");
+        await expect(addNote).toHaveText(copy.journal.page.todayStrip.add);
+        const strip = page.getByRole("region", { name: copy.journal.page.todayStrip.title });
+        await expect(strip.getByRole("button", { name: copy.journal.page.todayStrip.add, exact: true })).toHaveCount(0);
+        const card = strip.locator(`[data-today-card="${batchId}"]`).getByRole("button");
+        await expect(card).toHaveCount(1);
         await firstScreen(page, info, room, locale);
-        await page.locator("[data-room-primary]").click();
+        await plan.click();
+        const upgrade = page.getByRole("dialog");
+        await expect(upgrade).toBeVisible();
+        await page.keyboard.press("Escape");
+        await expect(upgrade).toBeHidden();
+        await addNote.click();
         await expect(page.getByLabel(copy.journal.page.note, { exact: true })).toBeFocused();
       } else if (room === "wardrobe") {
         const week = header.getByRole("list", { name: copy.wardrobe.weekWear });
         await expect(week.getByRole("listitem")).toHaveCount(7);
         await expect(week.locator('[data-wear-day="2026-12-12"]')).toContainText("2");
         await expect(week.locator('[data-wear-day="2026-12-11"]')).toHaveCount(0);
-        await firstScreen(page, info, room, locale);
-        await header.getByRole("button", { name: copy.wardrobe.today.logWearing }).click();
+        const log = page.getByRole("button", { name: copy.wardrobe.today.logWearing, exact: true });
+        await expect(log).toHaveCount(1);
+        await expect(page.getByText(copy.wardrobe.today.logWearing, { exact: true })).toHaveCount(1);
         const field = page.getByLabel(copy.wardrobe.today.chooseBottle);
+        await expect(field).toBeHidden();
+        await firstScreen(page, info, room, locale);
+        await log.click();
+        await expect(log).toHaveAttribute("aria-expanded", "true");
         await expect(field).toBeFocused();
         await field.selectOption(bottleId);
         await page.getByRole("button", { name: copy.wardrobe.today.save, exact: true }).click();

@@ -52,10 +52,8 @@ export function PlanBadge() {
   const pro = isPro(entitlements);
   return (
     <button type="button" onClick={() => open(null)} data-plan={pro ? "pro" : "free"}
-      className="inline-flex items-center min-h-[44px] px-3 text-caption font-medium rounded"
-      style={pro
-        ? { border: `1px solid ${COLORS.actionText}`, color: COLORS.actionText, background: "transparent" }
-        : { border: `1px solid ${COLORS.actionText}`, color: COLORS.onAmber, background: COLORS.amber }}>
+      className={`inline-flex items-center min-h-[44px] px-3 text-caption font-medium ${pro ? "rounded" : "kx-chip"}`}
+      style={{ border: `1px solid ${COLORS.actionText}`, color: COLORS.actionText, background: "transparent" }}>
       {t(pro ? "upgrade.badgePro" : "upgrade.badgeFree")}
     </button>
   );
