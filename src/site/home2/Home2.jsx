@@ -53,8 +53,7 @@ export default function Home2() {
       <TrustStrip />
 
       <Chapter id="weigh" photo="kitchen-step-weigh" target={fig.oil} />
-      {/* shortcut: placeholder photo until the owner's Flow photo of the alcohol pour arrives (Brief v2, decision 2). */}
-      <Chapter id="pour" photo="kitchen-room-bench" target={fig.alcohol} />
+      <Chapter id="pour" photo="kitchen-step-alcohol" target={fig.alcohol} />
 
       <section className={`${WRAP} k-public-section`} aria-labelledby="home-rooms">
         <h2 id="home-rooms" className="k-public-heading">{t("site.compounding.rooms.title")}</h2>
