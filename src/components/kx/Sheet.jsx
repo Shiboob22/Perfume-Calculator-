@@ -12,7 +12,7 @@ import { pauseSmooth } from "../../motion/smooth.js";
 // under reduced motion. Opening again during the exit cancels it.
 // `keepMounted` keeps the contents built while closed (a closed <dialog> is not
 // laid out, so it costs nothing until it opens): opening is then only showing it.
-export default function Sheet({ open, onClose, title, closeLabel, wide = false, children, headerExtra, tourKey, keepMounted = false }) {
+export default function Sheet({ open, onClose, title, closeLabel, wide = false, children, headerExtra, tourKey, keepMounted = false, initialFocusRef }) {
   const ref = useRef(null);
   const opener = useRef(null);
   const release = useRef(null);
@@ -35,6 +35,7 @@ export default function Sheet({ open, onClose, title, closeLabel, wide = false, 
         d.showModal?.();
         if (!d.showModal) d.setAttribute("open", "");
         release.current = pauseSmooth();
+        initialFocusRef?.current?.focus();
       }
       return undefined;
     }
@@ -49,7 +50,7 @@ export default function Sheet({ open, onClose, title, closeLabel, wide = false, 
     setLeaving(true);
     const id = setTimeout(finish, TOKENS.duration.fast);
     return () => clearTimeout(id);
-  }, [open]);
+  }, [open, initialFocusRef]);
 
   return (
     <dialog ref={ref} aria-label={shown.title} data-tour={tourKey} data-leaving={leaving ? "" : undefined} onCancel={(e) => { e.preventDefault(); onClose(); }}

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "../motion";
 import { COLORS, SHAPE, choice as choiceStyle } from "../lib/theme";
 import { useI18n } from "../i18n/I18nProvider";
@@ -20,6 +20,12 @@ export default function Onboarding() {
   const { save, keepLocally } = useProfile();
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
+  const question = useRef(null);
+  const previousStep = useRef(step);
+  useEffect(() => {
+    if (previousStep.current !== step) question.current?.focus();
+    previousStep.current = step;
+  }, [step]);
   const [unit, setUnit] = useState("ml");
   const [bottle, setBottle] = useState(50);
   const [custom, setCustom] = useState("");
@@ -75,7 +81,7 @@ export default function Onboarding() {
         <fieldset>
           {step === 1 && (
             <>
-              <legend className="text-lg mb-3" style={{ color: COLORS.ink }}>{t("onboarding.unit.question")}</legend>
+              <legend ref={question} tabIndex={-1} className="text-lg mb-3" style={{ color: COLORS.ink }}>{t("onboarding.unit.question")}</legend>
               <div className="grid grid-cols-2 gap-2">
                 {UNITS.map((u) => (
                   <button key={u} type="button" aria-pressed={unit === u} onClick={() => { setUnit(u); setBottle(DEFAULT_SIZE[u]); setCustom(""); }}
@@ -89,7 +95,7 @@ export default function Onboarding() {
           )}
           {step === 2 && (
             <>
-              <legend className="text-lg mb-3" style={{ color: COLORS.ink }}>{t("onboarding.bottle.question")}</legend>
+              <legend ref={question} tabIndex={-1} className="text-lg mb-3" style={{ color: COLORS.ink }}>{t("onboarding.bottle.question")}</legend>
               <div className="flex flex-wrap gap-2">
                 {SIZES[unit].map((s) => (
                   <button key={s} type="button" aria-pressed={!custom && bottle === s} onClick={() => { setBottle(s); setCustom(""); }}
@@ -108,7 +114,7 @@ export default function Onboarding() {
           )}
           {step === 3 && (
             <>
-              <legend className="text-lg mb-3" style={{ color: COLORS.ink }}>{t("onboarding.sells.question")}</legend>
+              <legend ref={question} tabIndex={-1} className="text-lg mb-3" style={{ color: COLORS.ink }}>{t("onboarding.sells.question")}</legend>
               <div className="grid grid-cols-2 gap-2">
                 {[false, true].map((v) => (
                   <button key={String(v)} type="button" aria-pressed={sells === v} onClick={() => setSells(v)}
@@ -131,7 +137,7 @@ export default function Onboarding() {
           )}
           {step === 4 && (
             <>
-              <legend className="text-lg mb-3" style={{ color: COLORS.ink }}>{t("onboarding.language.question")}</legend>
+              <legend ref={question} tabIndex={-1} className="text-lg mb-3" style={{ color: COLORS.ink }}>{t("onboarding.language.question")}</legend>
               <div className="grid grid-cols-2 gap-2">
                 <button type="button" lang="en" aria-pressed={locale === "en"} onClick={() => setLocale("en")} className="px-3 py-3 rounded" style={choice(locale === "en")}>English</button>
                 <button type="button" lang="ar" aria-pressed={locale === "ar"} onClick={() => setLocale("ar")} className="px-3 py-3 rounded" style={choice(locale === "ar")}>العربية</button>

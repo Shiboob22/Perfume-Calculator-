@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import EmptyFlacon from "../kx/EmptyFlacon";
 import { useSearchParams } from "react-router-dom";
 import { COLORS, SHAPE } from "../../lib/theme";
@@ -61,6 +61,7 @@ export default function OrderQueue() {
   const [searchParams, setSearchParams] = useSearchParams();
   // A friend price sent from the Bench's cost card opens a new order filled in (never saved by itself).
   const [editing, setEditing] = useState(() => orderFromQuery(searchParams)); // null = closed, {} = new, row = edit
+  const buyerField = useRef(null);
   const [busy, setBusy] = useState(false);
   const [loadFailed, setLoadFailed] = useState(null); // the first load failed and nothing earlier is kept
   useEffect(() => {
@@ -373,8 +374,8 @@ export default function OrderQueue() {
         </details>
       )}
 
-      <Sheet open={editing !== null} onClose={() => setEditing(null)} title={editing?.id ? t("orders.form.editTitle") : t("orders.form.title")} closeLabel={t("orders.form.close")}>
-        {editing !== null && <OrderForm row={editing} options={options} currency={profile?.currency} busy={busy} error={error} onSave={save} t={t} />}
+      <Sheet open={editing !== null} onClose={() => setEditing(null)} title={editing?.id ? t("orders.form.editTitle") : t("orders.form.title")} closeLabel={t("orders.form.close")} initialFocusRef={editing?.id ? undefined : buyerField}>
+        {editing !== null && <OrderForm row={editing} buyerField={buyerField} options={options} currency={profile?.currency} busy={busy} error={error} onSave={save} t={t} />}
       </Sheet>
     </div>
   );
@@ -436,7 +437,7 @@ function OrderRow({ row, date, t, busy, onEdit, onCancel, onRestore }) {
   );
 }
 
-function OrderForm({ row, options, currency, busy, error, onSave, t }) {
+function OrderForm({ row, buyerField, options, currency, busy, error, onSave, t }) {
   const { locale } = useI18n();
   const [f, setF] = useState(() => ({
     buyer_name: row.buyer_name ?? "", buyer_contact: row.buyer_contact ?? "", scent_text: row.scent_text ?? "",
@@ -465,7 +466,7 @@ function OrderForm({ row, options, currency, busy, error, onSave, t }) {
   return (
     <form onSubmit={submit} className="grid gap-4">
       <label><span className={label} style={{ color: COLORS.inkSoft }}>{t("orders.form.buyer")}</span>
-        <input required maxLength={120} value={f.buyer_name} onChange={set("buyer_name")} className={inputClass} style={inputStyle} autoComplete="off" /></label>
+        <input ref={buyerField} required maxLength={120} value={f.buyer_name} onChange={set("buyer_name")} className={inputClass} style={inputStyle} autoComplete="off" /></label>
       <label><span className={label} style={{ color: COLORS.inkSoft }}>{t("orders.form.scent")}</span>
         <input required maxLength={120} value={f.scent_text} onChange={set("scent_text")} list="order-scents" className={inputClass} style={inputStyle} autoComplete="off" />
         <datalist id="order-scents">{options.map((o) => <option key={o.key} value={o.label} />)}</datalist>

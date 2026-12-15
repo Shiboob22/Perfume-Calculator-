@@ -586,6 +586,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
   // send reached the server but the answer was lost, the retry is
   // recognised as the same batch instead of logging it twice.
   const logId = useRef(null);
+  const savedBatchId = useRef(null);
   const logBtn = useRef(null);
   // The product's signature (motion M4): the batch, capped and labelled, is filed
   // into the Journal tab. From the flacon when it is on screen, else from the
@@ -616,6 +617,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
       await saveFragranceNotes(fragrance.id, { oilType, pricePerGram: pricePerGram || null, notes, measuredDensity: measuredDensityValue });
       const tracksStock = can(entitlements, "inventory");
       const saved = await logBatch({ ...row(fragrance.id), ...(tracksStock ? { deduct_oil_g: result.usedOilG } : {}) });
+      savedBatchId.current = saved.id ?? logId.current;
       logId.current = null;
       // The batch is saved from here on: nothing below may report it as unsaved,
       // or a retry would log it twice.
@@ -1149,7 +1151,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
 
           <div className="mt-5 grid grid-cols-2 gap-2">
             {logStatus === "saved" ? (
-              <button type="button" data-journal-door onClick={() => navigate("/journal")}
+              <button type="button" data-journal-door onClick={() => navigate(`/journal?${new URLSearchParams({ batch: savedBatchId.current })}`)}
                 className="inline-flex items-center justify-center gap-2 px-4 min-h-[52px] text-sm font-medium"
                 style={{ backgroundColor: COLORS.mist, color: COLORS.forest, border: `1px solid ${COLORS.forest}` }}>
                 <IconBookmarkCheck size={18} /> {t("calc.savedOpen")}

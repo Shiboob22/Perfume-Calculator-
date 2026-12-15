@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Navigate, useParams } from "react-router-dom";
 import { Link } from "../../motion";
 import { Button } from "../../components/kx";
@@ -172,6 +172,8 @@ function OrderAgain({ code, shop, t }) {
   const [phone, setPhone] = useState("");
   const [state, setState] = useState(null);
   const [done, setDone] = useState(false);
+  const nameField = useRef(null);
+  useEffect(() => { if (open) nameField.current?.focus(); }, [open]);
 
   async function submit(e) {
     e.preventDefault();
@@ -196,7 +198,7 @@ function OrderAgain({ code, shop, t }) {
         <form onSubmit={submit} className="mt-4 flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
             <label htmlFor="buyer-name" className="text-sm" style={{ color: COLORS.inkSoft }}>{t("buyer.again.name")}</label>
-            <input id="buyer-name" required maxLength={120} autoComplete="name" dir="auto" value={name} onChange={(e) => setName(e.target.value)} className={input} style={style} />
+            <input ref={nameField} id="buyer-name" required maxLength={120} autoComplete="name" dir="auto" value={name} onChange={(e) => setName(e.target.value)} className={input} style={style} />
           </div>
           <div className="flex flex-col gap-1.5">
             <label htmlFor="buyer-phone" className="text-sm" style={{ color: COLORS.inkSoft }}>{t("buyer.again.phone")}</label>

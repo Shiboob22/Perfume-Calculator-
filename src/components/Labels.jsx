@@ -11,6 +11,7 @@ import { LABEL_SIZES, LABEL_LIMITS, MAX_COPIES, customSize, labelFields, perShee
 import { SITE_URL } from "../site/meta";
 import ProLocked from "./ProLocked";
 import RoomHeader from "./kx/RoomHeader";
+import { buyerUrl, qrSvg } from "../lib/qr";
 
 const inputStyle = { background: COLORS.cardHi, color: COLORS.ink, border: `1px solid ${COLORS.field}` };
 
@@ -31,16 +32,9 @@ export default function Labels() {
   const [custom, setCustom] = useState({ w: "60", h: "35" });
   const [lot, setLot] = useState(null); // null: the batch's stored lot
   const [copies, setCopies] = useState(1);
-  // An order's label carries a QR to its buyer page (?code=, 0040), drawn by a
-  // library loaded only here.
+  // Labels is a lazy route. Its QR is ready with the rest of the printable content.
   const code = /^[0-9a-f]{32}$/.test(params.get("code") ?? "") ? params.get("code") : null;
-  const [qr, setQr] = useState(null);
-  useEffect(() => {
-    if (!code) return undefined;
-    let live = true;
-    import("../lib/qr").then(({ qrSvg, buyerUrl }) => { if (live) setQr(qrSvg(buyerUrl(SITE_URL, code))); }).catch(() => {});
-    return () => { live = false; };
-  }, [code]);
+  const qr = useMemo(() => code ? qrSvg(buyerUrl(SITE_URL, code)) : null, [code]);
 
   // Real text widths for the roll label: canvas measurement in the page's
   // font, re-run once the fonts have loaded; the estimate if there is no canvas.
