@@ -20,6 +20,7 @@ for (const width of [null, 320]) {
 function checkPourAlong({ locale, copy: { bench, units, calc }, amount, strength, oil, ethanol, total, motion }, width) {
   test(`${locale}: Pour Along keeps the reading and Next in view at the scale`, async ({ page, isMobile }, info) => {
     test.skip(Boolean(width) && !isMobile, "narrow phone layout");
+    test.setTimeout(60_000); // Includes axe, screenshots, and a second run with a reload.
     if (width) await page.setViewportSize({ ...page.viewportSize(), width });
     await signIn(page);
     await page.addInitScript(({ locale, amount, strength, motion }) => {

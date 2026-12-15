@@ -109,12 +109,16 @@ for (const [locale, m] of [["en", en], ["ar", ar]]) {
     const phone = info.project.name === "phone";
     await signIn(page);
     const db = await fakeApi(page, locale);
+    const now = Date.now();
+    await page.clock.install({ time: now });
+    await page.clock.pauseAt(now + 1000);
     await page.goto("/bench?size=50&unit=ml&conc=30&family=woody");
-    // Before the tour starts by itself (700 ms), the page's own state.
+    // Capture the page's own state before the auto-start timer can fire.
     await expect.poll(() => draft(page), { intervals: [20] }).not.toBeNull();
     const before = JSON.parse(await draft(page));
     expect(before.concPct).toBe(30);
     expect(before.formulaType).toBe("simple");
+    await page.clock.resume();
     await expect(card(page)).toBeVisible();
     await walk(page, m, phone);
 
