@@ -15,22 +15,24 @@ To rerun, build the app and run `npx playwright test -c pw.firefox.config.js e2e
 
 ## Mobile Lighthouse
 
-Three interleaved Lighthouse 13.8.0 runs per locale and build used Chrome for Testing, local gzip servers and the same production feature flags. The before build was Phase 0 at `d9ffef2`. The after build was `f667119`, whose product tree shipped with Phase 4 in `2a85175`. These measurements cover Phases 1–4. The later Phase 5 progress keyframe fix was verified in browser tests.
+Three interleaved Lighthouse 13.8.0 runs per locale and build used Chrome for Testing, local gzip servers and identical production feature flags. The before build was Phase 0 at `d9ffef2`. The after build used the Phase 5 product tree at `c06cabf`, including the Origin keyframe fix. Local browser tests finished before the benchmark started.
 
 | Build and route | Performance runs | Median score | TBT runs (ms) | Median TBT (ms) | Median LCP (ms) | CLS |
 | --- | --- | ---: | --- | ---: | ---: | ---: |
-| Phase 0 · `/` | 71, 91, 98 | 91 | 1933, 372, 174 | 372 | 1099 | 0.000 |
-| Phase 4 · `/` | 100, 72, 100 | 100 | 53, 1747, 43 | 53 | 1044 | 0.000 |
-| Phase 0 · `/ar` | 46, 67, 80 | 67 | 1575, 3905, 425 | 1575 | 2736 | 0.000 |
-| Phase 4 · `/ar` | 63, 80, 91 | 80 | 996, 509, 215 | 509 | 2515 | 0.000 |
+| Phase 0 · `/` | 79, 67, 99 | 79 | 850, 3775, 94 | 850 | 1055 | 0.000 |
+| Phase 5 · `/` | 100, 91, 85 | 91 | 81, 388, 581 | 388 | 990 | 0.000 |
+| Phase 0 · `/ar` | 96, 65, 80 | 80 | 90, 1540, 596 | 596 | 2269 | 0.000 |
+| Phase 5 · `/ar` | 94, 85, 73 | 85 | 166, 341, 1579 | 341 | 2151 | 0.000 |
 
-Both routes improved against the same-session Phase 0 replay. Arabic met the 600 ms median TBT budget and missed the score target of 85 by five points. The historical Phase 0 Arabic median was 90, and the replay of that build scored 67. The spread within the replay limits comparison with the historical score.
+Both locales improved against the same-session Phase 0 replay. Arabic met the median targets of 85 for performance and 600 ms for TBT. Individual Arabic scores on the final build ranged from 73 to 94. In the earlier paired comparison through Phase 4, median scores were 91 → 100 in English and 67 → 80 in Arabic. The historical Phase 0 Arabic median was 90. The Phase 0 replays scored 67 and 80, so the historical score comparison remains inconclusive.
 
 ## Linux snapshots and Arabic first visit
 
-The dedicated visual job runs on Ubuntu 24.04 with Playwright’s pinned Chromium. It compares 34 Linux snapshots against references generated in that environment. The existing macOS references remain available to local runs.
+The dedicated visual job runs on Ubuntu 24.04 with Playwright’s pinned Chromium. It compares 34 Linux snapshots against references generated in that environment. The macOS references are kept in the repository. This spec runs on Linux.
 
 The Arabic Bench first visit passed four times in Chromium, twice each on phone and desktop. Each run completed all six tour stops and restored the draft. The earlier 25% reading against an expected 30% documented in the [web enhancements report](../web-enhancements/REPORT.md) did not recur.
+
+The final Chromium smoke run covered 64 cases across scroll scenes, accessibility, the Bench tour and the four journeys. Fifty-eight passed on the first pass. Five tour cases and one seller journey passed on a serial retry after timing and readiness failures in the parallel run.
 
 ## Motion films
 
