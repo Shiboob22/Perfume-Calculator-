@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { COLORS, choice } from "../../lib/theme";
 import { dueToday, nextUp } from "../../lib/calc";
 import { BADGE_WINDOW_DAYS } from "../../lib/journal";
@@ -17,6 +17,11 @@ import { play } from "../../lib/sound";
 // closes at once, with "Saving…"; the server's answer turns it into saved (or
 // saved on this phone, through the outbox). If the server refuses it, the note
 // comes back out, the card returns and its draft is kept for the next try.
+// The first owed card glows once a day, on the first visit that day (no loop).
+const BREATH_KEY = "kyphira.todayBreath";
+const today = () => new Date().toLocaleDateString("en-CA"); // local YYYY-MM-DD
+const readBreath = () => { try { return localStorage.getItem(BREATH_KEY) !== today(); } catch { return false; } };
+
 export default function TodayStrip({ items, onSaved, onUndo, noOf, locale, t }) {
   const [target, setTarget] = useState(null); // { item, k }
   const [done, setDone] = useState(null); // { state, text }
@@ -26,6 +31,9 @@ export default function TodayStrip({ items, onSaved, onUndo, noOf, locale, t }) 
   const next = due.length ? null : nextUp(items);
   const name = (k) => t(`journal.page.milestones.${k}`);
   const no = (item) => t("journal.page.no", { no: noOf(item.b) });
+  const [breath] = useState(readBreath);
+  const breathes = breath && due.length > 0;
+  useEffect(() => { if (breathes) try { localStorage.setItem(BREATH_KEY, today()); } catch { /* private mode: it may glow again */ } }, [breathes]);
 
   return (
     <section aria-labelledby="journal-today" data-today-strip className="p-4 sm:p-5 rounded" style={{ border: `1px solid ${COLORS.line}`, background: COLORS.card }}>
@@ -33,8 +41,8 @@ export default function TodayStrip({ items, onSaved, onUndo, noOf, locale, t }) 
       <SaveState state={done?.state} className="empty:hidden">{done?.text}</SaveState>
       {due.length > 0 ? (
         <ul className="mt-3 flex flex-col gap-2">
-          {due.map(({ item, k }) => (
-            <li key={item.b.id} data-today-card={item.b.id} style={{ borderTop: `1px solid ${COLORS.line}` }}>
+          {due.map(({ item, k }, i) => (
+            <li key={item.b.id} data-today-card={item.b.id} data-breath={breathes && i === 0 ? "" : undefined} style={{ borderTop: `1px solid ${COLORS.line}` }}>
               <button type="button" aria-haspopup="dialog" onClick={() => { setDone(null); setTarget({ item, k }); }}
                 className="block w-full min-h-[44px] py-2 text-start">
                 <span className="block font-medium truncate">{item.b.fragrance_name}</span>

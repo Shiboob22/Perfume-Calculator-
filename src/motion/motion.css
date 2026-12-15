@@ -23,6 +23,7 @@
 @keyframes mo-settle { from { translate: 0 calc(var(--mo-d-m) * -1); } }
 @keyframes mo-settle-up { from { translate: 0 var(--mo-d-m); } }
 @keyframes mo-dry { from { color: var(--c-action-text); } }
+@keyframes mo-breath { 50% { opacity: 1; } }
 @keyframes mo-fade { from { opacity: 0; } }
 @keyframes mo-fade-out { to { opacity: 0; } }
 @keyframes mo-sheet-in { from { translate: 0 100%; } }
@@ -64,6 +65,9 @@
   /* The page's chrome settles in once, on load: translate only, so the first paint is whole (no fade on the LCP). */
   /* Ink drying: a saved note's words settle from resin to ink. Feedback, so Calm keeps it. */
   html[data-motion] [data-drying] { animation: mo-dry var(--mo-dry) var(--mo-ease) backwards; }
+  /* One breath: the first card owed today glows once, a resin halo by opacity. Feedback, so Calm keeps it. */
+  html[data-motion] [data-breath] { position: relative; }
+  html[data-motion] [data-breath]::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: var(--k-radius-input, 4px); box-shadow: 0 0 0 2px var(--c-action-text), 0 0 18px var(--c-action-text); opacity: 0; animation: mo-breath var(--mo-ambient) var(--mo-ease-io) var(--mo-base) both; }
   html[data-motion] [data-mo-chrome="header"] { animation: mo-settle var(--mo-slow) var(--mo-ease) backwards; }
   html[data-motion] [data-mo-chrome="bar"] { animation: mo-settle-up var(--mo-slow) var(--mo-ease) backwards; }
 

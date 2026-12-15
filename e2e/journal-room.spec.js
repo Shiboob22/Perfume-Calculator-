@@ -477,6 +477,24 @@ test("the room's small motions run, and stop under reduced motion", async ({ pag
   expect(await saved.evaluate((el) => getComputedStyle(el).animationName)).toBe("kx-settle");
 });
 
+test("Smell today: the first card owed breathes once, on the first visit of the day", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("kyphira.flag.motion", "1"));
+  await signIn(page);
+  await fakeApi(page, { batches: withRecent() });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/journal");
+  const strip = page.getByRole("region", { name: en.journal.page.todayStrip.title });
+  const first = strip.locator(`[data-today-card="${id(4)}"]`);
+  await expect(first).toHaveAttribute("data-breath", "");
+  await expect(strip.locator("[data-breath]")).toHaveCount(1);
+  expect(await first.evaluate((el) => getComputedStyle(el, "::after").animationName)).toBe("mo-breath");
+  expect(await first.evaluate((el) => getComputedStyle(el, "::after").animationIterationCount)).toBe("1");
+  // The same day again: still.
+  await page.reload();
+  await expect(strip.locator("[data-today-card]").first()).toBeVisible();
+  await expect(strip.locator("[data-breath]")).toHaveCount(0);
+});
+
 test("ink drying: a saved note's words settle from resin to ink, once per save", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("kyphira.flag.motion", "1"));
   await signIn(page);
