@@ -245,6 +245,16 @@ describe('POST /api/batches seller costs', () => {
   });
 });
 
+describe('POST /api/batches ethanol type (0051)', () => {
+  it('stores the trimmed type name on every plan and refuses a long one', async () => {
+    db = dbFor('free');
+    const res = await call('POST', { body: { ...BATCH, ethanol_type: ' Supplier A 96% ' } });
+    expect(res.statusCode).toBe(201);
+    expect(res.body.batch.ethanol_type).toBe('Supplier A 96%');
+    expect((await call('POST', { body: { ...BATCH, ethanol_type: 'x'.repeat(61) } })).statusCode).toBe(400);
+  });
+});
+
 describe('GET /api/batches', () => {
   it("lists only the user's own batches", async () => {
     db = dbFor('pro', { batches: [{ id: 'a', user_id: USER, created_at: '2026-10-01' }, { id: 'b', user_id: OTHER, created_at: '2026-10-02' }] });
@@ -308,6 +318,31 @@ describe('PATCH /api/batches (edit)', () => {
     expect(res.body.batch.yield_ml).toBe(96.5);
     res = await call('PATCH', { body: { id: ID, edit: { yield_ml: '' } } });
     expect(res.body.batch.yield_ml).toBeNull();
+  });
+  it('records the ethanol type and oil price on every plan (0051), and clears them', async () => {
+    db = dbFor('free', { batches: [{ id: ID, user_id: USER, ...BATCH }] });
+    let res = await call('PATCH', { body: { id: ID, edit: { ethanol_type: ' Supplier A 96% ', price_per_gram: '2.4' } } });
+    expect(res.statusCode).toBe(200);
+    expect(res.body.batch).toMatchObject({ ethanol_type: 'Supplier A 96%', price_per_gram: 2.4 });
+    res = await call('PATCH', { body: { id: ID, edit: { ethanol_type: '', price_per_gram: '' } } });
+    expect(res.body.batch).toMatchObject({ ethanol_type: null, price_per_gram: null });
+    for (const edit of [{ ethanol_type: 'x'.repeat(61) }, { price_per_gram: -1 }, { price_per_gram: 1000001 }]) {
+      expect((await call('PATCH', { body: { id: ID, edit } })).statusCode, JSON.stringify(edit)).toBe(400);
+    }
+  });
+  it('stores the ethanol price and packaging cost only with calculator.advanced (0051)', async () => {
+    db = dbFor('pro', { batches: [{ id: ID, user_id: USER, ...BATCH }] });
+    let res = await call('PATCH', { body: { id: ID, edit: { ethanol_price_per_l: '180', packaging_cost: '45' } } });
+    expect(res.statusCode).toBe(200);
+    expect(res.body.batch).toMatchObject({ ethanol_price_per_l: 180, packaging_cost: 45 });
+    // Free: ignored like sellerCosts() on insert, the rest of the edit saves.
+    db = dbFor('free', { batches: [{ id: ID, user_id: USER, ...BATCH }] });
+    res = await call('PATCH', { body: { id: ID, edit: { fragrance_name: 'Oud II', ethanol_price_per_l: 180, packaging_cost: 45 } } });
+    expect(res.statusCode).toBe(200);
+    expect(res.body.batch.fragrance_name).toBe('Oud II');
+    expect(res.body.batch).not.toHaveProperty('ethanol_price_per_l');
+    expect(res.body.batch).not.toHaveProperty('packaging_cost');
+    expect((await call('PATCH', { body: { id: ID, edit: { ethanol_price_per_l: -1 } } })).statusCode).toBe(400);
   });
   it("answers 404 for another user's batch and changes nothing", async () => {
     db = dbFor('pro', { batches: [{ id: ID, user_id: OTHER, ...BATCH }] });

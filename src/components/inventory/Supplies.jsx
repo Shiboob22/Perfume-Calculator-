@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { COLORS } from "../../lib/theme";
-import { listSupplies, addSupply, moveSupply, setSupplyWarn, deleteSupply, listSupplyHistory, supplyLow } from "../../lib/fragranceApi";
+import { listSupplies, addSupply, moveSupply, setSupplyWarn, setSupplyUnitCost, setSupplyPerBottle, deleteSupply, listSupplyHistory, supplyLow } from "../../lib/fragranceApi";
 import { useI18n } from "../../i18n/I18nProvider";
 import { errorText } from "../../i18n/errorText";
 import ListSkeleton from "../kx/ListSkeleton";
@@ -8,6 +8,7 @@ import ListSkeleton from "../kx/ListSkeleton";
 const UNITS = ["pcs", "ml", "g"];
 const KINDS = ["bought", "used", "counted"];
 const num = (n) => String(Math.round(Number(n) * 100) / 100);
+const fmtDay = (locale, iso) => new Intl.DateTimeFormat(locale === "ar" ? "ar-u-nu-latn" : locale, { day: "numeric", month: "short", year: "numeric" }).format(new Date(iso));
 const box = { borderColor: COLORS.field, backgroundColor: COLORS.cardHi, color: COLORS.ink };
 const label = "block text-xs mb-1";
 
@@ -25,7 +26,7 @@ function History({ state, unit }) {
         return (
           <li key={m.id} className="py-2 flex flex-wrap justify-between gap-x-4" style={{ borderColor: COLORS.line }}>
             <span>{t(`inventory.supplies.kinds.${m.kind}`)} <time dateTime={m.created_at} className="ms-2" style={{ color: COLORS.inkSoft }}>{day.format(new Date(m.created_at))}</time></span>
-            <span className="font-mono">{t("inventory.supplies.historyLine", { change, after: num(m.stock_after), unit: t(`inventory.supplies.unitShort.${unit}`) })}</span>
+            <span className="font-mono">{t("inventory.supplies.historyLine", { change, after: num(m.stock_after), unit: t(`inventory.supplies.unitShort.${unit}`) })}{m.price_paid != null && <span className="ms-2" style={{ color: COLORS.inkSoft }}>{t("inventory.historyPaid", { paid: num(m.price_paid) })}</span>}</span>
           </li>
         );
       })}
@@ -35,12 +36,13 @@ function History({ state, unit }) {
 
 // Bottles, caps, labels, packaging, alcohol (0049). Counted by hand only.
 export default function Supplies() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [rows, setRows] = useState(null);
   const [error, setError] = useState(null);
   const [draft, setDraft] = useState({ name: "", unit: "pcs", warn: "" });
   const [kinds, setKinds] = useState({});
   const [amounts, setAmounts] = useState({});
+  const [paidAmounts, setPaidAmounts] = useState({}); // what this purchase cost in total (0051), per supply
   const [busy, setBusy] = useState(null);
   const [history, setHistory] = useState({});
   const [confirm, setConfirm] = useState(null);
@@ -74,12 +76,24 @@ export default function Supplies() {
     const kind = kinds[s.id] || "bought";
     const n = parseFloat(amounts[s.id]);
     if (!Number.isFinite(n) || n < 0 || (n === 0 && kind !== "counted")) return;
+    // What the purchase cost, when typed: a bad value is left out rather
+    // than holding up the stock move itself.
+    const paidRaw = kind === "bought" ? paidAmounts[s.id] : "";
+    const paidNum = paidRaw === "" || paidRaw == null ? NaN : Number(paidRaw);
+    const paid = Number.isFinite(paidNum) && paidNum >= 0 ? paidNum : undefined;
     run(s.id, async () => {
-      put(await moveSupply(s.id, kind, n));
+      put(await moveSupply(s.id, kind, n, paid));
       setAmounts((a) => ({ ...a, [s.id]: "" }));
+      if (paid !== undefined) setPaidAmounts((a) => ({ ...a, [s.id]: "" }));
       if (history[s.id]) loadHistory(s.id);
     });
   };
+  const costEach = (s, v) => {
+    const next = v.trim() === "" ? null : Number(v);
+    if ((next !== null && (!Number.isFinite(next) || next < 0)) || next === (s.unit_cost == null ? null : Number(s.unit_cost))) return;
+    run(s.id, async () => put(await setSupplyUnitCost(s.id, next)));
+  };
+  const perBottle = (s, v) => run(s.id, async () => put(await setSupplyPerBottle(s.id, v)));
   const warn = (s, v) => {
     const next = v.trim() === "" ? null : Number(v);
     if ((next !== null && (!Number.isFinite(next) || next < 0)) || next === (s.warn_below == null ? null : Number(s.warn_below))) return;
@@ -147,7 +161,26 @@ export default function Supplies() {
                   <span id={`sup-warn-${s.id}`} className={label} style={{ color: COLORS.inkSoft }}>{t("inventory.supplies.warn")}</span>
                   <input type="number" min="0" step="1" inputMode="decimal" aria-labelledby={`sup-warn-${s.id} ${nameId}`} defaultValue={s.warn_below ?? ""} onBlur={(e) => warn(s, e.target.value)} className="w-full px-2 min-h-[44px] font-mono text-sm border rounded" style={box} />
                 </label>
+                {kind === "bought" && (
+                  <label className="w-32">
+                    <span id={`sup-paid-${s.id}`} className={label} style={{ color: COLORS.inkSoft }}>{t("inventory.paid")}</span>
+                    <input type="number" min="0" step="any" inputMode="decimal" data-supply-paid aria-labelledby={`sup-paid-${s.id} ${nameId}`} value={paidAmounts[s.id] || ""} onChange={(e) => setPaidAmounts((a) => ({ ...a, [s.id]: e.target.value }))} className="w-full px-2 min-h-[44px] font-mono text-sm border rounded" style={box} />
+                  </label>
+                )}
+                <label className="w-28">
+                  <span id={`sup-cost-${s.id}`} className={label} style={{ color: COLORS.inkSoft }}>{t("inventory.supplies.costEach")}</span>
+                  <input key={`${s.id}-${s.unit_cost ?? ""}`} type="number" min="0" step="any" inputMode="decimal" data-supply-cost aria-labelledby={`sup-cost-${s.id} ${nameId}`} defaultValue={s.unit_cost ?? ""} onBlur={(e) => costEach(s, e.target.value)} className="w-full px-2 min-h-[44px] font-mono text-sm border rounded" style={box} />
+                </label>
               </div>
+              <label className="mt-2 flex items-center gap-2 min-h-[44px] w-fit text-sm cursor-pointer" style={{ color: COLORS.inkSoft }}>
+                <input type="checkbox" data-supply-per-bottle checked={!!s.per_bottle} onChange={(e) => perBottle(s, e.target.checked)} className="w-5 h-5" />
+                {t("inventory.supplies.perBottle")}
+              </label>
+              {s.last_paid && (
+                <p data-supply-last-paid className="mt-1 text-xs" style={{ color: COLORS.inkSoft }}>
+                  {t("inventory.supplies.lastPaid", { paid: num(s.last_paid.paid), date: fmtDay(locale, s.last_paid.at) })}
+                </p>
+              )}
               <div className="mt-3 flex flex-wrap items-start justify-between gap-x-4">
                 <details data-supply-history onToggle={(e) => { if (e.currentTarget.open && !history[s.id]) loadHistory(s.id); }} className="flex-1">
                   <summary className="cursor-pointer inline-flex items-center min-h-[44px] text-sm underline underline-offset-4" style={{ color: COLORS.actionText }}>{t("inventory.history")}</summary>

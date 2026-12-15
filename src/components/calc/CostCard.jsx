@@ -24,7 +24,7 @@ import { COST_BOTTLES, COST_DEFAULTS, COST_MARGINS, COST_SAMPLE } from "../../li
 //
 // `compact` (phones): locked, the card is its title and the unlock panel, without the
 // blurred fields under it (about 750 px of page nobody can use).
-export default function CostCard({ unlocked, preview = false, countK = null, onUnlock, oilG, ethMl, totMl, oilPrice, onOilPrice, oilReadOnly, ethPrice, onEthPrice, pack, onPack, overhead, onOverhead, wastage, onWastage, currency, orderLink, children, compact = false, t }) {
+export default function CostCard({ unlocked, preview = false, countK = null, onUnlock, oilG, ethMl, totMl, oilPrice, onOilPrice, oilReadOnly, oilHint, ethPrice, onEthPrice, ethField, pack, onPack, packHint, overhead, onOverhead, wastage, onWastage, currency, orderLink, children, compact = false, t }) {
   const [bottleMl, setBottleMl] = useState(COST_DEFAULTS.bottleMl);
   const [margin, setMargin] = useState(COST_DEFAULTS.margin);
   const [friendOff, setFriendOff] = useState(0);
@@ -68,9 +68,9 @@ export default function CostCard({ unlocked, preview = false, countK = null, onU
       {!(compact && !shown) && <div data-cost-body inert={shown ? undefined : ""} aria-hidden={shown ? undefined : "true"}
         className="kx-cost-body mt-5 flex flex-col gap-5" style={shown ? { pointerEvents: unlocked ? undefined : "none" } : { filter: "blur(5px)", opacity: 0.55, pointerEvents: "none", userSelect: "none" }}>
         <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(170px,1fr))]">
-          {price("cost-oil", t(oilReadOnly ? "calc.costCard.blendPrice" : "calc.costCard.oilPrice"), oilReadOnly ? fmt2(oilPrice) : oilPrice, onOilPrice, t("calc.costCard.perG", { cur: currency }), oilReadOnly, oilReadOnly ? t("calc.costCard.blendHint") : undefined)}
-          {price("cost-eth", t("calc.costCard.ethPrice"), ethPrice, onEthPrice, t("calc.costCard.perL", { cur: currency }), false)}
-          {price("cost-pack", t("calc.costCard.pack"), pack, onPack, t("calc.costCard.perBottleUnit", { cur: currency }), false)}
+          {price("cost-oil", t(oilReadOnly ? "calc.costCard.blendPrice" : "calc.costCard.oilPrice"), oilReadOnly ? fmt2(oilPrice) : oilPrice, onOilPrice, t("calc.costCard.perG", { cur: currency }), oilReadOnly, oilReadOnly ? t("calc.costCard.blendHint") : oilHint)}
+          {ethField !== undefined ? ethField : price("cost-eth", t("calc.costCard.ethPrice"), ethPrice, onEthPrice, t("calc.costCard.perL", { cur: currency }), false)}
+          {price("cost-pack", t("calc.costCard.pack"), pack, onPack, t("calc.costCard.perBottleUnit", { cur: currency }), false, packHint)}
           {price("cost-overhead", t("calc.costCard.overhead"), overhead, onOverhead, t("calc.costCard.perBatch", { cur: currency }), false, t("calc.costCard.overheadHint"))}
           {price("cost-wastage", t("calc.costCard.wastage"), wastage, onWastage, "%", false, t("calc.costCard.wastageHint"))}
         </div>

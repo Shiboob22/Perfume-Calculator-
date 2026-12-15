@@ -6,7 +6,7 @@ import { UNIT_LABELS, prefillFromQuery, startingBottle, shareQuery } from "../li
 import { loadDraft, saveDraft, clearDraft, linkCarriesValues } from "../lib/calcDraft";
 import { buildBatch } from "../lib/batchPayload";
 import { enqueue, isOffline } from "../lib/outbox";
-import { calculate, fmt2, gToOz, mlToFlOz, blendMix, blendLayers } from "../lib/calc";
+import { calculate, fmt2, gToOz, mlToFlOz, blendMix, blendLayers, perBottlePack, perBottleSupplies } from "../lib/calc";
 import { RatioBar } from "./Bottle";
 import { IconBookmark, IconBookmarkCheck, IconCheck, IconCopy, IconDiamondAlert, IconDrop, IconFlameTriangle } from "./icons";
 import Stepper from "./kx/Stepper";
@@ -24,6 +24,8 @@ import Presets from "./calc/Presets";
 import StrengthTiers from "./calc/StrengthTiers";
 import BlendEditor, { BlendBreakdown, newIngredient } from "./calc/BlendEditor";
 import CostCard from "./calc/CostCard";
+import EthanolType from "./calc/EthanolType";
+import { touchEthanolType } from "../lib/ethanolTypes";
 import { useFormulas, FormulaLibrary, FormulasButton, FormulaLink } from "./calc/Formulas";
 import { useUpgradeActions } from "./plan/Upgrade";
 import OilHistory from "./calc/OilHistory";
@@ -50,6 +52,7 @@ import {
   logBatch,
   moveStock,
   listBatches,
+  listSupplies,
 } from "../lib/fragranceApi";
 import { useI18n } from "../i18n/I18nProvider";
 import { errorText } from "../i18n/errorText";
@@ -299,6 +302,13 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
   // Actions only (and peek() for the tour): the Bench does not re-render when the sheet opens.
   const { open: openUpgrade, close: closeUpgrade, peek: peekUpgrade } = useUpgradeActions();
   const [ethanolPricePerL, setEthanolPricePerL] = useState(draft?.ethanolPricePerL ?? "");
+  // The chosen ethanol type (0051): its id is drafted, its name goes on the
+  // batch. EthanolType reports the type it settled on.
+  const [ethanolTypeId, setEthanolTypeId] = useState(draft?.ethanolTypeId ?? "");
+  const [ethanolTypeName, setEthanolTypeName] = useState("");
+  const handleEthanolType = (type) => { setEthanolTypeId(type?.id ?? ""); setEthanolTypeName(type?.name ?? ""); };
+  const [packFrom, setPackFrom] = useState([]); // per-bottle supplies the packaging price came from
+  const [oilPriceAt, setOilPriceAt] = useState(null); // when the matched oil's saved price was last written
   const [bottles, setBottles] = useState(draft?.bottles ?? "1");
   // One per-bottle field for the bottle and its packaging (the cost card's). A
   // draft from when the bottle had its own field adds the two together.
@@ -306,6 +316,9 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
     const glass = Number(draft?.bottleCost) || 0;
     return glass > 0 ? String(Math.round((glass + (Number(draft?.packagingCost) || 0)) * 100) / 100) : draft?.packagingCost ?? "";
   });
+  const packagingRef = useRef(packagingCost);
+  useEffect(() => { packagingRef.current = packagingCost; }, [packagingCost]);
+  const handlePack = (v) => { setPackagingCost(v); if (packFrom.length) setPackFrom([]); };
   const [overheadCost, setOverheadCost] = useState(draft?.overheadCost ?? "");
   const [wastagePct, setWastagePct] = useState(draft?.wastagePct ?? "");
   const [labourMinutes, setLabourMinutes] = useState(draft?.labourMinutes ?? "");
@@ -326,20 +339,36 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
   const [blendDate, setBlendDate] = useState(draft?.blendDate && draft.blendDate <= todayISO() ? draft.blendDate : todayISO());
   const [customDate, setCustomDate] = useState(false);
   // "Add details" starts open when the draft already holds some of them.
-  const detailsAtStart = useRef(Boolean(oilType || blendedBy || notes || (!sellerOn && pricePerGram)));
+  const detailsAtStart = useRef(Boolean(oilType || blendedBy || notes || (!sellerOn && (pricePerGram || ethanolPricePerL))));
 
   useEffect(() => {
     saveDraft({
-      fragName, tierKey, batchSize, batchUnit, concPct, mode, ethanolPricePerL, bottles,
+      fragName, tierKey, batchSize, batchUnit, concPct, mode, ethanolPricePerL, ethanolTypeId, bottles,
       packagingCost, overheadCost, wastagePct, labourMinutes, labourRate, salePrice, currency,
       oilType, pricePerGram, notes, actualOilG, actualEthG, blendedBy, blendDate, densities,
       measuredDensity: measuredDensityValue ?? undefined,
       chosenFamily: chosen.current.family, chosenConc: chosen.current.conc,
       formulaType, blend: blend ?? undefined,
     });
-  }, [fragName, tierKey, batchSize, batchUnit, concPct, mode, ethanolPricePerL, bottles,
+  }, [fragName, tierKey, batchSize, batchUnit, concPct, mode, ethanolPricePerL, ethanolTypeId, bottles,
     packagingCost, overheadCost, wastagePct, labourMinutes, labourRate, salePrice, currency,
     oilType, pricePerGram, notes, actualOilG, actualEthG, blendedBy, blendDate, densities, measuredDensityValue, formulaType, blend]);
+
+  // Easy pricing (0051): packaging the user counts as going in every
+  // bottle fills the cost card's packaging field once, when it is blank.
+  // A typed value (or a draft's) is never overwritten.
+  useEffect(() => {
+    if (!sellerOn) return;
+    let live = true;
+    listSupplies().then((rows) => {
+      if (!live) return;
+      const sum = perBottlePack(rows);
+      if (sum == null || packagingRef.current !== "") return;
+      setPackagingCost(String(Math.round(sum * 100) / 100));
+      setPackFrom(perBottleSupplies(rows).map((s) => s.name).filter(Boolean));
+    }).catch(() => {}); // prices are a convenience; the field stays typed
+    return () => { live = false; };
+  }, [sellerOn]);
 
   const [logStatus, setLogStatus] = useState(null); // null | 'saving' | 'saved' | 'error'
   const [copied, setCopied] = useState(false);
@@ -417,10 +446,11 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
         const noteRow = await getFragranceNotes(found.id);
         setOilType(noteRow?.oil_type || "");
         setPricePerGram(noteRow?.price_per_gram ?? "");
+        setOilPriceAt(noteRow?.price_per_gram != null && noteRow?.updated_at ? noteRow.updated_at : null);
         setNotes(noteRow?.notes || "");
         setMeasuredDensity(noteRow?.measured_density != null ? Number(noteRow.measured_density) : null);
       } else {
-        setOilType(""); setPricePerGram(""); setNotes(""); setMeasuredDensity(null);
+        setOilType(""); setPricePerGram(""); setNotes(""); setMeasuredDensity(null); setOilPriceAt(null);
       }
     } catch (e) { /* offline or query failed — leave fields as-is */ }
   }
@@ -435,6 +465,11 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
   // a measured density belongs to a single oil, so it is not used there.
   const oilDensity = mix?.density ?? measuredDensityValue ?? densities[tierKey];
   const priceUsed = mix ? (mix.avgPrice > 0 ? Math.round(mix.avgPrice * 10000) / 10000 : "") : pricePerGram;
+  // "Last paid …" under the oil price when it came from the matched oil's
+  // saved price (0051). The date is that note's last write.
+  const oilLastPaid = !blendOn && oilPriceAt && Number(pricePerGram) > 0
+    ? t("calc.lastPaidOil", { price: fmt2(Number(pricePerGram)), date: new Intl.DateTimeFormat(locale === "ar" ? "ar-u-nu-latn" : locale, { day: "numeric", month: "short", year: "numeric" }).format(new Date(oilPriceAt)) })
+    : null;
   const result = useMemo(() => calculate({
     amount: batchSize,
     unit: batchUnit,
@@ -464,7 +499,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
     // density above is already the blend's.
     blend: blendOn ? blend.map(({ name, type, pct }) => ({ name, type, pct })) : null,
     // The rest of the record, so a bench log is as full as one from here.
-    oilType, pricePerGram, blendedBy,
+    oilType, pricePerGram, blendedBy, ethanolType: ethanolTypeName || null,
     orderIds,
     // A new start, even of the same blend, starts a new bench run.
     startedAt: Date.now(),
@@ -606,7 +641,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
     const row = (fragranceId) => buildBatch({
       id: logId.current, fragranceId, name: fragName.trim(), tier: tierKey, blendDate, concPct,
       target: result, densities: result.densities, actualOilG, actualEthG,
-      oilType, pricePerGram: priceUsed, oilCost: result.oilCost, notes, blendedBy, amount: batchSize, unit: batchUnit, seller, recipeVersionId, orderIds,
+      oilType, pricePerGram: priceUsed, oilCost: result.oilCost, notes, blendedBy, amount: batchSize, unit: batchUnit, seller, recipeVersionId, orderIds, ethanolType: ethanolTypeName,
     });
     try {
       let fragrance = matched;
@@ -619,6 +654,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
       const saved = await logBatch({ ...row(fragrance.id), ...(tracksStock ? { deduct_oil_g: result.usedOilG } : {}) });
       savedBatchId.current = saved.id ?? logId.current;
       logId.current = null;
+      if (ethanolTypeId) touchEthanolType(ethanolTypeId).catch(() => {}); // most recently used first (0051)
       // The batch is saved from here on: nothing below may report it as unsaved,
       // or a retry would log it twice.
       if (tracksStock && !saved.duplicate) await stockOutcome(saved.stock, fragrance.id, result.usedOilG);
@@ -1117,7 +1153,11 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
                   <label htmlFor="calc-price" className="block text-caption mb-1" style={{ color: COLORS.ink }}>{t("calc.pricePerGram")}</label>
                   <TextInput id="calc-price" type="number" step="0.01" min="0" value={blendOn ? fmt2(Number(priceUsed) || 0) : pricePerGram} readOnly={blendOn}
                     onChange={(e) => setPricePerGram(e.target.value)} placeholder="—" />
+                  {oilLastPaid && <p className="text-xs mt-1" style={{ color: COLORS.dim }}>{oilLastPaid}</p>}
                 </div>
+              )}
+              {!sellerOn && (
+                <EthanolType t={t} price={ethanolPricePerL} onPrice={setEthanolPricePerL} typeId={ethanolTypeId} onType={handleEthanolType} className="sm:col-span-2" />
               )}
               <div>
                 <label htmlFor="calc-blended-by" className="block text-caption mb-1" style={{ color: COLORS.ink }}>{t("calc.blendedBy")}</label>
@@ -1224,8 +1264,9 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
         <div data-tour="cost">
         <CostCard unlocked={sellerOn} compact={!wide} preview={costPreview} countK={costK} onUnlock={() => openUpgrade("cost")} t={t} currency={currency}
           oilG={result.shown.oilG} ethMl={result.shown.ethanolMl} totMl={result.shown.totalMl}
-          oilPrice={blendOn ? Number(priceUsed) || 0 : pricePerGram} onOilPrice={setPricePerGram} oilReadOnly={blendOn}
-          ethPrice={ethanolPricePerL} onEthPrice={setEthanolPricePerL} pack={packagingCost} onPack={setPackagingCost}
+          oilPrice={blendOn ? Number(priceUsed) || 0 : pricePerGram} onOilPrice={setPricePerGram} oilReadOnly={blendOn} oilHint={oilLastPaid || undefined}
+          ethPrice={ethanolPricePerL} onEthPrice={setEthanolPricePerL} pack={packagingCost} onPack={handlePack} packHint={packFrom.length ? t("calc.packFromSupplies", { names: packFrom.join(", ") }) : undefined}
+          ethField={sellerOn ? <EthanolType t={t} price={ethanolPricePerL} onPrice={setEthanolPricePerL} typeId={ethanolTypeId} onType={handleEthanolType} selectId="cost-eth-type" priceId="cost-eth" priceLabel={t("calc.costCard.ethPrice")} unit={t("calc.costCard.perL", { cur: currency })} /> : undefined}
           overhead={overheadCost} onOverhead={setOverheadCost} wastage={wastagePct} onWastage={setWastagePct}
           orderLink={ordersOn ? (o) => friendOrderLink({ ...o, locale, name: fragName, family: tierKey, strengthPct: concPct }) : null}>
           {/* What a seller records on the batch (Pro): open for people who sell, folded for everyone else.

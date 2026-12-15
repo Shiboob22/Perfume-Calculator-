@@ -3,6 +3,7 @@ import { loadEntitlements, can, lockedFeature } from './_lib/entitlements.js';
 import { overLimit } from './_lib/rateLimit.js';
 import { supplies } from './_lib/supplies.js';
 import { setCors, serviceClient, requireUser, isTimeout, SLOW_READ, SLOW_WRITE, UUID } from './_lib/http.js';
+import { unitPrice } from '../src/lib/calc/cost.js';
 
 const MOVE_KINDS = ['bought', 'lost', 'counted', 'batch'];
 const HISTORY_LIMIT = 50;
@@ -56,7 +57,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     try {
       const { data, error } = await supabase
         .from('inventory_movements')
-        .select('id, kind, delta_g, stock_after_g, batch_id, created_at')
+        .select('id, kind, delta_g, stock_after_g, batch_id, price_paid, created_at')
         .eq('user_id', userId)
         .eq('fragrance_id', oil)
         .order('created_at', { ascending: false })
@@ -90,7 +91,28 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         tier: item.fragrances?.tier || 'General',
         stock_g: Number(item.stock_g || 0),
         low_threshold_g: Number(item.low_stock_threshold_g || 10),
+        last_paid: null as null | { paid: number; grams: number; at: string },
       }));
+      // shortcut: each oil's newest priced Bought movement rides along so
+      // the row can say what the oil last cost. One bounded read (the newest
+      // 1000 bought movements), first priced row per oil wins.
+      if (items.length) {
+        const { data: paidRows, error: paidErr } = await supabase
+          .from('inventory_movements')
+          .select('fragrance_id, delta_g, price_paid, created_at')
+          .eq('user_id', userId)
+          .eq('kind', 'bought')
+          .order('created_at', { ascending: false })
+          .limit(1000);
+        if (paidErr) throw paidErr;
+        const seen = new Set<string>();
+        for (const m of paidRows || []) {
+          if (m.price_paid == null || seen.has(m.fragrance_id)) continue;
+          seen.add(m.fragrance_id);
+          const item = items.find((i) => i.fragrance_id === m.fragrance_id);
+          if (item) item.last_paid = { paid: Number(m.price_paid), grams: Number(m.delta_g), at: m.created_at };
+        }
+      }
 
       return res.status(200).json({ items });
     } catch (err: any) {
@@ -148,8 +170,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         grams = Math.abs(body.restock_g);
       }
       const moveId = body.move_id;
+      // Easy pricing (0051): what this bought amount cost in total, in the
+      // user's currency. Optional, and only meaningful bought.
+      const paid = body.paid;
+      const paidBad = paid !== undefined && (typeof paid !== 'number' || !Number.isFinite(paid) || paid < 0 || paid > 10_000_000);
       if (!MOVE_KINDS.includes(kind)
         || typeof grams !== 'number' || !Number.isFinite(grams) || grams < 0 || grams > 1_000_000
+        || paidBad
         || (moveId !== undefined && (typeof moveId !== 'string' || !UUID.test(moveId)))) {
         return fail(res, 400, 'invalid_payload', 'Invalid payload');
       }
@@ -157,12 +184,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       // move_stock() changes the stock and writes its history row in one
       // transaction, under the row's lock, never below 0 (0044). A move_id
       // sent twice is applied once.
+      const priced = kind === 'bought' && paid !== undefined;
       const { data, error } = await supabase.rpc('move_stock', {
         p_user: userId,
         p_fragrance: targetId,
         p_kind: kind,
         p_grams: grams,
         p_id: moveId ?? null,
+        p_price: priced ? paid : null,
       });
 
       if (error) throw error;
@@ -171,7 +200,24 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (!data || data.fragrance_id == null) {
         return res.status(404).json({ error: 'Inventory item not found', code: 'not_tracked' });
       }
-      return res.status(200).json({ item: data });
+      // shortcut: the last price paid wins (0051), no weighted average and
+      // no currency per price — prices are plain numbers, as the oil price
+      // always was. The oil's price per gram becomes
+      // what this purchase cost per gram, written here with the service
+      // role, scoped by user. A retry with the same move_id replays the
+      // move and rewrites the same price, so a failure below heals itself.
+      let pricePerGram: number | null = null;
+      if (priced) {
+        pricePerGram = unitPrice(paid, grams);
+        if (pricePerGram !== null) {
+          const { error: noteErr } = await supabase.from('fragrance_notes').upsert(
+            { user_id: userId, fragrance_id: targetId, price_per_gram: pricePerGram, updated_at: new Date().toISOString() },
+            { onConflict: 'user_id,fragrance_id' },
+          );
+          if (noteErr) throw noteErr;
+        }
+      }
+      return res.status(200).json({ item: data, ...(pricePerGram !== null ? { price_per_gram: pricePerGram } : {}) });
     } catch (err: any) {
       return failFrom(res, err, true, req.method!.toLowerCase());
     }

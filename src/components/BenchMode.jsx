@@ -302,7 +302,7 @@ export default function BenchMode({ demo = null }) {
         id: logId.current, fragranceId: plan.fragranceId, name: plan.name || t("bench.untitled"), tier: plan.tier,
         blendDate: today(), concPct: pct, target, densities: plan.densities,
         actualOilG: actualOil, actualEthG: alcoholG,
-        oilType: plan.oilType, pricePerGram: plan.pricePerGram, blendedBy: plan.blendedBy,
+        oilType: plan.oilType, pricePerGram: plan.pricePerGram, blendedBy: plan.blendedBy, ethanolType: plan.ethanolType,
         lot, amount: plan.amount, unit: plan.unit,
         pours: pourRecord(items, poured, ps.targets),
         orderIds: plan.orderIds,
