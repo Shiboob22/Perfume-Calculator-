@@ -114,7 +114,7 @@ export default function Home2() {
       <section data-plans className={`${WRAP} k-public-section`} aria-labelledby="k2-plans">
         <h2 id="k2-plans" className="k-public-heading">{t("site.pricing.title")} {t("site.pricing.titleEm")}</h2>
         <p className="k-public-lead mt-2 mb-6">{t("site.pricing.lead")}</p>
-        <PlanCards />
+        <PlanCards table={false} />
       </section>
 
       <section data-kyphi className="k2-photo k2-chapter kx-dark" aria-labelledby="k2-kyphi">

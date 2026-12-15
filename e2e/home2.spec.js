@@ -114,6 +114,7 @@ test.describe("plans, kyphi and close", () => {
   test("the plan cards, the kyphi band, and a close with Open the Bench", async ({ page }) => {
     await open(page, "en");
     await expect(page.locator("#k2-plans")).toContainText(en.site.pricing.titleEm);
+    await expect(page.locator("[data-plans] table")).toHaveCount(0); // the cards only; Pricing keeps the comparison
     await expect(page.locator("[data-kyphi] h2")).toHaveText(en.site.home.kyphi.title);
     await expect(page.locator("[data-closing] h2")).toHaveText(en.site.home.closing.title);
     await expect(page.locator("[data-closing]").getByRole("link", { name: en.site.home.ctaApp })).toHaveAttribute("href", "/bench?ref=home");

@@ -30,7 +30,8 @@ function useLivePlans() {
 
 
 /** Free (card) beside Pro (ink), then what each plan includes, row by row. */
-export default function PlanCards() {
+// table: the Free/Pro comparison under the cards (the home page shows the cards only).
+export default function PlanCards({ table = true }) {
   const { t, locale } = useI18n();
   const plans = useLivePlans();
   const free = plans.find((p) => p.id === "free");
@@ -86,7 +87,7 @@ export default function PlanCards() {
         )}
       </div>
 
-      <table className="mt-14 w-full text-sm">
+      {table && <table className="mt-14 w-full text-sm">
         <caption className={`${label} text-start mb-3`} style={{ color: COLORS.dim }}>{t("site.pricing.tableTitle")}</caption>
         <thead>
           <tr style={{ borderBottom: `1px solid ${COLORS.ink}` }}>
@@ -111,7 +112,7 @@ export default function PlanCards() {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table>}
     </>
   );
 }
