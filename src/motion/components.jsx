@@ -205,7 +205,15 @@ export function PageTransition({ as: Tag = "main", className, children, ...rest 
   }, []);
   useIsoLayoutEffect(() => {
     const idx = window.history.state?.idx;
-    if (prev.current.key === key) { prev.current.idx = idx; return undefined; }
+    if (prev.current.key === key) {
+      prev.current.idx = idx;
+      // A room can replace the entire page frame, as when the app opens the Library.
+      if (takeViaTransition()) {
+        if (!hash && type === "PUSH") window.scrollTo(0, 0);
+        navCommitted();
+      }
+      return undefined;
+    }
     const from = prev.current;
     const moved = from.pathname !== pathname;
     prev.current = { key, pathname, idx };

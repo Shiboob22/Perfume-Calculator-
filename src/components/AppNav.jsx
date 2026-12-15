@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Link, TOKENS, useExit } from "../motion";
+import { canTransition } from "../motion/nav.js";
 import { COLORS } from "../lib/theme";
 import { useI18n } from "../i18n/I18nProvider";
 import { tabPath } from "../routes";
@@ -34,18 +35,18 @@ const site = (locale, p) => (locale === "ar" ? `/ar${p}` : p);
 function destinations({ t, locale, flags }) {
   const all = [
     { id: "search", label: t("app.tabs.search"), icon: IconSearch },
-    { id: "calculator", label: t("app.tabs.calculator"), wide: t("site.nav.calculator"), icon: IconBalance },
-    flags.nose && { id: "nose", label: t("site.nav.nose"), title: t("nose.title"), group: "rooms", icon: IconDrop },
-    { id: "journal", label: t("app.tabs.journal"), wide: t("site.nav.journal"), icon: IconHourglass },
+    { id: "calculator", room: "bench", label: t("app.tabs.calculator"), wide: t("site.nav.calculator"), icon: IconBalance },
+    flags.nose && { id: "nose", room: "nose", label: t("site.nav.nose"), title: t("nose.title"), group: "rooms", icon: IconDrop },
+    { id: "journal", room: "journal", label: t("app.tabs.journal"), wide: t("site.nav.journal"), icon: IconHourglass },
     flags.orders && { id: "orders", label: t("orders.title"), group: "tools", icon: IconSteps },
     { id: "selector", label: t("app.tabs.selector"), title: t("selector.title"), group: "tools", icon: IconCompass },
     { id: "inventory", label: t("app.tabs.inventory"), title: t("inventory.title"), group: "tools", icon: IconShelf },
     { id: "ask", label: t("app.tabs.ask"), title: t("chat.title"), group: "tools", icon: IconChat },
-    flags.wardrobe && { id: "wardrobe", label: t("site.nav.wardrobe"), title: t("wardrobe.title"), group: "rooms", icon: IconFlacon },
-    flags.atlas && { id: "atlas", label: t("site.nav.atlas"), title: t("atlas.title"), group: "rooms", icon: IconCrosshair },
-    flags.salon && { id: "salon", label: t("site.nav.salon"), title: t("salon.title"), group: "rooms", icon: IconBookmark },
+    flags.wardrobe && { id: "wardrobe", room: "wardrobe", label: t("site.nav.wardrobe"), title: t("wardrobe.title"), group: "rooms", icon: IconFlacon },
+    flags.atlas && { id: "atlas", room: "atlas", label: t("site.nav.atlas"), title: t("atlas.title"), group: "rooms", icon: IconCrosshair },
+    flags.salon && { id: "salon", room: "salon", label: t("site.nav.salon"), title: t("salon.title"), group: "rooms", icon: IconBookmark },
     flags.shop && { id: "shop", label: t("site.nav.shop"), group: "rooms", icon: IconCart, href: site(locale, "/shop") },
-    { id: "guides", label: t("site.nav.guides"), title: t("site.compounding.rooms.library.name"), group: "rooms", icon: IconBook, href: site(locale, "/library") },
+    { id: "guides", room: "library", label: t("site.nav.guides"), title: t("site.compounding.rooms.library.name"), group: "rooms", icon: IconBook, href: site(locale, "/library") },
     { id: "pricing", label: t("site.nav.pricing"), group: "help", icon: IconSeal, href: site(locale, "/pricing") },
     { id: "account", label: t("account.link"), group: "help", icon: IconPerson, path: "/app/account" },
     // The Bench's tour, once its link has left the Bench (seen, or a batch logged).
@@ -53,6 +54,8 @@ function destinations({ t, locale, flags }) {
   ];
   return all.filter(Boolean);
 }
+
+const shareName = (d) => d.room && `room-${d.room}`;
 
 const GROUPS = ["rooms", "tools", "help"];
 /** The More menus' items by group, in menu order, empty groups left out. */
@@ -128,7 +131,7 @@ export default function AppNav({ active, dueCount, flags: baseFlags, onSignOut }
                     {/* The active tab's plate is its own element so a route change can slide it (src/motion). */}
                     <span aria-hidden="true" data-mo-ind="tab" data-on={on ? "" : undefined} className="kx-nav-tab absolute inset-0" style={{ background: on ? COLORS.inkBand : "transparent" }} />
                     <I size={18} accent={on ? COLORS.oil : undefined} className="relative" />
-                    <span className="relative truncate">{d.wide ?? d.label}</span>
+                    <span className="relative truncate" data-mo-share={shareName(d)}>{d.wide ?? d.label}</span>
                     {/* In the corner, out of the flow: a badge that arrives with the data moves nothing (motion M3). */}
                     {badgeFor(d.id) && <span className="absolute top-1 end-1">{badgeFor(d.id)}</span>}
                   </Dest>
@@ -149,7 +152,7 @@ export default function AppNav({ active, dueCount, flags: baseFlags, onSignOut }
                             <Dest d={d} to={to(d)} current={on} onClick={close}
                               className="w-full min-h-[44px] px-4 flex items-center gap-3 text-sm"
                               style={{ background: on ? COLORS.sand : "transparent", color: COLORS.ink, fontWeight: on ? 600 : 400 }}>
-                              <I size={18} /><span>{d.title ?? d.label}</span>
+                              <I size={18} /><span data-mo-share={shareName(d)}>{d.title ?? d.label}</span>
                             </Dest>
                           </li>
                         );
@@ -196,8 +199,10 @@ export default function AppNav({ active, dueCount, flags: baseFlags, onSignOut }
 
 /** A destination: an in-app Link, or a plain link to the public site. */
 function Dest({ d, to, current, onClick, className, style, children }) {
-  const props = { className, style, onClick, "aria-current": current ? "page" : undefined, "data-tab": d.id };
-  return d.href ? <a href={d.href} {...props}>{children}</a> : <Link to={to} {...props}>{children}</Link>;
+  const props = { className, style, onClick: d.room && !current ? undefined : onClick, "aria-current": current ? "page" : undefined, "data-tab": d.id };
+  // Keep a room's menu label in place for the old snapshot. The route change closes More.
+  return d.href && (!d.room || !canTransition()) ? <a href={d.href} {...props}>{children}</a>
+    : <Link to={d.href ?? to} {...props}>{children}</Link>;
 }
 
 const BarButton = React.forwardRef(function BarButton({ d, to, on, current, expanded, onClick, badge }, ref) {
@@ -217,7 +222,7 @@ const BarButton = React.forwardRef(function BarButton({ d, to, on, current, expa
         <I size={22} />
         {badge && <span className="absolute -top-1 -end-1">{badge}</span>}
       </span>
-      <span className="max-w-full truncate px-0.5">{d.label}</span>
+      <span className="max-w-full truncate px-0.5" data-mo-share={shareName(d)}>{d.label}</span>
     </Tag>
   );
 });
@@ -265,7 +270,7 @@ function MoreSheet({ items, active, to, onGo, onSignOut, onClose: close }) {
                       className="w-full aspect-[1/0.9] flex flex-col items-center justify-center gap-2 px-1 text-sm text-center"
                       style={{ background: on ? COLORS.sand : COLORS.card, color: COLORS.ink, fontWeight: on ? 600 : 400 }}>
                       <I size={28} />
-                      <span className="leading-tight">{d.title ?? d.label}</span>
+                      <span className="leading-tight" data-mo-share={shareName(d)}>{d.title ?? d.label}</span>
                     </Dest>
                   </li>
                 );
