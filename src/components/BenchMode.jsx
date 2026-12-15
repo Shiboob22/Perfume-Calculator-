@@ -38,6 +38,11 @@ const SESSION_KEY = BENCH_PLAN_KEY;
 // Where this bench run is (step, pours, checks, lot), so a reload or a
 // locked phone doesn't send the user back to step 1. Tied to the run.
 const PROGRESS_KEY = "sh-bench-progress";
+const LOGGED_BATCH_KEY = "sh-bench-logged-batch";
+
+function hasLoggedBatch() {
+  try { return localStorage.getItem(LOGGED_BATCH_KEY) === "1"; } catch { return false; }
+}
 
 function loadProgress(plan) {
   try {
@@ -61,12 +66,13 @@ function today() {
 }
 
 function Big({ label, grams, phone = false, phoneOnly = false }) {
+  const { t } = useI18n();
   return (
     <div className={`my-6 text-center ${phone ? "max-md:my-4 max-md:[container-type:inline-size]" : ""} ${phoneOnly ? "md:hidden" : ""}`}>
       <p className="text-base" style={{ color: COLORS.amberDeep }}>{label}</p>
       <p dir="ltr" className={`font-mono font-semibold text-figure-pour mt-2 ${phone ? "max-md:text-figure-xl max-md:whitespace-nowrap" : ""}`}
         style={{ "--pour-digits": grams.length, color: COLORS.forestDeep }}>
-        {grams}<span className="text-2xl ms-2" style={{ color: COLORS.inkSoft }}>g</span>
+        {grams}<span className="text-2xl ms-2" style={{ color: COLORS.inkSoft }}>{t("units.g")}</span>
       </p>
     </div>
   );
@@ -96,16 +102,16 @@ function Rules({ at }) {
 // What is on the scale against what the step asks for, on the bench's scale
 // display, with practice controls that pour into the same reading: hold to
 // pour (it slows near the target), +1 g, +0.1 g, reset. The reading is the
-// "what the scale shows" field below, so typing the real scale's figure and
+// "what the scale shows" field, so typing the real scale's figure and
 // practising are one value. "On target" is POUR_BAND (1 %) of the target.
-function Scale({ label, value, target, onChange, overText }) {
+function Scale({ label, value, target, onChange, open }) {
   const { t } = useI18n();
   const timer = useRef(null);
   const reading = useRef(0);
   reading.current = Number(value) > 0 ? Number(value) : 0;
   const set = (g) => { reading.current = Math.max(0, round2(g)); onChange(String(reading.current)); };
   const stop = () => { clearInterval(timer.current); timer.current = null; };
-  useEffect(() => stop, []);
+  useEffect(() => stop, [open]);
   const step = (n) => {
     const tg = Number(target) > 0 ? Number(target) : 10;
     const left = tg - reading.current;
@@ -125,14 +131,14 @@ function Scale({ label, value, target, onChange, overText }) {
   useEffect(() => { if (state !== was.current && state !== "under") play(state === "ok" ? "band" : "over"); was.current = state; }, [state]);
   return (
     <div className="mt-4">
-      <ScaleDisplay label={label} grams={reading.current} target={target} tolerance={POUR_BAND}
+      <ScaleDisplay label={label} unit={t("units.g")} grams={reading.current} target={target} tolerance={POUR_BAND}
         labels={{ under: t("bench.scale.under"), ok: t("bench.scale.ok"), over: t("bench.scale.over") }}
-        states={{ under: t("bench.pour.under"), ok: t("bench.pour.ok"), over: overText }}>
+        states={{ under: t("bench.pour.under"), ok: t("bench.pour.ok") }}>
         <div role="group" aria-label={t("bench.pour.sim")} className="flex flex-wrap gap-2">
           <span className="w-full text-micro uppercase tracking-[0.15em] rtl:tracking-normal" style={{ opacity: 0.8 }} aria-hidden="true">{t("bench.pour.sim")}</span>
           <button type="button" onPointerDown={start} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop}
             onKeyDown={(e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); set(reading.current + step(4)); } }}
-            className="kx-primary flex-[1_1_180px] px-5 rounded text-base font-medium select-none" style={{ minHeight: 56, touchAction: "none" }}>
+            className="kx-button flex-[1_1_180px] px-5 border text-base font-medium select-none" style={{ ...btn, touchAction: "none" }}>
             {t("bench.pour.hold")}
           </button>
           <button type="button" dir="ltr" onClick={() => set(reading.current + 1)} className="kx-button px-4 border text-sm font-mono" style={btn}>{t("bench.pour.coarse")}</button>
@@ -208,6 +214,7 @@ export default function BenchMode({ demo = null }) {
   const [cautionRead, setCautionRead] = useState(saved?.cautionRead ?? false);
   // What the scale showed for each material (one entry for a simple formula).
   const [poured, setPoured] = useState(() => (Array.isArray(saved?.poured) ? saved.poured : saved?.oilG ? [saved.oilG] : []));
+  const [practiceOpen, setPracticeOpen] = useState(() => isDemo || !hasLoggedBatch());
   const [alcoholG, setAlcoholG] = useState(saved?.alcoholG ?? "");
   const [practiceTare, setPracticeTare] = useState(saved?.practiceTare ?? String(PRACTICE_BOTTLE_G));
   const [lot, setLot] = useState(saved?.lot ?? "");
@@ -236,6 +243,7 @@ export default function BenchMode({ demo = null }) {
   function startAnother() {
     try { sessionStorage.removeItem(PROGRESS_KEY); } catch {}
     logId.current = null;
+    setPracticeOpen(!hasLoggedBatch());
     setI(0); setCautionRead(false); setPoured([]); setAlcoholG(""); setPracticeTare(String(PRACTICE_BOTTLE_G)); setLot(""); setQc(new Set());
     setStatus(null); setBatchNo(null); setError(""); setStockNote("");
   }
@@ -281,6 +289,7 @@ export default function BenchMode({ demo = null }) {
     || (step.key === "ethanol" && reached(alcoholG, ps.ethanolTarget))
     || ["tare", "mix", "qc"].includes(step.key);
   const last = at === steps.length - 1;
+  const needsCaution = step.key === "prepare" && !cautionRead;
 
   async function handleLog() {
     if (demo) return;
@@ -307,6 +316,7 @@ export default function BenchMode({ demo = null }) {
       if (!logged?.duplicate) play("log");
       if (!logged?.duplicate) fileBatch({ from: logBtn.current, label: logged?.batch_no ? t("journal.page.no", { no: String(logged.batch_no).padStart(3, "0") }) : "" });
       setStatus("saved");
+      try { localStorage.setItem(LOGGED_BATCH_KEY, "1"); } catch { /* device storage is optional */ }
       if (logged?.batch_no) setBatchNo(logged.batch_no);
       if (plan.orderIds?.length) setOrdersLinked(Number(logged.ordersLinked) || 0);
       if (logged.stock === "not_tracked") setStockNote(t("calculator.log.untracked"));
@@ -364,10 +374,7 @@ export default function BenchMode({ demo = null }) {
 
         {step.key === "prepare" && (
           <>
-            <h2 className="k-room-section-title mt-6 text-xl" style={{ color: COLORS.amberDeep }}>{t("bench.prepare.equipment")}</h2>
-            <ul className="mt-2 space-y-1 ps-5 list-disc">{(t.raw("bench.prepare.equipmentList") || []).map((x) => <li key={x}>{x}</li>)}</ul>
-            <p className="mt-4">{t("bench.prepare.area")}</p>
-            <div role="alert" className="mt-5 p-4 rounded" style={{ border: `1px solid ${COLORS.danger}`, background: COLORS.dangerBg }}>
+            <div role="alert" className="mt-4 p-4 rounded" style={{ border: `1px solid ${COLORS.danger}`, background: COLORS.dangerBg }}>
               <p className="font-semibold" style={{ color: COLORS.danger }}>{t("bench.prepare.caution")}</p>
               <p className="mt-1">{t("bench.prepare.cautionText")}</p>
               <label className="mt-3 flex items-start gap-3 cursor-pointer">
@@ -375,6 +382,9 @@ export default function BenchMode({ demo = null }) {
                 <span>{t("bench.prepare.confirm")}</span>
               </label>
             </div>
+            <h2 className="k-room-section-title mt-6 text-xl" style={{ color: COLORS.amberDeep }}>{t("bench.prepare.equipment")}</h2>
+            <ul className="mt-2 space-y-1 ps-5 list-disc">{(t.raw("bench.prepare.equipmentList") || []).map((x) => <li key={x}>{x}</li>)}</ul>
+            <p className="mt-4">{t("bench.prepare.area")}</p>
           </>
         )}
 
@@ -383,7 +393,7 @@ export default function BenchMode({ demo = null }) {
             {!demo && <Big label={t("bench.tare.target")} grams={targetGrams} phone phoneOnly />}
             <p className="mt-6 text-lg leading-relaxed">{t("bench.tare.text")}</p>
             <div className="mt-4">
-              <ScaleDisplay label={t("bench.pour.sim")} grams={Number(practiceTare) || 0}>
+              <ScaleDisplay label={t("bench.pour.sim")} unit={t("units.g")} grams={Number(practiceTare) || 0}>
                 <button type="button" onClick={() => { setPracticeTare("0"); play("tare"); }} className="kx-button px-5 border text-sm"
                   style={{ minHeight: 48, borderColor: COLORS.field, color: COLORS.ink }}>{t("bench.pour.tare")}</button>
               </ScaleDisplay>
@@ -394,17 +404,19 @@ export default function BenchMode({ demo = null }) {
         {step.key === "pour" && (
           <>
             <Big label={isBlend ? t("bench.pour.target") : t("bench.oil.target")} grams={targetGrams} phone={!demo} />
+            <Grams id={`bench-pour-${step.index}`} label={t("bench.oil.actual")} value={poured[step.index] ?? ""} onChange={setPour(step.index)} />
+            {pourProgress(Number(poured[step.index]), ps.targets[step.index], POUR_BAND).state === "over" && (
+              <p className="mt-2 text-sm" role="status">
+                {t(isBlend && step.index < items.length - 1 ? "bench.pour.overBlend" : "bench.pour.over")}
+              </p>
+            )}
             {ps.scales[step.index] > 1.0005 && (
-              <p role="note" className="mb-3 px-3 py-2.5 text-caption" style={{ border: `1px solid ${COLORS.line}`, background: COLORS.card, color: COLORS.verdigrisText ?? COLORS.verdigris }}>
+              <p role="note" className="my-3 px-3 py-2.5 text-caption" style={{ border: `1px solid ${COLORS.line}`, background: COLORS.card, color: COLORS.verdigrisText ?? COLORS.verdigris }}>
                 {t("bench.pour.scaled", { x: ps.scales[step.index].toFixed(3) })}
               </p>
             )}
-            {step.index > 0 && <p className="leading-relaxed mb-2">{t("bench.pour.tareFirst")}</p>}
-            <p className="leading-relaxed">{t("bench.oil.text")}</p>
-            <Scale label={isBlend ? t("bench.pour.material", { name: nameOf(step.index) }) : t("bench.scale.oil")}
-              value={poured[step.index] ?? ""} target={ps.targets[step.index]} onChange={setPour(step.index)}
-              overText={t(isBlend && step.index < items.length - 1 ? "bench.pour.overBlend" : "bench.pour.over")} />
-            <Grams id={`bench-pour-${step.index}`} label={t("bench.oil.actual")} value={poured[step.index] ?? ""} onChange={setPour(step.index)} />
+            {step.index > 0 && <p className="mt-3 leading-relaxed mb-2">{t("bench.pour.tareFirst")}</p>}
+            <p className="mt-3 leading-relaxed">{t("bench.oil.text")}</p>
             {!canNext && (
               <p className="mt-2 text-sm" style={{ color: COLORS.inkSoft }}>
                 {Number(poured[step.index]) > 0 ? t("bench.pour.needTarget") : t("bench.oil.needActual")}
@@ -415,18 +427,20 @@ export default function BenchMode({ demo = null }) {
 
         {step.key === "ethanol" && (
           <>
+            <p className="mt-2 text-sm font-semibold" style={{ color: COLORS.danger }}>{t("bench.alcohol.warning")}</p>
             <Big label={t("bench.alcohol.target")} grams={targetGrams} phone={!demo} />
-            <p className="mb-3 text-sm font-semibold" style={{ color: COLORS.danger }}>{t("bench.alcohol.warning")}</p>
+            <Grams id="bench-alcohol" label={t("bench.alcohol.actual")} value={alcoholG} onChange={setAlcoholG} />
             {ps.ethanolAdjusted && (
-              <p role="note" className="mb-3 px-3 py-2.5 text-caption" style={{ border: `1px solid ${COLORS.line}`, background: COLORS.card, color: COLORS.verdigrisText ?? COLORS.verdigris }}>
+              <p role="note" className="my-3 px-3 py-2.5 text-caption" style={{ border: `1px solid ${COLORS.line}`, background: COLORS.card, color: COLORS.verdigrisText ?? COLORS.verdigris }}>
                 {isBlend ? t("bench.pour.adjustedBlend", { g: fmt2(concentrateG), pct }) : t("bench.alcohol.adjusted", { oil: fmt2(concentrateG), pct })}
               </p>
             )}
-            <p className="leading-relaxed mb-2">{t("bench.pour.tareFirst")}</p>
+            <p className="mt-3 leading-relaxed mb-2">{t("bench.pour.tareFirst")}</p>
             <p className="leading-relaxed">{t("bench.alcohol.text")}</p>
-            <Scale label={t("bench.scale.alcohol")} value={alcoholG} target={ps.ethanolTarget} onChange={setAlcoholG} overText={t("bench.scale.over")} />
-            <Grams id="bench-alcohol" label={t("bench.alcohol.actual")} value={alcoholG} onChange={setAlcoholG} />
             <div role="status">
+            {pourProgress(Number(alcoholG), ps.ethanolTarget, POUR_BAND).state === "over" && (
+              <p className="mt-2 text-sm">{t("bench.scale.over")}</p>
+            )}
             {pour && (
               <p className="mt-3 text-sm">
                 {t("bench.alcohol.made", { pct: fmt2(pour.actualPct), basis: t(`calc.modes.by.${pour.basis}`).toLowerCase() })}
@@ -438,8 +452,30 @@ export default function BenchMode({ demo = null }) {
               </p>
             )}
             </div>
-            {!canNext && Number(alcoholG) > 0 && <p className="mt-2 text-sm" style={{ color: COLORS.inkSoft }}>{t("bench.pour.needTarget")}</p>}
+            {!canNext && (
+              <p className="mt-2 text-sm" style={{ color: COLORS.inkSoft }}>
+                {Number(alcoholG) > 0 ? t("bench.pour.needTarget") : t("bench.oil.needActual")}
+              </p>
+            )}
           </>
+        )}
+
+        {(step.key === "pour" || step.key === "ethanol") && (
+          <div className="mt-4">
+            <button type="button" aria-expanded={practiceOpen} aria-controls="bench-practice-scale"
+              onClick={() => setPracticeOpen((open) => !open)} className="min-h-[44px] text-sm underline underline-offset-4"
+              style={{ color: COLORS.actionText }}>
+              {t("bench.pour.practice")}
+            </button>
+            <div id="bench-practice-scale" hidden={!practiceOpen}>
+              {step.key === "pour" ? (
+                <Scale key={at} open={practiceOpen} label={isBlend ? t("bench.pour.material", { name: nameOf(step.index) }) : t("bench.scale.oil")}
+                  value={poured[step.index] ?? ""} target={ps.targets[step.index]} onChange={setPour(step.index)} />
+              ) : (
+                <Scale key={at} open={practiceOpen} label={t("bench.scale.alcohol")} value={alcoholG} target={ps.ethanolTarget} onChange={setAlcoholG} />
+              )}
+            </div>
+          </div>
         )}
 
         {step.key === "mix" && (
@@ -569,17 +605,25 @@ export default function BenchMode({ demo = null }) {
         {!demo && <p className="mt-6 text-micro" style={{ color: COLORS.dim }}>{supported && held ? t("bench.awake") : t("bench.awakeUnsupported")}</p>}
       </main>
 
-      <footer className={`sticky bottom-0 px-4 py-3 flex gap-3 ${demo ? "" : "max-md:z-10 max-md:pb-[max(0.75rem,env(safe-area-inset-bottom))]"}`}
+      <footer className={`sticky bottom-0 px-4 py-3 ${demo ? "" : "max-md:z-10 max-md:pb-[max(0.75rem,env(safe-area-inset-bottom))]"}`}
         style={{ background: COLORS.paper, borderTop: `1px solid ${COLORS.line}` }}>
-        <button type="button" onClick={() => setI(Math.max(at - 1, 0))} disabled={at === 0}
-          className="px-5 py-4 rounded border disabled:opacity-30" style={{ borderColor: COLORS.field, color: COLORS.ink }}>
-          {t("bench.back")}
-        </button>
-        {/* Kept on the last step (disabled) so focus has somewhere to stay. */}
-        <button type="button" onClick={() => setI(Math.min(at + 1, steps.length - 1))} disabled={!canNext || last}
-          className={`kx-primary flex-1 py-4 rounded text-lg font-semibold ${demo ? "" : "max-md:min-h-14"}`}>
-          {t("bench.next")}
-        </button>
+        {needsCaution && (
+          <p id="bench-next-reason" className="mb-2 text-sm" style={{ color: COLORS.inkSoft }}>
+            {t("bench.prepare.needCaution")}
+          </p>
+        )}
+        <div className="flex gap-3">
+          <button type="button" onClick={() => setI(Math.max(at - 1, 0))} disabled={at === 0}
+            className="kx-button px-5 py-4 border disabled:opacity-30" style={{ borderColor: COLORS.field, color: COLORS.ink }}>
+            {t("bench.back")}
+          </button>
+          {/* Kept on the last step (disabled) so focus has somewhere to stay. */}
+          <button type="button" onClick={() => setI(Math.min(at + 1, steps.length - 1))} disabled={!canNext || last}
+            aria-describedby={needsCaution ? "bench-next-reason" : undefined}
+            className={`kx-primary flex-1 py-4 text-lg font-semibold ${demo ? "" : "max-md:min-h-14"}`}>
+            {t("bench.next")}
+          </button>
+        </div>
       </footer>
     </div>
   );

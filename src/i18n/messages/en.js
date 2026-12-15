@@ -1054,6 +1054,7 @@ export default {
       overBlend: "Over. Don't take any out: the rest of the blend and the ethanol will be scaled to match.",
       needTarget: "Pour to within 1% of the target to continue.",
       material: "{name} on the scale",
+      practice: "Practise without a scale",
       sim: "Practice scale",
       hold: "Hold to pour",
       coarse: "+1 g",
@@ -1098,6 +1099,7 @@ export default {
       caution: "Caution — flammable",
       cautionText: "Ethanol is highly flammable. Keep the work area away from flames, sparks, cigarettes, hot surfaces, and other ignition sources. Follow the safety information supplied with your ethanol and fragrance materials.",
       confirm: "I've read the caution and the work area is ready.",
+      needCaution: "Tick the caution to go on",
     },
     tare: {
       title: "Bottle on the scale, then TARE",

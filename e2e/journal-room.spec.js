@@ -232,7 +232,7 @@ test("Smell today: due batches, a quick note in three taps, and a quiet day", as
   expect(cards).toEqual([id(4), id(6)]);
   await expect(page.locator(`[data-batch="${id(3)}"]`)).toBeVisible();
 
-  await strip.locator(`[data-today-card="${id(4)}"]`).getByRole("button", { name: p.todayStrip.add }).click();
+  await strip.locator(`[data-today-card="${id(4)}"]`).getByRole("button").click();
   const sheet = page.getByRole("dialog", { name: "No. 004, Week 2" });
   await sheet.getByRole("button", { name: p.ratingN.other.replace("{count}", "4") }).click();
   await sheet.getByRole("button", { name: p.tag.rounder }).click();
@@ -492,7 +492,7 @@ test("M1: one saved state, a sheet that leaves faster than it came, and none of 
       .observe(d, { attributes: true, attributeFilter: ["data-leaving", "open"] });
   });
 
-  await strip.locator(`[data-today-card="${id(4)}"]`).getByRole("button", { name: p.todayStrip.add }).click();
+  await strip.locator(`[data-today-card="${id(4)}"]`).getByRole("button").click();
   const sheet = page.getByRole("dialog", { name: "No. 004, Week 2" });
   await expect(sheet).toBeVisible();
   expect(await sheet.evaluate((d) => [getComputedStyle(d).animationName, getComputedStyle(d).animationDuration]))
@@ -509,7 +509,7 @@ test("M1: one saved state, a sheet that leaves faster than it came, and none of 
   expect(closed[0] - left[0]).toBeGreaterThanOrEqual(120);
 
   // Saving through the sheet answers in the shared saved state: the words and a drawn check.
-  await strip.locator(`[data-today-card="${id(4)}"]`).getByRole("button", { name: p.todayStrip.add }).click();
+  await strip.locator(`[data-today-card="${id(4)}"]`).getByRole("button").click();
   await sheet.getByRole("button", { name: p.ratingN.other.replace("{count}", "4") }).click();
   await sheet.getByRole("button", { name: p.save }).click();
   const status = strip.locator('[data-save-state="saved"]');
@@ -518,7 +518,7 @@ test("M1: one saved state, a sheet that leaves faster than it came, and none of 
 
   // Reduced motion: the sheet closes at once, with no leaving step.
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await strip.locator("[data-today-card]").first().getByRole("button", { name: p.todayStrip.add }).click();
+  await strip.locator("[data-today-card]").first().getByRole("button").click();
   const again = page.locator("dialog.kx-sheet[open]");
   await expect(again).toBeVisible();
   expect(await again.evaluate((d) => getComputedStyle(d).animationName)).toBe("none");

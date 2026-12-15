@@ -218,7 +218,7 @@ for (const [locale, m] of [["en", en], ["ar", ar]]) {
     const t1 = await num(big());
     const p1 = r2(t1 * 1.1);
     await actual.fill(String(p1));
-    await expect(bodyOf("Bergamot").getByText(m.bench.pour.overBlend)).toBeVisible();
+    await expect(page.getByRole("status").getByText(m.bench.pour.overBlend)).toBeVisible();
     await expect(next).toBeEnabled();
     await next.click();
 

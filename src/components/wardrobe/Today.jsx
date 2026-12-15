@@ -20,7 +20,7 @@ import { SelectField, inputClass, inputStyle } from "./ui";
 // What to wear today: the picker's ranked bottles with their reasons, and a
 // quick "wore this" log that records the occasion, time and temperature you
 // chose. Everything the picker says is explained; none of it is health advice.
-export default function Today({ bottles, wear, today, onLogged, logRequested, clearLogRequest }) {
+export default function Today({ bottles, wear, today, onLogged, logOpen }) {
   const { t } = useI18n();
   const [temp, setTemp] = useState("");
   const [time, setTime] = useState("");
@@ -41,7 +41,6 @@ export default function Today({ bottles, wear, today, onLogged, logRequested, cl
   const top = ranked.slice(0, 3);
   const wornToday = new Set(wear.filter((w) => w.worn_on === today).map((w) => w.bottle_id));
   const rootRef = useRef(null);
-  const picker = useRef(null);
   const pickerField = useRef(null);
   const scene = useSceneCtx(rootRef);
   const answerId = top[0]?.bottle.id;
@@ -54,11 +53,8 @@ export default function Today({ bottles, wear, today, onLogged, logRequested, cl
     if (scene && words?.length) scene.add(() => answerWords(scene, words));
   }, [answerId, scene]);
   useEffect(() => {
-    if (!logRequested || !picker.current) return;
-    picker.current.open = true;
-    pickerField.current?.focus();
-    clearLogRequest(false);
-  }, [logRequested, clearLogRequest]);
+    if (logOpen) pickerField.current?.focus();
+  }, [logOpen]);
   const advice = sprayAdvice(temp === "" ? undefined : Number(temp));
   const openLog = (id, fromPicker = false) => {
     setLogging({ id, fromPicker });
@@ -112,13 +108,12 @@ export default function Today({ bottles, wear, today, onLogged, logRequested, cl
       <h2 id="today-h" className="k-room-section-title text-2xl mb-1" style={{ color: COLORS.ink }}>{t("wardrobe.today.title")}</h2>
       <p className="text-sm mb-5 max-w-prose" style={{ color: COLORS.inkSoft }}>{t("wardrobe.today.lead")}</p>
       {pickable.length > 0 && (
-        <details ref={picker} className="mb-4">
-          <summary className="min-h-[44px] cursor-pointer text-sm underline underline-offset-4">{t("wardrobe.today.logWearing")}</summary>
+        <div id="wardrobe-wear-picker" className="mb-4" hidden={!logOpen}>
           <SelectField label={t("wardrobe.today.chooseBottle")} value={logging?.fromPicker ? logging.id : ""}
             onChange={(id) => id ? openLog(id, true) : setLogging(null)} selectRef={pickerField}
             options={[{ value: "", label: t("wardrobe.today.any") }, ...pickable.map((b) => ({ value: b.id, label: b.name }))]} />
           {pickedBottle && logForm(pickedBottle)}
-        </details>
+        </div>
       )}
 
       {/* The board's two controls up front: temperature as a stepper, the occasion as chips. Time of day stays folded. */}
@@ -129,8 +124,8 @@ export default function Today({ bottles, wear, today, onLogged, logRequested, cl
       <div role="group" aria-labelledby="occ-q" className="mt-5">
         <p id="occ-q" className="text-sm mb-2" style={{ color: COLORS.inkSoft }}>{t("wardrobe.today.question")}</p>
         <div className="flex flex-wrap gap-2">
-          <Chip onToggle={() => setOccasion("")} pressed={occasion === ""}>{t("wardrobe.today.any")}</Chip>
-          {OCCASIONS.map((o) => <Chip key={o.id} onToggle={() => setOccasion(o.id)} pressed={occasion === o.id}>{t(`wardrobe.occasions.${o.id}`)}</Chip>)}
+          <Chip variant="outlined" onToggle={() => setOccasion("")} pressed={occasion === ""}>{t("wardrobe.today.any")}</Chip>
+          {OCCASIONS.map((o) => <Chip key={o.id} variant="outlined" onToggle={() => setOccasion(o.id)} pressed={occasion === o.id}>{t(`wardrobe.occasions.${o.id}`)}</Chip>)}
         </div>
       </div>
       <details className="mt-3 mb-6">

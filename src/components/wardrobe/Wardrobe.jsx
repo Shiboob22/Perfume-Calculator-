@@ -25,7 +25,7 @@ export default function Wardrobe() {
   const [state, setState] = useState({ loading: true, failed: false });
   const [bottles, setBottles] = useState([]);
   const [wear, setWear] = useState([]);
-  const [logRequested, setLogRequested] = useState(false);
+  const [logOpen, setLogOpen] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -35,11 +35,14 @@ export default function Wardrobe() {
     return () => { live = false; };
   }, []);
 
-  const go = (s) => setParams(s === "today" ? {} : { section: s }, { replace: true });
+  const go = (s) => {
+    if (s !== "today") setLogOpen(false);
+    setParams(s === "today" ? {} : { section: s }, { replace: true });
+  };
   const loaded = !state.loading && !state.failed;
   const canLog = loaded && wearable(bottles).length > 0;
   const action = loaded && section === "today" && (canLog
-    ? <Button data-room-primary onClick={() => setLogRequested(true)}>{t("wardrobe.today.logWearing")}</Button>
+    ? <Button data-room-primary aria-expanded={logOpen} aria-controls="wardrobe-wear-picker" onClick={() => setLogOpen((open) => !open)}>{t("wardrobe.today.logWearing")}</Button>
     : <Button data-room-primary onClick={() => go("collection")}>{t("wardrobe.today.goCollection")}</Button>);
 
   return (
@@ -54,7 +57,7 @@ export default function Wardrobe() {
       ) : (
         <>
           {section === "today" && <Today bottles={bottles} wear={wear} today={today} onLogged={(w) => setWear((l) => [w, ...l])}
-            logRequested={logRequested} clearLogRequest={setLogRequested} />}
+            logOpen={logOpen} />}
           {section === "collection" && <Collection bottles={bottles} wear={wear} today={today} setBottles={setBottles} onGone={(id) => setWear((l) => l.filter((w) => w.bottle_id !== id))} />}
           {section === "stats" && <Stats bottles={bottles} wear={wear} />}
           {section === "lists" && <Lists bottles={bottles} today={today} setBottles={setBottles} />}

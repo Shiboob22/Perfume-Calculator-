@@ -6,7 +6,8 @@ import { COLORS, choice } from "../../lib/theme";
 // Wardrobe, Salon). Given `to`, it is a link with a 44 px target; given
 // `onToggle`, a toggle button (`pressed` = the app's one selected look,
 // `choice()` in theme.js) with an optional `count`; otherwise a label.
-export default function Chip({ to, onToggle, pressed = false, count, children, className = "" }) {
+// Use the outlined variant for selections that share a screen with a primary action.
+export default function Chip({ to, onToggle, pressed = false, count, variant = "default", children, className = "" }) {
   if (to) {
     return (
       <Link to={to} className={`kx-chip mo-press inline-flex items-center min-h-[44px] px-3 text-caption border hover:underline underline-offset-4 ${className}`}
@@ -14,12 +15,13 @@ export default function Chip({ to, onToggle, pressed = false, count, children, c
     );
   }
   if (onToggle) {
+    const outlined = variant === "outlined" && pressed;
     return (
       <button type="button" aria-pressed={pressed} onClick={onToggle}
-        className={`kx-chip inline-flex items-center gap-2 min-h-[44px] px-3.5 text-sm border ${className}`}
-        style={choice(pressed)}>
+        className={`kx-chip inline-flex items-center gap-2 min-h-[44px] px-3.5 text-sm border ${outlined ? "font-semibold" : ""} ${className}`}
+        style={outlined ? { background: COLORS.sand, color: COLORS.actionText, borderColor: COLORS.actionText } : choice(pressed)}>
         {children}
-        {count != null && <span className="font-mono text-xs tabular-nums" style={{ color: pressed ? COLORS.onAmber : COLORS.dim }}>{count}</span>}
+        {count != null && <span className="font-mono text-xs tabular-nums" style={{ color: pressed && !outlined ? COLORS.onAmber : COLORS.dim }}>{count}</span>}
       </button>
     );
   }
