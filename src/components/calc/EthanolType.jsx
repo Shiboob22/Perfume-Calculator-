@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { COLORS } from "../../lib/theme";
 import { fmt2 } from "../../lib/calc";
-import { listEthanolTypes, addEthanolType, setEthanolTypePrice, ethanolNameTaken, DEFAULT_ETHANOL_TYPE } from "../../lib/ethanolTypes";
+import { listEthanolTypes, addEthanolType, setEthanolTypePrice, ethanolNameTaken } from "../../lib/ethanolTypes";
 import SaveState from "../kx/SaveState";
 
 // The Bench's ethanol type and its price (0051): the type is one of the
@@ -22,18 +22,13 @@ export default function EthanolType({ t, price, onPrice, typeId, onType, selectI
   const loadedFor = useRef(typeId);
   const sel = (types || []).find((x) => x.id === typeId) || null;
 
-  // Load the user's types once. A user with none gets the default type, so
-  // there is always one to choose. The draft's type wins; otherwise the
-  // most recently used. A price already in the field (a draft) is kept.
+  // Load the user's types once. No generic default is made (owner): a user
+  // with none adds their own. The draft's type wins; otherwise the most
+  // recently used. A price already in the field (a draft) is kept.
   useEffect(() => {
     let live = true;
     (async () => {
-      let list = await listEthanolTypes().catch(() => []);
-      if (!list.length) {
-        // An insert that answers with no row must not crash the Bench.
-        try { list = [await addEthanolType(DEFAULT_ETHANOL_TYPE)].filter(Boolean); }
-        catch { list = await listEthanolTypes().catch(() => []); }
-      }
+      const list = await listEthanolTypes().catch(() => []);
       if (!live) return;
       setTypes(list);
       const chosen = list.find((x) => x.id === loadedFor.current) || list[0] || null;

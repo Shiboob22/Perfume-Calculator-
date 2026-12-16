@@ -7,10 +7,6 @@ import { supabase } from "./supabaseClient";
 // measures it on the Bench as before.
 const COLUMNS = "id, name, price_per_l, last_used_at, created_at, updated_at";
 
-// A first type, created for a user who has none, so the Bench always has
-// one to fill the price from.
-export const DEFAULT_ETHANOL_TYPE = "Ethanol 96%";
-
 export async function listEthanolTypes() {
   const { data, error } = await supabase.from("ethanol_types").select(COLUMNS)
     .order("last_used_at", { ascending: false, nullsFirst: false })
@@ -21,9 +17,9 @@ export async function listEthanolTypes() {
 
 // The name is stored trimmed (the database trims too). A name already in
 // use comes back as a unique violation: the caller refetches and picks it.
-export async function addEthanolType(name) {
+export async function addEthanolType(name, pricePerL = null) {
   const { data, error } = await supabase.from("ethanol_types")
-    .insert({ name: name.trim() }).select(COLUMNS).single();
+    .insert({ name: name.trim(), price_per_l: pricePerL }).select(COLUMNS).single();
   if (error) throw error;
   return data;
 }
@@ -39,6 +35,11 @@ export async function setEthanolTypePrice(id, pricePerL) {
 export async function touchEthanolType(id) {
   const { error } = await supabase.from("ethanol_types")
     .update({ last_used_at: new Date().toISOString() }).eq("id", id);
+  if (error) throw error;
+}
+
+export async function deleteEthanolType(id) {
+  const { error } = await supabase.from("ethanol_types").delete().eq("id", id);
   if (error) throw error;
 }
 

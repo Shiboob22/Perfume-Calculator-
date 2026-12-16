@@ -41,11 +41,12 @@ async function app(page, locale, { plan = PRO, supplies = [], batch = null, note
       if (req.method() === "POST") {
         const name = String(body.name || "").trim();
         if (state.types.some((x) => x.name.toLowerCase() === name.toLowerCase())) return json(route, { code: "23505", message: "duplicate key" }, 409);
-        const row = { id: crypto.randomUUID(), name, price_per_l: null, last_used_at: null, created_at: new Date().toISOString(), updated_at: new Date().toISOString() };
+        const row = { id: crypto.randomUUID(), name, price_per_l: body.price_per_l ?? null, last_used_at: null, created_at: new Date().toISOString(), updated_at: new Date().toISOString() };
         state.types.push(row);
         return json(route, row, 201);
       }
       const id = String(url.searchParams.get("id") || "").replace("eq.", "");
+      if (req.method() === "DELETE") { state.types = state.types.filter((x) => x.id !== id); return route.fulfill({ status: 204 }); }
       const row = state.types.find((x) => x.id === id);
       if (row) Object.assign(row, body, { updated_at: new Date().toISOString() });
       return json(route, row || {});
@@ -137,7 +138,7 @@ for (const [locale, m] of [["en", en], ["ar", ar]]) {
     const block = page.locator("[data-ethanol-type]").first();
     const select = block.locator("[data-ethanol-select]");
     await expect(select).toBeVisible();
-    await expect(select).toContainText("Ethanol 96%"); // the default type, created for a user with none
+    await expect(select.locator("option")).toHaveText(["", m.calc.ethanolType.addType]); // no generic default type
 
     await select.selectOption({ label: m.calc.ethanolType.addType });
     await block.getByLabel(m.calc.ethanolType.nameLabel).fill("Supplier A 96%");
@@ -250,6 +251,8 @@ test("en: a supply's Paid sets its cost each; cost each and per-bottle save on t
   await expect.poll(() => sent.supplyMoves.some((b) => b.per_bottle === true)).toBe(true);
   await expect(card.locator("[data-supply-per-bottle]")).toBeChecked();
 
+  // Measure colours once the buttons' colour transitions have finished.
+  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {}))));
   const { violations } = await new AxeBuilder({ page }).include("[data-supplies]").withTags(AXE).analyze();
   expect(violations.map((v) => `${v.id} ${v.nodes[0]?.target}`)).toEqual([]);
 });
@@ -262,11 +265,42 @@ test("en: the Journal's edit picks a saved ethanol type and fills its price", as
   const record = page.locator("[data-record]");
   await record.getByRole("button", { name: en.batches.edit.open, exact: true }).click();
   const select = record.getByLabel(en.batches.edit.ethanolType);
-  await expect(select.locator("option")).toHaveCount(2);
+  await expect(select.locator("option")).toHaveCount(3);
   await select.selectOption({ label: fill(en.batches.edit.ethanolOption, { name: "Supplier A 96%", price: "200.00" }) });
   await expect(record.getByLabel(en.batches.edit.ethanolPricePerL)).toHaveValue("200");
   await record.getByRole("button", { name: en.batches.edit.save }).click();
   expect(sent.edits).toEqual([{ id: BATCH_ID, edit: { ethanol_type: "Supplier A 96%", ethanol_price_per_l: "200" } }]);
+});
+
+test("en: the Journal's edit adds a type with its price and removes one", async ({ page }) => {
+  const types = [{ id: "t0", name: "Ethanol 96%", price_per_l: null, last_used_at: null, created_at: "2026-12-01T00:00:00Z", updated_at: "2026-12-01T00:00:00Z" }];
+  const { sent, state } = await app(page, "en", { plan: PRO, batch: pricedBatch(), types });
+  await page.goto(`/journal?batch=${BATCH_ID}`);
+  await unfold(page);
+  const record = page.locator("[data-record]");
+  await record.getByRole("button", { name: en.batches.edit.open, exact: true }).click();
+  const select = record.getByLabel(en.batches.edit.ethanolType);
+
+  await select.selectOption({ label: "Ethanol 96%" });
+  const remove = record.locator("[data-ethanol-remove]");
+  await remove.click();
+  await expect(remove).toHaveText(fill(en.batches.edit.ethanolRemoveConfirm, { name: "Ethanol 96%" }));
+  await remove.click();
+  await expect.poll(() => state.types.length).toBe(0);
+
+  await select.selectOption({ label: en.calc.ethanolType.addType });
+  const add = record.locator("[data-ethanol-add]");
+  await add.getByLabel(en.calc.ethanolType.nameLabel).fill("Panda Mist");
+  await add.getByLabel(en.calc.ethanolType.priceLabel).fill("275");
+  await add.getByRole("button", { name: en.calc.ethanolType.add, exact: true }).click();
+  await expect(select.locator("option:checked")).toHaveText(fill(en.batches.edit.ethanolOption, { name: "Panda Mist", price: "275.00" }));
+  await expect(record.getByLabel(en.batches.edit.ethanolPricePerL)).toHaveValue("275");
+  expect(state.types.map((x) => [x.name, x.price_per_l])).toEqual([["Panda Mist", 275]]);
+  await record.getByRole("button", { name: en.batches.edit.save }).click();
+  expect(sent.edits).toEqual([{ id: BATCH_ID, edit: { ethanol_type: "Panda Mist", ethanol_price_per_l: "275" } }]);
+
+  const { violations } = await new AxeBuilder({ page }).include("[data-record]").withTags(AXE).analyze();
+  expect(violations.map((v) => `${v.id} ${v.nodes[0]?.target}`)).toEqual([]);
 });
 
 test("en: Free's Journal edit has the oil price and ethanol type, not the stored prices", async ({ page }) => {
