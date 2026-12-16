@@ -210,3 +210,25 @@ export function friendPrice(input: { perBottle: number; retail: number; off?: nu
   const profit = Math.round((price - input.perBottle) * 100) / 100;
   return { price, profit, belowCost: profit < 0 };
 }
+
+/** The Journal's per-size price table: bottle sizes, mL. */
+export const PRICE_SIZES = Object.freeze([100, 50, 30, 10]);
+
+/**
+ * A logged batch's liquid (concentrate and ethanol, plus its wastage and
+ * overhead) priced for each of PRICE_SIZES at `marginPct`, through costFor.
+ * Packaging is left out: it differs by size. Null when the batch has no oil
+ * price.
+ */
+export function sizePrices(b: Record<string, any>, marginPct: number) {
+  if (!(Number(b.price_per_gram) > 0)) return null;
+  const totMl = Number(b.total_ml) || Number(b.oil_ml) + Number(b.ethanol_ml);
+  return PRICE_SIZES.map((ml) => {
+    const c = costFor({
+      oilG: Number(b.actual_oil_g) > 0 ? Number(b.actual_oil_g) : Number(b.oil_g), ethMl: Number(b.ethanol_ml), totMl, bottleMl: ml,
+      oilPrice: Number(b.price_per_gram), ethPrice: Number(b.ethanol_price_per_l), pack: 0,
+      overhead: Number(b.overhead_cost), wastagePct: Number(b.wastage_pct), margin: marginPct,
+    });
+    return { ml, cost: c.perBottle, retail: c.retail };
+  });
+}

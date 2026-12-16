@@ -7,7 +7,9 @@ import { useEntitlements } from "../../lib/useEntitlements";
 import { can } from "../../lib/entitlements";
 import { deleteBatch } from "../../lib/fragranceApi";
 import { downloadBatchCard } from "../../lib/batchCard";
-import { actualStrength, batchEconomics, batchYield, fmt2, shownTotal } from "../../lib/calc";
+import { actualStrength, batchEconomics, batchYield, fmt2, shownTotal, sizePrices } from "../../lib/calc";
+import { COST_DEFAULTS } from "../../lib/plansConfig";
+import { useProfile } from "../../lib/useProfile";
 import { makeAgainHref } from "../../lib/oilHistory";
 import { currencyLabel } from "../../lib/currencies";
 import BatchEdit from "../BatchEdit";
@@ -30,8 +32,11 @@ export default function BatchRecord({ b, onChange, onDeleted, promised = 0, read
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const prefix = locale === "ar" ? "/ar" : "";
+  const { profile } = useProfile();
   const econ = batchEconomics(b);
-  const money = (v) => `${fmt2(v)}${econ?.currency ? ` ${currencyLabel(econ.currency, locale)}` : ""}`;
+  const money = (v) => `${fmt2(v)}${b.currency ? ` ${currencyLabel(b.currency, locale)}` : ""}`;
+  const marginPct = profile?.margin_pct ?? COST_DEFAULTS.margin;
+  const sizes = can(entitlements, "calculator.advanced") ? sizePrices(b, marginPct) : null;
   const g = t("units.g");
   const ml = t("units.ml");
   const rows = [
@@ -95,6 +100,30 @@ export default function BatchRecord({ b, onChange, onDeleted, promised = 0, read
           <button type="button" data-add-prices className={actionLink} style={{ color: COLORS.actionText }}
             onClick={() => setEditNonce((n) => n + 1)}>{t("batches.addPrices")}</button>
         </p>
+      )}
+      {sizes && (
+        <div data-size-prices className="mt-4">
+          <table className="w-full max-w-md text-sm">
+            <caption className="text-start text-xs pb-1" style={{ color: COLORS.inkSoft }}>{t("batches.sizePrices.title", { margin: marginPct })}</caption>
+            <thead>
+              <tr className="text-xs" style={{ color: COLORS.inkSoft }}>
+                <th scope="col" className="text-start font-normal">{t("batches.sizePrices.size")}</th>
+                <th scope="col" className="text-end font-normal">{t("batches.sizePrices.cost")}</th>
+                <th scope="col" className="text-end font-normal">{t("batches.sizePrices.price")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sizes.map((s) => (
+                <tr key={s.ml} className="border-t" style={{ borderColor: COLORS.line }}>
+                  <th scope="row" className="py-1.5 text-start font-mono font-normal"><span dir="ltr">{s.ml} {ml}</span></th>
+                  <td className="py-1.5 text-end font-mono"><span dir="ltr">{money(s.cost)}</span></td>
+                  <td className="py-1.5 text-end font-mono font-medium" style={{ color: COLORS.ink }}><span dir="ltr">{money(s.retail)}</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-1 text-xs" style={{ color: COLORS.inkSoft }}>{t("batches.sizePrices.note")}</p>
+        </div>
       )}
       {yld && (
         <p data-yield className="mt-2 text-sm">

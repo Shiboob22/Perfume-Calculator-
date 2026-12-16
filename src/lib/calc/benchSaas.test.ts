@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   blendMix, ingredientAmounts, balanceShares, densityOf, INGREDIENT_TYPES, INGREDIENT_KEYS,
-  costFor, friendPrice, MAX_MARGIN_PCT, pourScaleAt, ingredientTarget, blendEthanolTarget, POUR_BAND,
+  costFor, sizePrices, friendPrice, MAX_MARGIN_PCT, pourScaleAt, ingredientTarget, blendEthanolTarget, POUR_BAND,
   unitPrice, perBottlePack, perBottleSupplies,
   byVolume, byWeight, alcoholForOil, round2, STRENGTH_TIERS, tierFor,
 } from "./index";
@@ -303,5 +303,25 @@ describe("perBottlePack (easy pricing, 0051)", () => {
   it("ignores mixed nulls, blanks and negatives", () => {
     expect(perBottlePack([{ per_bottle: true, unit_cost: "" }, { per_bottle: true, unit_cost: -2 }, bottle])).toBe(12);
     expect(perBottlePack([{ per_bottle: true, unit_cost: 0 }])).toBe(0);
+  });
+});
+
+describe("sizePrices", () => {
+  // 100 mL at 25%: 23.75 g oil, 75 mL ethanol; oil 2/g, ethanol 100/L → 55 a batch.
+  const b = { price_per_gram: 2, ethanol_price_per_l: 100, oil_g: 23.75, ethanol_ml: 75, total_ml: 100 };
+  it("prices the liquid for each size at the margin, retail up to the next 5", () => {
+    const p = sizePrices(b, 50);
+    expect(p.map((x) => [x.ml, x.retail])).toEqual([[100, 110], [50, 55], [30, 35], [10, 15]]);
+    [55, 27.5, 16.5, 5.5].forEach((c, i) => expect(p[i].cost).toBeCloseTo(c, 9));
+  });
+  it("is the cost itself at 0% and caps the margin at 95%", () => {
+    expect(sizePrices(b, 0)[0].retail).toBe(55);
+    expect(sizePrices(b, 99)[0].retail).toBe(sizePrices(b, 95)[0].retail);
+  });
+  it("uses the oil poured and leaves out packaging", () => {
+    expect(sizePrices({ ...b, actual_oil_g: 25, packaging_cost: 30 }, 0)[0].cost).toBeCloseTo(57.5, 9);
+  });
+  it("is null without an oil price", () => {
+    expect(sizePrices({ ...b, price_per_gram: null }, 50)).toBeNull();
   });
 });

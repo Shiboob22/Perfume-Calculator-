@@ -196,6 +196,10 @@ for (const [locale, m] of [["en", en], ["ar", ar]]) {
     await expect(record.getByText(m.batches.costPerBottle)).toBeVisible();
     await expect(record).toContainText("60.00");
     await expect(record.locator("[data-add-prices]")).toHaveCount(0);
+    // 9.5 g × 2.4 + 40 mL × 180/L = 30 for 50 mL; at the default 60% margin, retail = cost / 0.4, up to the next 5.
+    const sizes = record.locator("[data-size-prices]");
+    await expect(sizes).toContainText(fill(m.batches.sizePrices.title, { margin: 60 }));
+    await expect(sizes.locator("tbody tr")).toHaveText([/100.*60\.00.*150\.00/, /50.*30\.00.*75\.00/, /30.*18\.00.*45\.00/, /10.*6\.00.*15\.00/]);
 
     const { violations } = await new AxeBuilder({ page }).include("main").withTags(AXE).analyze();
     expect(violations.map((v) => `${v.id} ${v.nodes[0]?.target}`)).toEqual([]);
@@ -251,11 +255,12 @@ test("en: a supply's Paid sets its cost each; cost each and per-bottle save on t
 });
 
 test("en: Free's Journal edit has the oil price and ethanol type, not the stored prices", async ({ page }) => {
-  await app(page, "en", { plan: FREE, batch: pricedBatch() });
+  await app(page, "en", { plan: FREE, batch: { ...pricedBatch(), price_per_gram: 2.4 } });
   await page.goto(`/journal?batch=${BATCH_ID}`);
   await unfold(page);
   const record = page.locator("[data-record]");
   await expect(record.locator("[data-add-prices]")).toHaveCount(0);
+  await expect(record.locator("[data-size-prices]")).toHaveCount(0);
   await record.getByRole("button", { name: en.batches.edit.open, exact: true }).click();
   await expect(record.getByLabel(en.batches.edit.pricePerGram)).toBeVisible();
   await expect(record.getByLabel(en.batches.edit.ethanolType)).toBeVisible();

@@ -6,6 +6,8 @@ import SoundSetting from "./SoundSetting";
 import { useI18n } from "../i18n/I18nProvider";
 import { errorText } from "../i18n/errorText";
 import { useEntitlements } from "../lib/useEntitlements";
+import { can } from "../lib/entitlements";
+import { COST_DEFAULTS, COST_MARGINS } from "../lib/plansConfig";
 import { useProfile } from "../lib/useProfile";
 import { deleteAccount, fetchExport, joinWaitlist, onWaitlist, isAdmin, sendReminderTest, inviteInfo } from "../lib/accountApi";
 import { EXPORT_TABLES, toCsv, toJson } from "../lib/exportData";
@@ -230,6 +232,7 @@ function ReminderTest() {
 
 function Preferences({ profile, save, locale, setLocale }) {
   const { t } = useI18n();
+  const entitlements = useEntitlements();
   const [bottle, setBottle] = useState(profile?.default_bottle ?? "");
   const [shop, setShop] = useState(profile?.shop_name ?? "");
   const [status, setStatus] = useState(null);
@@ -296,6 +299,18 @@ function Preferences({ profile, save, locale, setLocale }) {
             onBlur={() => { const v = shop.trim() || null; if (v !== (profile?.shop_name ?? null)) update({ shop_name: v }); }}
             className="w-full sm:w-64 px-3 py-2 rounded" style={inputStyle} />
         </div>
+      )}
+      {can(entitlements, "calculator.advanced") && (
+        <label className={row} style={{ borderColor: COLORS.line }}>
+          <span className="flex flex-col">
+            <span style={{ color: COLORS.ink }}>{t("account.prefs.margin")}</span>
+            <span className="text-xs" style={{ color: COLORS.inkSoft }}>{t("account.prefs.marginHint")}</span>
+          </span>
+          <select data-margin value={profile?.margin_pct ?? COST_DEFAULTS.margin} onChange={(e) => update({ margin_pct: Number(e.target.value) })}
+            className="px-3 py-2 rounded font-mono" style={inputStyle}>
+            {COST_MARGINS.map((m) => <option key={m} value={m}>{m}%</option>)}
+          </select>
+        </label>
       )}
       {/* On this device only (M6), so it is not one of the saved profile fields. */}
       <div className="py-3 border-b" style={{ borderColor: COLORS.line }}><MotionSetting /></div>
