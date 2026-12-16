@@ -21,9 +21,9 @@ const localDate = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
 const fill = (s, vars) => Object.entries(vars).reduce((x, [k, v]) => x.replaceAll(`{${k}}`, String(v)), s);
 const fmtDay = (locale, iso) => new Intl.DateTimeFormat(locale === "ar" ? "ar-u-nu-latn" : locale, { day: "numeric", month: "short", year: "numeric" }).format(new Date(iso));
 
-async function app(page, locale, { plan = PRO, supplies = [], batch = null, notePrice = null, noteAt = "2026-12-10T10:00:00Z" } = {}) {
+async function app(page, locale, { plan = PRO, supplies = [], batch = null, notePrice = null, noteAt = "2026-12-10T10:00:00Z", types = [] } = {}) {
   const sent = { stockMoves: [], supplyMoves: [], edits: [], logs: [] };
-  const state = { stock: 40, notePrice, noteAt, types: [], supplyList: supplies.map((s) => ({ ...s })), moves: [] };
+  const state = { stock: 40, notePrice, noteAt, types: types.map((x) => ({ ...x })), supplyList: supplies.map((s) => ({ ...s })), moves: [] };
   await page.addInitScript(() => localStorage.setItem("kyphira.renameNoticeDismissed", "1"));
   await signIn(page);
   await page.route(/\/(auth|rest)\/v1\//, (route) => {
@@ -252,6 +252,21 @@ test("en: a supply's Paid sets its cost each; cost each and per-bottle save on t
 
   const { violations } = await new AxeBuilder({ page }).include("[data-supplies]").withTags(AXE).analyze();
   expect(violations.map((v) => `${v.id} ${v.nodes[0]?.target}`)).toEqual([]);
+});
+
+test("en: the Journal's edit picks a saved ethanol type and fills its price", async ({ page }) => {
+  const types = [{ id: "t1", name: "Supplier A 96%", price_per_l: 200, last_used_at: null, created_at: "2026-12-01T00:00:00Z", updated_at: "2026-12-01T00:00:00Z" }];
+  const { sent } = await app(page, "en", { plan: PRO, batch: pricedBatch(), types });
+  await page.goto(`/journal?batch=${BATCH_ID}`);
+  await unfold(page);
+  const record = page.locator("[data-record]");
+  await record.getByRole("button", { name: en.batches.edit.open, exact: true }).click();
+  const select = record.getByLabel(en.batches.edit.ethanolType);
+  await expect(select.locator("option")).toHaveCount(2);
+  await select.selectOption({ label: fill(en.batches.edit.ethanolOption, { name: "Supplier A 96%", price: "200.00" }) });
+  await expect(record.getByLabel(en.batches.edit.ethanolPricePerL)).toHaveValue("200");
+  await record.getByRole("button", { name: en.batches.edit.save }).click();
+  expect(sent.edits).toEqual([{ id: BATCH_ID, edit: { ethanol_type: "Supplier A 96%", ethanol_price_per_l: "200" } }]);
 });
 
 test("en: Free's Journal edit has the oil price and ethanol type, not the stored prices", async ({ page }) => {

@@ -6,6 +6,8 @@ import { editBatch } from "../lib/fragranceApi";
 import { useEntitlements } from "../lib/useEntitlements";
 import { can } from "../lib/entitlements";
 import { actionLink } from "./kx/links";
+import { listEthanolTypes } from "../lib/ethanolTypes";
+import { fmt2 } from "../lib/calc";
 
 // The record around a logged batch, editable: name, date, lot, who, the
 // supplier, the actual pours and notes. Not the recipe (Make again is for
@@ -43,12 +45,23 @@ export default function BatchEdit({ batch, onSaved, onStatus, focusField = "", o
   const [form, setForm] = useState({});
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [types, setTypes] = useState([]); // the user's saved ethanol types
   const formRef = useRef(null);
 
   function start() {
     setForm(Object.fromEntries([...fields.map(([k]) => k), "notes"].map((k) => [k, asText(batch[k])])));
     setError("");
     setOpen(true);
+    listEthanolTypes().then(setTypes, () => setTypes([]));
+  }
+
+  // Choosing a saved type also fills its price (Pro's field only). The
+  // saved types are never written from here.
+  function chooseType(name) {
+    const type = types.find((x) => x.name === name);
+    const next = { ...form, ethanol_type: name };
+    if ("ethanol_price_per_l" in form && type?.price_per_l != null) next.ethanol_price_per_l = String(type.price_per_l);
+    setForm(next);
   }
 
   // The Journal's "Add prices…" line opens the form on the first price.
@@ -93,10 +106,20 @@ export default function BatchEdit({ batch, onSaved, onStatus, focusField = "", o
       {fields.map(([k, label, type]) => (
         <label key={k} className="text-xs grid gap-1" style={{ color: COLORS.inkSoft }}>
           {t(`batches.edit.${label}`)}
-          <input name={k} type={type} value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })}
+          {k === "ethanol_type" ? (
+            <select name={k} value={form[k]} onChange={(e) => chooseType(e.target.value)} className={field} style={fieldStyle}>
+              <option value="">{t("batches.edit.ethanolNone")}</option>
+              {form[k] && !types.some((x) => x.name === form[k]) && <option value={form[k]}>{form[k]}</option>}
+              {types.map((x) => (
+                <option key={x.id} value={x.name}>
+                  {x.price_per_l == null ? x.name : t("batches.edit.ethanolOption", { name: x.name, price: fmt2(Number(x.price_per_l)) })}
+                </option>
+              ))}
+            </select>
+          ) : <input name={k} type={type} value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })}
             {...(type === "number" ? { inputMode: "decimal", step: "0.01", min: "0", dir: "ltr" } : {})}
-            required={k === "fragrance_name" || k === "blend_date"} maxLength={k === "lot" || k === "ethanol_type" ? 60 : 120}
-            className={field} style={fieldStyle} />
+            required={k === "fragrance_name" || k === "blend_date"} maxLength={k === "lot" ? 60 : 120}
+            className={field} style={fieldStyle} />}
           {k === "blend_date" && <span>{t("batches.edit.dateNote")}</span>}
           {k === "yield_ml" && <span>{t("batches.edit.yieldNote")}</span>}
         </label>
