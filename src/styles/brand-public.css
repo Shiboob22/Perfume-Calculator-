@@ -151,35 +151,54 @@
 
 .k-public-nav {
   grid-area: nav;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: flex;
+  align-items: center;
   gap: 4px;
+  min-inline-size: 0;
   padding-block-start: 4px;
   border-block-start: 1px solid var(--c-line);
+}
+
+/* Phones and tablets: one row that scrolls sideways, fading at its end so the cut reads as "more". */
+.k-public-nav-links {
+  display: flex;
+  gap: 4px;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-block: 4px; /* room for the focus ring inside the scroller */
+  padding-inline: 4px 24px;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+}
+.k-public-nav-links::-webkit-scrollbar { display: none; }
+[dir="rtl"] .k-public-nav-links {
+  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 24px), transparent);
+  mask-image: linear-gradient(to left, #000 calc(100% - 24px), transparent);
 }
 
 .k-public-nav-link {
   position: relative;
   display: flex;
-  flex-direction: column;
+  flex: none;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 6px;
   min-block-size: 44px;
-  min-inline-size: 0;
-  padding: 5px 2px;
+  padding-inline: 10px;
   border: 1px solid transparent;
-  border-radius: var(--k-radius-input);
+  border-radius: var(--k-radius-pill);
   color: var(--c-ink);
   font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1.2;
-  text-align: center;
+  white-space: nowrap;
 }
 
-.k-public-nav-link > span:first-of-type {
-  max-inline-size: 100%;
-  overflow-wrap: anywhere;
+/* Icons only where the row has room for them. */
+@media (max-width: 1279px) {
+  .k-public-nav-link > svg { display: none; }
 }
 
 .k-public-nav-link[aria-current="page"] {
@@ -187,10 +206,9 @@
   background: var(--c-sand);
 }
 
-.k-public-nav-account { display: flex; }
+.k-public-nav-account { display: flex; flex: none; }
 .k-public-nav-account .k-public-nav-link {
-  inline-size: 100%;
-  border-color: var(--c-line);
+  border-color: var(--c-field);
   color: var(--c-action-text);
 }
 
@@ -217,28 +235,21 @@
   .k-public-header-inner {
     grid-template: "brand nav tools" auto / auto minmax(0, 1fr) auto;
     column-gap: clamp(12px, 2vw, 24px);
-    padding-block: var(--k-space-1);
   }
 
   .k-public-nav {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
     padding-block-start: 0;
     border-block-start: 0;
   }
 
-  .k-public-nav-link {
-    flex-direction: row;
-    gap: 6px;
-    padding-inline: var(--k-space-1);
-    border-radius: var(--k-radius-pill);
-    font-size: 0.875rem;
+  .k-public-nav-links {
+    justify-content: safe center;
+    padding: 0;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 
-  .k-public-nav-account .k-public-nav-link { border-color: var(--c-field); }
+  .k-public-nav-link { font-size: 0.875rem; }
 
   .k-public-header-tools {
     padding-inline-start: var(--k-space-1);

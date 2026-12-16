@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link } from "../motion";
 import { BrandMark } from "./FlaconMark";
 import FlaconMark from "./FlaconMark";
@@ -44,6 +44,16 @@ export function SiteHeader({ zone, active, language, extra, badge, wardrobe = fa
   const inCart = shop ? cartCount(cart) : 0;
   const inApp = zone === "app";
   const signedIn = useSignedInHere();
+  const links = useRef(null);
+  // The current page's link may sit past the edge of the phone's scrolling row. Scroll the row
+  // only (scrollIntoView would also scroll the page when it opens part way down).
+  useEffect(() => {
+    const row = links.current, on = row?.querySelector("[aria-current]");
+    if (!on) return;
+    const r = row.getBoundingClientRect(), a = on.getBoundingClientRect();
+    const dx = a.right > r.right ? a.right - r.right + 24 : a.left < r.left ? a.left - r.left - 24 : 0;
+    if (dx) row.scrollBy({ left: dx });
+  }, [active]);
   if (inApp) {
     return (
       <header data-mo-chrome="header" className="w-full" style={{ borderBottom: `1px solid ${COLORS.line}` }}>
@@ -60,16 +70,16 @@ export function SiteHeader({ zone, active, language, extra, badge, wardrobe = fa
     <header data-mo-chrome="header" className="k-public-header">
       <div className="k-public-header-inner max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-14">
         <Link to={site(locale, "/")} aria-label={t("site.nav.home")} className="k-public-header-brand">
-          <BrandMark locale={locale} height={26} tagline={!marketing} sub={t("brandTagline")} signature={t("brandSignature")} />
+          {/* No tagline here: the header keeps one height on every page (the home never had it). */}
+          <BrandMark locale={locale} height={26} tagline={false} />
         </Link>
         <nav aria-label={t("site.nav.main")} className="k-public-nav">
+          {/* Phones: one row that scrolls sideways; Sign in stays pinned at the end. */}
+          <div ref={links} className="k-public-nav-links">
           <NavLink to={site(locale, "/library")} active={active === "guides"} icon={IconBook}>{t("site.nav.guides")}</NavLink>
           <NavLink to={site(locale, "/bench")} cross active={active === "calculator"} icon={IconBalance}>{t("site.nav.calculator")}</NavLink>
           <NavLink to={site(locale, "/journal")} cross active={active === "journal"} icon={IconHourglass}>{t("site.nav.journal")}</NavLink>
           <NavLink to={`${site(locale, "/")}#rooms`} cross icon={IconMore}>{t("site.nav.rooms")}</NavLink>
-          <span data-sign-in={signedIn ? "open" : "in"} className="k-public-nav-account">
-            <NavLink to={site(locale, "/bench")} cross icon={IconPerson}>{t(signedIn ? "site.nav.openBench" : "site.nav.signIn")}</NavLink>
-          </span>
           {atlas && <NavLink to="/atlas" cross active={active === "atlas"} icon={IconCrosshair}>{t("site.nav.atlas")}</NavLink>}
           {salon && <NavLink to="/salon" cross active={active === "salon"} icon={IconBookmark}>{t("site.nav.salon")}</NavLink>}
           {nose && <NavLink to="/nose" cross active={active === "nose"} icon={IconDrop}>{t("site.nav.nose")}</NavLink>}
@@ -83,6 +93,10 @@ export function SiteHeader({ zone, active, language, extra, badge, wardrobe = fa
             </NavLink>
           )}
           {!marketing && <NavLink to={site(locale, "/pricing")} active={active === "pricing"} icon={IconSeal}>{t("site.nav.pricing")}</NavLink>}
+          </div>
+          <span data-sign-in={signedIn ? "open" : "in"} className="k-public-nav-account">
+            <NavLink to={site(locale, "/bench")} cross icon={IconPerson}>{t(signedIn ? "site.nav.openBench" : "site.nav.signIn")}</NavLink>
+          </span>
         </nav>
         <div className="k-public-header-tools">
           {language}

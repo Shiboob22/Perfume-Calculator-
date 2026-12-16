@@ -18,6 +18,8 @@ for (const [path, messages] of [["/", en], ["/ar/", ar]]) {
     const theme = header.getByRole("button", { name: messages.settings.theme.label });
 
     for (const control of [guides, calculator, journal, signIn, language, theme]) {
+      // Phones scroll the link row sideways: a link past the edge is reached by scrolling it.
+      await control.scrollIntoViewIfNeeded();
       const box = await control.boundingBox();
       expect(box).not.toBeNull();
       expect(box.x).toBeGreaterThanOrEqual(0);
@@ -33,6 +35,12 @@ for (const [path, messages] of [["/", en], ["/ar/", ar]]) {
     } else {
       expect(utilityBox.y + utilityBox.height).toBeLessThan(navBox.y);
     }
+
+    // One row of links on every width, and the header never taller than two rows of controls.
+    const header_ = await header.boundingBox();
+    expect(header_.height).toBeLessThanOrEqual(desktop ? 80 : 130);
+    const tops = new Set(await nav.getByRole("link").evaluateAll((as) => as.map((a) => Math.round(a.getBoundingClientRect().top))));
+    expect(tops.size).toBe(1);
 
     await expect(calculator).toHaveAttribute("href", path === "/" ? "/bench" : "/ar/bench");
     await theme.click();
