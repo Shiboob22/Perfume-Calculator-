@@ -78,14 +78,6 @@
 /* An inset ring stays visible on a tab at the edge of a scrolling room rail. */
 [data-room-interactions] .k-room-nav-item:focus-visible { outline-offset: -2px; }
 
-@media (hover: hover) {
-  /* Quiet controls without a button variant share the same hover cue. */
-  :where([data-room-interactions]) :is(button, a[href], summary, [role="button"]):not(.kx-primary, :disabled, [aria-disabled="true"], :focus-visible):hover {
-    outline: 1px solid currentColor;
-    outline-offset: -2px;
-  }
-}
-
 .k-room-book-list > li + li { border-block-start: 1px dashed var(--c-line); }
 .k-room-book-list a:hover { background: var(--c-sand); }
 

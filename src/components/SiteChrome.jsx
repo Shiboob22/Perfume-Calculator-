@@ -48,7 +48,7 @@ export function SiteHeader({ zone, active, language, extra, badge, wardrobe = fa
     return (
       <header data-mo-chrome="header" className="w-full" style={{ borderBottom: `1px solid ${COLORS.line}` }}>
         <div className="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-14 py-3 flex flex-wrap items-center gap-x-8 gap-y-1">
-          <a href={site(locale, "/")} aria-label={t("site.nav.home")} className="me-auto"><BrandMark locale={locale} sub={t("brandTagline")} signature={t("brandSignature")} /></a>
+          <a href={site(locale, "/")} aria-label={t("site.nav.home")} className="me-auto"><BrandMark locale={locale} height={26} sub={t("brandTagline")} signature={t("brandSignature")} /></a>
           {badge && <div className="md:order-last">{badge}</div>}
           <div className="hidden md:flex items-center">{extra}</div>
         </div>

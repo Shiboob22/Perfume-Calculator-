@@ -256,7 +256,8 @@ for (const locale of ["en", "ar"]) {
   }
 }
 
-test("Atlas actions show hover, press, and loading feedback", async ({ page }, info) => {
+// No hover box on quiet controls (owner 2026-12-16: it drew a frame round the logo and whole rows).
+test("Atlas actions show press and loading feedback, no hover box", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "checks mouse hover and press");
   await setup(page, "en");
   await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -271,7 +272,7 @@ test("Atlas actions show hover, press, and loading feedback", async ({ page }, i
   const search = page.getByRole("search");
   const filter = search.getByText(en.atlas.search.filters, { exact: true });
   await filter.hover();
-  await expect(filter).toHaveCSS("outline-width", "1px");
+  await expect(filter).toHaveCSS("outline-style", "none");
   await page.mouse.down();
   await expect(filter).toHaveCSS("scale", "0.985");
   await page.mouse.up();
