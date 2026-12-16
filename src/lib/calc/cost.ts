@@ -222,10 +222,9 @@ export const PRICE_SIZES = Object.freeze([100, 50, 30, 10]);
  */
 export function sizePrices(b: Record<string, any>, marginPct: number) {
   if (!(Number(b.price_per_gram) > 0)) return null;
-  const totMl = Number(b.total_ml) || Number(b.oil_ml) + Number(b.ethanol_ml);
   return PRICE_SIZES.map((ml) => {
     const c = costFor({
-      oilG: Number(b.actual_oil_g) > 0 ? Number(b.actual_oil_g) : Number(b.oil_g), ethMl: Number(b.ethanol_ml), totMl, bottleMl: ml,
+      oilG: Number(b.actual_oil_g) > 0 ? Number(b.actual_oil_g) : Number(b.oil_g), ethMl: Number(b.ethanol_ml), totMl: Number(b.total_ml), bottleMl: ml,
       oilPrice: Number(b.price_per_gram), ethPrice: Number(b.ethanol_price_per_l), pack: 0,
       overhead: Number(b.overhead_cost), wastagePct: Number(b.wastage_pct), margin: marginPct,
     });
