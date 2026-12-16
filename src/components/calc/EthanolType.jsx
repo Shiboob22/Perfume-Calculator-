@@ -30,7 +30,8 @@ export default function EthanolType({ t, price, onPrice, typeId, onType, selectI
     (async () => {
       let list = await listEthanolTypes().catch(() => []);
       if (!list.length) {
-        try { list = [await addEthanolType(DEFAULT_ETHANOL_TYPE)]; }
+        // An insert that answers with no row must not crash the Bench.
+        try { list = [await addEthanolType(DEFAULT_ETHANOL_TYPE)].filter(Boolean); }
         catch { list = await listEthanolTypes().catch(() => []); }
       }
       if (!live) return;
