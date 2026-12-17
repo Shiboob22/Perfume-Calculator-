@@ -41,12 +41,14 @@ html[lang="ar"] {
   --k-level-duration: 600ms;
   --k-radius-input: var(--k-space-1);
   --k-mark-fill: var(--k-tomato);
+  --k-rail-label: var(--c-on-amber);
   --k-mark-outline: var(--k-cobalt);
   --k-mark-letter: var(--k-ink);
 }
 
 .kx-dark, html[data-theme="dark"] {
   --k-mark-fill: var(--k-mustard);
+  --k-rail-label: var(--k-ink);
   --k-mark-outline: var(--k-enamel);
   --k-mark-letter: var(--k-enamel);
 }
@@ -54,6 +56,7 @@ html[lang="ar"] {
 @media (prefers-color-scheme: dark) {
   html:not([data-theme="light"]) {
     --k-mark-fill: var(--k-mustard);
+    --k-rail-label: var(--k-ink);
     --k-mark-outline: var(--k-enamel);
     --k-mark-letter: var(--k-enamel);
   }

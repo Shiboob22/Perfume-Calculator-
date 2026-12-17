@@ -36,8 +36,8 @@ export default function PublicLayout({ children }) {
       <Progress />
       <SiteHeader zone="site" active={active} marketing={marketing} shop={flagOn("shop")} language={
         <Link to={localePath(other, path)} lang={other} hrefLang={other} title={t("site.nav.languageLabel")}
-          className="text-sm min-h-[44px] inline-flex items-center hover:underline underline-offset-4" style={{ color: COLORS.ink }}>
-          {t("site.nav.language")}
+          aria-label={t("site.nav.language")}>
+          {other === "en" ? "EN" : "ع"}
         </Link>
       } />
 

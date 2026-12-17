@@ -1,3 +1,4 @@
+import { openPublicMenu } from "./helpers.js";
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import en from "../src/i18n/messages/en.js";
@@ -76,6 +77,7 @@ for (const [locale, m] of [["en", en], ["ar", ar]]) {
 test("the header's All seven rooms link lands on #rooms", async ({ page }) => {
   await open(page, "en", false);
   await page.goto("/");
+  await openPublicMenu(page);
   await page.locator('a[href$="#rooms"]').filter({ hasText: en.site.nav.rooms }).first().click();
   await expect(page).toHaveURL(/#rooms$/);
   await expect(page.locator("#rooms")).toBeInViewport();

@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import en from "../src/i18n/messages/en.js";
 import ar from "../src/i18n/messages/ar.js";
 import { FEATURES } from "../src/lib/entitlements.js";
-import { USER, json, signIn, unfold } from "./helpers.js";
+import { openPublicMenu, USER, json, signIn, unfold } from "./helpers.js";
 
 // UI/UX audit, the last polish batch (owner's go-ahead 2026-11-23): M10, M11,
 // L1–L3, L5, L6, L8–L10. M13 is in order-queue.spec.js.
@@ -52,6 +52,7 @@ for (const locale of ["en", "ar"]) {
 
   test(`M10 ${locale}: the public menu ends with Sign in, Open the Bench once signed in here`, async ({ page }) => {
     await page.goto(`${base}/pricing`);
+    await openPublicMenu(page);
     const menu = page.getByRole("navigation", { name: m.site.nav.main });
     const link = menu.getByRole("link", { name: m.site.nav.signIn, exact: true });
     await expect(link).toBeVisible();
@@ -59,6 +60,7 @@ for (const locale of ["en", "ar"]) {
 
     await page.addInitScript(() => localStorage.setItem("sb-ci-auth-token", "{}"));
     await page.reload();
+    await openPublicMenu(page);
     await expect(menu.getByRole("link", { name: m.site.nav.openBench, exact: true })).toBeVisible();
     await expect(menu.getByRole("link", { name: m.site.nav.signIn, exact: true })).toHaveCount(0);
   });
@@ -100,6 +102,7 @@ for (const locale of ["en", "ar"]) {
 
 test("L2, L3: sign-in names batches, formulas and notes, and Back returns to the page you came from", async ({ page }) => {
   await page.goto("/pricing");
+  await openPublicMenu(page);
   await page.getByRole("navigation", { name: en.site.nav.main }).getByRole("link", { name: en.site.nav.signIn, exact: true }).click();
   await expect(page.getByText(en.auth.lead)).toBeVisible();
   const back = page.locator("[data-auth-back]");
