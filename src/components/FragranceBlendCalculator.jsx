@@ -209,10 +209,10 @@ function ReadoutRow({ label, weight, volume, bold }) {
       </span>
       <span className="text-end whitespace-nowrap shrink-0 ms-3">
         <span className={`block font-mono text-sm ${bold ? "font-semibold" : ""}`} style={{ color: COLORS.ink }}>
-          {fmt2(weight)} g&nbsp;&nbsp;/&nbsp;&nbsp;{fmt2(volume)} mL
+          <bdi dir="ltr">{fmt2(weight)} g&nbsp;&nbsp;/&nbsp;&nbsp;{fmt2(volume)} mL</bdi>
         </span>
         <span className="block font-mono text-xs mt-0.5" style={{ color: COLORS.ink }}>
-          {fmt2(oz)} oz&nbsp;&nbsp;/&nbsp;&nbsp;{fmt2(flOz)} fl oz
+          <bdi dir="ltr">{fmt2(oz)} oz&nbsp;&nbsp;/&nbsp;&nbsp;{fmt2(flOz)} fl oz</bdi>
         </span>
       </span>
     </div>
