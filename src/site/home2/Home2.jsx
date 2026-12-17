@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link } from "../../motion";
+import { calm, Link } from "../../motion";
 import { useI18n } from "../../i18n/I18nProvider";
 import { localePath } from "../meta";
 import { Photo } from "../Imagery";
@@ -30,8 +30,7 @@ export default function Home2() {
     const ul = document.querySelector("#rooms ul");
     if (!ul) return;
     const rtl = getComputedStyle(ul).direction === "rtl" ? -1 : 1;
-    const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-    ul.scrollBy({ left: dir * rtl * ul.clientWidth * 0.8, behavior: smooth ? "smooth" : "auto" });
+    ul.scrollBy({ left: dir * rtl * ul.clientWidth * 0.8, behavior: calm() ? "instant" : "smooth" });
   };
   const cta = (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-2">

@@ -20,12 +20,17 @@ function Fill({ bottle, onCommit }) {
   const [value, setValue] = useState(Number(bottle.fill_pct ?? 100));
   const commit = () => { if (value !== Number(bottle.fill_pct ?? 100)) onCommit(value); };
   return (
-    <label className="flex items-center gap-3 text-xs" style={{ color: COLORS.inkSoft }}>
-      <span className="sr-only">{t("wardrobe.collection.fillOf", { name: bottle.name })}</span>
-      <input type="range" min="0" max="100" step="5" value={value} onChange={(e) => setValue(Number(e.target.value))}
-        onPointerUp={commit} onKeyUp={commit} onBlur={commit} className="flex-1 min-h-[44px]" />
-      <span className="font-mono tabular-nums w-24 text-end" dir="ltr" aria-hidden="true">{t("wardrobe.collection.fillShown", { pct: value })}</span>
-    </label>
+    <div className="mt-3">
+      <div aria-hidden="true" className="k-bottle-gauge">
+        <span className="mo-gauge block h-full origin-left rtl:origin-right" style={{ transform: `scaleX(${value / 100})` }} />
+      </div>
+      <label className="mt-1 flex items-center gap-3 text-xs" style={{ color: COLORS.inkSoft }}>
+        <span className="sr-only">{t("wardrobe.collection.fillOf", { name: bottle.name })}</span>
+        <input type="range" min="0" max="100" step="5" value={value} onChange={(e) => setValue(Number(e.target.value))}
+          onPointerUp={commit} onKeyUp={commit} onBlur={commit} className="flex-1 min-h-[44px]" />
+        <span className="font-mono tabular-nums w-24 text-end" dir="ltr" aria-hidden="true">{t("wardrobe.collection.fillShown", { pct: value })}</span>
+      </label>
+    </div>
   );
 }
 
@@ -109,10 +114,7 @@ export default function Collection({ bottles, wear, today, setBottles, onGone })
                     {b.size_ml != null && <li dir="ltr">{t("wardrobe.leftOf", { left: (Number(b.size_ml) * Number(b.fill_pct ?? 100) / 100).toFixed(0), size: Number(b.size_ml) })}</li>}
                     {per != null && <li>{t("wardrobe.collection.perWear", { amount: money(per, b.currency) })}</li>}
                   </ul>
-                  <div aria-hidden="true" className="mt-3 h-[3px] overflow-clip" style={{ background: COLORS.line }}>
-                    <span className="mo-gauge block h-full w-full origin-left rtl:origin-right" style={{ background: COLORS.resin, transform: `scaleX(${Number(b.fill_pct ?? 100) / 100})` }} />
-                  </div>
-                  <div className="mt-1"><Fill bottle={b} onCommit={(pct) => setFill(b, pct)} /></div>
+                  <Fill bottle={b} onCommit={(pct) => setFill(b, pct)} />
                   {b.note && <p dir="auto" className="text-sm mt-1" style={{ color: COLORS.inkSoft }}>{b.note}</p>}
                   <div className="flex flex-wrap gap-3 mt-auto pt-3">
                     <Button variant="secondary" onClick={() => { setMode(b.id); setStatus(""); }} aria-label={t("wardrobe.collection.edit", { name: b.name })}>{t("wardrobe.collection.editShort")}</Button>

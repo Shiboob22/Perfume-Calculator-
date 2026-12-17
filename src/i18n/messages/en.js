@@ -1894,7 +1894,7 @@ export default {
       guidesTitle: "The Library",
       guidesLead: "The blending method from The Scent Handbook by Hisham Shiboob.",
       allGuides: "Browse all guides",
-      bench: { label: "The Bench", size: "Bottle size", strength: "Handbook strengths", evidence: "Evidence: Plausible", open: "Open these weights on the Bench", full: "Open this recipe", safety: "Ethanol is highly flammable." },
+      bench: { label: "The Bench", size: "Bottle size", strength: "Handbook strengths", evidence: "Evidence: Plausible", open: "Open this recipe on the Bench", full: "Open this recipe", safety: "Ethanol is highly flammable." },
       exampleLabel: "100 mL at 25%, EDP Intense",
       exampleOil: "Oil",
       exampleAlcohol: "Alcohol",

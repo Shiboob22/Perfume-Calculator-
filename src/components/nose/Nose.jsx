@@ -74,10 +74,10 @@ export default function Nose() {
       <div aria-live="polite" className="mt-6">
         {busy && (
           <p className="flex items-center gap-3 text-sm" style={{ color: COLORS.inkSoft }}>
-            <span aria-hidden="true" className="cmp-breath block w-2.5 h-2.5 rounded-full" style={{ background: COLORS.oil, boxShadow: "0 0 14px 4px color-mix(in srgb, var(--c-oil) 45%, transparent)" }} /><span aria-hidden="true" className="kx-think inline-flex gap-1"><i /><i /><i /></span>{t("nose.thinking")}
+            <span aria-hidden="true" className="kx-think inline-flex gap-1"><i /><i /><i /></span>{t("nose.thinking")}
           </p>
         )}
-        {/* The accords the question named rise and gather while the catalog is searched.
+        {/* Keep accord names whole while the catalog is searched.
             Decoration only (the live region reads "thinking"); still under reduced motion. */}
         {busy && gathering.length > 0 && (
           <p aria-hidden="true" data-gathering className="kx-gather mt-3 flex flex-wrap gap-2">
@@ -107,10 +107,10 @@ export default function Nose() {
 
 function Picks({ result, atlasOn, t }) {
   return (
-    <Reveal as="section" eager aria-labelledby="nose-results-h">
+    <section className="k-nose-picks" aria-labelledby="nose-results-h">
       <h2 id="nose-results-h" className="k-room-section-title text-2xl mb-1" style={{ color: COLORS.ink }}>{t("nose.heading")}</h2>
       {result.intro && <p className="text-sm mb-4 max-w-prose" style={{ color: COLORS.inkSoft }}>{result.intro}</p>}
-      <Stagger as="ul" eager key={result.picks.map((p) => p.id).join(",")} className="grid gap-3 list-none p-0 m-0">
+      <Stagger as="ul" eager max={3} key={result.picks.map((p) => p.id).join(",")} className="grid gap-3 list-none p-0 m-0">
         {result.picks.map((p) => (
           <FragranceCard key={p.id} name={p.name} href={atlasOn ? fragranceHref(p.id) : undefined} vt={`frag-${p.id}`}
             facts={[p.brand, p.year ? String(p.year) : null, p.family]} accords={p.accords ?? p.matched ?? []} matched={p.matched ?? []}>
@@ -119,7 +119,7 @@ function Picks({ result, atlasOn, t }) {
           </FragranceCard>
         ))}
       </Stagger>
-    </Reveal>
+    </section>
   );
 }
 

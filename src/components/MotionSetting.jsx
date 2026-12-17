@@ -13,7 +13,12 @@ export default function MotionSetting({ compact = false, className = "" }) {
   const name = useId();
   const [level, setLocal] = useState(null); // unknown until mounted (the prerender can't know)
   const [system, setSystem] = useState(false);
-  useEffect(() => { setLocal(currentLevel()); setSystem(reduceQuery()); }, []);
+  useEffect(() => {
+    const sync = () => { setLocal(currentLevel()); setSystem(reduceQuery()); };
+    sync();
+    window.addEventListener("mo-env", sync);
+    return () => window.removeEventListener("mo-env", sync);
+  }, []);
   const choose = (v) => { setLevel(v); setLocal(v); };
 
   return (

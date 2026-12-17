@@ -1,14 +1,21 @@
 import { useEffect, useState } from "react";
-import { loadGsap, peekGsap } from "./load.js";
+import { gsapAllowed, loadGsap, peekGsap } from "./load.js";
 
 /** GSAP once loaded, else null (also null when motion is not allowed). */
 export function useGsap() {
-  const [mods, setMods] = useState(peekGsap);
+  const [mods, setMods] = useState(() => gsapAllowed() ? peekGsap() : null);
   useEffect(() => {
-    if (mods) return undefined;
     let live = true;
-    loadGsap().then((m) => { if (live && m) setMods(m); });
-    return () => { live = false; };
-  }, [mods]);
+    const sync = () => {
+      if (!gsapAllowed()) { setMods(null); return; }
+      loadGsap().then(next => { if (live && next && gsapAllowed()) setMods(next); });
+    };
+    sync();
+    window.addEventListener("mo-env", sync);
+    return () => {
+      live = false;
+      window.removeEventListener("mo-env", sync);
+    };
+  }, []);
   return mods;
 }

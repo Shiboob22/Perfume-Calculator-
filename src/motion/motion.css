@@ -108,11 +108,14 @@
 
 /* Pour Along: the liquid follows the reading. The figures and meter value update immediately. */
 @media (prefers-reduced-motion: no-preference) {
+  html[data-motion]:not([data-mo-level]) .k-pour-edge,
   html[data-motion]:not([data-mo-level]) .k-scale-track [data-state] {
     transition: transform var(--mo-fast) var(--mo-ease);
+  }
+  html[data-motion]:not([data-mo-level]) .k-scale-track [data-state] {
     transform: scale(var(--pour-fill), calc(0.65 + var(--pour-fill) * 0.35));
   }
-  html[data-motion]:not([data-mo-level]) .k-scale-track [data-state="ok"] {
+  html[data-motion]:not([data-mo-level]) .k-scale-track :is([data-state="ok"], [data-state="ok"] + .k-pour-edge) {
     transition-duration: var(--mo-base);
   }
 }
@@ -235,23 +238,46 @@ html[data-motion] .mo-light.kx-room-light { inset-inline-end: auto; inset-inline
   html[data-motion]:is([dir="rtl"]) .kx-pan { transform-origin: 100% 50%; }
 }
 
-/* ── Room signatures: one quiet idea each, all transform/opacity ──
-   Wardrobe: a bottle's fill gauge fills as its card enters. Salon: the page rule is inked in.
-   Nose: matched accords light up after the card lands.
-   Scrubbed where the browser has view timelines; static and complete everywhere else. */
+/* Keep the words and measurements readable while the marks around them move. */
 @keyframes mo-grow { from { transform: scaleX(0); } }
 @keyframes mo-ember { from { transform: scale(0); opacity: 0; } }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    html[data-motion]:not([data-mo-low]) .mo-gauge { animation: mo-grow linear both; animation-timeline: view(); animation-range: entry 15% entry 100%; }
-    html[data-motion]:not([data-mo-low]) .mo-ink { animation: mo-grow linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+    html[data-motion]:not([data-mo-low], [data-mo-level]) .mo-ink { animation: mo-grow linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
   }
+  html[data-motion]:not([data-mo-level]) :is(.k-reading-link, .k-note-link, .k-salon-like)::after,
+  html[data-motion]:not([data-mo-level]) .k-pyramid-layer::before {
+    transition: transform var(--mo-fast) var(--mo-ease);
+  }
+  html[data-motion]:not([data-mo-level]) .k-journal-cursor {
+    transition: transform var(--mo-base) var(--mo-ease);
+  }
+  html[data-motion]:not([data-mo-level]) .k-salon-like:active .k-like-count { transform: scale(.92); }
+  html[data-motion]:not([data-mo-level]) .k-like-count {
+    transition: transform var(--k-stamp-duration) var(--mo-ease);
+  }
+  html[data-motion]:not([data-mo-level]) .kx-gather span {
+    animation: mo-enter var(--mo-fast) var(--mo-ease) backwards;
+    animation-delay: calc(min(var(--i), 3) * var(--mo-step));
+    --mo-from: 0 var(--mo-d-xs);
+  }
+  /* A live fill reading follows the range control, never the scroll position. */
+  html[data-motion]:not([data-mo-level]) .k-bottle-gauge .mo-gauge {
+    transition: transform var(--mo-fast) var(--mo-ease);
+  }
+  html[data-motion]:not([data-mo-level]) .k-bottle-gauge:has(+ label input:active) .mo-gauge {
+    transition: none;
+  }
+
   html[data-motion]:not([data-mo-low], [data-mo-level]) .mo-pyramid[data-mo="hidden"] .mo-band { transform: scaleX(0); }
   html[data-motion]:not([data-mo-low], [data-mo-level]) .mo-pyramid[data-mo="in"] .mo-band {
     animation: mo-grow var(--mo-slow) var(--mo-ease) backwards;
     animation-delay: calc(var(--i, 0) * var(--mo-step));
   }
-  html[data-motion] .mo-ember { animation: mo-ember var(--mo-slow) var(--mo-ease) backwards; animation-delay: calc(var(--mo-step) * 8 + var(--i, 0) * var(--mo-step) * 1.5); }
+  html[data-motion]:not([data-mo-level]) .mo-ember {
+    animation: mo-ember var(--mo-base) var(--mo-ease) backwards;
+    animation-delay: calc(var(--mo-fast) + min(var(--i, 0), 3) * var(--mo-step));
+  }
 }
 
 /* Smooth wheel scrolling on the home page (src/motion/smooth.js). Lenis adds

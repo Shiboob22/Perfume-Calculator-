@@ -91,6 +91,45 @@
 .k-public-band-link { color: var(--k-enamel); }
 .k-public-band-link:focus-visible, .k-about-hero :focus-visible { outline-color: var(--k-mustard); }
 
+/* A line of type settles into place, then the receipt rule draws. The
+   first paint includes the entire headline, photograph and working controls. */
+.k-guide-rule { color: var(--c-ink); }
+.k-demo-rule { color: var(--c-line); }
+@keyframes k-set-type {
+  from { translate: 0 var(--mo-d-s); }
+  to { translate: 0 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-intro]:not([data-mo-level]) :is(.k-public-hero h1 > span, .k2-hero h1) {
+    animation: k-set-type var(--mo-base) var(--mo-ease) var(--k-stamp-duration) backwards;
+  }
+  html[data-intro] .k-public-hero h1 > span:nth-child(2) {
+    animation-delay: calc(var(--k-stamp-duration) + var(--mo-step));
+  }
+  html[data-intro] .k-public-hero h1 > span:nth-child(3) {
+    animation-delay: calc(var(--k-stamp-duration) + 2 * var(--mo-step));
+  }
+  html[data-intro]:not([data-mo-level]) :is(.k-public-hero, .k2-hero) .k-demo-rule:not([data-mo]) {
+    animation: mo-draw var(--k-level-duration) var(--mo-ease) var(--mo-base) backwards;
+  }
+  html[data-motion]:not([data-mo-level]) .k-guide-arrow {
+    transition: translate var(--mo-fast) var(--mo-ease);
+  }
+  html[data-motion]:not([data-mo-level]) .k-guide-rows a:is(:hover, :focus-visible) .k-guide-arrow {
+    translate: calc(var(--mo-dir) * var(--mo-d-xs)) 0;
+  }
+  html[data-motion]:not([data-mo-level]) .k-public-faq summary > span {
+    transition: transform var(--mo-fast) var(--mo-ease);
+  }
+  html[data-motion]:not([data-mo-level]) .k-public-faq details[open] > p {
+    animation: k-set-type var(--mo-fast) var(--mo-ease);
+  }
+}
+html[data-motion][data-mo-level] :is(.k-guide-rule, .k-demo-rule).mo-line[data-mo] {
+  animation: none;
+  transform: none;
+}
+
 .k-public-faq { border-block-start: 1px solid var(--c-line); }
 .k-public-faq > details { border-block-end: 1px dashed var(--c-line); }
 
@@ -153,14 +192,27 @@
   background: var(--c-ink);
   color: var(--c-card);
 }
-.k-public-nav-indicator, .k-public-rail .k-public-nav-link:not([aria-current]):is(:hover, :focus-visible)::before {
+.k-public-nav-indicator, .k-public-rail .k-public-nav-link:not([aria-current])::before {
   content: "";
+  transform: scaleX(0);
   position: absolute;
   inset-block-end: 4px;
   inline-size: 24px;
   block-size: 3px;
   background: var(--k-mark-fill);
   border-radius: var(--k-radius-pill);
+}
+.k-public-nav-indicator, .k-public-rail .k-public-nav-link:not([aria-current]):is(:hover, :focus-visible)::before {
+  transform: scaleX(1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion]:not([data-mo-level]) .k-public-rail .k-public-nav-link:not([aria-current])::before {
+    transform-origin: left center;
+    transition: transform var(--mo-fast) var(--mo-ease);
+  }
+  html[data-motion]:not([data-mo-level]) .k-public-rail .k-public-nav-link:not([aria-current]):dir(rtl)::before {
+    transform-origin: right center;
+  }
 }
 .k-public-header .k-public-action {
   background: var(--k-mark-fill);
@@ -386,7 +438,6 @@
   border-radius: 3px;
   background: var(--k-cobalt);
   transform-origin: left center;
-  transition: transform var(--mo-slow) var(--mo-ease);
 }
 [dir="rtl"] .k2-fill { transform-origin: right center; }
 .k2-fill[data-ready] { background: var(--k-ready); }
@@ -408,7 +459,9 @@
 .k2-curve path { fill: none; stroke: var(--k-ink); stroke-width: 2; }
 .k2-curve circle { fill: var(--k-ink); }
 .k2-curve .k2-peak { fill: none; stroke: var(--k-ready); stroke-width: 2; }
-@media (prefers-reduced-motion: reduce) { .k2-fill { transition: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-mo-level]) .k2-fill { transition: transform var(--mo-slow) var(--mo-ease); }
+}
 @media (min-width: 1024px) {
   .k2-days-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
   .k2-marks li { min-block-size: 40svh; align-content: center; }

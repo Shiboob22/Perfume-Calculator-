@@ -36,7 +36,7 @@ function Contents({ guides }) {
         const parts = g.source.sections;
         return (
           <li key={g.slug} data-flip={g.slug}>
-            <Link to={localePath(locale, `/library/${g.slug}`)} className="group grid sm:grid-cols-[6.5rem_minmax(0,1fr)] gap-1 sm:gap-3 px-4 py-4 sm:px-6">
+            <Link to={localePath(locale, `/library/${g.slug}`)} className="k-reading-link group grid sm:grid-cols-[6.5rem_minmax(0,1fr)] gap-1 sm:gap-3 px-4 py-4 sm:px-6">
               <span className="font-mono text-xs sm:pt-1.5 whitespace-nowrap" style={{ color: COLORS.dim }}>
                 {t(parts.length > 1 ? "site.guides.parts" : "site.guides.part", { n: partNumbers(parts) })}
               </span>

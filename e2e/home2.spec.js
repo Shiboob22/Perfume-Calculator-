@@ -72,6 +72,11 @@ test.describe("ninety days", () => {
     }, i);
     await center(1);
     await expect(page.locator("[data-state]")).toHaveText(en.site.home.v2.days.resting);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(page.locator("[data-state]")).toHaveText(en.site.home.v2.days.ready);
+    await expect(page.locator(".k2-fill")).toHaveCSS("transition-duration", "0s");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await expect(page.locator("[data-state]")).toHaveText(en.site.home.v2.days.resting);
     await center(4);
     await expect(page.locator("[data-state]")).toHaveText(en.site.home.v2.days.ready);
     await expect(page.locator("[data-peak]")).toHaveCount(1);

@@ -9,6 +9,16 @@ import ar from "../src/i18n/messages/ar.js";
 
 const readout = (page) => page.getByRole("status").locator(".readout");
 
+for (const [path, messages] of [["/", en], ["/ar", ar]]) {
+  test(`${path} voice controls include the visible recipe and language labels`, async ({ page }) => {
+    await page.goto(path);
+    const recipe = page.locator("[data-home-bench] a");
+    const language = page.locator(".k-public-language a");
+    await expect(recipe).toHaveAccessibleName(new RegExp(`^${messages.site.home.bench.full}( |$)`));
+    await expect(language).toHaveAccessibleName(path === "/ar" ? /^EN / : /ع/);
+  });
+}
+
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
   test("the home page shows the worked example on the bench", async ({ page }) => {

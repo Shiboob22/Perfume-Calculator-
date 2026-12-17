@@ -1,6 +1,6 @@
 import { flagOn } from "../../lib/flags.js";
 import { reportError } from "../../lib/reportError.js";
-import { motionOn, reduced, lowPower } from "../env.js";
+import { motionOn, calm, lowPower } from "../env.js";
 import { registerEases } from "./ease.js";
 
 // GSAP for the app rooms, loaded on demand so no route pays for it up front.
@@ -8,7 +8,7 @@ import { registerEases } from "./ease.js";
 // low power: callers get null and keep the static page.
 
 /** Pure gate, so the rules are testable. */
-export function gsapAllowed({ on = motionOn(), flag = flagOn("roommotion"), isReduced = reduced(), low = lowPower() } = {}) {
+export function gsapAllowed({ on = motionOn(), flag = flagOn("roommotion"), isReduced = calm(), low = lowPower() } = {}) {
   return Boolean(on) && Boolean(flag) && !isReduced && !low;
 }
 

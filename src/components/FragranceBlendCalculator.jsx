@@ -35,8 +35,8 @@ import RestingLine from "./journal/RestingLine";
 import { NotesDueLine, LowStockLine } from "./BenchNeeds";
 import { useMinWidth } from "../lib/useMinWidth";
 import { useBenchTour, TourLayer, TakeTour } from "./tour/BenchTour";
-import { COUNT_UP_MS, countUp, tourStrength } from "../lib/tour";
-import { reduced } from "../motion/env.js";
+import { tourStrength } from "../lib/tour";
+import { calm } from "../motion/env.js";
 import { useSceneCtx } from "../motion/gsap/index.js";
 import { stamp } from "./calc/scene.js";
 import { FromOil, Adjust, Run } from "./calc/Modes";
@@ -482,10 +482,19 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
     ...(sellerOn ? { ethanolPricePerL, bottles, packagingCost, labourMinutes, labourRate, salePrice } : {}),
   }), [batchSize, batchUnit, concPct, densities, oilDensity, priceUsed, actualOilG, actualEthG, sellerOn,
     ethanolPricePerL, bottles, packagingCost, labourMinutes, labourRate, salePrice]);
-  // One animation clock for the readout's scale, the flacon and the phone's pinned bar.
+  // Only the bottle interpolates. Receipts always use the calculated weights.
   const [clock] = useState(createBenchClock);
-  useEffect(() => clock.retarget(benchTarget(result.shown)), [clock, result.shown]);
-  useEffect(() => () => clock.stop(), [clock]);
+  useEffect(() => clock.retarget(benchTarget(result.shown), { jump: calm() }), [clock, result.shown]);
+  useEffect(() => {
+    const settle = () => { if (calm() || document.hidden) clock.finish(); };
+    window.addEventListener("mo-env", settle);
+    document.addEventListener("visibilitychange", settle);
+    return () => {
+      window.removeEventListener("mo-env", settle);
+      document.removeEventListener("visibilitychange", settle);
+      clock.stop();
+    };
+  }, [clock]);
   // What bench mode pours: the batch on this sheet (also the tour's demo).
   const benchPlan = () => ({
     name: fragName.trim(),
@@ -510,10 +519,8 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
   // changes the plan: the cost stop is a preview drawn in the browser.
   const [tourPour, setTourPour] = useState(null); // the demo run while the tour shows Pour along
   const [costPreview, setCostPreview] = useState(false);
-  const [costK, setCostK] = useState(null); // the preview's count-up, 0 → 1; null = final
-  const countRaf = useRef(0);
   const [toJournal, setToJournal] = useState(false);
-  const clearTourBits = () => { cancelAnimationFrame(countRaf.current); setTourPour(null); setCostPreview(false); setCostK(null); };
+  const clearTourBits = () => { setTourPour(null); setCostPreview(false); };
   const tour = useBenchTour({
     profile: profileState,
     capture: () => ({ concPct, mode, formulaType, blend, measured: measuredDensityValue, chosenConc: chosen.current.conc, upgrade: peekUpgrade() }),
@@ -524,19 +531,8 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
       if (key === "sheet") { setFormulaType("simple"); setConcPct(tourStrength(snap.concPct)); }
       else if (key === "blend" || key === "scale") switchType("blend");
       else if (key === "pour") setTourPour(benchPlan());
-      else if (key === "cost" && !sellerOn) {
-        setCostPreview(true);
-        if (!reduced()) {
-          const t0 = performance.now();
-          const tick = (now) => {
-            const p = (now - t0) / COUNT_UP_MS;
-            setCostK(p < 1 ? countUp(p) : null);
-            if (p < 1) countRaf.current = requestAnimationFrame(tick);
-          };
-          setCostK(0);
-          countRaf.current = requestAnimationFrame(tick);
-        }
-      } else if (key === "upgrade") openUpgrade(null);
+      else if (key === "cost" && !sellerOn) setCostPreview(true);
+      else if (key === "upgrade") openUpgrade(null);
     },
     restore: (snap) => {
       clearTourBits();
@@ -545,7 +541,6 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
       if (snap.upgrade?.open) openUpgrade(snap.upgrade.reason); else closeUpgrade();
     },
   });
-  useEffect(() => () => cancelAnimationFrame(countRaf.current), []);
   // First visit (per user, or per browser signed out), or ?tour=1 (also from
   // the More sheet or Account while the Bench is open): start by itself.
   const tourAsked = searchParams.get("tour") === "1";
@@ -1262,7 +1257,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
       )}
       {mode === "bottle" && (
         <div data-tour="cost">
-        <CostCard unlocked={sellerOn} compact={!wide} preview={costPreview} countK={costK} onUnlock={() => openUpgrade("cost")} t={t} currency={currency}
+        <CostCard unlocked={sellerOn} compact={!wide} preview={costPreview} onUnlock={() => openUpgrade("cost")} t={t} currency={currency}
           oilG={result.shown.oilG} ethMl={result.shown.ethanolMl} totMl={result.shown.totalMl}
           oilPrice={blendOn ? Number(priceUsed) || 0 : pricePerGram} onOilPrice={setPricePerGram} oilReadOnly={blendOn} oilHint={oilLastPaid || undefined}
           ethPrice={ethanolPricePerL} onEthPrice={setEthanolPricePerL} pack={packagingCost} onPack={handlePack} packHint={packFrom.length ? t("calc.packFromSupplies", { names: packFrom.join(", ") }) : undefined}

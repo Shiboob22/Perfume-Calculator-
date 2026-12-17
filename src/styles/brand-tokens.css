@@ -15,6 +15,16 @@
   --k-space-3: 24px;
   --k-space-5: 40px;
   --k-space-8: 64px;
+  /* Reflections and brushed metal in the existing bottle illustration. */
+  --k-glass-glint: #FFFFFF;
+  --k-glass-shade: #000000;
+  --k-glass-rim: #6F6A61;
+  --k-glass-shine: #E7E2D8;
+  --k-glass-face: #B3AEA4;
+  --k-glass-edge: #5E5951;
+  --k-glass-pan: linear-gradient(180deg, #EDE9E1, #9A958C 60%, var(--k-glass-rim));
+  --k-glass-base: linear-gradient(180deg, #3A352D, #1B1814);
+  --k-glass-shadow: 0 8px 12px -8px rgb(0 0 0 / 50%);
   --k-radius-recipe: 0;
   --k-radius-card: 14px;
   --k-radius-pill: 9999px;

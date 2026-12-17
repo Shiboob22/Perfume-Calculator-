@@ -25,7 +25,7 @@ export default function Pyramid({ fragrance, terms = [] }) {
   return (
     <figure ref={ref} aria-label={t("atlas.fragrance.pyramid")} className="mo-pyramid grid gap-1.5 m-0">
       {bands.map((b, i) => (
-        <div key={b.layer} className="relative px-4 py-3 overflow-clip" style={{ minHeight: `${Math.round(b.height * 1.1)}px`, border: `1px solid ${COLORS.line}`, background: COLORS.card }}>
+        <div key={b.layer} className="k-pyramid-layer relative px-4 py-3 overflow-clip" style={{ minHeight: `${Math.round(b.height * 1.1)}px`, border: `1px solid ${COLORS.line}`, background: COLORS.card }}>
           {/* The light: as wide as the band's reach, as strong as its weight. Start edge in both directions. */}
           <span aria-hidden="true" className="mo-band absolute inset-y-0 start-0 origin-left rtl:origin-right" style={{ "--i": i, width: `${b.width}%`, background: COLORS.resin, opacity: b.opacity * 0.3 }} />
           <div className="relative">
@@ -33,7 +33,7 @@ export default function Pyramid({ fragrance, terms = [] }) {
             <ul className="flex flex-wrap gap-x-4 gap-y-1 list-none p-0 m-0">
               {b.notes.map((n) => (
                 <li key={n}>
-                  <Link to={entityHref("note", n)} className="underline-offset-4 hover:underline text-base inline-flex items-center min-h-[44px]" style={{ color: COLORS.ink }}>
+                  <Link to={entityHref("note", n)} className="k-note-link underline-offset-4 hover:underline text-base inline-flex items-center min-h-[44px]" style={{ color: COLORS.ink }}>
                     {termName(terms, "note", n.toLowerCase(), locale, n)}
                   </Link>
                 </li>

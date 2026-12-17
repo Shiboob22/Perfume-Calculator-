@@ -25,4 +25,8 @@ export function initMotion() {
   if (flagOn("motion")) el.setAttribute("data-motion", ""); else el.removeAttribute("data-motion");
   syncEnv();
   window.addEventListener("mo-env", syncEnv);
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").addEventListener("change", () => {
+    window.dispatchEvent(new Event("mo-env"));
+    window.dispatchEvent(new Event("cmp-env"));
+  });
 }

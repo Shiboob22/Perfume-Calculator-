@@ -36,7 +36,7 @@ export default function PublicLayout({ children }) {
       <Progress />
       <SiteHeader zone="site" active={active} marketing={marketing} shop={flagOn("shop")} language={
         <Link to={localePath(other, path)} lang={other} hrefLang={other} title={t("site.nav.languageLabel")}
-          aria-label={t("site.nav.language")}>
+          aria-label={other === "en" ? `EN — ${t("site.nav.language")}` : t("site.nav.language")}>
           {other === "en" ? "EN" : "ع"}
         </Link>
       } />

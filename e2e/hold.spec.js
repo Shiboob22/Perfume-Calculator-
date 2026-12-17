@@ -116,12 +116,21 @@ test("while the Journal loads, its rows hold their shape and nothing shifts when
   await motion(page);
   await signIn(page);
   await fakeApi(page, { batches: [batch(1, 80), batch(2, 40), batch(3, 20)], batchesDelay: 1200 });
-  await page.goto("/journal");
+  // Reproduce a cold Arabic face arriving after the English skeleton is visible.
+  let releaseFont;
+  const gate = new Promise(resolve => { releaseFont = resolve; });
+  await page.route("**/Almarai-Regular-*.woff2", async route => {
+    await gate;
+    await route.continue();
+  });
+  await page.goto("/journal", { waitUntil: "domcontentloaded" });
   const skeleton = page.locator("[data-skeleton]");
   await expect(skeleton).toBeVisible();
   await expect(skeleton).toHaveAttribute("role", "status");
   await expect(skeleton).toContainText(en.app.loading);
   const since = await page.evaluate(() => performance.now());
+  releaseFont();
+  await page.evaluate(() => document.fonts.ready);
   await expect(page.locator("[data-flip]")).toHaveCount(3);
   await expect(skeleton).toHaveCount(0);
   await page.waitForTimeout(300);

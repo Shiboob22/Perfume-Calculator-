@@ -23,14 +23,38 @@ export default function DaysBand() {
 
   // After hydration only (the prerender shows the resting state), so the HTML never differs.
   useEffect(() => {
-    if (!window.matchMedia?.("(min-width: 1024px)").matches || calm() || typeof IntersectionObserver !== "function") return undefined;
-    const items = [...(list.current?.querySelectorAll("[data-mark]") ?? [])];
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) if (e.isIntersecting) setAt(Number(e.target.dataset.mark));
-    }, { rootMargin: "-45% 0px -45% 0px" });
-    items.forEach((el) => io.observe(el));
-    setAt(0);
-    return () => io.disconnect();
+    if (typeof IntersectionObserver !== "function") return;
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const items = [...list.current.querySelectorAll("[data-mark]")];
+    let observer;
+    const sync = () => {
+      observer?.disconnect();
+      observer = null;
+      if (!wide.matches || calm()) {
+        setAt(LAST);
+        return;
+      }
+      // Start at the nearest mark even after a mid-page resize or history restore.
+      const middle = window.innerHeight / 2;
+      const distances = items.map(el => {
+        const { top, height } = el.getBoundingClientRect();
+        return Math.abs(top + height / 2 - middle);
+      });
+      setAt(distances.indexOf(Math.min(...distances)));
+      observer = new IntersectionObserver((entries, source) => {
+        if (source !== observer) return;
+        for (const e of entries) if (e.isIntersecting) setAt(Number(e.target.dataset.mark));
+      }, { rootMargin: "-45% 0px -45% 0px" });
+      items.forEach(el => observer.observe(el));
+    };
+    sync();
+    wide.addEventListener("change", sync);
+    window.addEventListener("mo-env", sync);
+    return () => {
+      observer?.disconnect();
+      wide.removeEventListener("change", sync);
+      window.removeEventListener("mo-env", sync);
+    };
   }, []);
 
   const ready = at === LAST;

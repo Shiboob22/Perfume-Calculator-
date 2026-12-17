@@ -671,7 +671,7 @@ function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised,
 
       {/* The rest timeline: five milestones, filled up to today. */}
       <div className="mt-5 lg:mt-7" role="group" aria-label={t("journal.page.timeline")}>
-        <div className="relative">
+        <div className="k-milestones relative">
           <div aria-hidden="true" className="absolute top-[18px] h-[3px]" style={{ insetInlineStart: "10%", insetInlineEnd: "10%", background: COLORS.line }}>
             <div data-track-fill className="k-journal-fill kx-track-fill absolute inset-y-0 start-0" data-rest-state={aside ? "aside" : undefined} style={{ width: `${pos * 100}%` }} />
             {ready && !aside && <div data-ready-fill className={`k-journal-fill absolute inset-0${readyMoment ? " kx-ready-fill" : ""}`} data-rest-state={p.ready ? "rested" : undefined} />}
@@ -679,6 +679,7 @@ function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised,
           {pos < 1 && (
             <span aria-hidden="true" data-today className="absolute top-[8px] w-[2px] h-[23px]" style={{ insetInlineStart: `calc(10% + ${pos * 80}% - 1px)`, background: COLORS.ink }} />
           )}
+          <div aria-hidden="true" className="k-journal-cursor" style={{ "--milestone": MILESTONES.indexOf(m), "--milestones": MILESTONES.length }} />
           <ol className="relative grid grid-cols-5">
             {MILESTONES.map((x) => {
               const has = Boolean(notes[x.k]);
@@ -693,7 +694,6 @@ function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised,
                     className="hit-44 relative w-9 h-9 rounded-full inline-flex items-center justify-center text-xs"
                     style={{
                       ...milestoneDotStyle(state, past), color: COLORS.onAmber,
-                      boxShadow: on ? `0 0 0 3px ${COLORS.card}, 0 0 0 4.5px ${COLORS.ink}` : "none",
                     }}>
                     <span aria-hidden="true">{has ? "●" : ""}</span>
                   </button>

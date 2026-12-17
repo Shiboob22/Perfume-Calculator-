@@ -301,3 +301,22 @@ test("Arabic at 320 px: no sideways scroll, no axe violations on any page", asyn
     expect(axe.violations, url).toEqual([]);
   }
 });
+
+for (const locale of ["en", "ar"]) {
+  test(`room feedback: Salon reaction follows the pressed state in ${locale}`, async ({ page }) => {
+    await flags(page, "salon", "motion");
+    await signIn(page);
+    await fakeApi(page, { locale, mine: PUBLIC });
+    await page.goto("/salon");
+    const like = page.locator(".k-salon-like").first();
+    const rule = () => like.evaluate(el => new DOMMatrix(getComputedStyle(el, "::after").transform).a);
+    await expect(like).toHaveAttribute("aria-pressed", "false");
+    await like.click();
+    await expect(like).toHaveAttribute("aria-pressed", "true");
+    await expect.poll(rule).toBe(1);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await like.click();
+    await expect(like).toHaveAttribute("aria-pressed", "false");
+    expect(await rule()).toBe(0);
+  });
+}

@@ -22,7 +22,7 @@ function ScaleHeader({ stable, unit, label }) {
   return (
     <div aria-hidden="true" className="flex items-center justify-between text-xs">
       <span data-stable={stable ? "true" : "false"} className="k-scale-stable inline-flex items-center gap-1.5">
-        <span className="font-mono">{stable ? "●" : "○"}</span>{stable && label}
+        <span className="k-scale-dot font-mono">{stable ? "●" : "○"}</span>{stable && label}
       </span>
       <span data-lamp className="k-scale-unit px-1.5 font-mono" dir="ltr">{unit}</span>
     </div>
@@ -84,11 +84,11 @@ export default function ScaleDisplay({ label, caption, grams, rows, target = nul
           <Digits shown={shown} size="clamp(44px, 14vw, 64px)" />
         </p>
         {p && (
-          <div dir="ltr" className="px-px mt-3">
+          <div className="px-px mt-3">
             <div role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={Number(target)} aria-valuenow={Math.max(0, Math.min(value, Number(target)))}
-              className="k-scale-track relative h-2 w-full" style={{ "--pour-band": `${tolerance * 100}%` }}>
-              <div aria-hidden="true" className="h-full" data-state={state}
-                style={{ "--pour-fill": p.fraction }} />
+              className="k-scale-track relative h-2 w-full" style={{ "--pour-band": `${tolerance * 100}%`, "--pour-fill": p.fraction }}>
+              <div aria-hidden="true" className="h-full" data-state={state} />
+              <span aria-hidden="true" className="k-pour-edge" />
             </div>
           </div>
         )}

@@ -255,3 +255,19 @@ test("the pyramid bands draw top to base once, while the note links stay visible
   await page.emulateMedia({ reducedMotion: "reduce" });
   expect((await timing()).every(([name]) => name === "none")).toBe(true);
 });
+
+for (const locale of ["en", "ar"]) {
+  test(`room feedback: Atlas focus follows a note in ${locale}`, async ({ page }) => {
+    await flags(page, "atlas", "motion");
+    await signIn(page);
+    await fakeApi(page, { locale });
+    await page.goto(`/atlas/fragrance/${ID1}`);
+    const layer = page.locator(".k-pyramid-layer").nth(1);
+    await layer.getByRole("link").first().focus();
+    const marker = () => layer.evaluate(el => new DOMMatrix(getComputedStyle(el, "::before").transform).d);
+    await expect.poll(marker).toBe(1);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.locator(".k-pyramid-layer").last().getByRole("link").first().focus();
+    expect(await marker()).toBe(0);
+  });
+}

@@ -14,7 +14,7 @@ const examples = [
 for (const width of [null, 320]) {
   test.describe(width ? "320 px" : "default viewport", () => {
     for (const example of examples) checkPourAlong(example, width);
-    if (!width) checkPourAlong({ ...examples[0], motion: "full" }, width);
+    if (!width) for (const example of examples) checkPourAlong({ ...example, motion: "full" }, width);
   });
 }
 
@@ -114,12 +114,27 @@ function checkPourAlong({ locale, copy: { bench, units, calc }, amount, strength
     await expect(hold).toBeVisible();
     const meter = page.getByRole("meter");
     const liquid = meter.locator("[data-state]");
+    const edge = meter.locator(".k-pour-edge");
+    await oilReading.fill(String(Number(oil) / 2));
+    await expect(liquid).toHaveAttribute("data-state", "under");
+    await expect.poll(() => meter.evaluate(el => {
+      const edge = el.querySelector(".k-pour-edge");
+      const offset = new DOMMatrix(getComputedStyle(edge).transform).m41;
+      return Math.round(offset / el.clientWidth * 100);
+    })).toBe(locale === "ar" ? -50 : 50);
+    await expect(edge).toHaveCSS("transition-duration", motion === "full" ? "0.15s" : "0s");
     await oilReading.fill(oil);
     await expect.poll(async () => Number(await meter.getAttribute("aria-valuenow"))).toBeCloseTo(Number(oil), 2);
     await expect(liquid).toHaveAttribute("data-state", "ok");
     await expect(liquid).toHaveCSS("transition-duration", motion === "full" ? "0.25s" : "0s");
     if (motion === "full") await expect(liquid).toHaveCSS("transition-property", "transform");
     await expect(meter.locator("[aria-live]")).toHaveCount(0);
+    if (motion === "full") {
+      await expect(edge).toHaveCSS("transition-duration", "0.25s");
+      await meter.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+      await expect.poll(() => liquid.evaluate(el => new DOMMatrix(getComputedStyle(el).transform).a)).toBe(1);
+      await screenshot("stable");
+    }
     await practice.click();
     await expect(hold).toBeHidden();
     await oilReading.fill(oil);

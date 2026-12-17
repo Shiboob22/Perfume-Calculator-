@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { openPublicMenu } from "./helpers.js";
 import en from "../src/i18n/messages/en.js";
 import ar from "../src/i18n/messages/ar.js";
 
@@ -177,5 +178,91 @@ for (const [name, opts, level] of [
       drawn: false,
     });
     await page.close();
+  });
+}
+
+for (const [locale, path, origin] of [["en", "/library", "0px"], ["ar", "/ar/library", "24px"]]) {
+  test(`navigation underline follows ${locale} reading direction and responds to reduced motion`, async ({ page }, testInfo) => {
+    await motion(page);
+    await page.goto(path);
+    await openPublicMenu(page);
+    const link = page.locator(".k-public-rail a:not([aria-current])").first();
+    await expect(link).toBeVisible();
+    const underline = () => link.evaluate(el => {
+      const style = getComputedStyle(el, "::before");
+      return {
+        origin: style.transformOrigin.split(" ")[0],
+        duration: parseFloat(style.transitionDuration),
+        scale: new DOMMatrix(style.transform).a,
+      };
+    });
+    expect(await underline()).toMatchObject({ origin, duration: 0.15, scale: 0 });
+    await page.keyboard.press("Tab");
+    await link.focus();
+    await expect.poll(async () => (await underline()).scale).toBe(1);
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: testInfo.outputPath(`rail-${locale}.png`) });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    expect(await underline()).toMatchObject({ duration: 0, scale: 1 });
+  });
+}
+
+for (const [lang, path, advance] of [["en", "/", "4px"], ["ar", "/ar", "-4px"]]) {
+  test(`home ${lang}: type, receipt, editorial rules and keyboard feedback`, async ({ page }, info) => {
+    await motion(page);
+    await page.addInitScript(() => {
+      window.headline = [];
+      document.addEventListener("animationstart", event => {
+        if (event.animationName === "k-set-type" && event.target.closest("h1")) {
+          window.headline.push(getComputedStyle(event.target).animationDelay);
+        }
+      });
+    });
+    await page.goto(path);
+    await expect(page.locator("#intro")).toHaveCount(0);
+    await expect.poll(() => page.evaluate(() => window.headline.sort())).toEqual(["0.12s", "0.18s", "0.24s"]);
+    await expect(page.locator("html")).not.toHaveAttribute("data-intro", "");
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: info.outputPath(`home-${lang}.png`) });
+    const rule = page.locator(".k-guide-rule");
+    await expect(rule).toHaveAttribute("data-mo", "hidden");
+    await page.locator("[data-home-bench]").scrollIntoViewIfNeeded();
+    await expect(page.locator(".k-demo-rule")).toHaveCSS("height", "1px");
+    await rule.scrollIntoViewIfNeeded();
+    await expect(rule).toHaveAttribute("data-mo", "in");
+    const guide = page.locator(".k-guide-rows a").first();
+    await page.keyboard.press("Tab");
+    await guide.focus();
+    await expect(guide.locator(".k-guide-arrow")).toHaveCSS("translate", advance);
+    const summary = page.locator(".k-public-faq summary").first();
+    await summary.focus();
+    await page.keyboard.press("Enter");
+    const answer = page.locator(".k-public-faq details[open] p");
+    await expect(answer).toHaveCSS("animation-name", "k-set-type");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(answer).toHaveCSS("animation-name", "none");
+    await expect(summary.locator("span")).toHaveCSS("transition-duration", "0s");
+    await expect(rule).toHaveCSS("animation-name", "none");
+    await page.keyboard.press("Enter");
+    await expect(answer).toHaveCount(0);
+  });
+}
+
+for (const [locale, path] of [["en", "/library"], ["ar", "/ar/library"]]) {
+  test(`room feedback: Library reading rule starts at the text edge in ${locale}`, async ({ page }) => {
+    await motion(page);
+    await page.goto(path);
+    const chapter = page.locator(".k-reading-link").first();
+    await page.keyboard.press("Tab");
+    await chapter.focus();
+    const rule = () => chapter.evaluate(el => {
+      const style = getComputedStyle(el, "::after");
+      return [new DOMMatrix(style.transform).a, parseFloat(style.transformOrigin) / parseFloat(style.width)];
+    });
+    await expect.poll(rule).toEqual([1, locale === "ar" ? 1 : 0]);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.locator(".k-reading-link").nth(1).focus();
+    await page.mouse.move(0, 0);
+    expect((await rule())[0]).toBe(0);
   });
 }
