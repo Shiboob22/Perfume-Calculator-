@@ -121,6 +121,28 @@ async function logFromBench(page, flow, copy) {
 }
 
 for (const [locale, copy] of [["en", en], ["ar", ar]]) {
+  test(`${locale}: a Home bottle survives the email return and first tour`, async ({ page }) => {
+    const db = await sellerApi(page, locale, { firstVisit: true });
+    const path = locale === "ar" ? "/ar/bench" : "/bench";
+    const url = path + "?size=50&unit=ml&conc=30&ref=home";
+    await page.goto(url);
+    await page.getByLabel(copy.auth.emailLabel).fill(USER.email);
+    await page.getByRole("button", { name: copy.auth.sendLink }).click();
+    await expect(page.getByRole("heading", { name: copy.auth.checkInbox })).toBeVisible();
+    expect(db.redirect).toBe(new URL(url, page.url()).href);
+    await signIn(page);
+    await page.goto(db.redirect);
+    for (let i = 0; i < 3; i++) await page.getByRole("button", { name: copy.onboarding.next }).click();
+    await page.getByRole("button", { name: copy.onboarding.finish }).click();
+    const tour = page.locator("[data-tour-card]");
+    await expect(tour).toContainText(copy.tour.steps[0][0]);
+    await tour.getByRole("button", { name: copy.tour.skip }).click();
+    await expect(page.locator("#calc-size")).toHaveValue("50");
+    await expect(page.locator("#calc-readout")).toContainText("41.40");
+    const density = values(copy.calc.densityLineFamily, { d: "0.87" });
+    await expect(page.locator("[data-quick-result], #calc-readout").getByText(density, { exact: true }).filter({ visible: true })).toHaveCount(1);
+  });
+
   test(`${locale}: count sign-in, onboarding, and first batch`, async ({ page }, info) => {
     const flow = journey("signup", locale, page, info);
     const db = await sellerApi(page, locale, { firstVisit: true });

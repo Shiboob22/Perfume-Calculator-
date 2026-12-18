@@ -1188,7 +1188,7 @@ export default {
     take: "جولة سريعة", again: "جولة في الترابيزة", next: "التالي", back: "رجوع", skip: "تخطَّ الجولة", done: "إنهاء", count: "{n} / {m}", journal: "افتح الدفتر",
     label: "جولة الترابيزة",
     steps: [
-      ["زِن تركيبة", "اختر الحجم والتركيز. {name} تتولى الوزن."],
+      ["لنجرب مثالًا", "نستخدم تركيزًا مختلفًا في الجولة. عند تخطّيها أو إكمالها، تعيد {name} التركيز الذي اخترته."], // AR: owner review
       ["اخلط كصانع عطور", "العطور الحقيقية فيها أكثر من زيت. أضف كل مكوّن كحصة من المركّز."],
       ["اقرأها كميزان", "رقمان للميزان، بدقة 0.01 غ."],
       ["اسكب خطوة بخطوة", "ثم اسكب خطوة بخطوة: صفّر، ثم كل مكوّن، ثم الإيثانول."],
@@ -1993,6 +1993,8 @@ export default {
       noseQuery: "دافئ وبودري",
       matches: "المطابقات: عنبري، بودري", // AR: owner review (UI/UX polish phase D)
       benchTotal: "المجموع {grams} {unit}", // AR: owner review (UI/UX polish phase D)
+      yourBottle: "زجاجتك", // AR: owner review
+      homeDensity: "حسبنا الوزن هنا على أساس أن كثافة الزيت 0.95 غ/مل. على الترابيزة نقدّر الكثافة حسب العائلة العطرية، لذلك قد يختلف الوزن.", // AR: owner review
       wearDays: "{days} أيام من الارتداء", // AR: owner review (UI/UX polish phase D)
       recipe: "100 مل بتركيز 25%", // AR: owner review (UI/UX polish phase D)
       recipeRest: "ارتاحت 28 يوم", // AR: owner review (UI/UX polish phase D)

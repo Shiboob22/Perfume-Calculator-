@@ -14,6 +14,7 @@ import WorkedExample from './WorkedExample'
 import RoomGatePreview, { RoomGateSummary } from './RoomGatePreview'
 import { tabFromPath } from '../routes'
 import { localePath } from '../site/meta'
+import { homeBottle } from '../site/benchFigures'
 
 // The room this gate guards, when the visitor followed a link into one
 // (web enhancements, phase 4): the tab's id where it matches a room in the
@@ -50,6 +51,7 @@ export default function AuthGate({ children }) {
   const [session, setSession] = useState(storedSession)
   const [backTo] = useState(() => sameSiteReferrer())
   const [gateRoom] = useState(() => gateRoomForPath(location.pathname))
+  const [bottle] = useState(() => gateRoom === 'bench' ? homeBottle(location.search) : null)
   const [loading, setLoading] = useState(() => !session)
   const inboxRef = useRef(null)
   const [email, setEmail] = useState('')
@@ -145,7 +147,7 @@ export default function AuthGate({ children }) {
                       <bdi lang={locale === 'ar' ? 'en' : 'ar'}>{t(`site.compounding.rooms.${gateRoom}.other`)}</bdi>
                     </p>
                     <p className="mt-2 text-sm" style={{ color: COLORS.inkSoft }}>{t(`site.compounding.rooms.${gateRoom}.line`)}</p>
-                    <RoomGateSummary roomId={gateRoom} />
+                    <RoomGateSummary roomId={gateRoom} bottle={bottle} />
                   </>
                 )}
               </div>
@@ -231,7 +233,7 @@ export default function AuthGate({ children }) {
           </div>
 
           <div className="k-signin-card px-4 sm:px-8 pb-10 md:p-0">
-            {gateRoom ? <RoomGatePreview roomId={gateRoom} /> : <WorkedExample />}
+            {gateRoom ? <RoomGatePreview roomId={gateRoom} bottle={bottle} /> : <WorkedExample />}
           </div>
         </main>
       </div>

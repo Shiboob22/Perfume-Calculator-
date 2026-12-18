@@ -21,8 +21,9 @@ const WRAP = "max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-14";
 export default function Home2() {
   const { t, locale } = useI18n();
   const to = (path) => localePath(locale, path);
-  // The chapters' scale targets follow the hero card's bottle and strength.
-  const [fig, setFig] = useState(() => benchFigures(BENCH_DEFAULT.size, BENCH_DEFAULT.pct));
+  // Until the first edit, a general Bench visit should still open the user's draft.
+  const [selection, setSelection] = useState(null);
+  const fig = selection?.fig ?? benchFigures(BENCH_DEFAULT.size, BENCH_DEFAULT.pct);
   const faq = t.raw("site.home.faq");
   const ambient = useAmbient();
   // The rooms strip's buttons: about one screen of tiles, mirrored in Arabic (scrollLeft runs negative in RTL).
@@ -34,7 +35,7 @@ export default function Home2() {
   };
   const cta = (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-      <a href={`${to("/bench")}?ref=home`} className="kx-primary inline-flex items-center gap-2 px-6 min-h-[48px] font-semibold">
+      <a href={selection?.href ?? to("/bench?ref=home")} className="kx-primary inline-flex items-center gap-2 px-6 min-h-[48px] font-semibold">
         {t("site.home.ctaApp")} <IconArrow size={18} />
       </a>
       <FreeToStart />
@@ -57,7 +58,7 @@ export default function Home2() {
             </div>
           </div>
           <div className="k2-card min-w-0">
-            <LiveBench onTotal={(_, f) => setFig(f)} />
+            <LiveBench onTotal={(_, fig, href) => setSelection({ fig, href })} />
           </div>
         </div>
       </section>

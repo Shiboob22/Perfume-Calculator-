@@ -1,6 +1,7 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { COLORS, TYPE } from "../lib/theme";
 import { useI18n } from "../i18n/I18nProvider";
+import { localePath } from "./meta";
 import { fmt2 } from "../lib/calc";
 import { ReceiptReading } from "../components/kx/ScaleDisplay";
 import { Segmented } from "../components/Bottle";
@@ -70,10 +71,11 @@ function Bottle({ clock, target, pct, size }) {
 }
 
 export default function LiveBench({ onTotal }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [size, setSize] = useState(BENCH_DEFAULT.size);
   const [pct, setPct] = useState(BENCH_DEFAULT.pct);
   const f = benchFigures(size, pct);
+  const href = localePath(locale, benchHref(size, pct));
   const target = benchTarget(f);
   const [clock] = useState(() => createBenchClock({ jitter: BENCH_JITTER }));
   const ref = useRef(null);
@@ -94,7 +96,7 @@ export default function LiveBench({ onTotal }) {
     if (first) { clock.retarget(latest.current); return; }
     introPlayed = true;
     clock.retarget(latest.current, { jump: !view.current.on || calm() });
-    onTotal?.(f.total, f);
+    onTotal?.(f.total, f, href);
   }, [clock, size, pct]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The scroll scene's side gauge (when the card sits in it) reads this card's
@@ -183,7 +185,7 @@ export default function LiveBench({ onTotal }) {
 
       <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3" style={{ borderTop: `1px solid ${COLORS.line}` }}>
         <span className="inline-flex items-center gap-2 text-xs" style={{ color: COLORS.danger }}><IconFlameTriangle size={18} />{t("site.home.bench.safety")}</span>
-        <a href={benchHref(size, pct)} aria-label={t("site.home.bench.open")}
+        <a href={href} aria-label={t("site.home.bench.open")}
           className="inline-flex items-center gap-2 text-sm font-medium min-h-[44px]" style={{ color: COLORS.forest }}>
           {t("site.home.bench.full")} <IconArrow size={18} />
         </a>

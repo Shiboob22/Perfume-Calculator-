@@ -24,11 +24,26 @@ for (const [locale, m] of [["en", en], ["ar", ar]]) {
     await expect(page.locator("[data-chapter=weigh] h2")).toHaveText(m.site.home.v2.weigh.title);
     await expect(page.locator("[data-chapter=pour] h2")).toHaveText(m.site.home.v2.pour.title);
     const targets = page.locator("[data-target]");
+    const path = locale === "ar" ? "/ar/bench" : "/bench";
+    const hero = page.locator(".k2-hero").getByRole("link", { name: m.site.home.ctaApp, exact: true });
+    await expect(hero).toHaveAttribute("href", path + "?ref=home");
     await expect(targets.nth(0)).toContainText("23.75");
     await expect(targets.nth(1)).toContainText("60.75");
     await page.locator("[data-home-bench] button", { hasText: /^50/ }).click();
     await expect(targets.nth(0)).toContainText("11.88");
     await expect(targets.nth(1)).toContainText("30.38");
+    await page.locator("[data-home-bench] button", { hasText: /^30 Extrait/ }).click();
+    const href = path + "?size=50&unit=ml&conc=30&ref=home";
+    await expect(hero).toHaveAttribute("href", href);
+    await expect(page.locator("[data-closing] a")).toHaveAttribute("href", href);
+    await expect(page.locator("[data-home-bench] a")).toHaveAttribute("href", href);
+    await hero.click();
+    await expect(page.locator("[data-room-preview-summary=bench]")).toContainText("50 mL · 30%");
+    const example = page.locator("[data-room-preview=bench]");
+    await expect(example).toContainText("50 mL · 30%");
+    await expect(example).toContainText("42.60 g");
+    await expect(example).toContainText(m.auth.gate.homeDensity);
+    await expect(page.getByLabel(m.auth.emailLabel)).toBeVisible();
   });
 
   test(`${locale}: no axe violations, no sideways scroll at 320 px`, async ({ page }) => {

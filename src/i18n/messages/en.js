@@ -1189,7 +1189,7 @@ export default {
     take: "Take the tour", again: "Take the Bench tour", next: "Next", back: "Back", skip: "Skip tour", done: "Finish", count: "{n} / {m}", journal: "Open the Journal",
     label: "Bench tour",
     steps: [
-      ["Weigh a formula", "Pick a size and a strength. {name} does the weighing."],
+      ["Weigh an example", "This tour uses a different strength. {name} restores yours when you skip or finish."],
       ["Blend like a perfumer", "Real perfumes have more than one oil. Add each one as a share of the concentrate."],
       ["Read it like a scale", "Two numbers for the scale, exact to 0.01 g."],
       ["Pour along", "Then pour along, step by step: tare, each ingredient, then ethanol."],
@@ -1996,6 +1996,8 @@ export default {
       noseQuery: "warm, powdery",
       matches: "Matches: Amber, Powdery",
       benchTotal: "{grams} {unit} total",
+      yourBottle: "Your bottle",
+      homeDensity: "This example uses 0.95 g/mL for the oil. The Bench estimates density by fragrance family, so the weight may change.",
       wearDays: "{days} days of wear",
       recipe: "100 mL at 25%",
       recipeRest: "Rested 28 days",

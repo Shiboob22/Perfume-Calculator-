@@ -151,10 +151,11 @@ function AmountWithUnit({ id, label, unitLabel, value, onChange, unit, onUnitCha
 // the inputs, so it is hidden there (audit F9). A display only, not a control (nothing
 // to tap over the fields it passes), and hidden from screen readers, who have
 // the full readout and its live region.
-function QuickResult({ shown, t }) {
+function QuickResult({ shown, t, density }) {
   return (
     <div aria-hidden="true" data-quick-result
-      className="k-room-band lg:hidden sticky z-30 -mx-4 -mb-4 sm:-mx-6 sm:-mb-6 mt-6 flex px-4 py-2 bottom-[calc(60px+env(safe-area-inset-bottom))] md:bottom-[env(safe-area-inset-bottom)]">
+      className={`k-room-band lg:hidden sticky z-30 -mx-4 -mb-4 sm:-mx-6 sm:-mb-6 mt-6 flex flex-col px-4 ${density ? "[&>[data-scale]]:py-0.5" : "py-2"} bottom-[calc(60px+env(safe-area-inset-bottom))] md:bottom-[env(safe-area-inset-bottom)]`}>
+      {density && <p className="text-xs text-center leading-4 py-1">{density}</p>}
       <ScaleDisplay variant="bar" decorative rows={[
         { key: "oil", label: t("calc.quick.oil"), grams: shown.oilG },
         { key: "ethanol", label: t("calc.quick.ethanol"), grams: shown.ethanolG },
@@ -464,6 +465,12 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
   // In a blend the concentrate's density and price per gram are the blend's;
   // a measured density belongs to a single oil, so it is not used there.
   const oilDensity = mix?.density ?? measuredDensityValue ?? densities[tierKey];
+  const densityLine = blendOn && mix?.density
+    ? t("calc.blend.density", { d: fmt2(mix.density) })
+    : t(measuredDensityValue != null ? "calc.densityLineMeasured" : "calc.densityLineFamily", { d: fmt2(oilDensity) });
+  // Onboarding retains the linked measurements and drops the referral tag.
+  const linkedDensity = prefill.unit === "ml" && prefill.size != null && prefill.conc != null
+    && !prefill.name && !prefill.family && !prefill.recipe && mode === "bottle" && !blendOn ? densityLine : null;
   const priceUsed = mix ? (mix.avgPrice > 0 ? Math.round(mix.avgPrice * 10000) / 10000 : "") : pricePerGram;
   // "Last paid …" under the oil price when it came from the matched oil's
   // saved price (0051). The date is that note's last write.
@@ -990,10 +997,8 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
             <LowStockLine />
           </nav>
 
-          <p data-density-line className="mt-2 mb-2 text-sm" style={{ color: COLORS.ink }}>
-            {blendOn && mix?.density
-              ? t("calc.blend.density", { d: fmt2(mix.density) })
-              : t(measuredDensityValue != null ? "calc.densityLineMeasured" : "calc.densityLineFamily", { d: fmt2(oilDensity) })}
+          <p data-density-line className={linkedDensity ? "sr-only" : "my-2 text-sm"} style={{ color: COLORS.ink }}>
+            {densityLine}
           </p>
           <details className="mb-5">
             <summary className="min-h-[44px] inline-flex items-center text-caption font-semibold cursor-pointer" style={{ color: COLORS.forestDeep }}>{t("calc.densities")}</summary>
@@ -1015,15 +1020,16 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
             {!blendOn && <MeasuredDensity value={measuredDensityValue} onChange={setMeasuredDensity} referenceDensity={densities[tierKey]} />}
           </details>
 
-          <QuickResult shown={result.shown} t={t} />
+          <QuickResult shown={result.shown} t={t} density={linkedDensity} />
         </div>
 
         <div id="calc-readout" className="k-room-receipt p-6 scroll-mt-4 lg:sticky lg:top-6">
           <h2 className="text-micro uppercase tracking-[0.15em] rtl:tracking-normal mb-5" style={{ color: COLORS.dim }}>{t("calc.readout")}</h2>
           <p className="mb-1 text-micro uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.dim }}>{t("calc.total")}</p>
-          <p dir="ltr" className="font-mono leading-none tracking-[-0.02em] tabular-nums mb-5" style={{ fontSize: "clamp(3.5rem, 9vw, 5rem)" }}>
+          <p dir="ltr" className={`font-mono leading-none tracking-[-0.02em] tabular-nums mb-5 ${linkedDensity ? "lg:mb-1" : ""}`} style={{ fontSize: "clamp(3.5rem, 9vw, 5rem)" }}>
             <ReceiptReading value={fmt2(result.shown.totalG)} print /><span className="text-2xl ms-2" style={{ color: COLORS.dim }}>g</span>
           </p>
+          {linkedDensity && <p aria-hidden="true" className="hidden lg:block mb-4 text-sm" style={{ color: COLORS.inkSoft }}>{linkedDensity}</p>}
           <BenchInstrument clock={clock} shown={result.shown} pct={concPct} blend={blendOn ? blend : null} t={t}
             label={t(blendOn ? "calc.blend.concentrate" : "calc.oil")} />
           <RatioBar oilG={result.shown.oilG} ethanolG={result.shown.ethanolG} caption={t("calc.byWeight")} className="mb-4" />
