@@ -1194,7 +1194,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
             {logStatus === "saved" ? (
               <button type="button" data-journal-door onClick={() => navigate(`/journal?${new URLSearchParams({ batch: savedBatchId.current })}`)}
                 className="inline-flex items-center justify-center gap-2 px-4 min-h-[52px] text-sm font-medium"
-                style={{ backgroundColor: COLORS.mist, color: COLORS.forest, border: `1px solid ${COLORS.forest}` }}>
+                style={{ backgroundColor: COLORS.card, color: COLORS.forest, border: `1px solid ${COLORS.forest}` }}>
                 <IconBookmarkCheck size={18} /> {t("calc.savedOpen")}
               </button>
             ) : logStatus === "error" ? (

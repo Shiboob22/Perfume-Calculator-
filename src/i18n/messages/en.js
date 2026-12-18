@@ -851,7 +851,7 @@ export default {
       remindFailed: "Couldn't change the reminder. Try again.",
       timeline: "Rest timeline",
       today: "Today, day {n}",
-      milestones: { d1: "Day 1", w1: "Week 1", w2: "Week 2", m1: "Month 1", m3: "Month 3" },
+      milestones: { d1: "Day 0", w1: "Week 1", w2: "Week 2", m1: "Month 1", m3: "Month 3" },
       dots: { note: "noted", reached: "reached, no note", future: "ahead" },
       dotsLabel: "Milestones: {list}",
       nodeLabel: "{name}, {date}, {state}",
@@ -1206,7 +1206,7 @@ export default {
     },
     densityLineFamily: "Oil density {d} g/mL, the family estimate",
     densityLineMeasured: "Oil density {d} g/mL, measured",
-    loggedNo: "Logged as No. {no}. Its rest has started in the Journal.",
+    loggedNo: "Logged as No. {no}. You can write your first Journal note now.",
     blend: {
       mode: "Formula type", simple: "Simple", blend: "Blend", ingredients: "Ingredients",
       nameN: "Ingredient {n}", namePh: "e.g. Bergamot", shareN: "Share of concentrate, ingredient {n}", typeN: "Type, ingredient {n}",
@@ -1802,7 +1802,7 @@ export default {
         title: "Then you wait.",
         ready: "Ready.",
         lead: "Ninety days of rest, a note at each mark. The Journal keeps them.",
-        notes: { d1: "Logged. The bottle starts its rest.", w1: "First note due. Smell it and write a line.", w2: "Second note.", m1: "Compare it with week one.", m3: "Ready. Your notes show where it peaked." },
+        notes: { d1: "Log the batch and write your first note on pour day.", w1: "Smell it again. Compare it with your first note.", w2: "Note what changed since last week.", m1: "Compare it with week one.", m3: "Ready. Your notes show where it peaked." },
       },
       handoff: { cta: "Open the Bench at {total} g", text: "A 100 mL bottle at 25% oil weighs {total} g. Choose your own size and strength." },
       rooms: {

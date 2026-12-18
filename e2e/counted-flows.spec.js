@@ -184,15 +184,19 @@ for (const [locale, copy] of [["en", en], ["ar", ar]]) {
     await page.goto(locale === "ar" ? "/ar/bench" : "/bench");
     await logFromBench(page, journey("setup", locale, page, info), copy);
     flow.screen(); // The Bench after saving is the start of this journey.
+    await expect(page.getByText(values(copy.calc.loggedNo, { no: "001" }))).toBeVisible();
     await flow.tap(page.locator("[data-journal-door]"));
     await expect(page).toHaveURL(new RegExp(`/journal\\?batch=${db.batches[0].id}$`));
     const note = page.getByLabel(copy.journal.page.note, { exact: true });
     await flow.wait("Journal ready", () => expect(note).toBeVisible());
+    await expect(page.locator('[data-node="d1"]')).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("[data-note-block] h3")).toContainText(locale === "ar" ? "اليوم 0" : "Day 0");
     flow.screen();
     await flow.type(note, "A softer opening.");
     await flow.tap(page.getByRole("button", { name: copy.journal.page.save, exact: true }));
     await flow.wait("note saved", () => expect(page.getByRole("status").filter({ hasText: copy.journal.page.saved })).toBeVisible());
     expect(db.batches[0].batch_checkins[0].note).toBe("A softer opening.");
+    expect(db.batches[0].batch_checkins[0].scheduled_day).toBe(0);
     await flow.finish();
   });
 
