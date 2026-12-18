@@ -50,6 +50,32 @@ async function open(page, locale = "en", theme = "light") {
 }
 
 for (const [locale, m] of [["en", en], ["ar", ar]]) {
+  test(`${locale}: narrow Journal ratings have separate 44 px targets and Save clears the bar`, async ({ page }, info) => {
+    test.skip(info.project.name === "desktop", "phone layout");
+    await page.setViewportSize({ width: 360, height: 800 });
+    await open(page, locale);
+    await page.evaluate(() => document.fonts.ready);
+    const bar = page.getByRole("navigation", { name: m.app.barLabel });
+    const save = page.getByRole("button", { name: m.journal.page.save, exact: true });
+    const rect = await save.boundingBox();
+    expect(rect.y + rect.height).toBeLessThan((await bar.boundingBox()).y);
+    const ratings = page.getByRole("group", { name: m.journal.page.rating, exact: true }).getByRole("button");
+    await expect(ratings).toHaveCount(5);
+    for (const button of await ratings.all()) {
+      // The visible circle is smaller than its hit area. Probe all four corners.
+      expect(await button.evaluate(el => {
+        const r = el.getBoundingClientRect();
+        const edges = [-21.5, 21.5];
+        return edges.every(x => edges.every(y =>
+          el.contains(document.elementFromPoint(r.x + r.width / 2 + x, r.y + r.height / 2 + y))));
+      })).toBe(true);
+    }
+    await ratings.last().press("Space");
+    await expect(ratings.last()).toHaveAttribute("aria-pressed", "true");
+    await ratings.last().press("Space");
+    await expect(ratings.last()).toHaveAttribute("aria-pressed", "false");
+  });
+
   test(`${locale}: the note owed comes right after the timeline, its Save on the first screen of a phone`, async ({ page }, info) => {
     await open(page, locale);
     const save = page.getByRole("button", { name: m.journal.page.save, exact: true });

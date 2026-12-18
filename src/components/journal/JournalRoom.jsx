@@ -325,7 +325,7 @@ export default function JournalRoom() {
   }));
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-8 pt-6 sm:pt-10 flex flex-col gap-6 sm:gap-9 min-h-[100svh]">
+    <div className={`max-w-6xl mx-auto px-4 sm:px-8 ${chosen ? "pt-2" : "pt-6"} sm:pt-10 flex flex-col gap-6 sm:gap-9 min-h-[100svh]`}>
       {header}
       {refused.length > 0 && (
         <div role="alert" data-refused className="p-4 rounded" style={{ border: `1px solid ${COLORS.danger}`, background: COLORS.dangerBg, color: COLORS.ink }}>
@@ -644,7 +644,7 @@ function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised,
   );
 
   return (
-    <section ref={rootRef} aria-labelledby="journal-batch" className="k-room-receipt min-w-0 p-[18px] sm:p-7">
+    <section ref={rootRef} aria-labelledby="journal-batch" className="k-room-receipt min-w-0 p-3 sm:p-7">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="flex flex-wrap gap-x-3 text-micro uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.actionText }}>
@@ -670,7 +670,7 @@ function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised,
       {!fold && reminderNote}
 
       {/* The rest timeline: five milestones, filled up to today. */}
-      <div className="mt-5 lg:mt-7" role="group" aria-label={t("journal.page.timeline")}>
+      <div className="mt-3 sm:mt-5 lg:mt-7" role="group" aria-label={t("journal.page.timeline")}>
         <div className="k-milestones relative">
           <div aria-hidden="true" className="absolute top-[18px] h-[3px]" style={{ insetInlineStart: "10%", insetInlineEnd: "10%", background: COLORS.line }}>
             <div data-track-fill className="k-journal-fill kx-track-fill absolute inset-y-0 start-0" data-rest-state={aside ? "aside" : undefined} style={{ width: `${pos * 100}%` }} />
@@ -707,7 +707,7 @@ function BatchDetail({ b, day, pro, canRemind, oilBatches, canCompare, promised,
       </div>
 
       {/* The milestone's note first: the reminder, the badge and Smell today all send people here to write it (audit H5). */}
-      <div data-note-block className="mt-3 pt-3 lg:mt-7 lg:pt-5" style={{ borderTop: `1px solid ${COLORS.line}` }}>
+      <div data-note-block className="mt-2 pt-2 sm:mt-3 sm:pt-3 lg:mt-7 lg:pt-5" style={{ borderTop: `1px solid ${COLORS.line}` }}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="font-serif text-xl">{t(`journal.page.milestones.${m.k}`)} <span className="font-sans text-sm" style={{ color: COLORS.dim }}>{dateAt(b, m.days)}</span></h3>
           <button type="button" onClick={() => setCompareOn((v) => !v)} aria-expanded={compareOn}
@@ -788,7 +788,7 @@ function NoteEditor({ b, m, day, note, onSaved, compact = false, fieldRef, t }) 
           const on = tags.includes(g);
           return (
             <button key={g} type="button" aria-pressed={on} onClick={() => { setTags(on ? tags.filter((x) => x !== g) : [...tags, g]); setStatus(null); }}
-              className="min-h-[36px] px-3 text-caption rounded" style={chip(on)}>{t(`journal.page.tag.${g}`)}</button>
+              className="hit-44 min-h-[36px] min-w-11 px-2 sm:px-3 text-caption rounded" style={chip(on)}>{t(`journal.page.tag.${g}`)}</button>
           );
         })}
       </div>
