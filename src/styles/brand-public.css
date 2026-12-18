@@ -377,6 +377,12 @@ html[data-motion][data-mo-level] :is(.k-guide-rule, .k-demo-rule).mo-line[data-m
   background: linear-gradient(to top, rgb(20 18 17 / .9), rgb(20 18 17 / .45) 55%, rgb(20 18 17 / .55));
 }
 .k2-hero { min-block-size: min(100svh, 920px); }
+/* In the stacked layout the copy sits over the window, above the receipt. */
+@media (max-width: 899.98px) {
+  .k2-hero::after {
+    background: linear-gradient(to bottom, rgb(20 18 17 / .55), rgb(20 18 17 / .8) 20% 38%, rgb(20 18 17 / .45) 55%, rgb(20 18 17 / .9));
+  }
+}
 .k2-chapter { min-block-size: min(88svh, 820px); }
 .k2-hero-grid,
 .k2-chapter-grid {
@@ -401,6 +407,8 @@ html[data-motion][data-mo-level] :is(.k-guide-rule, .k-demo-rule).mo-line[data-m
 .k2-unit { font-size: .4em; }
 .k2-card > * { box-shadow: 0 24px 60px rgb(0 0 0 / .35); }
 @media (min-width: 900px) {
+  /* Leave room for the public header. Taller receipts still grow the hero. */
+  .k2-hero { min-block-size: min(90svh, 920px); }
   .k2-hero-grid { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
   .k2-chapter-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 420px); }
 }

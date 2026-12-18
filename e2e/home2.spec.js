@@ -17,6 +17,17 @@ async function open(page, locale) {
 }
 
 for (const [locale, m] of [["en", en], ["ar", ar]]) {
+  test(`${locale}: the hero and recipe links fit below the header at 1440 × 900`, async ({ page }, info) => {
+    test.skip(info.project.name === "phone", "desktop layout");
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await open(page, locale);
+    await page.evaluate(() => document.fonts.ready);
+    const hero = page.locator(".k2-hero");
+    for (const name of [m.site.home.ctaApp, m.site.home.ctaGuides, m.site.home.bench.open]) {
+      await expect(hero.getByRole("link", { name, exact: true })).toBeInViewport({ ratio: 1 });
+    }
+  });
+
   test(`${locale}: one H1, two chapters, targets follow the card`, async ({ page }) => {
     await open(page, locale);
     await expect(page.locator("h1")).toHaveCount(1);
