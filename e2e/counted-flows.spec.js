@@ -177,12 +177,49 @@ for (const [locale, copy] of [["en", en], ["ar", ar]]) {
     await flow.finish();
   });
 
+  test(`${locale}: saving keeps keyboard focus unless the user moves on`, async ({ page, browserName }) => {
+    const db = await sellerApi(page, locale);
+    await signIn(page);
+    await page.goto(locale === "ar" ? "/ar/bench" : "/bench");
+    await page.getByRole("combobox", { name: copy.calc.name }).fill(scent);
+    let release;
+    const pending = new Promise(resolve => { release = resolve; });
+    let posts = 0;
+    await page.route("**/api/batches", async route => {
+      if (route.request().method() === "POST") {
+        posts++;
+        await pending;
+      }
+      await route.fallback();
+    });
+    await page.getByRole("button", { name: copy.calc.log, exact: true }).press("Enter");
+    const saving = page.getByRole("button", { name: copy.calc.saving, exact: true });
+    await expect(saving).toBeFocused();
+    await expect(saving).toBeDisabled();
+    await page.keyboard.press("Space");
+    await page.keyboard.press("Enter");
+    // WebKit uses Option-Tab to include buttons in keyboard navigation.
+    await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
+    const next = page.getByRole("button", { name: copy.calc.formulas.save, exact: true });
+    await expect(next).toBeFocused();
+    release();
+    const door = page.locator("[data-journal-door]");
+    await expect(door).toBeVisible();
+    await expect(next).toBeFocused();
+    await page.keyboard.press(browserName === "webkit" ? "Alt+Shift+Tab" : "Shift+Tab");
+    await expect(door).toBeFocused();
+    expect(posts).toBe(1);
+    expect(db.batches).toHaveLength(1);
+  });
+
   test(`${locale}: count logged batch to first note`, async ({ page }, info) => {
     const flow = journey("journal", locale, page, info);
     const db = await sellerApi(page, locale);
     await signIn(page);
     await page.goto(locale === "ar" ? "/ar/bench" : "/bench");
-    await logFromBench(page, journey("setup", locale, page, info), copy);
+    await page.getByRole("combobox", { name: copy.calc.name }).fill(scent);
+    await page.getByRole("button", { name: copy.calc.log, exact: true }).press("Enter");
+    await expect(page.locator("[data-journal-door]")).toBeFocused();
     flow.screen(); // The Bench after saving is the start of this journey.
     await expect(page.getByText(values(copy.calc.loggedNo, { no: "001" }))).toBeVisible();
     await flow.tap(page.locator("[data-journal-door]"));

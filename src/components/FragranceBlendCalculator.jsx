@@ -1204,7 +1204,11 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
                 <IconDiamondAlert size={18} /> {t("calc.retry")}
               </button>
             ) : (
-              <button ref={logBtn} type="button" onClick={handleLogBatch} aria-describedby={fragName.trim() ? undefined : "log-needs-name"} disabled={!fragName.trim() || logStatus === "saving" || !(Number(batchSize) > 0 && Number(concPct) > 0 && Number(concPct) < 100)}
+              // Native disabled drops focus before this button becomes the Journal action.
+              <button ref={logBtn} type="button" onClick={logStatus === "saving" ? undefined : handleLogBatch}
+                aria-disabled={logStatus === "saving" || undefined}
+                aria-describedby={fragName.trim() ? undefined : "log-needs-name"}
+                disabled={!fragName.trim() || !(Number(batchSize) > 0 && Number(concPct) > 0 && Number(concPct) < 100)}
                 className="kx-primary inline-flex items-center justify-center gap-2 px-4 min-h-[52px] text-sm font-medium">
                 <IconBookmark size={18} /> {logStatus === "saving" ? t("calc.saving") : t("calc.log")}
               </button>
