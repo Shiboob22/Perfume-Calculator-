@@ -62,7 +62,7 @@ for (const lang of ["en", "ar"]) {
       await expect(cap(page)).toHaveAttribute("data-cap", "down");
       await expect(card(page).locator("svg.kx-flacon")).toHaveAttribute("data-scale-k", "0.794"); // cbrt(50/100)
       await expect(status(page)).toContainText("42.60 g");
-      await expect(card(page).locator('a[href^="/bench"]')).toHaveAttribute("href", "/bench?size=50&unit=ml&conc=30&ref=home");
+      await expect(card(page).getByRole("link")).toHaveAttribute("href", `${lang === "ar" ? "/ar" : ""}/bench?size=50&unit=ml&conc=30&ref=home`);
 
       await choose(page, "10 mL");
       await expect(figs(page)).toHaveText(["2.85 g", "5.67 g", "8.52 g"]);

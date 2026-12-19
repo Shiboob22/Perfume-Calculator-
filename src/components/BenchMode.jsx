@@ -155,13 +155,13 @@ function Scale({ label, value, target, onChange, open }) {
 // with an ellipsis.
 function StepTabs({ steps, at, name, t }) {
   return (
-    <ol aria-label={t("bench.tabs.label")} className="grid gap-1 px-4 sm:gap-2" style={{ gridTemplateColumns: steps.map((_, n) => (n === at ? "minmax(0, 3fr)" : "minmax(0, 1fr)")).join(" "), borderBottom: `1px solid ${COLORS.line}` }}>
+    <ol aria-label={t("bench.tabs.label")} className="k-pour-steps grid gap-1 px-4 sm:gap-2" style={{ gridTemplateColumns: steps.map((_, n) => (n === at ? "minmax(0, 3fr)" : "minmax(0, 1fr)")).join(" "), borderBottom: `1px solid ${COLORS.line}` }}>
       {steps.map((s, n) => {
         const label = name(s);
         const here = n === at;
         return (
           <li key={n} title={label} aria-current={here ? "step" : undefined} className="flex gap-1.5 items-baseline min-w-0 py-3 text-caption -mb-px"
-            style={{ borderBottom: `2px solid ${here ? COLORS.amber : "transparent"}`, color: n <= at ? COLORS.ink : COLORS.dim, fontWeight: here ? 600 : 400 }}>
+            style={{ color: n <= at ? COLORS.ink : COLORS.dim, fontWeight: here ? 600 : 400 }}>
             <span dir="ltr" className="tabular-nums flex-none">{String(n + 1).padStart(2, "0")}</span>
             <span className={`min-w-0 truncate ${here ? "" : "sr-only sm:not-sr-only"}`}>{label}</span>
           </li>

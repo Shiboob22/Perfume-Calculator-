@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import en from "../src/i18n/messages/en.js";
 import ar from "../src/i18n/messages/ar.js";
 import { FEATURES } from "../src/lib/entitlements.js";
-import { USER, json, signIn } from "./helpers.js";
+import { openPublicMenu, USER, json, signIn } from "./helpers.js";
 
 // UI/UX audit 2026-11-21 (OUTPUTS/Kyphira/Kyphira-UIUX-Audit_Report_v1.md):
 // the small fixes, against the production build with a fake session and API.
@@ -87,6 +87,7 @@ test("M15: the Arabic 404 is drawn in Arabic, with no hydration error and no shi
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expect(page.locator("html")).not.toHaveAttribute("data-relocale", "");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await openPublicMenu(page);
   await expect(page.getByRole("link", { name: ar.site.nav.pricing }).first()).toBeVisible();
   await page.waitForTimeout(500);
   expect(errors).toEqual([]);
@@ -99,6 +100,7 @@ test("M15: the English 404 still hydrates as before", async ({ page }) => {
   const res = await page.goto("/no-such-page");
   expect(res.status()).toBe(404);
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+  await openPublicMenu(page);
   await expect(page.getByRole("link", { name: en.site.nav.pricing }).first()).toBeVisible();
   expect(errors).toEqual([]);
 });

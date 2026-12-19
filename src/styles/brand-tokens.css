@@ -15,6 +15,16 @@
   --k-space-3: 24px;
   --k-space-5: 40px;
   --k-space-8: 64px;
+  /* Reflections and brushed metal in the existing bottle illustration. */
+  --k-glass-glint: #FFFFFF;
+  --k-glass-shade: #000000;
+  --k-glass-rim: #6F6A61;
+  --k-glass-shine: #E7E2D8;
+  --k-glass-face: #B3AEA4;
+  --k-glass-edge: #5E5951;
+  --k-glass-pan: linear-gradient(180deg, #EDE9E1, #9A958C 60%, var(--k-glass-rim));
+  --k-glass-base: linear-gradient(180deg, #3A352D, #1B1814);
+  --k-glass-shadow: 0 8px 12px -8px rgb(0 0 0 / 50%);
   --k-radius-recipe: 0;
   --k-radius-card: 14px;
   --k-radius-pill: 9999px;
@@ -41,12 +51,14 @@ html[lang="ar"] {
   --k-level-duration: 600ms;
   --k-radius-input: var(--k-space-1);
   --k-mark-fill: var(--k-tomato);
+  --k-rail-label: var(--c-on-amber);
   --k-mark-outline: var(--k-cobalt);
   --k-mark-letter: var(--k-ink);
 }
 
 .kx-dark, html[data-theme="dark"] {
   --k-mark-fill: var(--k-mustard);
+  --k-rail-label: var(--k-ink);
   --k-mark-outline: var(--k-enamel);
   --k-mark-letter: var(--k-enamel);
 }
@@ -54,6 +66,7 @@ html[lang="ar"] {
 @media (prefers-color-scheme: dark) {
   html:not([data-theme="light"]) {
     --k-mark-fill: var(--k-mustard);
+    --k-rail-label: var(--k-ink);
     --k-mark-outline: var(--k-enamel);
     --k-mark-letter: var(--k-enamel);
   }

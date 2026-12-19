@@ -13,14 +13,14 @@ test.use({ serviceWorkers: "block" });
 
 const FRAG_ID = "22222222-2222-4222-8222-222222222222";
 
-async function fakeApi(page) {
+async function fakeApi(page, locale = "en") {
   const sent = { logs: [] };
   await page.route(/\/(auth|rest)\/v1\//, (route) => {
     const req = route.request();
     const url = req.url();
     if (url.includes("/auth/v1/user")) return json(route, USER);
     if (url.includes("/rest/v1/profiles")) {
-      return json(route, [{ locale: "en", default_unit: "ml", default_bottle: 100, digits: "latn", onboarded_at: "2026-10-01T00:00:00Z" }]);
+      return json(route, [{ locale, default_unit: "ml", default_bottle: 100, digits: "latn", onboarded_at: "2026-10-01T00:00:00Z" }]);
     }
     if (url.includes("/rest/v1/rpc/ensure_fragrance")) return json(route, [{ id: FRAG_ID, name: "Oud Nights", tier: "woody" }]);
     return json(route, []);
@@ -62,6 +62,35 @@ test("100 mL at 25% shows the handbook's Quick Reference weights", async ({ page
   await expect(readout(page)).toContainText("60.75");
   await expect(readout(page)).toContainText("84.50");
 });
+
+for (const locale of ["en", "ar"]) {
+  test(`${locale}: receipt weights and volumes keep their units in visual order`, async ({ page }) => {
+    await fakeApi(page, locale);
+    await page.goto(`${locale === "ar" ? "/ar" : ""}/bench?size=50&unit=ml&conc=30&family=fresh`);
+    await expect(page.locator("html")).toHaveAttribute("dir", locale === "ar" ? "rtl" : "ltr");
+    const lines = readout(page).getByText(/^\d+\.\d{2} (g|oz)\s+\/\s+/);
+    await expect(lines).toHaveCount(6);
+    // Text content alone is correct even when the browser separates "13.05" from "g".
+    const printed = await lines.evaluateAll((elements) => elements.map((el) => {
+      const words = [];
+      const nodes = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      const range = document.createRange();
+      for (let node = nodes.nextNode(); node; node = nodes.nextNode()) {
+        for (const match of node.data.matchAll(/\S+/g)) {
+          range.setStart(node, match.index);
+          range.setEnd(node, match.index + match[0].length);
+          words.push({ text: match[0], x: range.getBoundingClientRect().left });
+        }
+      }
+      return words.sort((a, b) => a.x - b.x).map((word) => word.text).join(" ");
+    }));
+    expect(printed).toEqual([
+      "13.05 g / 15.00 mL", "0.46 oz / 0.51 fl oz",
+      "28.35 g / 35.00 mL", "1.00 oz / 1.18 fl oz",
+      "41.40 g / 50.00 mL", "1.46 oz / 1.69 fl oz",
+    ]);
+  });
+}
 
 test("a batch-size preset recomputes the readout", async ({ page }) => {
   await fakeApi(page);

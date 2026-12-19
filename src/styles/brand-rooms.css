@@ -1,5 +1,12 @@
 /* Shared room surfaces use the theme roles. Cobalt bands and printed
    receipts keep the same palette in both themes. */
+/* Anchor the second language to its own box. A late font swap otherwise
+   shifts the opposite-direction run across the heading's line box. */
+[data-room-header] [data-room-other] {
+  display: inline-block;
+  vertical-align: top;
+}
+
 .k-room-heading .kx-rule {
   background: var(--c-line);
   block-size: 1px;
@@ -92,9 +99,75 @@
 .k-scale-stable { color: var(--k-ink-muted); }
 .k-scale-stable[data-stable="true"] { color: var(--k-cobalt); }
 .k-scale-unit { border: 1px solid var(--k-hairline); color: var(--k-cobalt); }
-.k-scale-track { background: var(--k-hairline); }
+/* The meter mirrors with the room. The digits above it stay in Latin order. */
+.k-scale-track { background: var(--k-hairline); overflow: hidden; }
+.k-scale-track:dir(rtl) > [data-state] { transform-origin: 100% 100%; }
+.k-pour-edge {
+  position: absolute;
+  inset: 0;
+  border-inline-start: 2px solid var(--k-ink);
+  opacity: clamp(0, var(--pour-fill) * 100, 1);
+  transform: translateX(calc(var(--mo-dir, 1) * var(--pour-fill) * 100%));
+  pointer-events: none;
+}
+.k-pour-steps > li { position: relative; border-block-end: 2px solid transparent; }
+.k-pour-steps > [aria-current]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -2px;
+  block-size: 2px;
+  background: var(--c-action-text);
+  transform-origin: left;
+}
+.k-pour-steps:dir(rtl) > [aria-current]::after { transform-origin: right; }
+
+.k-tier-picker { --tier-gap: calc(var(--k-space-1) / 2); gap: var(--tier-gap); }
+.k-tier-indicator {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: calc((100% - 3 * var(--tier-gap)) / 4);
+  pointer-events: none;
+  z-index: 1;
+  border-radius: var(--k-radius-pill);
+  outline: 2px solid var(--c-on-amber);
+  outline-offset: -4px;
+}
+.k-tier-indicator[data-grid] {
+  transform: translateX(calc(var(--mo-dir, 1) * var(--tier) * (100% + var(--tier-gap))));
+}
+/* WebKit rounds a transform's percentage basis to whole pixels. Use the
+   full row for travel so fractional cells don't drift at the last stop. */
+@supports (width: 1cqi) {
+  .k-tier-picker, .k-milestones { container-type: inline-size; }
+  .k-tier-indicator[data-grid] {
+    transform: translateX(calc(var(--mo-dir) * var(--tier) * (100cqi + var(--tier-gap)) / 4));
+  }
+  .k-milestones .k-journal-cursor {
+    transform: translateX(calc(var(--mo-dir) * var(--milestone) * 100cqi / var(--milestones)));
+  }
+}
+.kx-flacon { transform-origin: 50% 100%; }
+.kx-flacon .kx-cap[data-cap="up"] { transform: translateY(-12px); opacity: .4; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-mo-level]) .kx-flacon { transition: transform var(--k-level-duration) var(--mo-ease); }
+  html:not([data-mo-level]) .kx-flacon .kx-cap {
+    transition: transform var(--mo-fast) var(--mo-ease), opacity var(--mo-fast) var(--mo-ease);
+  }
+  html:not([data-mo-level]) .k-tier-indicator[data-grid] {
+    transition: transform var(--mo-base) var(--mo-ease);
+  }
+  html:not([data-mo-level]) .k-pour-steps > [aria-current]::after {
+    animation: mo-draw var(--mo-base) var(--mo-ease) backwards;
+  }
+  html:not([data-mo-level]) .k-scale-stable[data-stable="true"] .k-scale-dot {
+    transform-origin: center;
+    animation: k-mark-stamp var(--k-stamp-duration) var(--mo-ease);
+  }
+}
 .k-scale-track > [data-state] { background: var(--k-cobalt); transform: scaleX(var(--pour-fill)); transform-origin: 0 100%; border-radius: 0 2px 0 0; }
-.k-scale-track::after { content: ""; position: absolute; inset: 0 0 0 auto; width: var(--pour-band); border-left: 1px solid var(--c-line); pointer-events: none; }
+.k-scale-track::after { content: ""; position: absolute; inset-block: 0; inset-inline-end: 0; inline-size: var(--pour-band); border-inline-start: 1px solid var(--c-line); pointer-events: none; }
 .k-scale-track > [data-state="over"] { background: var(--k-tomato); }
 
 .k-receipt-reading {
@@ -117,3 +190,58 @@
 .k-journal-fill { background: var(--c-action-text); }
 .k-journal-fill[data-rest-state="aside"] { background: var(--c-field); }
 .k-journal-fill[data-rest-state="rested"] { background: var(--k-ready); }
+
+/* A reading rule uses the same edge as the first word of a chapter or note. */
+.k-reading-link, .k-note-link, .k-salon-like { position: relative; }
+:is(.k-reading-link, .k-note-link, .k-salon-like)::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 2px;
+  background: var(--c-action-text);
+  transform-origin: left;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+:is(.k-reading-link, .k-note-link, .k-salon-like):dir(rtl)::after { transform-origin: right; }
+.k-reading-link::after { inset-inline-end: auto; inline-size: var(--k-space-5); }
+.k-salon-like::after { inset-block-end: var(--k-space-1); }
+.k-salon-like[aria-pressed="true"]::after,
+:is(.k-reading-link, .k-note-link):focus-visible::after { transform: scaleX(1); }
+@media (hover: hover) {
+  :is(.k-reading-link, .k-note-link):hover::after { transform: scaleX(1); }
+}
+
+/* Keep the selection separate from today's rest progress and from saved ink. */
+.k-journal-cursor {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: calc(100% / var(--milestones));
+  block-size: 2.25rem;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  transform: translateX(calc(var(--mo-dir) * var(--milestone) * 100%));
+}
+.k-journal-cursor::before {
+  content: "";
+  inline-size: 2.25rem;
+  block-size: 100%;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--c-card), 0 0 0 4.5px var(--c-ink);
+}
+.k-bottle-gauge { block-size: 3px; overflow: clip; background: var(--c-line); }
+.k-bottle-gauge .mo-gauge { background: var(--c-resin); }
+.k-pyramid-layer::before {
+  content: "";
+  position: absolute;
+  inset-block: var(--k-space-1);
+  inset-inline-start: 0;
+  inline-size: 3px;
+  background: var(--c-action-text);
+  transform: scaleY(0);
+}
+.k-pyramid-layer:focus-within::before { transform: scaleY(1); }
+.k-like-count { display: inline-block; min-inline-size: 1ch; }

@@ -202,3 +202,26 @@ test("an empty collection shows the empty flacon", async ({ page }) => {
   await expect(page.getByText(en.wardrobe.collection.empty)).toBeVisible();
   await expect(page.locator(".kx-empty-flacon")).toHaveCount(1);
 });
+
+for (const locale of ["en", "ar"]) {
+  test(`room feedback: Wardrobe previews the fill before saving in ${locale}`, async ({ page }) => {
+    await flagOn(page);
+    await signIn(page);
+    const db = await fakeApi(page, { locale, bottles: [bottle(1, { name: "Citrus Day", fill_pct: 60 })] });
+    await page.goto("/wardrobe?section=collection&flag=motion");
+    const slider = page.getByRole("slider");
+    const fill = page.locator(".k-bottle-gauge .mo-gauge");
+    const fraction = () => fill.evaluate(el => new DOMMatrix(getComputedStyle(el).transform).a);
+    await slider.focus();
+    await page.keyboard.down("ArrowUp");
+    // Firefox reports the computed transform as a single-precision float.
+    await expect.poll(fraction).toBeCloseTo(0.65, 6);
+    expect(db.patches).toHaveLength(0);
+    await page.keyboard.up("ArrowUp");
+    await expect.poll(() => db.patches.length).toBe(1);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await slider.press("ArrowDown");
+    await expect(fill).toHaveCSS("transition-duration", "0s");
+    expect(await fraction()).toBeCloseTo(0.6, 6);
+  });
+}

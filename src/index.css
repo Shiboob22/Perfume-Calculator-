@@ -317,16 +317,9 @@ html:not([data-mo-level]) [data-compounding] .cmp-live[data-sync] .cmp-tickbox {
 /* The Nose's thinking state: three dots, ambient (2 s), still under reduced motion. */
 .kx-think i { width: 6px; height: 6px; border-radius: 50%; background: var(--c-action-text); display: block; opacity: .6; }
 @media (prefers-reduced-motion: no-preference) {
-  .kx-think i { animation: kx-think var(--dur-ambient) var(--ease-in-out) infinite alternate; }
+  html:not([data-mo-level]) .kx-think i { animation: kx-think var(--dur-ambient) var(--ease-in-out) infinite alternate; }
   .kx-think i:nth-child(2) { animation-delay: calc(var(--dur-ambient) / 8); } .kx-think i:nth-child(3) { animation-delay: calc(var(--dur-ambient) / 4); }
 }
-/* The accords a Nose question named rise one by one and gather by the dots, then
-   breathe with them. Words whole and still under reduced motion. */
-@media (prefers-reduced-motion: no-preference) {
-  .kx-gather span { animation: kx-gather var(--dur-slow) var(--ease-out) calc(var(--i) * var(--dur-base)) both, kx-gather-breath var(--dur-ambient) var(--ease-in-out) calc(var(--dur-slow) + var(--i) * var(--dur-base)) infinite alternate; }
-}
-@keyframes kx-gather { from { opacity: 0; transform: translateY(var(--mo-d-l, 32px)); filter: blur(4px); } to { opacity: 1; transform: none; filter: blur(0); } }
-@keyframes kx-gather-breath { from { opacity: 1; } to { opacity: .7; } }
 @keyframes kx-think { from { opacity: .25; } to { opacity: 1; } }
 @keyframes cmp-breath { from { opacity: .7; transform: scale(.94); } to { opacity: 1; transform: scale(1.08); } }
 
@@ -454,25 +447,3 @@ html[data-mo-level="calm"] { --mo-d-m: 0px; --mo-d-l: 0px; }
 @media (prefers-reduced-motion: no-preference) {
   html[data-mo-level="calm"] .mo-text[data-mo] .mo-wi { translate: none; animation-name: mo-fade; }
 }
-
-/* First-load veil. */
-#intro { display: none; }
-@media (prefers-reduced-motion: no-preference) {
-  html[data-intro] #intro {
-    display: flex; flex-direction: column; gap: 14px; align-items: center; justify-content: center;
-    position: fixed; inset: 0; z-index: 100; pointer-events: none;
-    background: var(--c-paper); color: var(--c-ink);
-    animation: intro-lift var(--dur-slow) var(--ease-in-out) var(--dur-slow) both;
-  }
-  #intro i {
-    display: block; width: min(46vw, 15rem); height: 2px; background: var(--c-amber);
-    transform-origin: left center; animation: intro-draw var(--dur-slow) var(--ease-out) both;
-  }
-  html[dir="rtl"] #intro i { transform-origin: right center; }
-}
-#intro b { font: 800 30px/1 var(--k-font-display); letter-spacing: var(--k-heading-tracking); }
-html[lang="ar"] #intro b { font-weight: 400; }
-html[lang="ar"] #intro b::before { content: "كيفيرا"; }
-html:not([lang="ar"]) #intro b::before { content: "Kyphira"; }
-@keyframes intro-lift { to { transform: translateY(-100%); } }
-@keyframes intro-draw { from { transform: scaleX(0); } }

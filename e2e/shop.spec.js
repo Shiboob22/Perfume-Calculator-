@@ -1,3 +1,4 @@
+import { openPublicMenu } from "./helpers.js";
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import en from "../src/i18n/messages/en.js";
@@ -48,6 +49,7 @@ test("anyone can add to the cart, check out with a screenshot, and get an order 
   const sent = await fakeShop(page);
   await page.goto("/shop");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(en.shop.title);
+  await openPublicMenu(page);
   await expect(page.getByRole("navigation", { name: en.site.nav.main }).getByRole("link", { name: new RegExp(en.site.nav.shop) })).toBeVisible();
 
   const decant = page.getByRole("article").filter({ hasText: "Sample decant" });

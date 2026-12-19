@@ -1,5 +1,5 @@
 import React from "react";
-import { Link } from "../motion";
+import { DrawLine, Link } from "../motion";
 import { COLORS, TYPE } from "../lib/theme";
 import { useI18n } from "../i18n/I18nProvider";
 import { GUIDES } from "../content/guides";
@@ -16,9 +16,10 @@ const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"
 export function GuideRows({ guides = METHOD }) {
   const { t, locale } = useI18n();
   return (
-    <ol style={{ borderTop: `1px solid ${COLORS.ink}` }}>
+    <ol className="k-guide-rows">
       {guides.map((g, i) => (
         <li key={g.slug} style={{ borderBottom: `1px solid ${COLORS.line}` }}>
+          {i === 0 && <DrawLine className="k-guide-rule" />}
           <Link to={localePath(locale, `/library/${g.slug}`)}
             className="group grid grid-cols-[3rem_minmax(0,1fr)_auto] sm:grid-cols-[4rem_minmax(0,1fr)_7rem_auto] gap-x-4 items-baseline py-5 hover:bg-[color:var(--c-sand)]">
             <span aria-hidden="true" dir="ltr" className={`${TYPE.numeral} text-3xl ps-1`} style={{ color: COLORS.brass }}>{ROMAN[i] ?? i + 1}</span>
@@ -30,7 +31,7 @@ export function GuideRows({ guides = METHOD }) {
               </span>
             </span>
             <span className="hidden sm:block font-mono text-xs" style={{ color: COLORS.dim }}>{t("site.guides.minutes", { count: readingMinutes(g[locale]) })}</span>
-            <span className="self-center pe-1" style={{ color: COLORS.forest }}><IconArrow size={24} /></span>
+            <span className="k-guide-arrow self-center pe-1" style={{ color: COLORS.forest }}><IconArrow size={24} /></span>
           </Link>
         </li>
       ))}

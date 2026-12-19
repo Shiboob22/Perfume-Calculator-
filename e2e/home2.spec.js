@@ -17,6 +17,17 @@ async function open(page, locale) {
 }
 
 for (const [locale, m] of [["en", en], ["ar", ar]]) {
+  test(`${locale}: the hero and recipe links fit below the header at 1440 × 900`, async ({ page }, info) => {
+    test.skip(info.project.name === "phone", "desktop layout");
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await open(page, locale);
+    await page.evaluate(() => document.fonts.ready);
+    const hero = page.locator(".k2-hero");
+    for (const name of [m.site.home.ctaApp, m.site.home.ctaGuides, m.site.home.bench.open]) {
+      await expect(hero.getByRole("link", { name, exact: true })).toBeInViewport({ ratio: 1 });
+    }
+  });
+
   test(`${locale}: one H1, two chapters, targets follow the card`, async ({ page }) => {
     await open(page, locale);
     await expect(page.locator("h1")).toHaveCount(1);
@@ -24,11 +35,26 @@ for (const [locale, m] of [["en", en], ["ar", ar]]) {
     await expect(page.locator("[data-chapter=weigh] h2")).toHaveText(m.site.home.v2.weigh.title);
     await expect(page.locator("[data-chapter=pour] h2")).toHaveText(m.site.home.v2.pour.title);
     const targets = page.locator("[data-target]");
+    const path = locale === "ar" ? "/ar/bench" : "/bench";
+    const hero = page.locator(".k2-hero").getByRole("link", { name: m.site.home.ctaApp, exact: true });
+    await expect(hero).toHaveAttribute("href", path + "?ref=home");
     await expect(targets.nth(0)).toContainText("23.75");
     await expect(targets.nth(1)).toContainText("60.75");
     await page.locator("[data-home-bench] button", { hasText: /^50/ }).click();
     await expect(targets.nth(0)).toContainText("11.88");
     await expect(targets.nth(1)).toContainText("30.38");
+    await page.locator("[data-home-bench] button", { hasText: /^30 Extrait/ }).click();
+    const href = path + "?size=50&unit=ml&conc=30&ref=home";
+    await expect(hero).toHaveAttribute("href", href);
+    await expect(page.locator("[data-closing] a")).toHaveAttribute("href", href);
+    await expect(page.locator("[data-home-bench] a")).toHaveAttribute("href", href);
+    await hero.click();
+    await expect(page.locator("[data-room-preview-summary=bench]")).toContainText("50 mL · 30%");
+    const example = page.locator("[data-room-preview=bench]");
+    await expect(example).toContainText("50 mL · 30%");
+    await expect(example).toContainText("42.60 g");
+    await expect(example).toContainText(m.auth.gate.homeDensity);
+    await expect(page.getByLabel(m.auth.emailLabel)).toBeVisible();
   });
 
   test(`${locale}: no axe violations, no sideways scroll at 320 px`, async ({ page }) => {
@@ -71,6 +97,11 @@ test.describe("ninety days", () => {
       scrollBy(0, r.top + r.height / 2 - innerHeight / 2);
     }, i);
     await center(1);
+    await expect(page.locator("[data-state]")).toHaveText(en.site.home.v2.days.resting);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(page.locator("[data-state]")).toHaveText(en.site.home.v2.days.ready);
+    await expect(page.locator(".k2-fill")).toHaveCSS("transition-duration", "0s");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     await expect(page.locator("[data-state]")).toHaveText(en.site.home.v2.days.resting);
     await center(4);
     await expect(page.locator("[data-state]")).toHaveText(en.site.home.v2.days.ready);

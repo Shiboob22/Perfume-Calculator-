@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { FEATURES } from "../src/lib/entitlements.js";
-import { USER, json, signIn } from "./helpers.js";
+import { openPublicMenu, USER, json, signIn } from "./helpers.js";
 
 test.use({ serviceWorkers: "block" });
 
@@ -76,6 +76,7 @@ test("reduced motion: everything is simply there", async ({ page }) => {
   await page.locator("h1").first().waitFor();
   const opacities = await page.locator("[data-mo]").evaluateAll((els) => els.map((e) => getComputedStyle(e).opacity));
   expect(opacities.every((o) => o === "1")).toBe(true);
+  await openPublicMenu(page);
   await page.getByRole("link", { name: /pricing|الأسعار/i }).first().click();
   await expect(page).toHaveURL(/\/pricing/);
   expect(await page.evaluate(() => window.__vt)).toBe(0);
@@ -88,6 +89,7 @@ test("a route change runs as a View Transition, the header stays, and the new pa
   await page.goto("/library");
   await page.locator("h1").first().waitFor();
   await page.evaluate(() => window.scrollTo(0, 600));
+  await openPublicMenu(page);
   await page.getByRole("link", { name: /pricing/i }).first().click();
   await expect(page).toHaveURL(/\/pricing/);
   expect(await page.evaluate(() => window.__vt)).toBe(1);
@@ -100,6 +102,7 @@ test("back and forward fade the page in themselves (no View Transition for them)
   await on(page);
   await spy(page);
   await page.goto("/library");
+  await openPublicMenu(page);
   await page.getByRole("link", { name: /pricing/i }).first().click();
   await expect(page).toHaveURL(/\/pricing/);
   await expect.poll(() => page.evaluate(() => document.documentElement.hasAttribute("data-mo-vt"))).toBe(false);
@@ -114,6 +117,7 @@ test("a modified click is left to the browser", async ({ page }) => {
   await on(page);
   await spy(page);
   await page.goto("/library");
+  await openPublicMenu(page);
   const [popup] = await Promise.all([
     page.context().waitForEvent("page"),
     page.getByRole("link", { name: /pricing/i }).first().click({ modifiers: ["ControlOrMeta"] }),

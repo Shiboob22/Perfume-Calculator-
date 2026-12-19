@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Link } from "../../motion";
+import { calm, Link } from "../../motion";
 import { useI18n } from "../../i18n/I18nProvider";
 import { localePath } from "../meta";
 import { Photo } from "../Imagery";
@@ -25,8 +25,9 @@ const WRAP = "max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-14";
 export default function Home2() {
   const { t, locale } = useI18n();
   const to = (path) => localePath(locale, path);
-  // The chapters' scale targets follow the hero card's bottle and strength.
-  const [fig, setFig] = useState(() => benchFigures(BENCH_DEFAULT.size, BENCH_DEFAULT.pct));
+  // Until the first edit, a general Bench visit should still open the user's draft.
+  const [selection, setSelection] = useState(null);
+  const fig = selection?.fig ?? benchFigures(BENCH_DEFAULT.size, BENCH_DEFAULT.pct);
   const faq = t.raw("site.home.faq");
   const ambient = useAmbient();
   // Scroll motion (flag homemotion): all in homemotion.css, which also needs the motion layer and full motion.
@@ -36,12 +37,11 @@ export default function Home2() {
     const ul = document.querySelector("#rooms ul");
     if (!ul) return;
     const rtl = getComputedStyle(ul).direction === "rtl" ? -1 : 1;
-    const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-    ul.scrollBy({ left: dir * rtl * ul.clientWidth * 0.8, behavior: smooth ? "smooth" : "auto" });
+    ul.scrollBy({ left: dir * rtl * ul.clientWidth * 0.8, behavior: calm() ? "instant" : "smooth" });
   };
   const cta = (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-      <a href={`${to("/bench")}?ref=home`} className="kx-primary inline-flex items-center gap-2 px-6 min-h-[48px] font-semibold">
+      <a href={selection?.href ?? to("/bench?ref=home")} className="kx-primary inline-flex items-center gap-2 px-6 min-h-[48px] font-semibold">
         {t("site.home.ctaApp")} <IconArrow size={18} />
       </a>
       <FreeToStart />
@@ -65,7 +65,7 @@ export default function Home2() {
             </div>
           </div>
           <div className="k2-card min-w-0">
-            <LiveBench onTotal={(_, f) => setFig(f)} />
+            <LiveBench onTotal={(_, fig, href) => setSelection({ fig, href })} />
           </div>
         </div>
       </section>

@@ -25,3 +25,8 @@ export async function unfold(page) {
   const closed = page.locator("details[data-fold]:not([open]) > summary");
   while (await closed.count()) await closed.first().click();
 }
+
+export async function openPublicMenu(page) {
+  const toggle = page.locator(".k-public-menu:not([open]) summary");
+  if (await toggle.isVisible()) await toggle.click();
+}

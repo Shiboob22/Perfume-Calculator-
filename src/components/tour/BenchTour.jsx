@@ -167,13 +167,13 @@ export function TourLayer({ i, t, rtl, onGo, onEnd, onJournal, journalHref = "/j
     <>
       <div aria-hidden="true" data-tour-spot={key} className="kx-tour-spot fixed pointer-events-none" style={{ zIndex: 80, ...spot }} />
       <div ref={card} role="dialog" aria-modal="false" aria-label={t("tour.label")} aria-describedby="kx-tour-body" tabIndex={-1}
-        data-tour-card={key} dir={rtl ? "rtl" : "ltr"} className="kx-tour-card kx-grain fixed box-border px-5 pt-4 pb-[18px] outline-none"
+        data-tour-card={key} dir={rtl ? "rtl" : "ltr"} className="kx-tour-card kx-grain fixed box-border px-5 pt-2 pb-[18px] outline-none"
         style={{ zIndex: 81, ...pos, borderRadius: 2, backgroundColor: COLORS.paper, border: `1px solid ${COLORS.ink}`, boxShadow: "0 30px 60px -20px rgba(0,0,0,.5)", color: COLORS.ink }}>
         <div className="flex items-center justify-between gap-3">
           <span dir="ltr" data-tour-count className="text-xs tracking-[0.12em]" style={{ fontFamily: "var(--k-font-figures)", color: COLORS.actionText }}>
             {t("tour.count", { n: i + 1, m: N })}
           </span>
-          <button type="button" onClick={onEnd} className="min-h-[36px] text-caption underline underline-offset-4" style={ghost}>{t("tour.skip")}</button>
+          <button type="button" onClick={onEnd} className="tap text-caption underline underline-offset-4" style={ghost}>{t("tour.skip")}</button>
         </div>
         <div aria-hidden="true" className="flex gap-1 mt-1.5">
           {TOUR_STEPS.map((s, j) => <span key={s} data-pip={j <= i ? "on" : "off"} className="flex-1 h-[3px]" style={{ background: j <= i ? COLORS.amber : COLORS.line }} />)}

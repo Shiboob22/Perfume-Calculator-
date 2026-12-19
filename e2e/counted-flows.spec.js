@@ -120,7 +120,69 @@ async function logFromBench(page, flow, copy) {
   await flow.wait("batch saved", () => expect(page.locator("[data-journal-door]")).toBeVisible());
 }
 
+async function expectTapTarget(control) {
+  await control.scrollIntoViewIfNeeded();
+  expect(await control.evaluate(el => {
+    const r = el.getBoundingClientRect();
+    const edges = [-21.5, 21.5];
+    return r.width >= 44 && r.height >= 44 && edges.every(x => edges.every(y =>
+      el.contains(document.elementFromPoint(r.x + r.width / 2 + x, r.y + r.height / 2 + y))));
+  })).toBe(true);
+}
+
 for (const [locale, copy] of [["en", en], ["ar", ar]]) {
+  test(`${locale}: switching language and stepping back preserve the first visit`, async ({ page }) => {
+    const db = await sellerApi(page, locale, { firstVisit: true });
+    const other = locale === "ar" ? en : ar;
+    const button = name => page.getByRole("button", { name, exact: true });
+    const bottle = "?size=50&unit=ml&conc=30&ref=home";
+    await page.goto((locale === "ar" ? "/ar/bench" : "/bench") + bottle);
+    await page.getByLabel(copy.auth.emailLabel).fill(USER.email);
+    await expectTapTarget(button(copy.language.switchTo));
+    await button(copy.language.switchTo).press("Enter");
+    await expect(button(other.language.switchTo)).toBeFocused();
+    await expect(page.locator("html")).toHaveAttribute("dir", locale === "ar" ? "ltr" : "rtl");
+    await expect(page.getByLabel(other.auth.emailLabel)).toHaveValue(USER.email);
+    expect(new URL(page.url()).search).toBe(bottle);
+    await page.keyboard.press("Enter");
+    await expectTapTarget(page.locator("[data-auth-back]"));
+    await button(copy.auth.sendLink).click();
+    await expect(page.getByRole("heading", { name: copy.auth.checkInbox })).toBeVisible();
+    await signIn(page);
+    await page.goto(db.redirect);
+    await expectTapTarget(button(copy.onboarding.skip));
+    await button(copy.onboarding.next).click();
+    await expectTapTarget(button(copy.onboarding.back));
+    await button(copy.onboarding.back).press("Enter");
+    await expect(page.locator("legend span")).toBeFocused();
+    await button(copy.onboarding.skip).press("Enter");
+    await expectTapTarget(button(copy.tour.skip));
+    await button(copy.tour.skip).press("Enter");
+    await expect(page.locator("[data-tour-card]")).toHaveCount(0);
+  });
+
+  test(`${locale}: a Home bottle survives the email return and first tour`, async ({ page }) => {
+    const db = await sellerApi(page, locale, { firstVisit: true });
+    const path = locale === "ar" ? "/ar/bench" : "/bench";
+    const url = path + "?size=50&unit=ml&conc=30&ref=home";
+    await page.goto(url);
+    await page.getByLabel(copy.auth.emailLabel).fill(USER.email);
+    await page.getByRole("button", { name: copy.auth.sendLink }).click();
+    await expect(page.getByRole("heading", { name: copy.auth.checkInbox })).toBeVisible();
+    expect(db.redirect).toBe(new URL(url, page.url()).href);
+    await signIn(page);
+    await page.goto(db.redirect);
+    for (let i = 0; i < 3; i++) await page.getByRole("button", { name: copy.onboarding.next }).click();
+    await page.getByRole("button", { name: copy.onboarding.finish }).click();
+    const tour = page.locator("[data-tour-card]");
+    await expect(tour).toContainText(copy.tour.steps[0][0]);
+    await tour.getByRole("button", { name: copy.tour.skip }).click();
+    await expect(page.locator("#calc-size")).toHaveValue("50");
+    await expect(page.locator("#calc-readout")).toContainText("41.40");
+    const density = values(copy.calc.densityLineFamily, { d: "0.87" });
+    await expect(page.locator("[data-quick-result], #calc-readout").getByText(density, { exact: true }).filter({ visible: true })).toHaveCount(1);
+  });
+
   test(`${locale}: count sign-in, onboarding, and first batch`, async ({ page }, info) => {
     const flow = journey("signup", locale, page, info);
     const db = await sellerApi(page, locale, { firstVisit: true });
@@ -140,7 +202,7 @@ for (const [locale, copy] of [["en", en], ["ar", ar]]) {
     for (let n = 1; n <= 4; n++) {
       flow.screen();
       await expect(page.getByText(values(copy.onboarding.step, { n }), { exact: true })).toBeVisible();
-      if (n > 1) await expect(page.locator("legend")).toBeFocused();
+      if (n > 1) await expect(page.locator("legend span")).toBeFocused();
       if (n < 4) await flow.tap(page.getByRole("button", { name: copy.onboarding.next }));
     }
     await flow.tap(page.getByRole("button", { name: copy.onboarding.finish }));
@@ -155,22 +217,63 @@ for (const [locale, copy] of [["en", en], ["ar", ar]]) {
     await flow.finish();
   });
 
+  test(`${locale}: saving keeps keyboard focus unless the user moves on`, async ({ page, browserName }) => {
+    const db = await sellerApi(page, locale);
+    await signIn(page);
+    await page.goto(locale === "ar" ? "/ar/bench" : "/bench");
+    await page.getByRole("combobox", { name: copy.calc.name }).fill(scent);
+    let release;
+    const pending = new Promise(resolve => { release = resolve; });
+    let posts = 0;
+    await page.route("**/api/batches", async route => {
+      if (route.request().method() === "POST") {
+        posts++;
+        await pending;
+      }
+      await route.fallback();
+    });
+    await page.getByRole("button", { name: copy.calc.log, exact: true }).press("Enter");
+    const saving = page.getByRole("button", { name: copy.calc.saving, exact: true });
+    await expect(saving).toBeFocused();
+    await expect(saving).toBeDisabled();
+    await page.keyboard.press("Space");
+    await page.keyboard.press("Enter");
+    // WebKit uses Option-Tab to include buttons in keyboard navigation.
+    await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
+    const next = page.getByRole("button", { name: copy.calc.formulas.save, exact: true });
+    await expect(next).toBeFocused();
+    release();
+    const door = page.locator("[data-journal-door]");
+    await expect(door).toBeVisible();
+    await expect(next).toBeFocused();
+    await page.keyboard.press(browserName === "webkit" ? "Alt+Shift+Tab" : "Shift+Tab");
+    await expect(door).toBeFocused();
+    expect(posts).toBe(1);
+    expect(db.batches).toHaveLength(1);
+  });
+
   test(`${locale}: count logged batch to first note`, async ({ page }, info) => {
     const flow = journey("journal", locale, page, info);
     const db = await sellerApi(page, locale);
     await signIn(page);
     await page.goto(locale === "ar" ? "/ar/bench" : "/bench");
-    await logFromBench(page, journey("setup", locale, page, info), copy);
+    await page.getByRole("combobox", { name: copy.calc.name }).fill(scent);
+    await page.getByRole("button", { name: copy.calc.log, exact: true }).press("Enter");
+    await expect(page.locator("[data-journal-door]")).toBeFocused();
     flow.screen(); // The Bench after saving is the start of this journey.
+    await expect(page.getByText(values(copy.calc.loggedNo, { no: "001" }))).toBeVisible();
     await flow.tap(page.locator("[data-journal-door]"));
     await expect(page).toHaveURL(new RegExp(`/journal\\?batch=${db.batches[0].id}$`));
     const note = page.getByLabel(copy.journal.page.note, { exact: true });
     await flow.wait("Journal ready", () => expect(note).toBeVisible());
+    await expect(page.locator('[data-node="d1"]')).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("[data-note-block] h3")).toContainText(locale === "ar" ? "اليوم 0" : "Day 0");
     flow.screen();
     await flow.type(note, "A softer opening.");
     await flow.tap(page.getByRole("button", { name: copy.journal.page.save, exact: true }));
     await flow.wait("note saved", () => expect(page.getByRole("status").filter({ hasText: copy.journal.page.saved })).toBeVisible());
     expect(db.batches[0].batch_checkins[0].note).toBe("A softer opening.");
+    expect(db.batches[0].batch_checkins[0].scheduled_day).toBe(0);
     await flow.finish();
   });
 

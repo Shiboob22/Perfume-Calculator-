@@ -34,3 +34,12 @@ export const BENCH_FLACON_BOX = Object.freeze([112, 140]);
 export function benchHref(size, pct) {
   return `/bench?${new URLSearchParams({ size: String(size), unit: "ml", conc: String(pct), ref: "home" })}`;
 }
+
+// Only the public card's choices can appear before sign-in. Never echo free text.
+export function homeBottle(search) {
+  const params = new URLSearchParams(search);
+  if (params.get("ref") !== "home" || params.get("unit") !== "ml") return null;
+  const size = BENCH_SIZES.find((s) => String(s) === params.get("size"));
+  const strength = BENCH_STRENGTHS.find((s) => String(s.pct) === params.get("conc"));
+  return size && strength ? { size, pct: strength.pct } : null;
+}

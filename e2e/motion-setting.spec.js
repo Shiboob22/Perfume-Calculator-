@@ -158,6 +158,13 @@ test("a device asking for reduced motion starts on Calm and is told why", async 
   const g = group(page).last();
   await expect(g.getByRole("radio", { name: en.settings.motion.calm })).toBeChecked();
   await expect(g).toContainText(en.settings.motion.system);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(g).not.toContainText(en.settings.motion.system);
+  await expect(g.getByRole("radio", { name: en.settings.motion.full })).toBeChecked();
+  await g.getByText(en.settings.motion.off, { exact: true }).click();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(g).toContainText(en.settings.motion.system);
+  await expect(g.getByRole("radio", { name: en.settings.motion.off })).toBeChecked();
 });
 
 test("home: under Calm the scroll scene and the 3D pour stay still", async ({ page }) => {

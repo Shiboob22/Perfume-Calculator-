@@ -164,3 +164,20 @@ test("Arabic at 320 px: sends locale ar, no sideways scroll, no axe violations, 
   await check("results");
   expect(asked[0].locale).toBe("ar");
 });
+
+for (const [locale, copy] of [["en", en], ["ar", ar]]) {
+  test(`room feedback: Nose shows matched accords once in ${locale}`, async ({ page }) => {
+    await flags(page, "motion", "nose");
+    await signIn(page);
+    await fakeApi(page, { locale });
+    await page.goto("/nose");
+    await page.getByLabel(copy.nose.label).fill(locale === "ar" ? "خشب وعنبر للشتا" : "warm and woody for winter");
+    await page.getByRole("button", { name: copy.nose.ask }).click();
+    const results = page.locator(".k-nose-picks");
+    await expect(results).toHaveCSS("animation-name", "none");
+    await expect(results.locator(".mo-ember").first()).toHaveCSS("animation-name", "mo-ember");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(results.locator(".mo-ember").first()).toHaveCSS("animation-name", "none");
+    await expect(results.getByText("Amber Wood")).toBeVisible();
+  });
+}

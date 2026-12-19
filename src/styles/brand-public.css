@@ -91,6 +91,45 @@
 .k-public-band-link { color: var(--k-enamel); }
 .k-public-band-link:focus-visible, .k-about-hero :focus-visible { outline-color: var(--k-mustard); }
 
+/* A line of type settles into place, then the receipt rule draws. The
+   first paint includes the entire headline, photograph and working controls. */
+.k-guide-rule { color: var(--c-ink); }
+.k-demo-rule { color: var(--c-line); }
+@keyframes k-set-type {
+  from { translate: 0 var(--mo-d-s); }
+  to { translate: 0 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-intro]:not([data-mo-level]) :is(.k-public-hero h1 > span, .k2-hero h1) {
+    animation: k-set-type var(--mo-base) var(--mo-ease) var(--k-stamp-duration) backwards;
+  }
+  html[data-intro] .k-public-hero h1 > span:nth-child(2) {
+    animation-delay: calc(var(--k-stamp-duration) + var(--mo-step));
+  }
+  html[data-intro] .k-public-hero h1 > span:nth-child(3) {
+    animation-delay: calc(var(--k-stamp-duration) + 2 * var(--mo-step));
+  }
+  html[data-intro]:not([data-mo-level]) :is(.k-public-hero, .k2-hero) .k-demo-rule:not([data-mo]) {
+    animation: mo-draw var(--k-level-duration) var(--mo-ease) var(--mo-base) backwards;
+  }
+  html[data-motion]:not([data-mo-level]) .k-guide-arrow {
+    transition: translate var(--mo-fast) var(--mo-ease);
+  }
+  html[data-motion]:not([data-mo-level]) .k-guide-rows a:is(:hover, :focus-visible) .k-guide-arrow {
+    translate: calc(var(--mo-dir) * var(--mo-d-xs)) 0;
+  }
+  html[data-motion]:not([data-mo-level]) .k-public-faq summary > span {
+    transition: transform var(--mo-fast) var(--mo-ease);
+  }
+  html[data-motion]:not([data-mo-level]) .k-public-faq details[open] > p {
+    animation: k-set-type var(--mo-fast) var(--mo-ease);
+  }
+}
+html[data-motion][data-mo-level] :is(.k-guide-rule, .k-demo-rule).mo-line[data-mo] {
+  animation: none;
+  transform: none;
+}
+
 .k-public-faq { border-block-start: 1px solid var(--c-line); }
 .k-public-faq > details { border-block-end: 1px dashed var(--c-line); }
 
@@ -111,150 +150,123 @@
   .k-about-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
 
-/* Public navigation. Fit the actions to the viewport without scrolling the header. */
+/* Level Rail. Native disclosure keeps the links available before hydration. */
 .k-public-header {
-  background: var(--c-paper);
+  background: var(--c-card);
+  color: var(--c-ink);
   border-block-end: 1px solid var(--c-line);
+  font: 700 var(--k-body-small)/1.5 var(--k-font-body);
 }
-
-.k-public-header-inner {
-  display: grid;
-  grid-template: "brand tools" auto "nav nav" auto / minmax(0, 1fr) auto;
+.k-public-header-inner, .k-public-nav, .k-public-rail, .k-public-language,
+.k-public-header :is(a, button, summary), .k-public-language span {
+  display: flex;
   align-items: center;
   gap: var(--k-space-1);
-  padding-block: var(--k-space-1);
 }
-
-.k-public-header-brand {
-  grid-area: brand;
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 44px;
+.k-public-header-inner { padding-block: var(--k-space-2); gap: var(--k-space-3); }
+.k-public-header-brand { flex: none; }
+.k-public-menu { display: none; }
+.k-public-nav { flex: 1; flex-wrap: wrap; }
+.k-public-rail, .k-public-language, .k-public-nav button {
+  border: 1px solid var(--c-line);
+  border-radius: var(--k-radius-pill);
 }
-
-.k-public-header-tools {
-  grid-area: tools;
-  display: flex;
+.k-public-rail {
+  margin-inline-end: auto;
+  padding: 4px;
+  gap: 2px;
+  background: var(--c-paper);
   flex-wrap: wrap;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 4px;
 }
-
-.k-public-header-tools > :is(a, button) {
-  min-inline-size: 44px;
-  padding-inline: var(--k-space-1);
+.k-public-header :is(a, button, summary), .k-public-language span {
   justify-content: center;
-  border-radius: var(--k-radius-pill);
-}
-
-.k-public-nav {
-  grid-area: nav;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-inline-size: 0;
-  padding-block-start: 4px;
-  border-block-start: 1px solid var(--c-line);
-}
-
-/* Phones and tablets: one row that scrolls sideways, fading at its end so the cut reads as "more". */
-.k-public-nav-links {
-  display: flex;
-  gap: 4px;
-  flex: 1 1 auto;
-  min-inline-size: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding-block: 4px; /* room for the focus ring inside the scroller */
-  padding-inline: 4px 24px;
-  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
-  mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
-}
-.k-public-nav-links::-webkit-scrollbar { display: none; }
-[dir="rtl"] .k-public-nav-links {
-  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 24px), transparent);
-  mask-image: linear-gradient(to left, #000 calc(100% - 24px), transparent);
-}
-
-.k-public-nav-link {
-  position: relative;
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
   min-block-size: 44px;
-  padding-inline: 10px;
-  border: 1px solid transparent;
   border-radius: var(--k-radius-pill);
-  color: var(--c-ink);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  line-height: 1.2;
   white-space: nowrap;
 }
-
-/* Icons only where the row has room for them. */
-@media (max-width: 1279px) {
-  .k-public-nav-link > svg { display: none; }
+.k-public-nav-link, .k-public-signin { position: relative; padding-inline: clamp(8px, 1vw, 16px); }
+.k-public-language { gap: 0; padding: 2px; font-weight: 800; }
+.k-public-language :lang(en) { order: -1; }
+.k-public-language > *, .k-public-nav button, .k-public-menu summary { min-inline-size: 44px; }
+.k-public-language span, .k-public-rail .k-public-nav-link[aria-current], .k-public-menu[open] summary {
+  background: var(--c-ink);
+  color: var(--c-card);
 }
-
-.k-public-nav-link[aria-current="page"] {
-  color: var(--c-action-text);
-  background: var(--c-sand);
-}
-
-.k-public-nav-account { display: flex; flex: none; }
-.k-public-nav-account .k-public-nav-link {
-  border-color: var(--c-field);
-  color: var(--c-action-text);
-}
-
-.k-public-nav-indicator {
+.k-public-nav-indicator, .k-public-rail .k-public-nav-link:not([aria-current])::before {
+  content: "";
+  transform: scaleX(0);
   position: absolute;
-  inset-inline: var(--k-space-1);
-  inset-block-end: 0;
-  block-size: 2px;
+  inset-block-end: 4px;
+  inline-size: 24px;
+  block-size: 3px;
+  background: var(--k-mark-fill);
   border-radius: var(--k-radius-pill);
-  background: currentColor;
 }
-
-@media (hover: hover) {
-  .k-public-header-tools > :is(a, button):hover,
-  .k-public-nav-link:hover { background: var(--c-sand); }
+.k-public-nav-indicator, .k-public-rail .k-public-nav-link:not([aria-current]):is(:hover, :focus-visible)::before {
+  transform: scaleX(1);
 }
-
-.k-public-header :is(a, button):focus-visible {
-  outline: 2px solid var(--c-focus);
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion]:not([data-mo-level]) .k-public-rail .k-public-nav-link:not([aria-current])::before {
+    transform-origin: left center;
+    transition: transform var(--mo-fast) var(--mo-ease);
+  }
+  html[data-motion]:not([data-mo-level]) .k-public-rail .k-public-nav-link:not([aria-current]):dir(rtl)::before {
+    transform-origin: right center;
+  }
+}
+.k-public-header .k-public-action {
+  background: var(--k-mark-fill);
+  color: var(--k-rail-label);
+  padding-inline: var(--k-space-3);
+  min-block-size: 48px;
+  font-weight: 800;
+}
+.k-public-header :is(a, button, summary):focus-visible {
+  outline: 3px solid var(--c-focus);
   outline-offset: 2px;
 }
-
-@media (min-width: 960px) {
+@media (hover: hover) {
+  .k-public-nav :is(.k-public-signin, button, .k-public-language a):hover { background: var(--c-sand); }
+  .k-public-rail .k-public-nav-link:hover { background: var(--c-ink); color: var(--c-card); }
+  .k-public-action:hover { box-shadow: 0 0 0 2px var(--c-card), 0 0 0 4px var(--k-mark-fill); }
+}
+@media (max-width: 1199px) {
   .k-public-header-inner {
-    grid-template: "brand nav tools" auto / auto minmax(0, 1fr) auto;
-    column-gap: clamp(12px, 2vw, 24px);
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: var(--k-space-1);
   }
-
-  .k-public-nav {
-    padding-block-start: 0;
-    border-block-start: 0;
-  }
-
-  .k-public-nav-links {
-    justify-content: safe center;
+  .k-public-header-brand img { inline-size: min(39vw, 134px); block-size: auto; }
+  .k-public-menu { display: block; grid-area: 1 / 3; }
+  .k-public-menu summary { cursor: pointer; border: 1px solid var(--c-line); }
+  .k-public-menu summary::-webkit-details-marker { display: none; }
+  .k-public-menu[open] svg:first-child, .k-public-menu:not([open]) svg:last-child { display: none; }
+  .k-public-nav { display: contents; }
+  .k-public-language { grid-area: 1 / 2; }
+  .k-public-menu:not([open]) + nav > :not(.k-public-language) { display: none; }
+  .k-public-rail {
+    grid-column: 1 / -1;
+    flex-direction: column;
+    align-items: stretch;
+    margin: var(--k-space-2) 0;
     padding: 0;
-    -webkit-mask-image: none;
-    mask-image: none;
+    background: none;
+    border: 0;
   }
-
-  .k-public-nav-link { font-size: 0.875rem; }
-
-  .k-public-header-tools {
-    padding-inline-start: var(--k-space-1);
-    border-inline-start: 1px solid var(--c-line);
+  .k-public-rail .k-public-nav-link {
+    justify-content: space-between;
+    padding-inline: var(--k-space-2);
+    border-radius: 0;
+    border-block-end: 1px solid var(--c-line);
+    min-block-size: 56px;
+    font-size: var(--k-heading-size);
+    font-weight: 800;
   }
+  .k-public-nav-link::after { content: "↗" / ""; font-size: var(--k-body-size); }
+  .k-public-nav-link:dir(rtl)::after { content: "↖" / ""; }
+  .k-public-nav button { grid-column: 1; justify-self: start; }
+  .k-public-signin { grid-column: 2 / -1; justify-self: end; }
+  .k-public-action { grid-column: 1 / -1; margin-block: var(--k-space-1); }
 }
 
 /* A photo's box before its image arrives (lazy, below the fold): the bench's
@@ -366,6 +378,12 @@
   background: linear-gradient(to top, rgb(20 18 17 / .9), rgb(20 18 17 / .45) 55%, rgb(20 18 17 / .55));
 }
 .k2-hero { min-block-size: min(100svh, 920px); }
+/* In the stacked layout the copy sits over the window, above the receipt. */
+@media (max-width: 899.98px) {
+  .k2-hero::after {
+    background: linear-gradient(to bottom, rgb(20 18 17 / .55), rgb(20 18 17 / .8) 20% 38%, rgb(20 18 17 / .45) 55%, rgb(20 18 17 / .9));
+  }
+}
 .k2-chapter { min-block-size: min(88svh, 820px); }
 .k2-hero-grid,
 .k2-chapter-grid {
@@ -390,6 +408,8 @@
 .k2-unit { font-size: .4em; }
 .k2-card > * { box-shadow: 0 24px 60px rgb(0 0 0 / .35); }
 @media (min-width: 900px) {
+  /* Leave room for the public header. Taller receipts still grow the hero. */
+  .k2-hero { min-block-size: min(90svh, 920px); }
   .k2-hero-grid { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
   .k2-chapter-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 420px); }
 }
@@ -427,7 +447,6 @@
   border-radius: 3px;
   background: var(--k-cobalt);
   transform-origin: left center;
-  transition: transform var(--mo-slow) var(--mo-ease);
 }
 [dir="rtl"] .k2-fill { transform-origin: right center; }
 .k2-fill[data-ready] { background: var(--k-ready); }
@@ -449,7 +468,9 @@
 .k2-curve path { fill: none; stroke: var(--k-ink); stroke-width: 2; }
 .k2-curve circle { fill: var(--k-ink); }
 .k2-curve .k2-peak { fill: none; stroke: var(--k-ready); stroke-width: 2; }
-@media (prefers-reduced-motion: reduce) { .k2-fill { transition: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-mo-level]) .k2-fill { transition: transform var(--mo-slow) var(--mo-ease); }
+}
 @media (min-width: 1024px) {
   .k2-days-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
   .k2-marks li { min-block-size: 40svh; align-content: center; }
@@ -511,6 +532,10 @@
 .k-signin-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(20 18 17 / .6), rgb(20 18 17 / .15) 45%, rgb(20 18 17 / .4)); }
 /* The language switch is always over the photo; the logo is too on phones (beside the form from 768 px). Inline colour beats a class. */
 .k-signin-head > button { color: #fff !important; }
+.k-signin-head > button:focus-visible {
+  outline-color: currentColor;
+  box-shadow: 0 0 0 5px var(--k-ink);
+}
 @media (max-width: 767px) { .k-signin-head .kyphira-logo { content: var(--logo-reversed); } }
 .k-signin-form { grid-area: form; }
 .k-signin-card { grid-area: card; }

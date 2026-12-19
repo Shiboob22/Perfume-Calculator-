@@ -35,8 +35,8 @@ import RestingLine from "./journal/RestingLine";
 import { NotesDueLine, LowStockLine } from "./BenchNeeds";
 import { useMinWidth } from "../lib/useMinWidth";
 import { useBenchTour, TourLayer, TakeTour } from "./tour/BenchTour";
-import { COUNT_UP_MS, countUp, tourStrength } from "../lib/tour";
-import { reduced } from "../motion/env.js";
+import { tourStrength } from "../lib/tour";
+import { calm } from "../motion/env.js";
 import { useSceneCtx } from "../motion/gsap/index.js";
 import { stamp } from "./calc/scene.js";
 import { FromOil, Adjust, Run } from "./calc/Modes";
@@ -151,10 +151,11 @@ function AmountWithUnit({ id, label, unitLabel, value, onChange, unit, onUnitCha
 // the inputs, so it is hidden there (audit F9). A display only, not a control (nothing
 // to tap over the fields it passes), and hidden from screen readers, who have
 // the full readout and its live region.
-function QuickResult({ shown, t }) {
+function QuickResult({ shown, t, density }) {
   return (
     <div aria-hidden="true" data-quick-result
-      className="k-room-band lg:hidden sticky z-30 -mx-4 -mb-4 sm:-mx-6 sm:-mb-6 mt-6 flex px-4 py-2 bottom-[calc(60px+env(safe-area-inset-bottom))] md:bottom-[env(safe-area-inset-bottom)]">
+      className={`k-room-band lg:hidden sticky z-30 -mx-4 -mb-4 sm:-mx-6 sm:-mb-6 mt-6 flex flex-col px-4 ${density ? "[&>[data-scale]]:py-0.5" : "py-2"} bottom-[calc(60px+env(safe-area-inset-bottom))] md:bottom-[env(safe-area-inset-bottom)]`}>
+      {density && <p className="text-xs text-center leading-4 py-1">{density}</p>}
       <ScaleDisplay variant="bar" decorative rows={[
         { key: "oil", label: t("calc.quick.oil"), grams: shown.oilG },
         { key: "ethanol", label: t("calc.quick.ethanol"), grams: shown.ethanolG },
@@ -209,10 +210,10 @@ function ReadoutRow({ label, weight, volume, bold }) {
       </span>
       <span className="text-end whitespace-nowrap shrink-0 ms-3">
         <span className={`block font-mono text-sm ${bold ? "font-semibold" : ""}`} style={{ color: COLORS.ink }}>
-          {fmt2(weight)} g&nbsp;&nbsp;/&nbsp;&nbsp;{fmt2(volume)} mL
+          <bdi dir="ltr">{fmt2(weight)} g&nbsp;&nbsp;/&nbsp;&nbsp;{fmt2(volume)} mL</bdi>
         </span>
         <span className="block font-mono text-xs mt-0.5" style={{ color: COLORS.ink }}>
-          {fmt2(oz)} oz&nbsp;&nbsp;/&nbsp;&nbsp;{fmt2(flOz)} fl oz
+          <bdi dir="ltr">{fmt2(oz)} oz&nbsp;&nbsp;/&nbsp;&nbsp;{fmt2(flOz)} fl oz</bdi>
         </span>
       </span>
     </div>
@@ -464,6 +465,12 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
   // In a blend the concentrate's density and price per gram are the blend's;
   // a measured density belongs to a single oil, so it is not used there.
   const oilDensity = mix?.density ?? measuredDensityValue ?? densities[tierKey];
+  const densityLine = blendOn && mix?.density
+    ? t("calc.blend.density", { d: fmt2(mix.density) })
+    : t(measuredDensityValue != null ? "calc.densityLineMeasured" : "calc.densityLineFamily", { d: fmt2(oilDensity) });
+  // Onboarding retains the linked measurements and drops the referral tag.
+  const linkedDensity = prefill.unit === "ml" && prefill.size != null && prefill.conc != null
+    && !prefill.name && !prefill.family && !prefill.recipe && mode === "bottle" && !blendOn ? densityLine : null;
   const priceUsed = mix ? (mix.avgPrice > 0 ? Math.round(mix.avgPrice * 10000) / 10000 : "") : pricePerGram;
   // "Last paid …" under the oil price when it came from the matched oil's
   // saved price (0051). The date is that note's last write.
@@ -482,10 +489,19 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
     ...(sellerOn ? { ethanolPricePerL, bottles, packagingCost, labourMinutes, labourRate, salePrice } : {}),
   }), [batchSize, batchUnit, concPct, densities, oilDensity, priceUsed, actualOilG, actualEthG, sellerOn,
     ethanolPricePerL, bottles, packagingCost, labourMinutes, labourRate, salePrice]);
-  // One animation clock for the readout's scale, the flacon and the phone's pinned bar.
+  // Only the bottle interpolates. Receipts always use the calculated weights.
   const [clock] = useState(createBenchClock);
-  useEffect(() => clock.retarget(benchTarget(result.shown)), [clock, result.shown]);
-  useEffect(() => () => clock.stop(), [clock]);
+  useEffect(() => clock.retarget(benchTarget(result.shown), { jump: calm() }), [clock, result.shown]);
+  useEffect(() => {
+    const settle = () => { if (calm() || document.hidden) clock.finish(); };
+    window.addEventListener("mo-env", settle);
+    document.addEventListener("visibilitychange", settle);
+    return () => {
+      window.removeEventListener("mo-env", settle);
+      document.removeEventListener("visibilitychange", settle);
+      clock.stop();
+    };
+  }, [clock]);
   // What bench mode pours: the batch on this sheet (also the tour's demo).
   const benchPlan = () => ({
     name: fragName.trim(),
@@ -510,10 +526,10 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
   // changes the plan: the cost stop is a preview drawn in the browser.
   const [tourPour, setTourPour] = useState(null); // the demo run while the tour shows Pour along
   const [costPreview, setCostPreview] = useState(false);
-  const [costK, setCostK] = useState(null); // the preview's count-up, 0 → 1; null = final
-  const countRaf = useRef(0);
   const [toJournal, setToJournal] = useState(false);
-  const clearTourBits = () => { cancelAnimationFrame(countRaf.current); setTourPour(null); setCostPreview(false); setCostK(null); };
+  const tourReturnTarget = useRef(null);
+  const returnToBench = useRef(false);
+  const clearTourBits = () => { setTourPour(null); setCostPreview(false); };
   const tour = useBenchTour({
     profile: profileState,
     capture: () => ({ concPct, mode, formulaType, blend, measured: measuredDensityValue, chosenConc: chosen.current.conc, upgrade: peekUpgrade() }),
@@ -524,28 +540,17 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
       if (key === "sheet") { setFormulaType("simple"); setConcPct(tourStrength(snap.concPct)); }
       else if (key === "blend" || key === "scale") switchType("blend");
       else if (key === "pour") setTourPour(benchPlan());
-      else if (key === "cost" && !sellerOn) {
-        setCostPreview(true);
-        if (!reduced()) {
-          const t0 = performance.now();
-          const tick = (now) => {
-            const p = (now - t0) / COUNT_UP_MS;
-            setCostK(p < 1 ? countUp(p) : null);
-            if (p < 1) countRaf.current = requestAnimationFrame(tick);
-          };
-          setCostK(0);
-          countRaf.current = requestAnimationFrame(tick);
-        }
-      } else if (key === "upgrade") openUpgrade(null);
+      else if (key === "cost" && !sellerOn) setCostPreview(true);
+      else if (key === "upgrade") openUpgrade(null);
     },
     restore: (snap) => {
+      returnToBench.current = !snap.upgrade?.open;
       clearTourBits();
       setConcPct(snap.concPct); setMode(snap.mode); setFormulaType(snap.formulaType); setBlend(snap.blend); setMeasuredDensity(snap.measured);
       chosen.current.conc = snap.chosenConc;
       if (snap.upgrade?.open) openUpgrade(snap.upgrade.reason); else closeUpgrade();
     },
   });
-  useEffect(() => () => cancelAnimationFrame(countRaf.current), []);
   // First visit (per user, or per browser signed out), or ?tour=1 (also from
   // the More sheet or Account while the Bench is open): start by itself.
   const tourAsked = searchParams.get("tour") === "1";
@@ -561,6 +566,19 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
   }, [tour.ready, tour.seen, tourAsked]); // eslint-disable-line react-hooks/exhaustive-deps
   // "Open the Journal" on the last stop: leave once the page is put back (and its draft saved).
   useEffect(() => { if (toJournal && !tour.tour) navigate("/journal"); }, [toJournal, tour.tour, navigate]);
+  useEffect(() => {
+    if (tour.tour || toJournal || !returnToBench.current) return;
+    returnToBench.current = false;
+    const focusBench = () => {
+      // Escape can also dismiss the tour while the user is editing a field.
+      if (document.activeElement === document.body) tourReturnTarget.current?.focus();
+    };
+    // The last stop keeps the Bench inert until the upgrade sheet closes.
+    const sheet = document.querySelector('dialog[data-tour="upgrade"][open]');
+    if (!sheet) return focusBench();
+    sheet.addEventListener("close", focusBench, { once: true });
+    return () => sheet.removeEventListener("close", focusBench);
+  }, [tour.tour, toJournal]);
 
   const money = (v, digits = 2) => `${v.toFixed(digits)} ${currency}`;
   const seller = sellerOn ? { ethanolPricePerL, bottles, packagingCost, overheadCost, wastagePct, labourMinutes, labourRate, salePrice, currency } : undefined;
@@ -772,7 +790,8 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
   const modesRow = (
     <div role="group" aria-label={t("calc.modes.label")} onKeyDown={onChoiceKeys} className="flex flex-wrap gap-2 mb-6">
       {MODES.map((m) => (
-        <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}
+        <button key={m} ref={mode !== "bottle" && mode === m ? tourReturnTarget : null}
+          type="button" aria-pressed={mode === m} onClick={() => setMode(m)}
           className="kx-chip px-3 text-sm border min-h-[44px]"
           style={choice(mode === m)}>
           {t(`calc.modes.tabs.${m}`)}
@@ -850,7 +869,8 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
           <h2 className="sr-only lg:not-sr-only text-xl font-serif lg:mb-3" style={{ color: COLORS.forestDeep }}>{t("calc.benchSheet")}</h2>
           <div role="group" aria-label={t("calc.blend.mode")} onKeyDown={onChoiceKeys} className="inline-flex gap-1 mb-3 lg:mb-5">
             {["simple", "blend"].map((k) => (
-              <button key={k} type="button" aria-pressed={(k === "blend") === blendOn} onClick={() => switchType(k)}
+              <button key={k} ref={(k === "blend") === blendOn ? tourReturnTarget : null}
+                type="button" aria-pressed={(k === "blend") === blendOn} onClick={() => switchType(k)}
                 className="kx-chip min-h-[44px] px-4 text-sm border"
                 style={choice((k === "blend") === blendOn)}>
                 {t(`calc.blend.${k}`)}
@@ -995,10 +1015,8 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
             <LowStockLine />
           </nav>
 
-          <p data-density-line className="mt-2 mb-2 text-sm" style={{ color: COLORS.ink }}>
-            {blendOn && mix?.density
-              ? t("calc.blend.density", { d: fmt2(mix.density) })
-              : t(measuredDensityValue != null ? "calc.densityLineMeasured" : "calc.densityLineFamily", { d: fmt2(oilDensity) })}
+          <p data-density-line className={linkedDensity ? "sr-only" : "my-2 text-sm"} style={{ color: COLORS.ink }}>
+            {densityLine}
           </p>
           <details className="mb-5">
             <summary className="min-h-[44px] inline-flex items-center text-caption font-semibold cursor-pointer" style={{ color: COLORS.forestDeep }}>{t("calc.densities")}</summary>
@@ -1020,15 +1038,16 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
             {!blendOn && <MeasuredDensity value={measuredDensityValue} onChange={setMeasuredDensity} referenceDensity={densities[tierKey]} />}
           </details>
 
-          <QuickResult shown={result.shown} t={t} />
+          <QuickResult shown={result.shown} t={t} density={linkedDensity} />
         </div>
 
         <div id="calc-readout" className="k-room-receipt p-6 scroll-mt-4 lg:sticky lg:top-6">
           <h2 className="text-micro uppercase tracking-[0.15em] rtl:tracking-normal mb-5" style={{ color: COLORS.dim }}>{t("calc.readout")}</h2>
           <p className="mb-1 text-micro uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.dim }}>{t("calc.total")}</p>
-          <p dir="ltr" className="font-mono leading-none tracking-[-0.02em] tabular-nums mb-5" style={{ fontSize: "clamp(3.5rem, 9vw, 5rem)" }}>
+          <p dir="ltr" className={`font-mono leading-none tracking-[-0.02em] tabular-nums mb-5 ${linkedDensity ? "lg:mb-1" : ""}`} style={{ fontSize: "clamp(3.5rem, 9vw, 5rem)" }}>
             <ReceiptReading value={fmt2(result.shown.totalG)} print /><span className="text-2xl ms-2" style={{ color: COLORS.dim }}>g</span>
           </p>
+          {linkedDensity && <p aria-hidden="true" className="hidden lg:block mb-4 text-sm" style={{ color: COLORS.inkSoft }}>{linkedDensity}</p>}
           <BenchInstrument clock={clock} shown={result.shown} pct={concPct} blend={blendOn ? blend : null} t={t}
             label={t(blendOn ? "calc.blend.concentrate" : "calc.oil")} />
           <RatioBar oilG={result.shown.oilG} ethanolG={result.shown.ethanolG} caption={t("calc.byWeight")} className="mb-4" />
@@ -1193,7 +1212,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
             {logStatus === "saved" ? (
               <button type="button" data-journal-door onClick={() => navigate(`/journal?${new URLSearchParams({ batch: savedBatchId.current })}`)}
                 className="inline-flex items-center justify-center gap-2 px-4 min-h-[52px] text-sm font-medium"
-                style={{ backgroundColor: COLORS.mist, color: COLORS.forest, border: `1px solid ${COLORS.forest}` }}>
+                style={{ backgroundColor: COLORS.card, color: COLORS.forest, border: `1px solid ${COLORS.forest}` }}>
                 <IconBookmarkCheck size={18} /> {t("calc.savedOpen")}
               </button>
             ) : logStatus === "error" ? (
@@ -1203,7 +1222,11 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
                 <IconDiamondAlert size={18} /> {t("calc.retry")}
               </button>
             ) : (
-              <button ref={logBtn} type="button" onClick={handleLogBatch} aria-describedby={fragName.trim() ? undefined : "log-needs-name"} disabled={!fragName.trim() || logStatus === "saving" || !(Number(batchSize) > 0 && Number(concPct) > 0 && Number(concPct) < 100)}
+              // Native disabled drops focus before this button becomes the Journal action.
+              <button ref={logBtn} type="button" onClick={logStatus === "saving" ? undefined : handleLogBatch}
+                aria-disabled={logStatus === "saving" || undefined}
+                aria-describedby={fragName.trim() ? undefined : "log-needs-name"}
+                disabled={!fragName.trim() || !(Number(batchSize) > 0 && Number(concPct) > 0 && Number(concPct) < 100)}
                 className="kx-primary inline-flex items-center justify-center gap-2 px-4 min-h-[52px] text-sm font-medium">
                 <IconBookmark size={18} /> {logStatus === "saving" ? t("calc.saving") : t("calc.log")}
               </button>
@@ -1262,7 +1285,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
       )}
       {mode === "bottle" && (
         <div data-tour="cost">
-        <CostCard unlocked={sellerOn} compact={!wide} preview={costPreview} countK={costK} onUnlock={() => openUpgrade("cost")} t={t} currency={currency}
+        <CostCard unlocked={sellerOn} compact={!wide} preview={costPreview} onUnlock={() => openUpgrade("cost")} t={t} currency={currency}
           oilG={result.shown.oilG} ethMl={result.shown.ethanolMl} totMl={result.shown.totalMl}
           oilPrice={blendOn ? Number(priceUsed) || 0 : pricePerGram} onOilPrice={setPricePerGram} oilReadOnly={blendOn} oilHint={oilLastPaid || undefined}
           ethPrice={ethanolPricePerL} onEthPrice={setEthanolPricePerL} pack={packagingCost} onPack={handlePack} packHint={packFrom.length ? t("calc.packFromSupplies", { names: packFrom.join(", ") }) : undefined}

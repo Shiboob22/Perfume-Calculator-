@@ -840,3 +840,26 @@ test("rapid re-sorting with room motion on settles with rows in place and no lef
   expect(transforms.every((t) => t === "none")).toBe(true);
   await expect.poll(() => order(page)).toEqual([id(1), id(2), id(3), id(4), id(5)]);
 });
+
+for (const locale of ["en", "ar"]) {
+  test(`room feedback: Journal follows the selected milestone in ${locale}`, async ({ page }) => {
+    await signIn(page);
+    await fakeApi(page, { locale });
+    await page.goto("/journal?flag=motion&batch=" + id(4));
+    const cursor = page.locator(".k-journal-cursor");
+    const aligned = () => cursor.evaluate(el => {
+      const ring = el.getBoundingClientRect();
+      const dot = el.parentElement.querySelector('[data-node][aria-pressed="true"]').getBoundingClientRect();
+      return Math.abs(ring.x + ring.width / 2 - dot.x - dot.width / 2) < 1 && Math.abs(ring.y - dot.y) < 1;
+    });
+    await expect(cursor).toBeVisible();
+    await expect(cursor).toHaveCSS("transition-duration", "0.25s");
+    await page.locator('[data-node="d1"]').click();
+    await page.locator('[data-node="m1"]').click();
+    await expect.poll(aligned).toBe(true);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.locator('[data-node="w1"]').click();
+    await expect(cursor).toHaveCSS("transition-duration", "0s");
+    expect(await aligned()).toBe(true);
+  });
+}

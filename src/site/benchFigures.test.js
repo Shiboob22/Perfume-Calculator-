@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   benchFigures, benchHref, benchTarget, BENCH_EMPTY, BENCH_FLACON_BOX, BENCH_INTRO_PACE, BENCH_JITTER,
-  BENCH_SEEN_AT, BENCH_SIZES, BENCH_STRENGTHS,
+  BENCH_SEEN_AT, BENCH_SIZES, BENCH_STRENGTHS, homeBottle,
 } from "./benchFigures";
 import { bottleScale, easeOutBack } from "../lib/calc";
 
@@ -20,6 +20,17 @@ describe("live bench", () => {
   });
   it("opens the calculator at the same bottle", () => {
     expect(benchHref(50, 30)).toBe("/bench?size=50&unit=ml&conc=30&ref=home");
+  });
+  it("previews only choices from the public card, with no private fields", () => {
+    for (const size of BENCH_SIZES) for (const { pct } of BENCH_STRENGTHS) {
+      const search = new URL(benchHref(size, pct), "https://ci.invalid").search;
+      expect(homeBottle(search + "&name=Private")).toEqual({ size, pct });
+    }
+    for (const search of ["", "?ref=home", "?ref=guide&size=50&unit=ml&conc=30",
+      "?ref=home&size=50&unit=g&conc=30", "?ref=home&size=500&unit=ml&conc=30",
+      "?ref=home&size=50&unit=ml&conc=29", "?ref=home&size=50&unit=ml&conc=30x"]) {
+      expect(homeBottle(search)).toBeNull();
+    }
   });
 });
 

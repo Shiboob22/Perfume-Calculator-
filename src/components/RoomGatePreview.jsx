@@ -1,7 +1,7 @@
 import React from "react";
 import { COLORS, SHAPE } from "../lib/theme";
 import { useI18n } from "../i18n/I18nProvider";
-import WorkedExample, { WORKED_EXAMPLE } from "./WorkedExample";
+import WorkedExample, { BottleLabel, WORKED_EXAMPLE } from "./WorkedExample";
 
 // Phase 4 (web enhancements, audit 03): what a signed-out visitor sees instead
 // of the generic sign-in card when they follow a link into a room. Pure and
@@ -29,12 +29,15 @@ const SUMMARIES = {
   salon: (t) => t("auth.gate.recipe"),
 };
 
-export function RoomGateSummary({ roomId }) {
+export function RoomGateSummary({ roomId, bottle }) {
   const { t } = useI18n();
   return (
     <p data-room-preview-summary={roomId} className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm md:hidden" style={{ color: COLORS.ink }}>
-      <ExampleChip t={t} />
-      <span className="font-semibold">{SUMMARIES[roomId](t)}</span>
+      {bottle ? (
+        <><span>{t("auth.gate.yourBottle")}</span><BottleLabel bottle={bottle} /></>
+      ) : (
+        <><ExampleChip t={t} /><span className="font-semibold">{SUMMARIES[roomId](t)}</span></>
+      )}
     </p>
   );
 }
@@ -156,11 +159,10 @@ const PREVIEWS = {
 };
 
 /** The example preview for a gate room (`bench`, `journal`, …), or null outside the six. */
-export default function RoomGatePreview({ roomId }) {
+export default function RoomGatePreview({ roomId, bottle }) {
   const { t } = useI18n();
   if (roomId === "bench") {
-    // The Bench gate shows the worked example the gate already carries.
-    return <WorkedExample data-room-preview="bench" badge={<ExampleChip t={t} />} />;
+    return <WorkedExample data-room-preview="bench" badge={<ExampleChip t={t} />} bottle={bottle} />;
   }
   const Preview = PREVIEWS[roomId];
   return Preview ? <Preview t={t} roomId={roomId} /> : null;

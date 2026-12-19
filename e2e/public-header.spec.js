@@ -11,15 +11,24 @@ for (const [path, messages] of [["/", en], ["/ar/", ar]]) {
     const header = page.locator(".k-public-header");
     const nav = header.getByRole("navigation", { name: messages.site.nav.main });
     const guides = nav.getByRole("link", { name: messages.site.nav.guides });
-    const calculator = nav.getByRole("link", { name: messages.site.nav.calculator });
+    const calculator = nav.getByRole("link", { name: messages.site.nav.calculator, exact: true });
     const journal = nav.getByRole("link", { name: messages.site.nav.journal });
     const signIn = nav.getByRole("link", { name: messages.site.nav.signIn });
     const language = header.getByRole("link", { name: messages.site.nav.language });
     const theme = header.getByRole("button", { name: messages.settings.theme.label });
 
-    for (const control of [guides, calculator, journal, signIn, language, theme]) {
-      // Phones scroll the link row sideways: a link past the edge is reached by scrolling it.
-      await control.scrollIntoViewIfNeeded();
+    const toggle = header.locator("summary");
+    const action = nav.getByRole("link", { name: messages.site.nav.openBench, exact: true });
+    if (!desktop) {
+      await expect(guides).toBeHidden();
+      await toggle.click();
+      await expect(guides).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(toggle).toBeFocused();
+      await expect(guides).toBeHidden();
+      await toggle.click();
+    }
+    for (const control of [guides, calculator, journal, signIn, language, theme, action]) {
       const box = await control.boundingBox();
       expect(box).not.toBeNull();
       expect(box.x).toBeGreaterThanOrEqual(0);
@@ -27,25 +36,21 @@ for (const [path, messages] of [["/", en], ["/ar/", ar]]) {
       expect(box.height).toBeGreaterThanOrEqual(44);
     }
 
-    const navBox = await nav.boundingBox();
+    const navBox = await guides.boundingBox();
     const utilityBox = await theme.boundingBox();
     if (desktop) {
       expect(utilityBox.y).toBeLessThan(navBox.y + navBox.height);
       expect(navBox.y).toBeLessThan(utilityBox.y + utilityBox.height);
     } else {
-      expect(utilityBox.y + utilityBox.height).toBeLessThan(navBox.y);
+      expect(utilityBox.y).toBeGreaterThan(navBox.y + navBox.height);
     }
-
-    // One row of links on every width, and the header never taller than two rows of controls.
-    const header_ = await header.boundingBox();
-    expect(header_.height).toBeLessThanOrEqual(desktop ? 80 : 130);
-    const tops = new Set(await nav.getByRole("link").evaluateAll((as) => as.map((a) => Math.round(a.getBoundingClientRect().top))));
-    expect(tops.size).toBe(1);
 
     await expect(calculator).toHaveAttribute("href", path === "/" ? "/bench" : "/ar/bench");
     await theme.click();
     await expect(theme).toHaveAttribute("aria-pressed", "true");
     await guides.click();
+    await expect(page).toHaveURL(/library$/);
+    if (!desktop) await toggle.click();
     await expect(guides).toHaveAttribute("aria-current", "page");
     await expect(theme).toHaveAttribute("aria-pressed", "true");
     await language.click();

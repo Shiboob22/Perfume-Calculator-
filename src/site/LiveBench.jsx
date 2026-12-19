@@ -1,11 +1,12 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { COLORS, TYPE } from "../lib/theme";
 import { useI18n } from "../i18n/I18nProvider";
+import { localePath } from "./meta";
 import { fmt2 } from "../lib/calc";
 import { ReceiptReading } from "../components/kx/ScaleDisplay";
 import { Segmented } from "../components/Bottle";
 import { createBenchClock, useBenchFrame, useThemeName } from "../components/kx/benchClock";
-import { reduced } from "../motion/env.js";
+import { calm, DrawLine } from "../motion";
 import { IconArrow, IconBalance, IconFlameTriangle } from "../components/icons";
 import {
   BENCH_DEFAULT, BENCH_EMPTY, BENCH_FLACON_BOX, BENCH_INTRO_PACE, BENCH_JITTER, BENCH_SEEN_AT,
@@ -70,10 +71,11 @@ function Bottle({ clock, target, pct, size }) {
 }
 
 export default function LiveBench({ onTotal }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [size, setSize] = useState(BENCH_DEFAULT.size);
   const [pct, setPct] = useState(BENCH_DEFAULT.pct);
   const f = benchFigures(size, pct);
+  const href = localePath(locale, benchHref(size, pct));
   const target = benchTarget(f);
   const [clock] = useState(() => createBenchClock({ jitter: BENCH_JITTER }));
   const ref = useRef(null);
@@ -93,8 +95,8 @@ export default function LiveBench({ onTotal }) {
     last.current = key;
     if (first) { clock.retarget(latest.current); return; }
     introPlayed = true;
-    clock.retarget(latest.current, { jump: !view.current.on });
-    onTotal?.(f.total, f);
+    clock.retarget(latest.current, { jump: !view.current.on || calm() });
+    onTotal?.(f.total, f, href);
   }, [clock, size, pct]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The scroll scene's side gauge (when the card sits in it) reads this card's
@@ -127,7 +129,7 @@ export default function LiveBench({ onTotal }) {
       if (!v.on) { clock.finish(); v.sync = false; }
       else if (seen) v.sync = true;
       if (!introPlayed) {
-        if (reduced()) introPlayed = true;
+        if (calm()) introPlayed = true;
         else if (v.first && !v.on) clock.retarget(BENCH_EMPTY, { jump: true }); // below the fold: wait empty
         else if (v.first || seen) {
           if (v.first) clock.retarget(BENCH_EMPTY, { jump: true }); // already in view: pour now
@@ -139,15 +141,28 @@ export default function LiveBench({ onTotal }) {
       v.first = false;
       v.write?.();
     }, { threshold: [0, BENCH_SEEN_AT] });
+    // The offscreen preview may still be waiting with an empty bottle.
+    // A preference change must settle on the selected recipe in either case.
+    const settle = () => {
+      if (!calm()) return;
+      introPlayed = true;
+      clock.retarget(latest.current, { jump: true });
+      clock.finish();
+    };
     io.observe(el);
-    return () => io.disconnect();
+    window.addEventListener("mo-env", settle);
+    return () => {
+      io.disconnect();
+      window.removeEventListener("mo-env", settle);
+    };
   }, [clock]);
 
   return (
     <figure ref={ref} data-home-bench className="k-room-receipt min-w-0">
-      <figcaption className="flex items-center justify-between gap-3 px-5 py-3" style={{ borderBottom: `1px solid ${COLORS.line}` }}>
+      <figcaption className="flex items-center justify-between gap-3 px-5 py-3">
         <span className="inline-flex items-center gap-2 text-sm font-medium"><IconBalance size={24} />{t("site.home.bench.label")}</span>
       </figcaption>
+      <DrawLine className="k-demo-rule" />
 
       <div className="hb p-5 grid gap-4">
         <Segmented legend={t("site.home.bench.size")} value={size} onChange={setSize} mono cols="hb-sizes"
@@ -170,7 +185,7 @@ export default function LiveBench({ onTotal }) {
 
       <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3" style={{ borderTop: `1px solid ${COLORS.line}` }}>
         <span className="inline-flex items-center gap-2 text-xs" style={{ color: COLORS.danger }}><IconFlameTriangle size={18} />{t("site.home.bench.safety")}</span>
-        <a href={benchHref(size, pct)} aria-label={t("site.home.bench.open")}
+        <a href={href} aria-label={t("site.home.bench.open")}
           className="inline-flex items-center gap-2 text-sm font-medium min-h-[44px]" style={{ color: COLORS.forest }}>
           {t("site.home.bench.full")} <IconArrow size={18} />
         </a>

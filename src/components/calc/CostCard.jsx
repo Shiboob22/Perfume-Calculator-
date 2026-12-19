@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { COLORS, choice } from "../../lib/theme";
 import { onChoiceKeys } from "../kx/choiceKeys";
 import { Link } from "../../motion";
+import { ReceiptReading } from "../kx/ScaleDisplay";
 import { costFor, fmt2, friendPrice, FRIEND_OFFS } from "../../lib/calc";
 import { COST_BOTTLES, COST_DEFAULTS, COST_MARGINS, COST_SAMPLE } from "../../lib/plansConfig";
 
@@ -12,7 +13,7 @@ import { COST_BOTTLES, COST_DEFAULTS, COST_MARGINS, COST_SAMPLE } from "../../li
 // blend the oil price is the blend's weighted price and can't be typed.
 //
 // `preview` (the Bench tour's Pro preview, Free only): the blur clears and
-// the three results count up, `countK` of the way (0 → 1; null = final).
+// the receipt prints each final result.
 // Blank prices show the sample prices (COST_SAMPLE), and nothing can be
 // typed: the plan is not changed, only shown.
 //
@@ -24,7 +25,7 @@ import { COST_BOTTLES, COST_DEFAULTS, COST_MARGINS, COST_SAMPLE } from "../../li
 //
 // `compact` (phones): locked, the card is its title and the unlock panel, without the
 // blurred fields under it (about 750 px of page nobody can use).
-export default function CostCard({ unlocked, preview = false, countK = null, onUnlock, oilG, ethMl, totMl, oilPrice, onOilPrice, oilReadOnly, oilHint, ethPrice, onEthPrice, ethField, pack, onPack, packHint, overhead, onOverhead, wastage, onWastage, currency, orderLink, children, compact = false, t }) {
+export default function CostCard({ unlocked, preview = false, onUnlock, oilG, ethMl, totMl, oilPrice, onOilPrice, oilReadOnly, oilHint, ethPrice, onEthPrice, ethField, pack, onPack, packHint, overhead, onOverhead, wastage, onWastage, currency, orderLink, children, compact = false, t }) {
   const [bottleMl, setBottleMl] = useState(COST_DEFAULTS.bottleMl);
   const [margin, setMargin] = useState(COST_DEFAULTS.margin);
   const [friendOff, setFriendOff] = useState(0);
@@ -35,7 +36,6 @@ export default function CostCard({ unlocked, preview = false, countK = null, onU
   ethPrice = sample(ethPrice, "ethPrice");
   pack = sample(pack, "pack");
   const c = costFor({ oilG, ethMl, totMl, bottleMl, oilPrice: Number(oilPrice) || 0, ethPrice: Number(ethPrice) || 0, pack: Number(pack) || 0, overhead: Number(overhead) || 0, wastagePct: Number(wastage) || 0, margin });
-  const k = countK == null ? 1 : countK;
   const friend = unlocked ? friendPrice({ perBottle: c.perBottle, retail: c.retail, off: friendOff, price: friendTyped }) : null;
 
   const chip = choice;
@@ -52,10 +52,10 @@ export default function CostCard({ unlocked, preview = false, countK = null, onU
     </label>
   );
   const results = [
-    ["batch", c.batch * k, false],
-    ["perBottle", c.perBottle * k, false],
-    ["breakEven", c.breakEven * k, false],
-    ["retail", c.retail * k, true],
+    ["batch", c.batch, false],
+    ["perBottle", c.perBottle, false],
+    ["breakEven", c.breakEven, false],
+    ["retail", c.retail, true],
   ];
 
   return (
@@ -112,7 +112,7 @@ export default function CostCard({ unlocked, preview = false, countK = null, onU
             <div key={key} data-cost={key} className="p-3.5 min-w-0" style={{ borderInlineStart: i % 2 ? `1px solid ${COLORS.line}` : i ? `1px solid ${COLORS.line}` : 0, borderTop: i >= 2 ? `1px solid ${COLORS.line}` : 0, background: hi ? COLORS.amber : "transparent", color: hi ? COLORS.onAmber : COLORS.ink }}>
               <dt className="text-micro uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: hi ? COLORS.onAmber : COLORS.dim }}>{t(`calc.costCard.${key}`)}</dt>
               <dd className="mt-2 flex flex-wrap items-baseline gap-1.5">
-                <span dir="ltr" className="tabular-nums" style={{ fontSize: hi ? 28 : 22, fontWeight: hi ? 600 : 400 }}>{fmt2(value)}</span>
+                <span dir="ltr" className="tabular-nums" style={{ fontSize: hi ? 28 : 22, fontWeight: hi ? 600 : 400 }}>{preview ? <ReceiptReading value={fmt2(value)} print /> : fmt2(value)}</span>
                 <span className="text-xs" style={hi ? undefined : { opacity: 0.8 }}>{currency}</span>{/* full strength on amber: 0.8 fell to 4.16:1 */}
               </dd>
             </div>

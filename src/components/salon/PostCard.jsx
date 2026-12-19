@@ -88,8 +88,8 @@ export default function PostCard({ post, onRemoved, drying = false }) {
       <div className="flex flex-wrap items-center gap-x-5 gap-y-1 mt-4">
         {!hidden && (
           <button type="button" aria-pressed={liked} onClick={toggleLike} disabled={post.mine}
-            className={`${actionLink} gap-1.5 disabled:no-underline disabled:cursor-default`} style={{ color: liked ? COLORS.actionText : COLORS.inkSoft }}>
-            {liked ? t("salon.post.unlike") : t("salon.post.like")} <span className="font-mono tabular-nums" dir="ltr">{likes}</span>
+            className={`k-salon-like ${actionLink} gap-1.5 disabled:no-underline disabled:cursor-default`} style={{ color: liked ? COLORS.actionText : COLORS.inkSoft }}>
+            {liked ? t("salon.post.unlike") : t("salon.post.like")} <span className="k-like-count font-mono tabular-nums" dir="ltr">{likes}</span>
           </button>
         )}
         {post.kind === "recipe" && !hidden && <Link to={benchHref(post)} className={actionLink} style={{ color: COLORS.actionText }}>{t("salon.post.openBench")}</Link>}

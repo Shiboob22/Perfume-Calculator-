@@ -58,6 +58,13 @@ export default function Onboarding() {
     navigate(afterOnboardingPath(window.location.search, skipped ? {} : answers), { replace: true });
   }
 
+  // Firefox leaves focus on Back (now Skip) when the legend itself is focused.
+  const prompt = (key) => (
+    <legend className="text-lg mb-3" style={{ color: COLORS.ink }}>
+      <span ref={question} tabIndex={-1} className="block">{t(key)}</span>
+    </legend>
+  );
+
   const choice = (selected) => ({ ...choiceStyle(selected), borderWidth: 1, borderStyle: "solid" });
 
   return (
@@ -81,7 +88,7 @@ export default function Onboarding() {
         <fieldset>
           {step === 1 && (
             <>
-              <legend ref={question} tabIndex={-1} className="text-lg mb-3" style={{ color: COLORS.ink }}>{t("onboarding.unit.question")}</legend>
+              {prompt("onboarding.unit.question")}
               <div className="grid grid-cols-2 gap-2">
                 {UNITS.map((u) => (
                   <button key={u} type="button" aria-pressed={unit === u} onClick={() => { setUnit(u); setBottle(DEFAULT_SIZE[u]); setCustom(""); }}
@@ -95,7 +102,7 @@ export default function Onboarding() {
           )}
           {step === 2 && (
             <>
-              <legend ref={question} tabIndex={-1} className="text-lg mb-3" style={{ color: COLORS.ink }}>{t("onboarding.bottle.question")}</legend>
+              {prompt("onboarding.bottle.question")}
               <div className="flex flex-wrap gap-2">
                 {SIZES[unit].map((s) => (
                   <button key={s} type="button" aria-pressed={!custom && bottle === s} onClick={() => { setBottle(s); setCustom(""); }}
@@ -114,7 +121,7 @@ export default function Onboarding() {
           )}
           {step === 3 && (
             <>
-              <legend ref={question} tabIndex={-1} className="text-lg mb-3" style={{ color: COLORS.ink }}>{t("onboarding.sells.question")}</legend>
+              {prompt("onboarding.sells.question")}
               <div className="grid grid-cols-2 gap-2">
                 {[false, true].map((v) => (
                   <button key={String(v)} type="button" aria-pressed={sells === v} onClick={() => setSells(v)}
@@ -137,7 +144,7 @@ export default function Onboarding() {
           )}
           {step === 4 && (
             <>
-              <legend ref={question} tabIndex={-1} className="text-lg mb-3" style={{ color: COLORS.ink }}>{t("onboarding.language.question")}</legend>
+              {prompt("onboarding.language.question")}
               <div className="grid grid-cols-2 gap-2">
                 <button type="button" lang="en" aria-pressed={locale === "en"} onClick={() => setLocale("en")} className="px-3 py-3 rounded" style={choice(locale === "en")}>English</button>
                 <button type="button" lang="ar" aria-pressed={locale === "ar"} onClick={() => setLocale("ar")} className="px-3 py-3 rounded" style={choice(locale === "ar")}>العربية</button>
@@ -150,8 +157,8 @@ export default function Onboarding() {
 
         <div className="flex items-center justify-between gap-3 mt-8">
           {step > 1
-            ? <button type="button" onClick={() => setStep(step - 1)} className="text-sm underline" style={{ color: COLORS.inkSoft }}>{t("onboarding.back")}</button>
-            : <button type="button" disabled={saving} onClick={() => finish(true)} className="text-sm underline" style={{ color: COLORS.inkSoft }}>{t("onboarding.skip")}</button>}
+            ? <button type="button" onClick={() => setStep(step - 1)} className="tap text-start text-sm underline" style={{ color: COLORS.inkSoft }}>{t("onboarding.back")}</button>
+            : <button type="button" disabled={saving} onClick={() => finish(true)} className="tap text-start text-sm underline" style={{ color: COLORS.inkSoft }}>{t("onboarding.skip")}</button>}
           {step < 4
             ? <button type="button" disabled={step === 2 && !sizeValid} onClick={() => setStep(step + 1)}
                 className="kx-primary px-5 py-2 rounded text-sm font-semibold">{t("onboarding.next")}</button>

@@ -17,5 +17,10 @@ export function useFlipList(ref, key, selector = "[data-flip]") {
     tween.current = playFlip(mods.Flip, state.current, undefined, tween.current);
     state.current = null;
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => () => tween.current?.kill(), []);
+  useEffect(() => () => {
+    tween.current?.progress(1);
+    tween.current?.kill();
+    tween.current = null;
+    state.current = null;
+  }, [mods]);
 }

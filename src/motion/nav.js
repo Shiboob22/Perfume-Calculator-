@@ -17,7 +17,7 @@ import { onScreen } from "./carry.js";
 
 let settle = null; // resolves the transition's update callback
 let viaTransition = false; // the last navigation ran inside a View Transition
-let clearTimer = 0;
+let interrupt = null;
 
 /** Whether a navigation can run as a View Transition right now. */
 export const canTransition = () => motionOn() && supportsViewTransitions() && !reduced();
@@ -50,6 +50,7 @@ function handOver(src, key) {
  * creates a stacking context) and <html data-mo-nav> carries the direction.
  */
 function run(update, { direction = "fade", share = null, from = null } = {}) {
+  interrupt?.();
   if (!canTransition()) { update(() => {}); return false; }
   const el = document.documentElement;
   // Low power and Motion: Calm cross-fade only: no direction, no shared element travelling.
@@ -59,22 +60,52 @@ function run(update, { direction = "fade", share = null, from = null } = {}) {
   const src = share && !low ? shareSource(share, from) : null;
   if (src) src.style.viewTransitionName = SHARE;
   let named = src;
+  let active = true;
+  let superseded = false;
+  let release;
+  let timeout;
+  // A superseded transition may receive its callback after the next click.
   const t = document.startViewTransition(() => new Promise((resolve) => {
+    if (!active) {
+      // Changing motion preferences must not drop the pending action.
+      if (!superseded) update(() => {});
+      resolve();
+      return;
+    }
     let once = false;
-    const go = () => { if (once) return; once = true; if (src) named = handOver(src, share); resolve(); };
-    update(go);
+    release = () => {
+      if (once) return;
+      once = true;
+      clearTimeout(timeout);
+      if (active && src) named = handOver(src, share);
+      resolve();
+    };
     // Never hold the page: if the new state does not arrive, let go.
-    setTimeout(go, 1000);
+    timeout = setTimeout(release, 1000);
+    update(release);
   }));
   const done = () => {
+    if (!active) return;
+    active = false;
+    interrupt = null;
+    if (settle === release) settle = null;
+    viaTransition = false;
+    clearTimeout(clearTimer);
+    window.removeEventListener("mo-env", stop);
+    release?.();
     el.removeAttribute("data-mo-vt");
     el.removeAttribute("data-mo-nav");
     if (src) src.style.viewTransitionName = "";
     if (named) named.style.viewTransitionName = "";
   };
+  const stop = () => {
+    t.skipTransition?.();
+    done();
+  };
+  interrupt = () => { superseded = true; stop(); };
+  window.addEventListener("mo-env", stop);
+  const clearTimer = setTimeout(done, 2500);
   t.finished.then(done, done);
-  clearTimeout(clearTimer);
-  clearTimer = setTimeout(done, 2500);
   return true;
 }
 

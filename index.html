@@ -10,7 +10,7 @@
     <script>try{if("%VITE_FLAG_MOTION%"==="1"||localStorage.getItem("kyphira.flag.motion")==="1")document.documentElement.setAttribute("data-motion","")}catch(e){}</script>
     <!-- The reader's motion setting (Full, Calm, Off; src/motion/level.js), before first paint. -->
     <script>try{var l=localStorage.getItem("kyphira.motion");if(l==="calm"||l==="off")document.documentElement.setAttribute("data-mo-level",l)}catch(e){}</script>
-    <!-- First-load moment: home only, once per session, never under reduced motion. A CSS veil over a page that is already there; any input skips it. -->
+    <!-- First-load moment: home only, once per session, never under reduced motion. The headline stays readable throughout. Any input skips the sequence. -->
     <script>try{var p=location.pathname;if((p==="/"||p==="/ar"||p==="/ar/")&&document.documentElement.hasAttribute("data-motion")&&!document.documentElement.hasAttribute("data-mo-level")&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&!sessionStorage.getItem("kyphira.intro")){sessionStorage.setItem("kyphira.intro","1");document.documentElement.setAttribute("data-intro","")}}catch(e){}</script>
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -25,7 +25,6 @@
     <link rel="preconnect" href="https://nhfpgjikyolrwmbmqrng.supabase.co" crossorigin />
   </head>
   <body>
-    <div id="intro" aria-hidden="true"><b></b><i></i></div>
     <div id="root"></div>
     <script>(function(){var h=document.documentElement;if(!h.hasAttribute("data-intro"))return;function off(){h.removeAttribute("data-intro");["pointerdown","keydown","wheel","touchstart"].forEach(function(e){removeEventListener(e,off)})}["pointerdown","keydown","wheel","touchstart"].forEach(function(e){addEventListener(e,off,{passive:true})});setTimeout(off,1300)})()</script>
     <script type="module" src="/src/main.jsx"></script>

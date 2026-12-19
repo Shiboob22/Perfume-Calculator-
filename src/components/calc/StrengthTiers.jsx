@@ -1,6 +1,7 @@
 import React, { useLayoutEffect, useRef } from "react";
 import { useSceneCtx } from "../../motion/gsap/index.js";
-import { motionOk } from "../../motion/gsap/scene.js";
+import { calm } from "../../motion/env.js";
+import { useI18n } from "../../i18n/I18nProvider";
 import { tierRing, placeRing } from "./scene.js";
 import { COLORS, choice } from "../../lib/theme";
 import { onChoiceKeys } from "../kx/choiceKeys";
@@ -12,25 +13,38 @@ import { STRENGTH_TIERS, tierFor } from "../../lib/calc";
 // ladder). The tier the current % falls in is lit; a tap sets its strength.
 // The −/+ stepper under it fine-tunes.
 export default function StrengthTiers({ pct, onPick, label, t }) {
+  const { locale } = useI18n();
   const current = tierFor(pct);
   const root = useRef(null);
   const ring = useRef(null);
   const placed = useRef(false);
   const scene = useSceneCtx(root);
   const at = STRENGTH_TIERS.indexOf(current);
-  // A decorative ring follows the lit tier (present only while GSAP runs; the buttons carry the state).
+  // Use Flip in the room scene and the same four grid positions without it.
   useLayoutEffect(() => {
     const target = root.current?.querySelectorAll("button")[at];
     if (!scene || !ring.current || !target) return undefined;
-    placeRing(scene, ring.current, target, { first: !placed.current, ok: motionOk() });
+    const indicator = ring.current;
+    placeRing(scene, indicator, target, { first: !placed.current, ok: !calm() });
     placed.current = true;
-    const refit = () => { scene.gsap.set(ring.current, { clearProps: "transform" }); tierRing(scene, ring.current, target, true); };
+    const refit = () => {
+      scene.gsap.killTweensOf(indicator);
+      scene.gsap.set(indicator, { clearProps: "transform" });
+      tierRing(scene, indicator, target, true);
+    };
+    window.addEventListener("mo-env", refit);
     window.addEventListener("resize", refit);
-    return () => window.removeEventListener("resize", refit);
-  }, [scene, at]);
+    return () => {
+      window.removeEventListener("mo-env", refit);
+      window.removeEventListener("resize", refit);
+      scene.gsap.killTweensOf(indicator);
+    };
+  }, [scene, at, locale]);
   return (
-    <div ref={root} role="group" aria-label={label} onKeyDown={onChoiceKeys} dir="ltr" className="grid grid-cols-4 gap-1 relative">
-      {scene && <span ref={ring} aria-hidden="true" className="kx-strength-chip absolute inset-block-0 start-0 w-1/4 pointer-events-none" style={{ outline: `2px solid ${COLORS.onAmber}`, outlineOffset: -4 }} />}
+    <div ref={root} role="group" aria-label={label} onKeyDown={onChoiceKeys} className="k-tier-picker grid grid-cols-4 relative">
+      {/* A retiring Flip context can revert inline transforms after React commits. */}
+      <span key={scene ? "flip" : "grid"} ref={ring} aria-hidden="true" className="k-tier-indicator" data-grid={scene ? undefined : ""}
+        style={scene ? undefined : { "--tier": at }} />
       {STRENGTH_TIERS.map((tier, i) => {
         const on = tier === current;
         const range = t(i === 0 ? "calc.tiers.rangeFirst" : "calc.tiers.range", { min: tier.min, max: tier.max });
@@ -40,7 +54,7 @@ export default function StrengthTiers({ pct, onPick, label, t }) {
             className="kx-strength-chip min-h-[60px] border px-1 py-1.5 flex flex-col items-center justify-center gap-0.5 text-center"
             style={{ ...choice(on), borderColor: on ? COLORS.actionText : COLORS.field }}>
             <span className="text-caption sm:text-sm leading-tight" style={{ fontWeight: on ? 600 : 500 }}>{tier.name}</span>
-            <span className="font-mono text-xs tabular-nums">{range}</span>
+            <span dir="ltr" className="font-mono text-xs tabular-nums">{range}</span>
           </button>
         );
       })}
