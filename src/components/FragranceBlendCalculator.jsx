@@ -527,6 +527,8 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
   const [tourPour, setTourPour] = useState(null); // the demo run while the tour shows Pour along
   const [costPreview, setCostPreview] = useState(false);
   const [toJournal, setToJournal] = useState(false);
+  const tourReturnTarget = useRef(null);
+  const returnToBench = useRef(false);
   const clearTourBits = () => { setTourPour(null); setCostPreview(false); };
   const tour = useBenchTour({
     profile: profileState,
@@ -542,6 +544,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
       else if (key === "upgrade") openUpgrade(null);
     },
     restore: (snap) => {
+      returnToBench.current = !snap.upgrade?.open;
       clearTourBits();
       setConcPct(snap.concPct); setMode(snap.mode); setFormulaType(snap.formulaType); setBlend(snap.blend); setMeasuredDensity(snap.measured);
       chosen.current.conc = snap.chosenConc;
@@ -563,6 +566,19 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
   }, [tour.ready, tour.seen, tourAsked]); // eslint-disable-line react-hooks/exhaustive-deps
   // "Open the Journal" on the last stop: leave once the page is put back (and its draft saved).
   useEffect(() => { if (toJournal && !tour.tour) navigate("/journal"); }, [toJournal, tour.tour, navigate]);
+  useEffect(() => {
+    if (tour.tour || toJournal || !returnToBench.current) return;
+    returnToBench.current = false;
+    const focusBench = () => {
+      // Escape can also dismiss the tour while the user is editing a field.
+      if (document.activeElement === document.body) tourReturnTarget.current?.focus();
+    };
+    // The last stop keeps the Bench inert until the upgrade sheet closes.
+    const sheet = document.querySelector('dialog[data-tour="upgrade"][open]');
+    if (!sheet) return focusBench();
+    sheet.addEventListener("close", focusBench, { once: true });
+    return () => sheet.removeEventListener("close", focusBench);
+  }, [tour.tour, toJournal]);
 
   const money = (v, digits = 2) => `${v.toFixed(digits)} ${currency}`;
   const seller = sellerOn ? { ethanolPricePerL, bottles, packagingCost, overheadCost, wastagePct, labourMinutes, labourRate, salePrice, currency } : undefined;
@@ -774,7 +790,8 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
   const modesRow = (
     <div role="group" aria-label={t("calc.modes.label")} onKeyDown={onChoiceKeys} className="flex flex-wrap gap-2 mb-6">
       {MODES.map((m) => (
-        <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}
+        <button key={m} ref={mode !== "bottle" && mode === m ? tourReturnTarget : null}
+          type="button" aria-pressed={mode === m} onClick={() => setMode(m)}
           className="kx-chip px-3 text-sm border min-h-[44px]"
           style={choice(mode === m)}>
           {t(`calc.modes.tabs.${m}`)}
@@ -852,7 +869,8 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
           <h2 className="sr-only lg:not-sr-only text-xl font-serif lg:mb-3" style={{ color: COLORS.forestDeep }}>{t("calc.benchSheet")}</h2>
           <div role="group" aria-label={t("calc.blend.mode")} onKeyDown={onChoiceKeys} className="inline-flex gap-1 mb-3 lg:mb-5">
             {["simple", "blend"].map((k) => (
-              <button key={k} type="button" aria-pressed={(k === "blend") === blendOn} onClick={() => switchType(k)}
+              <button key={k} ref={(k === "blend") === blendOn ? tourReturnTarget : null}
+                type="button" aria-pressed={(k === "blend") === blendOn} onClick={() => switchType(k)}
                 className="kx-chip min-h-[44px] px-4 text-sm border"
                 style={choice((k === "blend") === blendOn)}>
                 {t(`calc.blend.${k}`)}

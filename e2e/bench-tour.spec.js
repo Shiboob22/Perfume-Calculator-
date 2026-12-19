@@ -121,6 +121,7 @@ for (const [locale, m] of [["en", en], ["ar", ar]]) {
     await page.clock.resume();
     await expect(card(page)).toBeVisible();
     await walk(page, m, phone);
+    await expect(page.getByRole("button", { name: m.calc.blend.simple, exact: true })).toBeFocused();
 
     // Put back exactly: strength, simple/blend, mode, no open panels, plan as before.
     expect(await settledDraft(page)).toEqual(before);
@@ -144,6 +145,25 @@ for (const [locale, m] of [["en", en], ["ar", ar]]) {
     await expect(card(page)).toHaveCount(0); // the server says seen
   });
 }
+
+test("keyboard Skip returns to the selected control and Escape respects a focused field", async ({ page, browserName }) => {
+  await signIn(page);
+  await fakeApi(page, "en");
+  await page.goto("/bench?tour=1");
+  await card(page).getByRole("button", { name: en.tour.skip }).press("Enter");
+  const simple = page.getByRole("button", { name: en.calc.blend.simple, exact: true });
+  await expect(simple).toBeFocused();
+  await expect(simple).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
+  await expect(page.getByRole("button", { name: en.calc.blend.blend, exact: true })).toBeFocused();
+
+  await page.goto("/bench?tour=1");
+  await expect(card(page)).toBeVisible();
+  const field = page.getByRole("combobox", { name: en.calc.name });
+  await field.press("Escape");
+  await expect(card(page)).toHaveCount(0);
+  await expect(field).toBeFocused();
+});
 
 test("from the link, in Blend and another mode: Escape skips and puts the blend, mode and strength back", async ({ page }) => {
   await signIn(page);
@@ -172,6 +192,7 @@ test("from the link, in Blend and another mode: Escape skips and puts the blend,
   await expect(card(page)).toHaveAttribute("data-tour-card", "scale");
   await page.keyboard.press("Escape");
   await expect(card(page)).toHaveCount(0);
+  await expect(page.getByRole("button", { name: en.calc.modes.tabs.fromOil })).toBeFocused();
   expect(await settledDraft(page)).toEqual(before);
   await expect(page.getByRole("button", { name: en.calc.modes.tabs.fromOil })).toHaveAttribute("aria-pressed", "true");
   expect(db.planWrites).toEqual([]);
