@@ -192,16 +192,21 @@ function Chapter({ id, photo, target, level = false }) {
   );
 }
 
-// Back to front; the flask sits over the hand so the stream ends inside it.
-const LAYERS = ["city", "room", "props", "hand", "flask"];
+const layer = (n) => (
+  <picture key={n} className={`k2-layer k2-layer-${n}`}>
+    <source type="image/avif" srcSet={`/media/kitchen-pour-${n}-960.avif 960w, /media/kitchen-pour-${n}-1920.avif 1920w`} sizes="100vw" />
+    <img src={`/media/kitchen-pour-${n}.webp`} alt="" width="1920" height="1080" loading="lazy" decoding="async" />
+  </picture>
+);
 
 /**
  * The hero photo in five planes (the city through the glass, the room, the
  * towel and mug, the pouring hand, the flask; the owner's cut-outs and clean
  * plate, 2026-12-19), stacked over the plain photo, which stays the page's first
- * image. Added after the page has loaded so they never compete with it; shown
- * and moved only by homemotion.css (wide screens, full motion). The pointer
- * nudges the city and the hand on a mouse or trackpad.
+ * image. Everything on the counter moves as one ground; the hand and the flask
+ * move as one, so the stream never leaves the neck. Added after the page has
+ * loaded so they never compete with it; shown and moved only by homemotion.css
+ * (wide screens, full motion). The pointer nudges the city on a mouse or trackpad.
  */
 function HeroLayers() {
   const ref = useRef(null);
@@ -226,12 +231,16 @@ function HeroLayers() {
   }, [loaded]);
   return (
     <div ref={ref} className="k2-layers" aria-hidden="true">
-      {loaded && LAYERS.map((n) => (
-        <picture key={n} className={`k2-layer k2-layer-${n}`}>
-          <source type="image/avif" srcSet={`/media/kitchen-pour-${n}-960.avif 960w, /media/kitchen-pour-${n}-1920.avif 1920w`} sizes="100vw" />
-          <img src={`/media/kitchen-pour-${n}.webp`} alt="" width="1920" height="1080" loading="lazy" decoding="async" />
-        </picture>
-      ))}
+      {loaded && (
+        <>
+          {layer("city")}
+          <div className="k2-layer k2-ground">
+            {layer("room")}
+            {layer("props")}
+            <div className="k2-layer k2-pour">{layer("hand")}{layer("flask")}</div>
+          </div>
+        </>
+      )}
     </div>
   );
 }

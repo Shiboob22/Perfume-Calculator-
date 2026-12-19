@@ -3,10 +3,11 @@
    position on a scroll or view timeline, so nothing plays by itself, and each
    section moves its own way:
    · hero: the photo's planes part as you leave: the city behind the glass
-     sinks, the towel and mug come forward around where they touch the
-     counter, the pouring hand comes forward around the stream's tip (the
-     flask sits over it, so the stream stays in the flask); the room, scale
-     and flask hold still; a mouse nudges the city and the hand;
+     sinks, the counter pushes in around its front edge, the towel and mug
+     come further forward around their foot, the hand and the flask together
+     around the flask's foot on the scale (one group, so the stream stays in
+     the neck); the words rise away faster than the bench card; a mouse
+     nudges the city;
    · Weigh: the photo wipes in from the start edge, the words rise;
    · Pour (the peak): the photo fills from the bottom like a flask, pinned on
      wide screens with the level line rising, the figure arriving last;
@@ -23,44 +24,52 @@
 .k2-layer img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
 .k2-level { display: none; }
 
-/* The city sinks and grows from its foot, so its top never shows a gap (4 % down at most 6 % larger). */
-@keyframes k2m-city { to { transform: translateY(4%) scale(1.06); } }
-/* Nearer planes grow around their contact point (in 1920 x 1080 photo pixels): the props' foot (1488, 881), the stream's tip (946, 494). */
-@keyframes k2m-props { to { transform: scale(1.05); } }
-@keyframes k2m-hand { to { transform: scale(1.08); } }
-@keyframes k2m-wipe { from { clip-path: inset(0 var(--k2m-end) 0 var(--k2m-start)); transform: scale(1.08); } to { clip-path: inset(0); transform: none; } }
-@keyframes k2m-rise { from { opacity: 0; transform: translateY(var(--mo-d-l, 32px)); } to { opacity: 1; transform: none; } }
+/* The city sinks and grows from its foot, so its top never shows a gap (10 % down, 15 % larger: its top stays 5 % above the frame). */
+@keyframes k2m-city { to { transform: translateY(10%) scale(1.15); } }
+/* The counter pushes in around its front edge; nearer planes grow further around their contact point (in 1920 x 1080 photo pixels): the props' foot (1488, 881), the flask's foot (945, 858). */
+@keyframes k2m-ground { to { transform: scale(1.1); } }
+@keyframes k2m-props { to { transform: scale(1.07); } }
+@keyframes k2m-pour { to { transform: scale(1.1); } }
+@keyframes k2m-away { to { opacity: .2; transform: translateY(-16svh); } }
+@keyframes k2m-drift { to { transform: translateY(-6svh); } }
+@keyframes k2m-wipe { from { clip-path: inset(0 var(--k2m-end) 0 var(--k2m-start)); transform: scale(1.18); } to { clip-path: inset(0); transform: none; } }
+@keyframes k2m-rise { from { opacity: 0; transform: translateY(calc(var(--mo-d-l, 32px) * 2)); } to { opacity: 1; transform: none; } }
 @keyframes k2m-fill { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
 @keyframes k2m-level { to { transform: translateY(-100%); } }
-@keyframes k2m-slide { from { opacity: 0; transform: translateX(calc(var(--mo-dir, 1) * var(--mo-d-l, 32px) * 2)); } to { opacity: 1; transform: none; } }
-@keyframes k2m-pan { from { transform: scale(1.12) translateX(calc(var(--mo-dir, 1) * -4%)); } to { transform: scale(1.12) translateX(calc(var(--mo-dir, 1) * 4%)); } }
-@keyframes k2m-push { to { transform: scale(1.12); } }
-@keyframes k2m-light { from { filter: brightness(.55); } to { filter: none; } }
+@keyframes k2m-slide { from { opacity: 0; transform: translateX(calc(var(--mo-dir, 1) * var(--mo-d-l, 32px) * 4)) rotate(calc(var(--mo-dir, 1) * 2deg)); } to { opacity: 1; transform: none; } }
+@keyframes k2m-pan { from { transform: scale(1.2) translateX(calc(var(--mo-dir, 1) * -7%)); } to { transform: scale(1.2) translateX(calc(var(--mo-dir, 1) * 7%)); } }
+@keyframes k2m-push { from { transform: scale(1.02); } to { transform: scale(1.25); } }
+@keyframes k2m-light { from { filter: brightness(.35) saturate(.6); transform: scale(1.08); } to { filter: none; transform: none; } }
 
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     html[data-motion]:not([data-mo-level]) [data-homemotion] { --k2m-start: 0%; --k2m-end: 100%; }
     html[data-motion]:not([data-mo-level])[dir="rtl"] [data-homemotion] { --k2m-start: 100%; --k2m-end: 0%; }
-    html[data-motion]:not([data-mo-level]) [data-homemotion] :is(.k2-layer, .k2-bg img, .k2-level, .k2-chapter-grid > *, .k-rooms-strip > li, [data-library] ol > li) {
+    html[data-motion]:not([data-mo-level]) [data-homemotion] :is(.k2-layer, .k2-hero-grid > *, .k2-bg img, .k2-level, .k2-chapter-grid > *, .k-rooms-strip > li, [data-library] ol > li) {
       animation-timing-function: linear;
       animation-fill-mode: both;
     }
 
-    /* Hero: the planes part over the first 90 % of a screen of scroll. */
+    /* Hero: the planes part over the first screen of scroll; the words leave faster than the card. */
     html[data-motion]:not([data-mo-level]) [data-homemotion] .k2-hero { overflow: clip; }
-    html[data-motion]:not([data-mo-level]) [data-homemotion] .k2-layer-city { transform-origin: 50% 100%; animation-name: k2m-city; animation-timeline: scroll(root); animation-range: 0 90svh; }
+    html[data-motion]:not([data-mo-level]) [data-homemotion] :is(.k2-layer, .k2-hero-grid > *) { animation-timeline: scroll(root); animation-range: 0 100svh; }
+    html[data-motion]:not([data-mo-level]) [data-homemotion] .k2-hero-grid > :first-child { animation-name: k2m-away; }
+    html[data-motion]:not([data-mo-level]) [data-homemotion] .k2-hero-grid > .k2-card { animation-name: k2m-drift; }
+    html[data-motion]:not([data-mo-level]) [data-homemotion] .k2-layer-city { transform-origin: 50% 100%; animation-name: k2m-city; }
+    html[data-motion]:not([data-mo-level]) [data-homemotion] .k2-ground { transform-origin: 50% 100%; animation-name: k2m-ground; }
     html[data-motion]:not([data-mo-level]) [data-homemotion] .k2-layer { --px: max(calc(100cqw / 1920), calc(100cqh / 1080)); }
     html[data-motion]:not([data-mo-level]) [data-homemotion] .k2-layer-props {
       transform-origin: calc(50% + 528 * var(--px)) calc(50% + 341 * var(--px));
-      animation-name: k2m-props; animation-timeline: scroll(root); animation-range: 0 90svh;
+      animation-name: k2m-props;
     }
-    html[data-motion]:not([data-mo-level]) [data-homemotion] .k2-layer-hand {
-      transform-origin: calc(50% - 14 * var(--px)) calc(50% - 46 * var(--px));
-      animation-name: k2m-hand; animation-timeline: scroll(root); animation-range: 0 90svh;
+    html[data-motion]:not([data-mo-level]) [data-homemotion] .k2-pour {
+      transform-origin: calc(50% - 15 * var(--px)) calc(50% + 318 * var(--px));
+      animation-name: k2m-pour;
     }
-    html[data-motion]:not([data-mo-level]) [data-homemotion] :is(.k2-layer-city, .k2-layer-hand) img { transition: translate var(--mo-slow) var(--mo-ease); }
-    html[data-motion]:not([data-mo-level]) [data-homemotion] .k2-layer-city img { translate: calc(var(--hx, 0) * -10px) calc(var(--hy, 0) * -6px); }
-    html[data-motion]:not([data-mo-level]) [data-homemotion] .k2-layer-hand img { translate: calc(var(--hx, 0) * 6px) calc(var(--hy, 0) * 4px); }
+    html[data-motion]:not([data-mo-level]) [data-homemotion] .k2-layer-city img {
+      transition: translate var(--mo-slow) var(--mo-ease);
+      translate: calc(var(--hx, 0) * -20px) calc(var(--hy, 0) * -12px);
+    }
     @media (min-width: 768px) {
       html[data-motion]:not([data-mo-level]):not([data-mo-low]) [data-homemotion] .k2-layers { display: block; }
     }

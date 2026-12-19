@@ -29,9 +29,16 @@ photo band gets one device of its own and no device repeats back to back.
 | Kyphi | Slow push in | Origin |
 | Close | The window light comes up, the title settles and stays | Resolve |
 
-Signature move: the hero's pour. The towel and mug grow around where they touch the counter,
-the hand comes forward around the stream's tip, and the flask sits over the hand, so the stream
-always ends inside the flask while the planes part.
+Signature move: the hero's pour. The counter pushes in, the towel and mug grow further around
+where they touch it, and the hand and flask grow together around the flask's foot on the scale,
+so the stream always ends inside the neck while the planes part. The words rise away faster than
+the bench card.
+
+Owner, 2026-12-19, after the first preview: "less motion" and "the splash layer is having error".
+The hand (with its stream) moved on its own, by scroll and by the mouse, so the stream slid off
+the flask's neck. Now the hand and flask are one group and only the city follows the mouse; every
+move is larger (city 10 % down and 15 % larger, ground 1.1, wipe from 1.18, rise 64 px, rooms
+slide 128 px with a 2° turn, Sell pans 7 %, Kyphi pushes to 1.25, the close from 35 % light).
 
 ## Hero planes
 
@@ -39,10 +46,10 @@ always ends inside the flask while the planes part.
 Back to front:
 
 1. city: the plate's window panes, grown over the frame (OpenCV inpaint), sinks and grows from its foot;
-2. room: the live photo (real shadows) with the clean plate behind the hand and the panes cut out; still;
-3. props: towel, mug, papers; scale 1.05 around their foot (1488, 881 of 1920 x 1080);
-4. hand: scale 1.08 around the stream's tip (946, 494);
-5. flask: still, over the hand.
+2. ground (a group, scale 1.1 around the bottom edge), holding:
+   room: the live photo (real shadows) with the clean plate behind the hand and the panes cut out;
+   props: towel, mug, papers; a further 1.07 around their foot (1488, 881 of 1920 x 1080);
+   pour (a group, a further 1.1 around the flask's foot, 945, 858): the hand, then the flask over it.
 
 The plain photo stays the first image (preload, `fetchpriority=high`); the planes are added after
 the `load` event, only from 768 px, not under low power (`data-mo-low`, 4 cores or fewer, Save-Data).

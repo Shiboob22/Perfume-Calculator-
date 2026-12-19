@@ -38,17 +38,25 @@ test.describe("wide screen, full motion", () => {
     await expect(page.locator(".k2-layer img")).toHaveCount(5);
     for (const img of await page.locator(".k2-layer img").all()) await expect(img).toHaveAttribute("alt", "");
     expect(await animation(page, ".k2-layer-city")).toBe("k2m-city");
-    expect(await animation(page, ".k2-layer-hand")).toBe("k2m-hand");
+    expect(await animation(page, ".k2-ground")).toBe("k2m-ground");
+    expect(await animation(page, ".k2-pour")).toBe("k2m-pour");
     // The plain photo stays the page's first image.
     await expect(page.locator(".k2-hero > .k2-bg img")).toHaveAttribute("fetchpriority", "high");
   });
 
-  test("the planes part as the hero leaves", async ({ page }) => {
+  test("the planes part as the hero leaves, the hand and flask as one", async ({ page }) => {
     await open(page);
-    const scale = () => page.locator(".k2-layer-hand").evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a);
+    const scale = () => page.locator(".k2-pour").evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a);
     expect(await scale()).toBeCloseTo(1, 2);
-    await page.evaluate(() => scrollTo(0, innerHeight * 0.9));
-    await expect.poll(scale).toBeGreaterThan(1.07);
+    await page.evaluate(() => scrollTo(0, innerHeight * 0.5));
+    await expect.poll(scale).toBeGreaterThan(1.03);
+    // The stream belongs to the hand; it stays in the neck only if both planes sit in the same place.
+    const box = (n) => page.locator(`.k2-layer-${n}`).evaluate((el) => JSON.stringify(el.getBoundingClientRect()));
+    expect(await box("hand")).toBe(await box("flask"));
+    await page.mouse.move(1400, 300);
+    expect(await box("hand")).toBe(await box("flask"));
+    await page.evaluate(() => scrollTo(0, innerHeight));
+    await expect.poll(scale).toBeGreaterThan(1.09);
   });
 
   test("Weigh wipes in from the start edge, Pour holds the screen while its veil lifts", async ({ page }) => {
