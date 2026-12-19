@@ -120,7 +120,47 @@ async function logFromBench(page, flow, copy) {
   await flow.wait("batch saved", () => expect(page.locator("[data-journal-door]")).toBeVisible());
 }
 
+async function expectTapTarget(control) {
+  await control.scrollIntoViewIfNeeded();
+  expect(await control.evaluate(el => {
+    const r = el.getBoundingClientRect();
+    const edges = [-21.5, 21.5];
+    return r.width >= 44 && r.height >= 44 && edges.every(x => edges.every(y =>
+      el.contains(document.elementFromPoint(r.x + r.width / 2 + x, r.y + r.height / 2 + y))));
+  })).toBe(true);
+}
+
 for (const [locale, copy] of [["en", en], ["ar", ar]]) {
+  test(`${locale}: switching language and stepping back preserve the first visit`, async ({ page }) => {
+    const db = await sellerApi(page, locale, { firstVisit: true });
+    const other = locale === "ar" ? en : ar;
+    const button = name => page.getByRole("button", { name, exact: true });
+    const bottle = "?size=50&unit=ml&conc=30&ref=home";
+    await page.goto((locale === "ar" ? "/ar/bench" : "/bench") + bottle);
+    await page.getByLabel(copy.auth.emailLabel).fill(USER.email);
+    await expectTapTarget(button(copy.language.switchTo));
+    await button(copy.language.switchTo).press("Enter");
+    await expect(button(other.language.switchTo)).toBeFocused();
+    await expect(page.locator("html")).toHaveAttribute("dir", locale === "ar" ? "ltr" : "rtl");
+    await expect(page.getByLabel(other.auth.emailLabel)).toHaveValue(USER.email);
+    expect(new URL(page.url()).search).toBe(bottle);
+    await page.keyboard.press("Enter");
+    await expectTapTarget(page.locator("[data-auth-back]"));
+    await button(copy.auth.sendLink).click();
+    await expect(page.getByRole("heading", { name: copy.auth.checkInbox })).toBeVisible();
+    await signIn(page);
+    await page.goto(db.redirect);
+    await expectTapTarget(button(copy.onboarding.skip));
+    await button(copy.onboarding.next).click();
+    await expectTapTarget(button(copy.onboarding.back));
+    await button(copy.onboarding.back).press("Enter");
+    await expect(page.locator("legend span")).toBeFocused();
+    await button(copy.onboarding.skip).press("Enter");
+    await expectTapTarget(button(copy.tour.skip));
+    await button(copy.tour.skip).press("Enter");
+    await expect(page.locator("[data-tour-card]")).toHaveCount(0);
+  });
+
   test(`${locale}: a Home bottle survives the email return and first tour`, async ({ page }) => {
     const db = await sellerApi(page, locale, { firstVisit: true });
     const path = locale === "ar" ? "/ar/bench" : "/bench";
@@ -162,7 +202,7 @@ for (const [locale, copy] of [["en", en], ["ar", ar]]) {
     for (let n = 1; n <= 4; n++) {
       flow.screen();
       await expect(page.getByText(values(copy.onboarding.step, { n }), { exact: true })).toBeVisible();
-      if (n > 1) await expect(page.locator("legend")).toBeFocused();
+      if (n > 1) await expect(page.locator("legend span")).toBeFocused();
       if (n < 4) await flow.tap(page.getByRole("button", { name: copy.onboarding.next }));
     }
     await flow.tap(page.getByRole("button", { name: copy.onboarding.finish }));

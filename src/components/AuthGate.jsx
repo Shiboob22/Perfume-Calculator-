@@ -227,8 +227,8 @@ export default function AuthGate({ children }) {
 
               {/* Back where you came from on this site, else Home (audit L3; it said "Back to the guides" from anywhere). */}
               {backTo
-                ? <a href={backTo} data-auth-back className="inline-block mt-8 text-sm hover:underline" style={{ color: COLORS.amberDeep }}>{t('auth.back')}</a>
-                : <Link to={localePath(locale, '/')} data-auth-back className="inline-block mt-8 text-sm hover:underline" style={{ color: COLORS.amberDeep }}>{t('auth.home')}</Link>}
+                ? <a href={backTo} data-auth-back className="tap inline-flex items-center mt-5 -mb-3 text-sm hover:underline" style={{ color: COLORS.amberDeep }}>{t('auth.back')}</a>
+                : <Link to={localePath(locale, '/')} data-auth-back className="tap inline-flex items-center mt-5 -mb-3 text-sm hover:underline" style={{ color: COLORS.amberDeep }}>{t('auth.home')}</Link>}
             </div>
           </div>
 
