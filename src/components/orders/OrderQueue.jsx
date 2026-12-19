@@ -62,6 +62,8 @@ export default function OrderQueue() {
   // A friend price sent from the Bench's cost card opens a new order filled in (never saved by itself).
   const [editing, setEditing] = useState(() => orderFromQuery(searchParams)); // null = closed, {} = new, row = edit
   const buyerField = useRef(null);
+  const queue = useRef(null);
+  const recovery = useRef(null);
   const [busy, setBusy] = useState(false);
   const [loadFailed, setLoadFailed] = useState(null); // the first load failed and nothing earlier is kept
   useEffect(() => {
@@ -89,6 +91,19 @@ export default function OrderQueue() {
     listRecipes().then(setRecipes).catch(() => {});
     listInventory().then(setInventory).catch(() => {});
   }, [loadOrders]);
+
+  // The retry button unmounts during loading. Only follow the response if
+  // the user has stayed here, never on first load or automatic reconnect.
+  function retryOrders() {
+    recovery.current.focus();
+    loadOrders();
+  }
+  useEffect(() => {
+    const region = recovery.current;
+    if (document.activeElement !== region) return;
+    if (loadFailed) region.querySelector("button")?.focus();
+    else if (rows) queue.current.querySelector("[data-orders-add]")?.focus();
+  }, [loadFailed, rows]);
 
   const options = useMemo(() => scentOptions(recipes, inventory), [recipes, inventory]);
   const plan = useMemo(() => planMixes((rows || []).map((r) => toPlanOrder(r, { recipes })), stockMap(inventory)), [rows, recipes, inventory]);
@@ -135,18 +150,21 @@ export default function OrderQueue() {
   }
 
   const empty = rows !== null && open === 0 && bottling.groups.length === 0 && bottling.orphaned.length === 0;
-  const add = <Button onClick={() => setEditing({})} disabled={rows === null}>{t("orders.add")}</Button>;
+  const add = <Button data-orders-add aria-description={rows ? (empty ? t("orders.empty") : t("orders.headline", { count: open })) : undefined}
+    onClick={() => setEditing({})} disabled={rows === null}>{t("orders.add")}</Button>;
 
   return (
-    <div className="w-full max-w-3xl mx-auto px-4 sm:px-8 py-6">
+    <div ref={queue} className="w-full max-w-3xl mx-auto px-4 sm:px-8 py-6">
       <RoomHeader name={t("orders.title")} headline={rows === null ? (loadFailed ? t("orders.title") : t("orders.loading")) : t("orders.headline", { count: open })}>
         <p className="max-w-[60ch] mt-2" style={{ color: COLORS.inkSoft }}>{t("orders.lead")}</p>
       </RoomHeader>
 
       {!empty && <div className="flex flex-wrap gap-3 mb-6">{add}</div>}
       {error && <p role="alert" className="mb-4 text-sm" style={{ color: COLORS.danger }}>{error}</p>}
-      {rows === null && loadFailed && <ErrorState className="mb-8" offline={loadFailed.offline} text={loadFailed.text} onRetry={loadOrders} />}
-      {rows === null && !error && !loadFailed && <ListSkeleton label={t("orders.loading")} rows={3} framed className="mb-8" />}
+      <div ref={recovery} tabIndex={-1} role={rows === null ? "group" : undefined} aria-label={rows === null ? t(loadFailed ? "orders.title" : "orders.loading") : undefined}>
+        {rows === null && loadFailed && <ErrorState className="mb-8" offline={loadFailed.offline} text={loadFailed.text} onRetry={retryOrders} />}
+        {rows === null && !error && !loadFailed && <ListSkeleton label={t("orders.loading")} rows={3} framed className="mb-8" />}
+      </div>
 
       {requested.length > 0 && (
         <section aria-labelledby="orders-requested" className="mb-8" data-orders-requested>

@@ -35,6 +35,7 @@ async function fakeApi(page, { plan = "pro", locale = "en", orders = [], flag = 
     if (url.pathname === "/api/batches" && url.searchParams.get("resource") === "orders") {
       if (plan !== "pro") return json(route, { code: "feature_locked", feature: "orders" }, 403);
       if (req.method() === "GET") {
+        if (sent.hold) await sent.hold;
         if (sent.failLoads) return json(route, { error: "boom" }, 500);
         return json(route, { orders });
       }
@@ -138,9 +139,53 @@ test("a list that fails to load says so, never \"no orders\", and Try again load
   await expect(page.locator("[data-load-error]")).toBeVisible();
   await expect(page.getByText(o.empty)).toHaveCount(0);
   sent.failLoads = false;
-  await page.getByRole("button", { name: en.app.crash.retry }).click();
+  await page.getByRole("button", { name: en.app.crash.retry }).press("Enter");
   await expect(page.locator("[data-load-error]")).toHaveCount(0);
   await expect(page.getByText(fill(o.headline.one, { count: 1 }))).toBeVisible();
+  const add = page.getByRole("button", { name: o.add, exact: true });
+  await expect(add).toBeFocused();
+  await expect(add).toHaveAccessibleDescription(fill(o.headline.one, { count: 1 }));
+});
+
+for (const [locale, m] of [["en", en], ["ar", ar]]) {
+  test(`${locale}: retry follows loading, another failure and an empty queue`, async ({ page }) => {
+    await signIn(page);
+    const sent = await fakeApi(page, { locale, failLoads: true });
+    await page.goto(locale === "ar" ? "/ar/bench/orders" : "/bench/orders");
+    const retry = page.getByRole("button", { name: m.app.crash.retry });
+    await retry.waitFor();
+    for (const fail of [true, false]) {
+      let release;
+      sent.hold = new Promise(resolve => { release = resolve; });
+      sent.failLoads = fail;
+      await retry.press("Enter");
+      await expect(page.getByRole("group", { name: m.orders.loading })).toBeFocused();
+      await expect(page.getByText(m.orders.empty)).toHaveCount(0);
+      release();
+      if (fail) await expect(retry).toBeFocused();
+    }
+    const add = page.getByRole("button", { name: m.orders.add, exact: true });
+    await expect(add).toBeFocused();
+    await expect(add).toHaveAccessibleDescription(m.orders.empty);
+  });
+}
+
+test("a pending retry leaves focus alone if the user moves on", async ({ page }) => {
+  await signIn(page);
+  const sent = await fakeApi(page, { failLoads: true });
+  await page.goto("/bench/orders");
+  const retry = page.getByRole("button", { name: en.app.crash.retry });
+  await retry.waitFor();
+  let release;
+  sent.hold = new Promise(resolve => { release = resolve; });
+  sent.failLoads = false;
+  await retry.press("Enter");
+  await expect(page.getByRole("group", { name: o.loading })).toBeFocused();
+  const link = page.getByRole("link").filter({ visible: true }).first();
+  await link.focus();
+  release();
+  await expect(page.getByText(o.empty)).toBeVisible();
+  await expect(link).toBeFocused();
 });
 
 test("Free sees the Pro lock", async ({ page }) => {
