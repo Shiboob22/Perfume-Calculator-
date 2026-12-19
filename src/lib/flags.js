@@ -5,7 +5,8 @@
 // app rooms ("roommotion", needs "motion" too) and the brand photographs
 // and films on the public pages ("imagery", src/site/Imagery.jsx), the homepage
 // bench sound ("ambient", src/site/Ambient.jsx) and the photo-led home
-// redesign ("home2", src/site/home2/Home2.jsx). Off unless
+// redesign ("home2", src/site/home2/Home2.jsx) with its scroll motion
+// ("homemotion", needs "home2" and "motion"; src/site/home2/homemotion.css). Off unless
 // its flag is on:
 //   - at build time: VITE_FLAG_<NAME>=1 (a preview or production build),
 //   - or on one device: localStorage "kyphira.flag.<name>" = "1", set by
@@ -14,7 +15,7 @@
 // A flag only decides what is *shown*. Every room's data is private behind
 // row-level security whatever the flag says, so turning one on in the
 // browser exposes nothing. Pure: env and storage are passed in for tests.
-export const FLAGS = ["wardrobe", "atlas", "salon", "nose", "compounding", "motion", "shop", "hero3d", "orders", "roommotion", "imagery", "ambient", "home2"];
+export const FLAGS = ["wardrobe", "atlas", "salon", "nose", "compounding", "motion", "shop", "hero3d", "orders", "roommotion", "imagery", "ambient", "home2", "homemotion"];
 
 // On unless switched off: the order queue (owner, 2026-11-13: switched on in
 // code because the connected Vercel account can't reach the team's settings).

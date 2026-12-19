@@ -356,7 +356,8 @@
   color: var(--c-ink);
   background: #141211;
 }
-.k2-photo > .k2-bg { position: absolute; inset: 0; z-index: -2; }
+.k2-photo > .k2-bg, .k2-stage > .k2-bg { position: absolute; inset: 0; z-index: -2; }
+.k2-stage { display: contents; }
 .k2-photo::after {
   content: "";
   position: absolute;

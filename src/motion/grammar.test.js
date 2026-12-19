@@ -13,6 +13,7 @@ const SHEETS = {
   "weigh.css": read("../site/compounding/weigh.css"),
   "beats.css": read("../site/compounding/beats.css"),
   "hero3d.css": read("../site/compounding/hero3d/hero3d.css"),
+  "homemotion.css": read("../site/home2/homemotion.css"),
 };
 
 /** Split a stylesheet into its top-level blocks, with the at-rule header of each ("" for plain rules). */

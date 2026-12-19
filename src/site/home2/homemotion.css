@@ -1,0 +1,119 @@
+/* Home scroll motion (flag homemotion, needs home2 and the motion layer;
+   docs/redesign/home-motion/BRIEF.md). Every move is a pure function of scroll
+   position on a scroll or view timeline, so nothing plays by itself, and each
+   section moves its own way:
+   · hero: the photo's planes part as you leave: the city behind the glass
+     sinks, the towel and mug come forward around where they touch the
+     counter, the pouring hand comes forward around the stream's tip (the
+     flask sits over it, so the stream stays in the flask); the room, scale
+     and flask hold still; a mouse nudges the city and the hand;
+   · Weigh: the photo wipes in from the start edge, the words rise;
+   · Pour (the peak): the photo fills from the bottom like a flask, pinned on
+     wide screens with the level line rising, the figure arriving last;
+   · the rooms strip and the Library rows: one after another;
+   · Sell pans sideways, Kyphi pushes in, the close's light comes up and its
+     title settles and stays.
+   Only with full motion (no data-mo-level), no reduced-motion request and
+   scroll timelines; otherwise the page is the still page. The hero's planes
+   only from 768 px and never under low power. Only transform, opacity,
+   filter, translate and clip-path move. */
+
+.k2-layers { display: none; position: absolute; inset: 0; z-index: -2; pointer-events: none; container-type: size; }
+.k2-layer { position: absolute; inset: 0; }
+.k2-layer img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.k2-level { display: none; }
+
+/* The city sinks and grows from its foot, so its top never shows a gap (4 % down at most 6 % larger). */
+@keyframes k2m-city { to { transform: translateY(4%) scale(1.06); } }
+/* Nearer planes grow around their contact point (in 1920 x 1080 photo pixels): the props' foot (1488, 881), the stream's tip (946, 494). */
+@keyframes k2m-props { to { transform: scale(1.05); } }
+@keyframes k2m-hand { to { transform: scale(1.08); } }
+@keyframes k2m-wipe { from { clip-path: inset(0 var(--k2m-end) 0 var(--k2m-start)); transform: scale(1.08); } to { clip-path: inset(0); transform: none; } }
+@keyframes k2m-rise { from { opacity: 0; transform: translateY(var(--mo-d-l, 32px)); } to { opacity: 1; transform: none; } }
+@keyframes k2m-fill { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+@keyframes k2m-level { to { transform: translateY(-100%); } }
+@keyframes k2m-slide { from { opacity: 0; transform: translateX(calc(var(--mo-dir, 1) * var(--mo-d-l, 32px) * 2)); } to { opacity: 1; transform: none; } }
+@keyframes k2m-pan { from { transform: scale(1.12) translateX(calc(var(--mo-dir, 1) * -4%)); } to { transform: scale(1.12) translateX(calc(var(--mo-dir, 1) * 4%)); } }
+@keyframes k2m-push { to { transform: scale(1.12); } }
+@keyframes k2m-light { from { filter: brightness(.55); } to { filter: none; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    html[data-motion]:not([data-mo-level]) [data-homemotion] { --k2m-start: 0%; --k2m-end: 100%; }
+    html[data-motion]:not([data-mo-level])[dir="rtl"] [data-homemotion] { --k2m-start: 100%; --k2m-end: 0%; }
+    html[data-motion]:not([data-mo-level]) [data-homemotion] :is(.k2-layer, .k2-bg img, .k2-level, .k2-chapter-grid > *, .k-rooms-strip > li, [data-library] ol > li) {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+    }
+
+    /* Hero: the planes part over the first 90 % of a screen of scroll. */
+    html[data-motion]:not([data-mo-level]) [data-homemotion] .k2-hero { overflow: clip; }
+    html[data-motion]:not([data-mo-level]) [data-homemotion] .k2-layer-city { transform-origin: 50% 100%; animation-name: k2m-city; animation-timeline: scroll(root); animation-range: 0 90svh; }
+    html[data-motion]:not([data-mo-level]) [data-homemotion] .k2-layer { --px: max(calc(100cqw / 1920), calc(100cqh / 1080)); }
+    html[data-motion]:not([data-mo-level]) [data-homemotion] .k2-layer-props {
+      transform-origin: calc(50% + 528 * var(--px)) calc(50% + 341 * var(--px));
+      animation-name: k2m-props; animation-timeline: scroll(root); animation-range: 0 90svh;
+    }
+    html[data-motion]:not([data-mo-level]) [data-homemotion] .k2-layer-hand {
+      transform-origin: calc(50% - 14 * var(--px)) calc(50% - 46 * var(--px));
+      animation-name: k2m-hand; animation-timeline: scroll(root); animation-range: 0 90svh;
+    }
+    html[data-motion]:not([data-mo-level]) [data-homemotion] :is(.k2-layer-city, .k2-layer-hand) img { transition: translate var(--mo-slow) var(--mo-ease); }
+    html[data-motion]:not([data-mo-level]) [data-homemotion] .k2-layer-city img { translate: calc(var(--hx, 0) * -10px) calc(var(--hy, 0) * -6px); }
+    html[data-motion]:not([data-mo-level]) [data-homemotion] .k2-layer-hand img { translate: calc(var(--hx, 0) * 6px) calc(var(--hy, 0) * 4px); }
+    @media (min-width: 768px) {
+      html[data-motion]:not([data-mo-level]):not([data-mo-low]) [data-homemotion] .k2-layers { display: block; }
+    }
+
+    /* Every photo band carries one timeline for its photo and words; a photo wipes in over the band's dark ground, not the photo's placeholder ticks. */
+    html[data-motion]:not([data-mo-level]) [data-homemotion] .k2-chapter .k2-bg { background: none; }
+    html[data-motion]:not([data-mo-level]) [data-homemotion] .k2-chapter { view-timeline: --k2c block; }
+    html[data-motion]:not([data-mo-level]) [data-homemotion] .k2-chapter :is(.k2-bg img, .k2-level, .k2-chapter-grid > *) { animation-timeline: --k2c; }
+
+    /* Weigh: a wipe from the start edge, then the words rise one after the other. */
+    html[data-motion]:not([data-mo-level]) [data-homemotion] [data-chapter="weigh"] .k2-bg img { animation-name: k2m-wipe; animation-range: entry 10% cover 45%; }
+    html[data-motion]:not([data-mo-level]) [data-homemotion] [data-chapter="weigh"] .k2-chapter-grid > * { animation-name: k2m-rise; animation-range: entry 30% cover 45%; }
+    html[data-motion]:not([data-mo-level]) [data-homemotion] [data-chapter="weigh"] .k2-chapter-grid > :last-child { animation-range: entry 50% cover 50%; }
+
+    /* Pour: the photo fills from the bottom as the band comes up. */
+    html[data-motion]:not([data-mo-level]) [data-homemotion] [data-chapter="pour"] .k2-bg img { animation-name: k2m-fill; animation-range: entry 0% cover 50%; }
+    html[data-motion]:not([data-mo-level]) [data-homemotion] [data-chapter="pour"] .k2-chapter-grid > :last-child { animation-name: k2m-rise; animation-range: entry 60% cover 50%; }
+
+    /* The rooms strip and the Library rows, one after another. */
+    html[data-motion]:not([data-mo-level]) [data-homemotion] .k-rooms-strip { view-timeline: --k2r block; }
+    html[data-motion]:not([data-mo-level]) [data-homemotion] .k-rooms-strip > li { animation-name: k2m-slide; animation-timeline: --k2r; animation-range: entry calc(var(--i, 0) * 10%) cover calc(30% + var(--i, 0) * 4%); }
+    html[data-motion]:not([data-mo-level]) [data-homemotion] [data-library] ol { view-timeline: --k2l block; }
+    html[data-motion]:not([data-mo-level]) [data-homemotion] [data-library] ol > li { animation-name: k2m-rise; animation-timeline: --k2l; animation-range: entry calc(var(--i, 0) * 12%) cover calc(25% + var(--i, 0) * 5%); }
+    html[data-motion]:not([data-mo-level]) [data-homemotion] :is(.k-rooms-strip, [data-library] ol) > li:nth-child(2) { --i: 1; }
+    html[data-motion]:not([data-mo-level]) [data-homemotion] :is(.k-rooms-strip, [data-library] ol) > li:nth-child(3) { --i: 2; }
+    html[data-motion]:not([data-mo-level]) [data-homemotion] :is(.k-rooms-strip, [data-library] ol) > li:nth-child(4) { --i: 3; }
+    html[data-motion]:not([data-mo-level]) [data-homemotion] :is(.k-rooms-strip, [data-library] ol) > li:nth-child(n + 5) { --i: 4; }
+
+    /* Sell pans across its photo, Kyphi pushes in, the close's light comes up and its title stays. */
+    html[data-motion]:not([data-mo-level]) [data-homemotion] [data-sell] .k2-bg img { animation-name: k2m-pan; animation-range: cover 0% cover 100%; }
+    html[data-motion]:not([data-mo-level]) [data-homemotion] [data-kyphi] .k2-bg img { animation-name: k2m-push; animation-range: cover 0% cover 100%; }
+    html[data-motion]:not([data-mo-level]) [data-homemotion] [data-closing] .k2-bg img { animation-name: k2m-light; animation-range: entry 0% entry 100%; }
+    html[data-motion]:not([data-mo-level]) [data-homemotion] [data-closing] .k2-chapter-grid > * { animation-name: k2m-rise; animation-range: entry 40% entry 100%; }
+
+    /* Pour is the peak: on wide screens it holds the screen while the veil above the level line lifts. */
+    @media (min-width: 1024px) {
+      html[data-motion]:not([data-mo-level]) [data-homemotion] [data-chapter="pour"] { display: block; block-size: 180svh; }
+      html[data-motion]:not([data-mo-level]) [data-homemotion] [data-chapter="pour"]::after { display: none; }
+      html[data-motion]:not([data-mo-level]) [data-homemotion] [data-chapter="pour"] .k2-stage {
+        position: sticky; inset-block-start: 0; isolation: isolate; overflow: clip;
+        display: flex; align-items: flex-end; block-size: 100svh;
+      }
+      html[data-motion]:not([data-mo-level]) [data-homemotion] [data-chapter="pour"] .k2-stage::after {
+        content: ""; position: absolute; inset: 0; z-index: -1;
+        background: linear-gradient(to top, rgb(20 18 17 / .9), rgb(20 18 17 / .45) 55%, rgb(20 18 17 / .55));
+      }
+      html[data-motion]:not([data-mo-level]) [data-homemotion] [data-chapter="pour"] .k2-bg img { animation-name: none; }
+      html[data-motion]:not([data-mo-level]) [data-homemotion] [data-chapter="pour"] .k2-level {
+        display: block; position: absolute; inset: 0; z-index: -1;
+        background: rgb(20 18 17 / .8); border-block-end: 2px solid var(--k-mustard);
+        animation-name: k2m-level; animation-range: contain 0% contain 60%;
+      }
+      html[data-motion]:not([data-mo-level]) [data-homemotion] [data-chapter="pour"] .k2-chapter-grid > :last-child { animation-range: contain 35% contain 65%; }
+    }
+  }
+}

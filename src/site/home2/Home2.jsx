@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link } from "../../motion";
 import { useI18n } from "../../i18n/I18nProvider";
 import { localePath } from "../meta";
@@ -12,6 +12,10 @@ import { GuideRows } from "../GuideRows";
 import { benchFigures, BENCH_DEFAULT } from "../benchFigures";
 import { fmt2 } from "../../lib/calc";
 import { IconArrow, IconBook, IconPlus } from "../../components/icons";
+import { useBuildFlag } from "../compounding/useCompounding";
+import { motionOn, lowPower } from "../../motion/env";
+import { pageLevel } from "../../motion/level";
+import "./homemotion.css";
 
 const WRAP = "max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-14";
 
@@ -25,6 +29,8 @@ export default function Home2() {
   const [fig, setFig] = useState(() => benchFigures(BENCH_DEFAULT.size, BENCH_DEFAULT.pct));
   const faq = t.raw("site.home.faq");
   const ambient = useAmbient();
+  // Scroll motion (flag homemotion): all in homemotion.css, which also needs the motion layer and full motion.
+  const motion = useBuildFlag("homemotion");
   // The rooms strip's buttons: about one screen of tiles, mirrored in Arabic (scrollLeft runs negative in RTL).
   const slide = (dir) => {
     const ul = document.querySelector("#rooms ul");
@@ -43,9 +49,10 @@ export default function Home2() {
   );
 
   return (
-    <div data-home2>
+    <div data-home2 data-homemotion={motion ? "" : undefined}>
       <section className="k2-photo k2-hero kx-dark" aria-labelledby="home-h1">
         <Photo name="kitchen-pour" priority sizes="100vw" ratio="auto" className="k2-bg" />
+        {motion && <HeroLayers />}
         <div className={`${WRAP} k2-hero-grid`}>
           <div className="min-w-0">
             <h1 id="home-h1" className="k2-display">{t("site.home.v2.h1")}</h1>
@@ -66,7 +73,7 @@ export default function Home2() {
       <TrustStrip />
 
       <Chapter id="weigh" photo="kitchen-step-weigh" target={fig.oil} />
-      <Chapter id="pour" photo="kitchen-step-alcohol" target={fig.alcohol} />
+      <Chapter id="pour" photo="kitchen-step-alcohol" target={fig.alcohol} level={motion} />
       <DaysBand />
 
       <section className={`${WRAP} k-public-section`} aria-labelledby="home-rooms">
@@ -83,7 +90,7 @@ export default function Home2() {
         <RoomsGrid labelledBy="home-rooms" strip />
       </section>
 
-      <section className={`${WRAP} k-public-section`} aria-labelledby="home-library">
+      <section data-library className={`${WRAP} k-public-section`} aria-labelledby="home-library">
         <h2 id="home-library" className="k-public-heading">{t("site.home.guidesTitle")}</h2>
         <p className="k-public-lead mt-2 mb-6">{t("site.home.guidesLead")}</p>
         <GuideRows />
@@ -160,23 +167,71 @@ export default function Home2() {
 }
 
 /** One photo chapter: the old hero line as its title, the scale target from the hero card. */
-function Chapter({ id, photo, target }) {
+function Chapter({ id, photo, target, level = false }) {
   const { t } = useI18n();
   const k = (key) => t(`site.home.v2.${id}.${key}`);
   return (
     <section data-chapter={id} className="k2-photo k2-chapter kx-dark" aria-labelledby={`k2-${id}`}>
-      <Photo name={photo} sizes="100vw" ratio="auto" className="k2-bg" />
-      <div className={`${WRAP} k2-chapter-grid`}>
-        <div className="min-w-0">
-          <p className="k2-kicker">{k("step")}</p>
-          <h2 id={`k2-${id}`} className="k2-display">{k("title")}</h2>
-          <p className="k-public-lead mt-4">{k("text")}</p>
+      {/* The stage is display: contents unless the chapter is pinned (homemotion.css). */}
+      <div className="k2-stage">
+        <Photo name={photo} sizes="100vw" ratio="auto" className="k2-bg" />
+        {level && <span className="k2-level" aria-hidden="true" />}
+        <div className={`${WRAP} k2-chapter-grid`}>
+          <div className="min-w-0">
+            <p className="k2-kicker">{k("step")}</p>
+            <h2 id={`k2-${id}`} className="k2-display">{k("title")}</h2>
+            <p className="k-public-lead mt-4">{k("text")}</p>
+          </div>
+          <p className="min-w-0">
+            <span className="k2-kicker block">{k("target")}</span>
+            <span dir="ltr" data-target className="k2-target">{fmt2(target)}<span className="k2-unit"> {t("units.g")}</span></span>
+          </p>
         </div>
-        <p className="min-w-0">
-          <span className="k2-kicker block">{k("target")}</span>
-          <span dir="ltr" data-target className="k2-target">{fmt2(target)}<span className="k2-unit"> {t("units.g")}</span></span>
-        </p>
       </div>
     </section>
+  );
+}
+
+// Back to front; the flask sits over the hand so the stream ends inside it.
+const LAYERS = ["city", "room", "props", "hand", "flask"];
+
+/**
+ * The hero photo in five planes (the city through the glass, the room, the
+ * towel and mug, the pouring hand, the flask; the owner's cut-outs and clean
+ * plate, 2026-12-19), stacked over the plain photo, which stays the page's first
+ * image. Added after the page has loaded so they never compete with it; shown
+ * and moved only by homemotion.css (wide screens, full motion). The pointer
+ * nudges the city and the hand on a mouse or trackpad.
+ */
+function HeroLayers() {
+  const ref = useRef(null);
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    if (document.readyState === "complete") { setLoaded(true); return undefined; }
+    const on = () => setLoaded(true);
+    addEventListener("load", on, { once: true });
+    return () => removeEventListener("load", on);
+  }, []);
+  useEffect(() => {
+    const hero = ref.current?.parentElement;
+    if (!loaded || !hero || !matchMedia("(pointer: fine)").matches) return undefined;
+    const move = (e) => {
+      if (!motionOn() || pageLevel() !== "full" || lowPower() || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const r = hero.getBoundingClientRect();
+      hero.style.setProperty("--hx", ((e.clientX - r.left) / r.width * 2 - 1).toFixed(3));
+      hero.style.setProperty("--hy", ((e.clientY - r.top) / r.height * 2 - 1).toFixed(3));
+    };
+    hero.addEventListener("pointermove", move);
+    return () => hero.removeEventListener("pointermove", move);
+  }, [loaded]);
+  return (
+    <div ref={ref} className="k2-layers" aria-hidden="true">
+      {loaded && LAYERS.map((n) => (
+        <picture key={n} className={`k2-layer k2-layer-${n}`}>
+          <source type="image/avif" srcSet={`/media/kitchen-pour-${n}-960.avif 960w, /media/kitchen-pour-${n}-1920.avif 1920w`} sizes="100vw" />
+          <img src={`/media/kitchen-pour-${n}.webp`} alt="" width="1920" height="1080" loading="lazy" decoding="async" />
+        </picture>
+      ))}
+    </div>
   );
 }
