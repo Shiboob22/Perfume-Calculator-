@@ -1,6 +1,6 @@
 # Home scroll motion: brief
 
-Flag `homemotion` (needs `home2` and `motion`), off in production. Try it on a
+Flag `homemotion` (needs `home2` and `motion`), on in production since 2026-12-19 (`VITE_FLAG_HOMEMOTION=1`; the owner tried the preview and said "Turn it on"). Try it on a
 preview with `?flag=homemotion`. Built 2026-12-19 with the scroll-craft skill's
 method, inside the site's own motion grammar (no engine, no library).
 
