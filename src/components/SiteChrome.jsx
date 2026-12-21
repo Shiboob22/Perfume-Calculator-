@@ -48,8 +48,10 @@ export function SiteHeader({ zone, active, language, extra, badge, wardrobe = fa
   if (inApp) {
     return (
       <header data-mo-chrome="header" className="w-full" style={{ borderBottom: `1px solid ${COLORS.line}` }}>
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-14 py-3 flex flex-wrap items-center gap-x-8 gap-y-1">
+        <div className="relative max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-14 py-3 flex flex-wrap items-center gap-x-8 gap-y-1">
           <a href={site(locale, "/")} aria-label={t("site.nav.home")} className="me-auto"><BrandMark locale={locale} height={26} sub={t("brandTagline")} signature={t("brandSignature")} /></a>
+          {/* The room's title, shown on phones once its large title has scrolled away (flag "iosui"; src/lib/iosChrome.js). */}
+          <span data-ios-title="" aria-hidden="true" className="kx-ios-title" />
           {badge && <div className="md:order-last">{badge}</div>}
           <div className="hidden md:flex items-center">{extra}</div>
         </div>

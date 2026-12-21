@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { COLORS } from "../../lib/theme";
 import { TOKENS, reduced } from "../../motion";
 import { pauseSmooth } from "../../motion/smooth.js";
+import { dragToClose } from "../../lib/iosChrome.js";
 
 // A modal sheet: a bottom sheet on phones, a centred panel on wide screens.
 // Built on <dialog>.showModal(), so the browser keeps focus inside it, Escape
@@ -23,6 +24,14 @@ export default function Sheet({ open, onClose, title, closeLabel, wide = false, 
   const last = useRef({ title, children, headerExtra });
   if (open) last.current = { title, children, headerExtra };
   const shown = open ? { title, children, headerExtra } : last.current;
+
+  // The iPhone look (flag "iosui", phones): a grabber at the top, and a drag down closes the sheet.
+  const close = useRef(onClose);
+  close.current = onClose;
+  useEffect(() => {
+    const d = ref.current;
+    return open && d ? dragToClose(d.querySelector("[data-ios-grab]"), d, () => close.current()) : undefined;
+  }, [open]);
 
   // A layout effect, so the leaving state is set before the browser paints the closed frame.
   useLayoutEffect(() => {
@@ -60,6 +69,7 @@ export default function Sheet({ open, onClose, title, closeLabel, wide = false, 
       {(open || leaving || keepMounted) && (
         <div className="max-h-[88vh] md:max-h-[90vh] overflow-y-auto">
           <div className="sticky top-0 z-10 flex items-center gap-3 px-5 py-3" style={{ background: COLORS.paper, borderBottom: `1px solid ${COLORS.line}` }}>
+            <span data-ios-grab="" aria-hidden="true" className="kx-grab" />
             <h2 className="font-serif italic text-2xl leading-tight me-auto">{shown.title}</h2>
             {shown.headerExtra}
             <button type="button" onClick={onClose} aria-label={closeLabel}
