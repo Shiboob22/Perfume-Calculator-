@@ -4,6 +4,8 @@ import { Navigate, useLocation, useParams } from "react-router-dom";
 import { useSmoothScroll } from "./motion/useSmoothScroll.js";
 import { useNavigate } from "./motion";
 import { flagOn } from "./lib/flags";
+import { useIosChrome, iosOn } from "./lib/iosChrome";
+import "./ios.css";
 import { tabFromPath, tabPath } from "./routes";
 import RenameNotice from "./components/kx/RenameNotice";
 import { SiteFooter, SiteHeader } from "./components/SiteChrome";
@@ -72,6 +74,7 @@ export default function App() {
   const { tab: param } = useParams();
   const { pathname, state: navState } = useLocation();
   useSmoothScroll({ pathname });
+  useIosChrome(iosOn());
   const tab = tabFromPath(pathname, param);
   // Pour along is full screen only with a batch to pour; opened with nothing it sits in the app (audit L6).
   const pourScreen = tab === "bench" && hasBenchPlan(navState);

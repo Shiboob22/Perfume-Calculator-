@@ -12,6 +12,7 @@ import SoundSetting from "./SoundSetting";
 import { useProfile } from "../lib/useProfile";
 import { useReadyToBottle } from "./orders/OrdersCard";
 import { useMinWidth } from "../lib/useMinWidth";
+import { dragToClose } from "../lib/iosChrome";
 import {
   IconBalance, IconBook, IconBookmark, IconCart, IconChat, IconClose, IconCompass, IconCrosshair, IconDrop,
   IconExit, IconFlacon, IconMore, IconPerson, IconScaleDrop, IconSeal, IconSearch, IconShelf, IconHourglass, IconSteps,
@@ -231,6 +232,7 @@ function MoreSheet({ items, active, to, onGo, onSignOut, onClose: close }) {
   const { t } = useI18n();
   const titleId = useId();
   const closeRef = useRef(null);
+  const panelRef = useRef(null);
   // Closing plays the sheet's exit first (with the motion layer on; at once without it).
   const { leaving, leave } = useExit(TOKENS.duration.fast);
   const onClose = useCallback(() => leave(close), [leave, close]);
@@ -243,14 +245,21 @@ function MoreSheet({ items, active, to, onGo, onSignOut, onClose: close }) {
     return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = overflow; };
   }, [onClose]);
 
+  // The iPhone look (flag "iosui"): a grabber, and a drag down closes the sheet.
+  useEffect(() => {
+    const p = panelRef.current;
+    return dragToClose(p?.querySelector("[data-ios-grab]"), p, onClose);
+  }, [onClose]);
+
   return (
     <div data-leaving={leaving ? "" : undefined} className="md:hidden fixed inset-0 z-50 flex flex-col justify-end">
       <div aria-hidden="true" className="mo-sheet-scrim absolute inset-0 motion-safe:animate-[sheetFade_var(--dur-base)_var(--ease-out)]"
         style={{ background: "rgba(0,0,0,.45)" }} onClick={onClose} />
-      <div role="dialog" aria-modal="true" aria-labelledby={titleId}
+      <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby={titleId}
         className="kx-sheet mo-sheet-panel relative max-h-[85vh] overflow-y-auto motion-safe:animate-[sheetUp_var(--dur-base)_var(--ease-out)]"
         style={{ background: COLORS.paper, borderTop: `1px solid ${COLORS.field}`, paddingBottom: "env(safe-area-inset-bottom)" }}>
-        <div className="flex items-center justify-between px-4 pt-4 pb-2">
+        <div className="relative flex items-center justify-between px-4 pt-4 pb-2">
+          <span data-ios-grab="" aria-hidden="true" className="kx-grab" />
           <h2 id={titleId} className="font-serif italic text-2xl" style={{ color: COLORS.ink }}>{t("app.more")}</h2>
           <button ref={closeRef} type="button" onClick={onClose} aria-label={t("app.moreClose")}
             className="inline-flex items-center justify-center w-11 h-11" style={{ color: COLORS.ink }}>
