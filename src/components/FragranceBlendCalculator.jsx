@@ -571,7 +571,12 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
     returnToBench.current = false;
     const focusBench = () => {
       // Escape can also dismiss the tour while the user is editing a field.
-      if (document.activeElement === document.body) tourReturnTarget.current?.focus();
+      if (document.activeElement !== document.body) return;
+      const el = tourReturnTarget.current;
+      // The tour's smooth scroll to its stop may still be running (a quick Skip): stop it where it is, then bring the control whole on screen.
+      window.scrollTo({ top: window.scrollY, behavior: "auto" });
+      el?.focus({ preventScroll: true });
+      el?.scrollIntoView({ block: "nearest", behavior: "auto" });
     };
     // The last stop keeps the Bench inert until the upgrade sheet closes.
     const sheet = document.querySelector('dialog[data-tour="upgrade"][open]');
