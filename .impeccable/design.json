@@ -1,0 +1,580 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-31T11:48:02Z",
+  "title": "Design System: Kyphira",
+  "extensions": {
+    "colorMeta": {
+      "enamel": {
+        "role": "neutral",
+        "displayName": "Enamel",
+        "canonical": "oklch(95.9% 0.013 86.8)",
+        "tonalRamp": [
+          "oklch(15.0% 0.004 86.8)",
+          "oklch(26.4% 0.008 86.8)",
+          "oklch(37.9% 0.011 86.8)",
+          "oklch(49.3% 0.013 86.8)",
+          "oklch(60.7% 0.013 86.8)",
+          "oklch(72.1% 0.011 86.8)",
+          "oklch(83.6% 0.008 86.8)",
+          "oklch(95.0% 0.004 86.8)"
+        ]
+      },
+      "enamel-raised": {
+        "role": "neutral",
+        "displayName": "Raised Enamel",
+        "canonical": "oklch(98.0% 0.009 84.6)",
+        "tonalRamp": [
+          "oklch(15.0% 0.003 84.6)",
+          "oklch(26.4% 0.006 84.6)",
+          "oklch(37.9% 0.008 84.6)",
+          "oklch(49.3% 0.008 84.6)",
+          "oklch(60.7% 0.008 84.6)",
+          "oklch(72.1% 0.008 84.6)",
+          "oklch(83.6% 0.006 84.6)",
+          "oklch(95.0% 0.003 84.6)"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "White",
+        "canonical": "oklch(100.0% 0.000 0.0)",
+        "tonalRamp": [
+          "oklch(15.0% 0.000 0.0)",
+          "oklch(26.4% 0.000 0.0)",
+          "oklch(37.9% 0.000 0.0)",
+          "oklch(49.3% 0.000 0.0)",
+          "oklch(60.7% 0.000 0.0)",
+          "oklch(72.1% 0.000 0.0)",
+          "oklch(83.6% 0.000 0.0)",
+          "oklch(95.0% 0.000 0.0)"
+        ]
+      },
+      "sand": {
+        "role": "neutral",
+        "displayName": "Sand",
+        "canonical": "oklch(92.9% 0.017 84.6)",
+        "tonalRamp": [
+          "oklch(15.0% 0.006 84.6)",
+          "oklch(26.4% 0.012 84.6)",
+          "oklch(37.9% 0.015 84.6)",
+          "oklch(49.3% 0.017 84.6)",
+          "oklch(60.7% 0.017 84.6)",
+          "oklch(72.1% 0.015 84.6)",
+          "oklch(83.6% 0.012 84.6)",
+          "oklch(95.0% 0.006 84.6)"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(87.2% 0.026 84.6)",
+        "tonalRamp": [
+          "oklch(15.0% 0.009 84.6)",
+          "oklch(26.4% 0.018 84.6)",
+          "oklch(37.9% 0.023 84.6)",
+          "oklch(49.3% 0.026 84.6)",
+          "oklch(60.7% 0.026 84.6)",
+          "oklch(72.1% 0.023 84.6)",
+          "oklch(83.6% 0.018 84.6)",
+          "oklch(95.0% 0.009 84.6)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "oklch(24.7% 0.005 17.5)",
+        "tonalRamp": [
+          "oklch(15.0% 0.002 17.5)",
+          "oklch(26.4% 0.003 17.5)",
+          "oklch(37.9% 0.004 17.5)",
+          "oklch(49.3% 0.005 17.5)",
+          "oklch(60.7% 0.005 17.5)",
+          "oklch(72.1% 0.004 17.5)",
+          "oklch(83.6% 0.003 17.5)",
+          "oklch(95.0% 0.002 17.5)"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "oklch(46.5% 0.013 63.1)",
+        "tonalRamp": [
+          "oklch(15.0% 0.005 63.1)",
+          "oklch(26.4% 0.009 63.1)",
+          "oklch(37.9% 0.012 63.1)",
+          "oklch(49.3% 0.013 63.1)",
+          "oklch(60.7% 0.013 63.1)",
+          "oklch(72.1% 0.012 63.1)",
+          "oklch(83.6% 0.009 63.1)",
+          "oklch(95.0% 0.005 63.1)"
+        ]
+      },
+      "cobalt": {
+        "role": "secondary",
+        "displayName": "Cobalt",
+        "canonical": "oklch(42.9% 0.101 258.2)",
+        "tonalRamp": [
+          "oklch(15.0% 0.035 258.2)",
+          "oklch(26.4% 0.068 258.2)",
+          "oklch(37.9% 0.089 258.2)",
+          "oklch(49.3% 0.100 258.2)",
+          "oklch(60.7% 0.100 258.2)",
+          "oklch(72.1% 0.089 258.2)",
+          "oklch(83.6% 0.068 258.2)",
+          "oklch(95.0% 0.035 258.2)"
+        ]
+      },
+      "tomato": {
+        "role": "primary",
+        "displayName": "Tomato",
+        "canonical": "oklch(58.8% 0.180 32.2)",
+        "tonalRamp": [
+          "oklch(15.0% 0.063 32.2)",
+          "oklch(26.4% 0.121 32.2)",
+          "oklch(37.9% 0.159 32.2)",
+          "oklch(49.3% 0.178 32.2)",
+          "oklch(60.7% 0.178 32.2)",
+          "oklch(72.1% 0.159 32.2)",
+          "oklch(83.6% 0.121 32.2)",
+          "oklch(95.0% 0.063 32.2)"
+        ]
+      },
+      "tomato-text": {
+        "role": "primary",
+        "displayName": "Deep Tomato",
+        "canonical": "oklch(52.0% 0.160 32.6)",
+        "tonalRamp": [
+          "oklch(15.0% 0.056 32.6)",
+          "oklch(26.4% 0.107 32.6)",
+          "oklch(37.9% 0.141 32.6)",
+          "oklch(49.3% 0.158 32.6)",
+          "oklch(60.7% 0.158 32.6)",
+          "oklch(72.1% 0.141 32.6)",
+          "oklch(83.6% 0.107 32.6)",
+          "oklch(95.0% 0.056 32.6)"
+        ]
+      },
+      "mustard": {
+        "role": "tertiary",
+        "displayName": "Mustard",
+        "canonical": "oklch(78.8% 0.141 85.2)",
+        "tonalRamp": [
+          "oklch(15.0% 0.049 85.2)",
+          "oklch(26.4% 0.094 85.2)",
+          "oklch(37.9% 0.124 85.2)",
+          "oklch(49.3% 0.139 85.2)",
+          "oklch(60.7% 0.139 85.2)",
+          "oklch(72.1% 0.124 85.2)",
+          "oklch(83.6% 0.094 85.2)",
+          "oklch(95.0% 0.049 85.2)"
+        ]
+      },
+      "ready": {
+        "role": "tertiary",
+        "displayName": "Ready Green",
+        "canonical": "oklch(53.4% 0.083 145.8)",
+        "tonalRamp": [
+          "oklch(15.0% 0.029 145.8)",
+          "oklch(26.4% 0.056 145.8)",
+          "oklch(37.9% 0.074 145.8)",
+          "oklch(49.3% 0.082 145.8)",
+          "oklch(60.7% 0.082 145.8)",
+          "oklch(72.1% 0.074 145.8)",
+          "oklch(83.6% 0.056 145.8)",
+          "oklch(95.0% 0.029 145.8)"
+        ]
+      },
+      "night-card": {
+        "role": "neutral",
+        "displayName": "Night Card",
+        "canonical": "oklch(29.4% 0.008 43.2)",
+        "tonalRamp": [
+          "oklch(15.0% 0.003 43.2)",
+          "oklch(26.4% 0.005 43.2)",
+          "oklch(37.9% 0.007 43.2)",
+          "oklch(49.3% 0.008 43.2)",
+          "oklch(60.7% 0.008 43.2)",
+          "oklch(72.1% 0.007 43.2)",
+          "oklch(83.6% 0.005 43.2)",
+          "oklch(95.0% 0.003 43.2)"
+        ]
+      },
+      "night-raised": {
+        "role": "neutral",
+        "displayName": "Night Raised",
+        "canonical": "oklch(33.8% 0.010 48.4)",
+        "tonalRamp": [
+          "oklch(15.0% 0.003 48.4)",
+          "oklch(26.4% 0.007 48.4)",
+          "oklch(37.9% 0.009 48.4)",
+          "oklch(49.3% 0.010 48.4)",
+          "oklch(60.7% 0.010 48.4)",
+          "oklch(72.1% 0.009 48.4)",
+          "oklch(83.6% 0.007 48.4)",
+          "oklch(95.0% 0.003 48.4)"
+        ]
+      },
+      "night-line": {
+        "role": "neutral",
+        "displayName": "Night Line",
+        "canonical": "oklch(53.6% 0.022 62.2)",
+        "tonalRamp": [
+          "oklch(15.0% 0.008 62.2)",
+          "oklch(26.4% 0.014 62.2)",
+          "oklch(37.9% 0.019 62.2)",
+          "oklch(49.3% 0.021 62.2)",
+          "oklch(60.7% 0.021 62.2)",
+          "oklch(72.1% 0.019 62.2)",
+          "oklch(83.6% 0.014 62.2)",
+          "oklch(95.0% 0.008 62.2)"
+        ]
+      },
+      "night-field": {
+        "role": "neutral",
+        "displayName": "Night Field",
+        "canonical": "oklch(67.1% 0.028 71.0)",
+        "tonalRamp": [
+          "oklch(15.0% 0.010 71.0)",
+          "oklch(26.4% 0.019 71.0)",
+          "oklch(37.9% 0.025 71.0)",
+          "oklch(49.3% 0.028 71.0)",
+          "oklch(60.7% 0.028 71.0)",
+          "oklch(72.1% 0.025 71.0)",
+          "oklch(83.6% 0.019 71.0)",
+          "oklch(95.0% 0.010 71.0)"
+        ]
+      },
+      "night-danger": {
+        "role": "neutral",
+        "displayName": "Night Danger",
+        "canonical": "oklch(81.2% 0.108 34.9)",
+        "tonalRamp": [
+          "oklch(15.0% 0.038 34.9)",
+          "oklch(26.4% 0.072 34.9)",
+          "oklch(37.9% 0.095 34.9)",
+          "oklch(49.3% 0.107 34.9)",
+          "oklch(60.7% 0.107 34.9)",
+          "oklch(72.1% 0.095 34.9)",
+          "oklch(83.6% 0.072 34.9)",
+          "oklch(95.0% 0.038 34.9)"
+        ]
+      },
+      "photo-night": {
+        "role": "neutral",
+        "displayName": "Photo Night",
+        "canonical": "oklch(18.4% 0.004 48.5)",
+        "tonalRamp": [
+          "oklch(15.0% 0.001 48.5)",
+          "oklch(26.4% 0.003 48.5)",
+          "oklch(37.9% 0.003 48.5)",
+          "oklch(49.3% 0.004 48.5)",
+          "oklch(60.7% 0.004 48.5)",
+          "oklch(72.1% 0.003 48.5)",
+          "oklch(83.6% 0.003 48.5)",
+          "oklch(95.0% 0.001 48.5)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "One line of voice at the top of a public page."
+      },
+      "display-arabic": {
+        "displayName": "Arabic Display",
+        "purpose": "The same line in Arabic, at the same size."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section and room headings."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card and dialog titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Interface text and short copy."
+      },
+      "body-arabic": {
+        "displayName": "Arabic Body",
+        "purpose": "Arabic text, with more line height."
+      },
+      "body-small": {
+        "displayName": "Small",
+        "purpose": "Public navigation and supporting lines."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Buttons, chips and field labels."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Names above a figure or a group."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Weights and results."
+      },
+      "figure-pour": {
+        "displayName": "Pour Figure",
+        "purpose": "The target weight while pouring."
+      }
+    },
+    "shadows": [
+      {
+        "name": "paper-on-a-table",
+        "value": "0 1px 0 rgb(35 32 32 / .06), 0 2px 4px rgb(35 32 32 / .08), 0 14px 30px -10px rgb(35 32 32 / .22)",
+        "purpose": "The shared Card (kx/Card)."
+      },
+      {
+        "name": "menu-lift",
+        "value": "0 8px 24px rgba(35, 32, 32, 0.12)",
+        "purpose": "Drop-down menus over the page."
+      },
+      {
+        "name": "on-a-photograph",
+        "value": "0 24px 60px rgb(0 0 0 / 0.35)",
+        "purpose": "A card on a full-width picture."
+      },
+      {
+        "name": "printed-offset",
+        "value": "8px 8px 0 #EDE7DB",
+        "purpose": "The shared recipe card, light edition only."
+      },
+      {
+        "name": "phone-card",
+        "value": "0 1px 2px rgb(0 0 0 / 0.04)",
+        "purpose": "Cards in the app on phones."
+      }
+    ],
+    "motion": [
+      {
+        "name": "fast",
+        "value": "150ms",
+        "purpose": "Feedback: press, hover, exits."
+      },
+      {
+        "name": "base",
+        "value": "250ms",
+        "purpose": "Panels, sheets and page changes."
+      },
+      {
+        "name": "slow",
+        "value": "600ms",
+        "purpose": "The level filling."
+      },
+      {
+        "name": "stamp",
+        "value": "120ms",
+        "purpose": "The logo landing, 108% to 100%."
+      },
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(.22,1,.36,1)",
+        "purpose": "Arrivals. No overshoot."
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(.65,0,.35,1)",
+        "purpose": "Things that move from place to place."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one main action in view.",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\">Log this batch</button>",
+      "css": ".ds-btn-primary { min-height: 48px; padding: 0 20px; border-radius: 9999px; font: 500 14px/20px var(--k-font-body, \"Bricolage Grotesque\", Almarai, system-ui, sans-serif); cursor: pointer; transition: background-color 150ms cubic-bezier(.22,1,.36,1), translate 150ms cubic-bezier(.22,1,.36,1), scale 150ms cubic-bezier(.22,1,.36,1); } .ds-btn-primary:focus-visible { outline: 2px solid var(--k-cobalt, #2A4F86); outline-offset: 2px; } .ds-btn-primary:active { translate: 0 1px; scale: .985; } @media (prefers-reduced-motion: reduce) { .ds-btn-primary { transition: none; } .ds-btn-primary:active { translate: none; scale: none; } } .ds-btn-primary { border: 0; background: var(--k-tomato, #D2462E); color: #FFFFFF; } .ds-btn-primary:hover { background: var(--k-tomato-text, #B23A24); } .ds-btn-primary:disabled { background: #EDE7DB; color: var(--k-ink-muted, #5F5852); cursor: not-allowed; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "A second action beside the main one.",
+      "html": "<button type=\"button\" class=\"ds-btn-secondary\">Save formula</button>",
+      "css": ".ds-btn-secondary { min-height: 48px; padding: 0 20px; border-radius: 9999px; font: 500 14px/20px var(--k-font-body, \"Bricolage Grotesque\", Almarai, system-ui, sans-serif); cursor: pointer; transition: background-color 150ms cubic-bezier(.22,1,.36,1), translate 150ms cubic-bezier(.22,1,.36,1), scale 150ms cubic-bezier(.22,1,.36,1); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--k-cobalt, #2A4F86); outline-offset: 2px; } .ds-btn-secondary:active { translate: 0 1px; scale: .985; } @media (prefers-reduced-motion: reduce) { .ds-btn-secondary { transition: none; } .ds-btn-secondary:active { translate: none; scale: none; } } .ds-btn-secondary { border: 1px solid var(--k-ink, #232020); background: transparent; color: var(--k-ink, #232020); } .ds-btn-secondary:hover { background: #EDE7DB; }"
+    },
+    {
+      "name": "Size Chips",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "One choice from a short set, such as the bottle size.",
+      "html": "<div class=\"ds-chips\" role=\"group\" aria-label=\"Bottle size\"><button type=\"button\" class=\"ds-chip\" aria-pressed=\"false\">30 mL</button><button type=\"button\" class=\"ds-chip\" aria-pressed=\"false\">50 mL</button><button type=\"button\" class=\"ds-chip\" aria-pressed=\"true\">100 mL</button></div>",
+      "css": ".ds-chips { display: flex; flex-wrap: wrap; gap: 8px; } .ds-chip { min-height: 44px; padding: 0 16px; border: 1px solid var(--k-hairline, #DDD4C2); border-radius: 9999px; background: #FFFFFF; color: var(--k-ink, #232020); font: 400 14px/20px var(--k-font-figures, \"Courier Prime\", ui-monospace, monospace); cursor: pointer; } .ds-chip:hover { border-color: var(--k-ink, #232020); } .ds-chip:active { translate: 0 1px; } .ds-chip[aria-pressed=\"true\"] { background: var(--k-tomato, #D2462E); border-color: var(--k-cobalt, #2A4F86); color: #FFFFFF; } .ds-chip:focus-visible { outline: 2px solid var(--k-cobalt, #2A4F86); outline-offset: 2px; }"
+    },
+    {
+      "name": "Strength Choice",
+      "kind": "chip",
+      "refersTo": "chip-selected",
+      "description": "The four handbook strengths, each with its range.",
+      "html": "<div class=\"ds-strengths\" role=\"group\" aria-label=\"Strength\"><button type=\"button\" class=\"ds-strength\" aria-pressed=\"false\"><span>EDT</span><span class=\"ds-strength-range\">up to 15%</span></button><button type=\"button\" class=\"ds-strength\" aria-pressed=\"false\"><span>EDP</span><span class=\"ds-strength-range\">15–20%</span></button><button type=\"button\" class=\"ds-strength\" aria-pressed=\"true\"><span>EDP Intense</span><span class=\"ds-strength-range\">20–25%</span></button><button type=\"button\" class=\"ds-strength\" aria-pressed=\"false\"><span>Extrait</span><span class=\"ds-strength-range\">25–30%</span></button></div>",
+      "css": ".ds-strengths { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; } .ds-strength { min-height: 60px; padding: 6px 4px; border: 1px solid var(--k-ink-muted, #5F5852); border-radius: 9999px; background: #FFFFFF; color: var(--k-ink, #232020); font: 500 13px/18px var(--k-font-body, \"Bricolage Grotesque\", Almarai, system-ui, sans-serif); cursor: pointer; } .ds-strength > span { display: block; } .ds-strength-range { font: 400 12px/16px var(--k-font-figures, \"Courier Prime\", ui-monospace, monospace); } .ds-strength:hover { border-color: var(--k-ink, #232020); } .ds-strength:active { translate: 0 1px; } .ds-strength[aria-pressed=\"true\"] { background: var(--k-tomato, #D2462E); border-color: var(--k-cobalt, #2A4F86); color: #FFFFFF; font-weight: 600; box-shadow: inset 0 0 0 3px var(--k-tomato, #D2462E), inset 0 0 0 5px #FFFFFF; } .ds-strength:focus-visible { outline: 2px solid var(--k-cobalt, #2A4F86); outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "A visible label over a white field.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-label\" for=\"ds-name\">Fragrance name</label><input id=\"ds-name\" class=\"ds-input\" type=\"text\" aria-describedby=\"ds-name-hint\"><p id=\"ds-name-hint\" class=\"ds-hint\">Add a name to log this batch.</p></div>",
+      "css": ".ds-field { display: grid; gap: 8px; color: var(--k-ink, #232020); } .ds-label { font: 600 14px/20px var(--k-font-body, \"Bricolage Grotesque\", Almarai, system-ui, sans-serif); } .ds-input { min-height: 48px; padding: 0 12px; border: 1px solid var(--k-ink-muted, #5F5852); border-radius: 8px; background: #FFFFFF; color: var(--k-ink, #232020); font: 400 16px/24px var(--k-font-body, \"Bricolage Grotesque\", Almarai, system-ui, sans-serif); box-sizing: border-box; width: 100%; } .ds-input:hover { border-color: var(--k-ink, #232020); } .ds-input[aria-invalid=\"true\"] { border-color: var(--k-tomato-text, #B23A24); } .ds-hint { margin: 0; font: 400 12px/16px var(--k-font-body, \"Bricolage Grotesque\", Almarai, system-ui, sans-serif); color: var(--k-ink-muted, #5F5852); } .ds-input:focus-visible { outline: 2px solid var(--k-cobalt, #2A4F86); outline-offset: 2px; }"
+    },
+    {
+      "name": "Public Navigation",
+      "kind": "nav",
+      "description": "The pill rail in the public header.",
+      "html": "<nav class=\"ds-rail\" aria-label=\"Site\"><a class=\"ds-rail-link\" href=\"#\" aria-current=\"page\">The Library</a><a class=\"ds-rail-link\" href=\"#\">The Bench</a><a class=\"ds-rail-link\" href=\"#\">The Journal</a></nav>",
+      "css": ".ds-rail { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 4px; border: 1px solid var(--k-hairline, #DDD4C2); border-radius: 9999px; background: var(--k-enamel, #F5F1E8); } .ds-rail-link { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border-radius: 9999px; color: var(--k-ink, #232020); font: 700 15px/20px var(--k-font-body, \"Bricolage Grotesque\", Almarai, system-ui, sans-serif); text-decoration: none; } .ds-rail-link:is(:hover, [aria-current]) { background: var(--k-ink, #232020); color: var(--k-enamel-raised, #FBF8F2); } .ds-rail-link:not([aria-current])::before { content: \"\"; position: absolute; bottom: 4px; width: 24px; height: 3px; border-radius: 9999px; background: var(--k-tomato, #D2462E); transform: scaleX(0); } .ds-rail-link:not([aria-current]):is(:hover, :focus-visible)::before { transform: scaleX(1); } .ds-rail-link:active { translate: 0 1px; } .ds-rail-link:focus-visible { outline: 2px solid var(--k-cobalt, #2A4F86); outline-offset: 2px; }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "The shared Card, like a sheet of paper on a table.",
+      "html": "<section class=\"ds-card\"><p class=\"ds-card-no\">No. 015</p><h3 class=\"ds-card-title\">Resting</h3><p class=\"ds-card-text\">A batch rests for 90 days before it is ready.</p></section>",
+      "css": ".ds-card { padding: 24px; border: 1px solid var(--k-hairline, #DDD4C2); border-radius: 14px; background: var(--k-enamel-raised, #FBF8F2); color: var(--k-ink, #232020); box-shadow: 0 1px 0 rgb(35 32 32 / .06), 0 2px 4px rgb(35 32 32 / .08), 0 14px 30px -10px rgb(35 32 32 / .22); } .ds-card-no { margin: 0; font: 400 13px/18px var(--k-font-figures, \"Courier Prime\", ui-monospace, monospace); color: var(--k-ink-muted, #5F5852); } .ds-card-title { margin: 8px 0; font: 800 28px/1.2 var(--k-font-body, \"Bricolage Grotesque\", Almarai, system-ui, sans-serif); letter-spacing: -.03em; } .ds-card-text { margin: 0; font: 400 17px/1.5 var(--k-font-body, \"Bricolage Grotesque\", Almarai, system-ui, sans-serif); }"
+    },
+    {
+      "name": "Receipt",
+      "kind": "custom",
+      "refersTo": "receipt",
+      "description": "What the scale should read: 100 mL at 25%.",
+      "html": "<section class=\"ds-receipt\" aria-label=\"100 mL at 25%\"><dl class=\"ds-receipt-rows\"><div class=\"ds-receipt-row\"><dt>Oil</dt><dd>23.75 g</dd></div><div class=\"ds-receipt-row\"><dt>Alcohol</dt><dd>60.75 g</dd></div><div class=\"ds-receipt-row ds-receipt-total\"><dt>Total</dt><dd>84.50 g</dd></div></dl></section>",
+      "css": ".ds-receipt { padding: 24px; border: 1px dashed var(--k-hairline, #DDD4C2); border-top: 3px solid var(--k-cobalt, #2A4F86); border-radius: 0; background: var(--k-enamel-raised, #FBF8F2); color: var(--k-ink, #232020); } .ds-receipt-rows { margin: 0; } .ds-receipt-row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 12px 0; } .ds-receipt-row + .ds-receipt-row { border-top: 1px dashed var(--k-hairline, #DDD4C2); } .ds-receipt-row dt { font: 400 15px/1.5 var(--k-font-body, \"Bricolage Grotesque\", Almarai, system-ui, sans-serif); color: var(--k-ink-muted, #5F5852); } .ds-receipt-row dd { margin: 0; direction: ltr; font: 400 26px/1 var(--k-font-figures, \"Courier Prime\", ui-monospace, monospace); } .ds-receipt-total dt { color: var(--k-ink, #232020); font-weight: 600; } .ds-receipt-total dd { font-size: 32px; }"
+    },
+    {
+      "name": "Safety Notice",
+      "kind": "custom",
+      "description": "The flammability warning. It cannot be dismissed.",
+      "html": "<div class=\"ds-notice\" role=\"alert\"><svg class=\"ds-notice-icon\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3.2 21.2 19.8H2.8Z\"/><path d=\"M12 9.6c1.7 1.8 2.5 3.1 2.5 4.4a2.5 2.5 0 0 1-5 0c0-.9.4-1.6 1-2.3.1.9.5 1.3 1 1.4-.3-1.3 0-2.4.5-3.5Z\" fill=\"currentColor\" stroke=\"none\"/></svg><p>Ethanol is highly flammable. Keep away from flame, heat and children.</p></div>",
+      "css": ".ds-notice { display: flex; gap: 12px; align-items: flex-start; padding: 16px; border: 1px solid var(--k-hairline, #DDD4C2); border-inline-start: 4px solid var(--k-tomato-text, #B23A24); border-radius: 14px; background: var(--k-enamel-raised, #FBF8F2); color: var(--k-ink, #232020); font: 400 14px/1.6 var(--k-font-body, \"Bricolage Grotesque\", Almarai, system-ui, sans-serif); } .ds-notice p { margin: 0; } .ds-notice-icon { flex: none; color: var(--k-tomato-text, #B23A24); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Kitchen Print Shop",
+    "overview": "Kyphira measures perfume by hand, in exact grams, at the kitchen table. The brand rule says it in one line: a kitchen print shop, not a laboratory. The page is the enamel of a kitchen tabletop. The inks are flat and few, laid down like a print run: cobalt, tomato, mustard and black. Every weight is typed on a receipt.\n\nTwo materials carry the interface. **Print** is the display type, the flat colour bands, the pills and the 14 px cards. **Paper** is the receipt: square corners, dashed rules, Courier figures, one solid bar of colour along the top. Print holds words and choices. Paper holds what the scale should read. A person at the bench, phone beside the scale, can find the number without reading the page.\n\nEnglish and Arabic are one design. Arabic sets at the same size as Latin, the layout mirrors, and the numbers on the Bench stay in Latin digits. The dark edition keeps the same inks on a near-black ground, with mustard taking over from cobalt for links and focus. It follows the device until the person picks a theme.",
+    "keyCharacteristics": [
+      "Warm enamel ground and flat inks. The only gradient behind words is the dark scrim that keeps them readable on a photograph.",
+      "Heavy, tight display type (weight 800) against quiet 17 px body text.",
+      "Courier Prime for every number, unit, weight and percentage.",
+      "Square receipts beside round pills and 14 px cards.",
+      "One tomato main action at a time, always white on tomato.",
+      "Real kitchen photographs in daylight, with the scale in frame.",
+      "Mostly flat. The shared Card carries a soft paper shadow; receipts, bands and room tiles carry none."
+    ],
+    "rules": [
+      {
+        "name": "The Print Run Rule",
+        "body": "Colour share by area: enamel 50, cobalt 20, ink 14, tomato 9, mustard 5, ready 2. Tomato is loud because there is little of it.",
+        "section": "colors"
+      },
+      {
+        "name": "The White on Tomato Rule",
+        "body": "Small text on tomato is white. Enamel on tomato (4.00:1), mustard on cobalt (4.18:1) and enamel on ready (4.43:1) are for text of 24 px and up only.",
+        "section": "colors"
+      },
+      {
+        "name": "The Earned Green Rule",
+        "body": "Ready green appears when the resting is done. It is never a general \"success\" colour and never decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Never Colour Alone Rule",
+        "body": "A selected choice also changes its edge, and a state also has a word. In the dark edition a selected tomato pill stands at only 2.63:1 against its neighbours, so the mustard edge carries it.",
+        "section": "colors"
+      },
+      {
+        "name": "The No Hex Rule",
+        "body": "Components use tokens: `--c-*` for roles that change with the theme, `--k-*` for the fixed inks. The values live in `src/brand-tokens.js`, `src/styles/brand-tokens.css` and `src/lib/theme.js`.",
+        "section": "colors"
+      },
+      {
+        "name": "The Typewriter Rule",
+        "body": "Every number, unit, weight and percentage is Courier Prime. Prose and headings never are.",
+        "section": "typography"
+      },
+      {
+        "name": "The Equal Edition Rule",
+        "body": "Arabic is never set smaller than the Latin beside it. It gets more line height (1.7), normal tracking and no capitals.",
+        "section": "typography"
+      },
+      {
+        "name": "The Latin Digits Rule",
+        "body": "The Bench uses Latin digits in both languages, so the page matches the scale. A figure keeps left-to-right order inside an Arabic line.",
+        "section": "typography"
+      },
+      {
+        "name": "The Upright Rule",
+        "body": "Bricolage Grotesque has no italic. Use weight or colour for emphasis. The `font-serif` and `italic` class names left in the code render as the upright grotesque.",
+        "section": "typography"
+      },
+      {
+        "name": "The Weight First Rule",
+        "body": "On the Bench, bottle, strength and result are reachable on the first phone screen. Anything else waits below or behind \"Add details\".",
+        "section": "layout"
+      },
+      {
+        "name": "The Action in Place Rule",
+        "body": "While someone is pouring, Next and Back stay at the bottom of the screen and the heading stays put.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat Receipt Rule",
+        "body": "A receipt never has a shadow. Its dashes and its top bar are enough to lift it off the page.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Paper or Print Rule",
+        "body": "Square and dashed means a record of weights. Round means something to press. Never put a pill's corner on a receipt or a receipt's dashes on a button.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do set every number, unit and percentage in Courier Prime.",
+      "Do keep small text on tomato white (#FFFFFF, 4.51:1).",
+      "Do keep one tomato main action in view, and use the outlined chip for choices beside it.",
+      "Do put weights on a square receipt with dashed rules, and everything else on a 14 px card.",
+      "Do build the Arabic layout at the same time, with logical properties, line height 1.7 and Arabic at least as large as the Latin.",
+      "Do give every control a 44 px target and the 2 px focus ring.",
+      "Do use photographs of real kitchen tables in daylight, hands mid-pour, with the scale in frame.",
+      "Do say a state in words as well as colour: Resting, Ready, Set aside."
+    ],
+    "donts": [
+      "Don't write hex values in components. Use `--c-*` and `--k-*`.",
+      "Don't use ready green (#4C7A4F) as a general success colour. It belongs to resting.",
+      "Don't use hairline (#DDD4C2) as the only edge of a field. Fields take muted ink (#5F5852).",
+      "Don't put a shadow on a receipt.",
+      "Don't count numbers up, or let anything bounce, spin or sparkle.",
+      "Don't use stock bottles, lab glass, dark luxury still lifes or botanical clip-art.",
+      "Don't redraw the logo or fill its level above 30 %. Use the reversed file on cobalt and ink.",
+      "Don't set Arabic smaller than Latin, in capitals or with letter spacing.",
+      "Don't ask for italics. The typeface has none."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "ed5b82c027260eeab0dee080cc20d2e770f0c1937bb82081916cd167b15f54ed"
+  }
+}
