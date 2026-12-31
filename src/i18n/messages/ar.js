@@ -2,7 +2,6 @@
 // The product name is كيفيرا (draft spelling, for the owner to confirm).
 export default {
   brand: "كيفيرا",
-  brandTagline: "كل قطرة موزونة بعناية.",
   brandSignature: "بقلم Hisham Shiboob",
   language: { switchTo: "English", switchLabel: "التبديل إلى الإنجليزية" },
   units: { ml: "مل", floz: "أونصة سائلة", g: "غ", oz: "أونصة" },

@@ -154,7 +154,7 @@ export function recipePageHtml(r, { lang = "en", site, stylesheet, reportEmail =
       <header class="w-full" style="border-bottom:1px solid ${COLORS.line};background-color:${COLORS.paper}">
         <div class="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-14 py-3 flex flex-wrap items-center gap-x-8 gap-y-1">
           <a href="${to("/")}" class="kyphira-lockup inline-flex flex-col me-auto leading-none" aria-label="${esc(t("site.nav.home"))}">${lockup(locale)}
-            <span class="kyphira-lockup-caption mt-0.5">${esc(t("brandTagline"))}</span><span class="kyphira-lockup-credit" style="color:${COLORS.dim}">${esc(t("brandSignature"))}</span>
+            <span class="kyphira-lockup-caption mt-0.5">${esc(BRAND.identityTagline[locale])}</span><span class="kyphira-lockup-credit" style="color:${COLORS.dim}">${esc(t("brandSignature"))}</span>
           </a>
           <nav class="flex items-center gap-x-6 flex-wrap text-sm">
             <a href="${to("/library")}" class="min-h-[44px] inline-flex items-center hover:underline underline-offset-4">${esc(t("site.nav.guides"))}</a>

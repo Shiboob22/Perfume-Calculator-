@@ -18,27 +18,37 @@
   /* Taps answer at once (no double-tap zoom delay). */
   html[data-ios] :is(a, button, summary, label, select, input, [role="button"]) { touch-action: manipulation; }
 
-  /* ---- Header: frosted, sticky, under the status bar; the tagline goes ---- */
+  /* ---- Header: frosted, sticky, under the status bar; the credit goes ---- */
   html[data-ios] [data-mo-chrome="header"] {
     position: sticky; top: 0; z-index: 30;
     padding-top: env(safe-area-inset-top, 0px);
     background: var(--c-paper);
     border-bottom: 0.5px solid var(--c-line) !important;
   }
-  html[data-ios] [data-mo-chrome="header"] :is(.kyphira-lockup-caption, .kyphira-lockup-credit) { display: none; }
-  html[data-ios] [data-mo-chrome="header"] > div { padding-block: 0.625rem; min-height: 3rem; }
+  html[data-ios] [data-mo-chrome="header"] .kyphira-lockup-credit { display: none; }
+  /* Logo, title, plan badge: the title is centred, and shortened before it can reach either. */
+  html[data-ios] [data-mo-chrome="header"] > div {
+    display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
+    column-gap: 0.5rem; padding-block: 0.625rem; min-height: 3rem;
+  }
+  html[data-ios] .kx-ios-title + * { justify-self: end; }
 
   /* The room's title, in the header once its large title has scrolled away. */
   .kx-ios-title { display: none; }
   html[data-ios] .kx-ios-title {
-    display: block; position: absolute; inset-inline-start: 50%; top: 50%;
-    max-width: 46%; translate: -50% -50%; opacity: 0; pointer-events: none;
+    display: block; opacity: 0; pointer-events: none;
     font-family: var(--k-font-body); font-size: 1.0625rem; font-weight: 600; line-height: 1.2;
     color: var(--c-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     transition: opacity var(--dur-fast, 150ms) var(--ease-out, ease-out);
   }
-  html[dir="rtl"][data-ios] .kx-ios-title { translate: 50% -50%; }
   html[data-ios] .kx-ios-title[data-on] { opacity: 1; }
+  /* The logo makes way for it, down to its symbol: the file's left end in English, its right end in Arabic. */
+  html[data-ios] [data-mo-chrome="header"] .kyphira-logo { height: 26px; object-fit: cover; object-position: left; transition: width 0s var(--dur-fast, 150ms), translate 0s var(--dur-fast, 150ms); }
+  html[dir="rtl"][data-ios] [data-mo-chrome="header"] .kyphira-logo { object-position: right; }
+  html[data-ios] [data-mo-chrome="header"]:has(.kx-ios-title[data-on]) .kyphira-logo { width: 29px; translate: 0 0.5rem; transition: none; }
+  /* So does the tagline, and its width never takes the title's room. */
+  html[data-ios] [data-mo-chrome="header"] .kyphira-lockup-caption { width: 0; min-width: 100%; white-space: nowrap; transition: opacity var(--dur-fast, 150ms) var(--ease-out, ease-out); }
+  html[data-ios] [data-mo-chrome="header"]:has(.kx-ios-title[data-on]) .kyphira-lockup-caption { opacity: 0; }
 
   /* Large titles: Search's label is the page title, like the rooms' headings. */
   html[data-ios] label[for="search-input"] {

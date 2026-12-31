@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { recipePageHtml, goneHtml, calculatorHref, recipePath, esc } from "./recipePage";
+import { BRAND } from "../brand";
 
 const recipe = {
   slug: "oud-nights-k3x9qa",
@@ -33,6 +34,11 @@ describe("recipePageHtml", () => {
     expect(html).toContain("60.75 g");
     expect(html).toContain("84.50 g");
     expect(html).toContain("28 days");
+  });
+  it("shows the brand's tagline under the logo, in the page's language", () => {
+    for (const lang of ["en", "ar"]) {
+      expect(recipePageHtml(recipe, { ...opts, lang })).toContain(`mt-0.5">${BRAND.identityTagline[lang]}</span>`);
+    }
   });
   it("keeps the note's paragraphs and line breaks", () => {
     expect(html).toContain("<p>Sharp for two weeks.<br />Then the oud rounds out.</p><p>Best from day 28.</p>");
