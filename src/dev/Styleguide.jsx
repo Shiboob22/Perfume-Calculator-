@@ -21,7 +21,6 @@ import { Reveal, Stagger } from "../motion";
 const TAGLINES = [
   { en: BRAND.identityTagline.en, ar: BRAND.identityTagline.ar, chosen: true, why: "The tagline: on the home page and the share images." },
   { en: BRAND.tagline.en, ar: BRAND.tagline.ar, why: "The secondary line. Names three of the four groups the seven rooms sit in (the fourth is Share it). Three short imperatives; the Arabic is three imperatives too." },
-  { en: "The first perfume formula was carved in stone. Yours goes here.", ar: "نُقشت أول وصفة عطر على حجر. وصفتك مكانها هنا.", why: "The strongest story, but 11 words: too long for a header, better as the origin essay's opening." },
   { en: BRAND.benchMotto.en, ar: BRAND.benchMotto.ar, why: "Kept as the bench's own motto: true today, but it covers one room of seven." },
 ];
 
