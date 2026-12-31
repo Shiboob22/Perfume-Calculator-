@@ -26,21 +26,24 @@
     border-bottom: 0.5px solid var(--c-line) !important;
   }
   html[data-ios] [data-mo-chrome="header"] .kyphira-lockup-credit { display: none; }
-  html[data-ios] [data-mo-chrome="header"] > div { padding-block: 0.625rem; min-height: 3rem; }
+  /* Logo, title, plan badge: the title is centred, and shortened before it can reach either. */
+  html[data-ios] [data-mo-chrome="header"] > div {
+    display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
+    column-gap: 0.5rem; padding-block: 0.625rem; min-height: 3rem;
+  }
+  html[data-ios] .kx-ios-title + * { justify-self: end; }
 
   /* The room's title, in the header once its large title has scrolled away. */
   .kx-ios-title { display: none; }
   html[data-ios] .kx-ios-title {
-    display: block; position: absolute; inset-inline-start: 50%; top: 50%;
-    max-width: 46%; translate: -50% -50%; opacity: 0; pointer-events: none;
+    display: block; opacity: 0; pointer-events: none;
     font-family: var(--k-font-body); font-size: 1.0625rem; font-weight: 600; line-height: 1.2;
     color: var(--c-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     transition: opacity var(--dur-fast, 150ms) var(--ease-out, ease-out);
   }
-  html[dir="rtl"][data-ios] .kx-ios-title { translate: 50% -50%; }
   html[data-ios] .kx-ios-title[data-on] { opacity: 1; }
-  /* The tagline makes way for it: side by side they overlap on a phone. */
-  html[data-ios] [data-mo-chrome="header"] .kyphira-lockup-caption { transition: opacity var(--dur-fast, 150ms) var(--ease-out, ease-out); }
+  /* The tagline makes way for it, and its width never takes the title's room. */
+  html[data-ios] [data-mo-chrome="header"] .kyphira-lockup-caption { width: 0; min-width: 100%; white-space: nowrap; transition: opacity var(--dur-fast, 150ms) var(--ease-out, ease-out); }
   html[data-ios] [data-mo-chrome="header"]:has(.kx-ios-title[data-on]) .kyphira-lockup-caption { opacity: 0; }
 
   /* Large titles: Search's label is the page title, like the rooms' headings. */

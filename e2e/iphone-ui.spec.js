@@ -91,6 +91,11 @@ test.describe("phones", () => {
       await page.evaluate(() => window.scrollTo(0, 600));
       await expect(slot).toHaveAttribute("data-on", "");
       await expect(tagline).toHaveCSS("opacity", "0"); // the title takes its place
+      // On the narrowest phone the title still keeps clear of the logo and the plan badge.
+      await page.setViewportSize({ width: 320, height: 740 });
+      const [title, ...sides] = await Promise.all([slot, page.locator("[data-mo-chrome=header] .kyphira-logo"), page.locator("[data-mo-chrome=header] button").first()].map((l) => l.boundingBox()));
+      expect(title.width).toBeGreaterThan(30);
+      for (const side of sides) expect(side.x + side.width <= title.x || title.x + title.width <= side.x).toBe(true);
       await page.evaluate(() => window.scrollTo(0, 0));
       await expect(slot).not.toHaveAttribute("data-on", "");
       await expect(tagline).toHaveCSS("opacity", "1");
