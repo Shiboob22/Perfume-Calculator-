@@ -7,8 +7,6 @@
 // you read it. Light is bone, graphite and brass with verdigris for a stable
 // reading; dark is soot with ember.
 import React, { useState } from "react";
-import "../i18n/arabic-readex.css";
-import "../i18n/arabic-reem.css";
 import { BRAND } from "../brand.js";
 import { COLORS, PALETTES } from "../lib/theme";
 import { contrastRatio, wcagGrade } from "../lib/contrast.js";
@@ -18,10 +16,6 @@ import LanguageToggle from "../components/LanguageToggle";
 import { Button, Card, Chip, Field, FragranceCard, KyphiraLogo, Notice, RoomHeader, ScaleReadout, SmokeLine, Stepper, WeightScale } from "../components/kx";
 import { TOKENS } from "../motion/config";
 import { Reveal, Stagger } from "../motion";
-
-const DISPLAY = { fontFamily: "'Instrument Serif', 'Instrument Serif Fallback', Georgia, serif", fontWeight: 400 };
-const UI = { fontFamily: "'Instrument Sans Variable', 'Instrument Sans Fallback', 'Readex Pro Variable', system-ui, sans-serif" };
-const UI_AR = { fontFamily: "'Readex Pro Variable', system-ui, sans-serif" };
 
 const TAGLINES = [
   { en: BRAND.tagline.en, ar: BRAND.tagline.ar, chosen: true, why: "Names the three things the six rooms do. Three short imperatives; the Arabic is three imperatives too." },
@@ -38,7 +32,7 @@ const SWATCHES = [
 function Section({ id, title, children }) {
   return (
     <section aria-labelledby={id} className="mt-16">
-      <h2 id={id} className="text-3xl mb-6" style={DISPLAY}>{title}</h2>
+      <h2 id={id} className="text-3xl mb-6 font-serif font-extrabold">{title}</h2>
       {children}
     </section>
   );
@@ -67,18 +61,20 @@ function Swatches({ palette, name }) {
   );
 }
 
-// One specimen set in both languages, side by side; each pane sets its own direction.
+// One specimen set in both languages, side by side; each pane sets its own direction and
+// names its faces, because the --k-font-* tokens follow the page's language, not the pane's.
+const LATIN = "'Bricolage Grotesque', system-ui, sans-serif";
 const PAIRS = [
-  { dir: "ltr", lang: "en", title: "Weigh it. Pour it.", body: "Oil first, then alcohol, slowly. A measured density always wins.", num: "23.75 g", ui: UI },
-  { dir: "rtl", lang: "ar", title: "زِن. اسكب.", body: "الزيت أولاً ثم الكحول ببطء. الكثافة المقاسة هي الأصل.", num: "23.75 g", ui: UI_AR },
+  { dir: "ltr", lang: "en", title: "Weigh it. Pour it.", body: "Oil first, then alcohol, slowly. A measured density always wins.", num: "23.75 g", display: { fontFamily: LATIN, fontWeight: 800 }, face: LATIN },
+  { dir: "rtl", lang: "ar", title: "زِن. اسكب.", body: "الزيت أولاً ثم الكحول ببطء. الكثافة المقاسة هي الأصل.", num: "23.75 g", display: { fontFamily: `'Lalezar', ${LATIN}`, fontWeight: 400 }, face: "var(--k-font-ar-body)" },
 ];
 
 function Pair() {
   return (
     <div className="grid gap-4 md:grid-cols-2">
       {PAIRS.map((p) => (
-        <div key={p.lang} dir={p.dir} lang={p.lang} className="p-5" style={{ border: `1px solid ${COLORS.line}`, background: COLORS.card, ...p.ui }}>
-          <p className="text-4xl leading-tight rtl:leading-[1.5]" style={DISPLAY}>{p.title}</p>
+        <div key={p.lang} dir={p.dir} lang={p.lang} className="p-5" style={{ border: `1px solid ${COLORS.line}`, background: COLORS.card, fontFamily: p.face }}>
+          <p className="text-4xl leading-tight rtl:leading-[1.5] font-serif" style={p.display}>{p.title}</p>
           <p className="mt-3 max-w-[40ch]" style={{ color: COLORS.inkSoft }}>{p.body}</p>
           <p className="mt-3 font-mono tabular-nums text-xl" dir="ltr">{p.num}</p>
           <div className="mt-4 flex flex-wrap gap-2 items-center">
@@ -100,14 +96,13 @@ export default function Styleguide() {
   const [vol, setVol] = useState(50);
   const [on, setOn] = useState(["Woody"]);
   const [replay, setReplay] = useState(0);
-  const body = ar ? UI_AR : UI;
 
   return (
-    <div className="min-h-screen" style={{ background: COLORS.paper, color: COLORS.ink, ...body }}>
+    <div className="min-h-screen" style={{ background: COLORS.paper, color: COLORS.ink }}>
       <SiteHeader zone="site" language={<LanguageToggle />} />
       <main className="max-w-[1100px] mx-auto px-4 sm:px-8 pb-16">
         <p className="mt-10 text-xs uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.dim }}>Style guide · development only</p>
-        <h1 className="mt-2 text-[clamp(3rem,9vw,6rem)] leading-none" style={DISPLAY}>{ar ? BRAND.nameAr : BRAND.name}</h1>
+        <h1 className="mt-2 text-[clamp(3rem,9vw,6rem)] leading-none font-serif font-extrabold">{ar ? BRAND.nameAr : BRAND.name}</h1>
         <p className="mt-4 text-lg" style={{ color: COLORS.inkSoft }}>
           {BRAND.pronunciation} · {ar ? BRAND.tagline.ar : BRAND.tagline.en}
         </p>
@@ -131,7 +126,7 @@ export default function Styleguide() {
           <ol className="mt-6 grid gap-3">
             {TAGLINES.map((t, i) => (
               <li key={i} className="p-4" style={{ border: `1px solid ${t.chosen ? COLORS.resin : COLORS.line}`, background: COLORS.card }}>
-                <p className="text-2xl" style={DISPLAY}>{ar ? t.ar : t.en}</p>
+                <p className="text-2xl font-serif font-extrabold">{ar ? t.ar : t.en}</p>
                 <p className="mt-1 text-sm" style={{ color: COLORS.dim }}>{t.chosen ? "Chosen. " : ""}{t.why}</p>
               </li>
             ))}
@@ -168,25 +163,25 @@ export default function Styleguide() {
 
         <Section id="sg-type" title="Type">
           <div className="grid gap-6 md:grid-cols-2">
-            <Card title="Display: Instrument Serif" no={1}>
-              <p className="text-5xl leading-tight ar-display" style={DISPLAY}>{ar ? "الفرن والميزان" : "84.50 g."}</p>
-              <p className="mt-2 text-sm" style={{ color: COLORS.dim }}>Condensed editorial serif, regular and italic. Large and sparing: a numeral, a headline, a voice line. Arabic: Reem Kufi, only for short large lines.</p>
+            <Card title="Display: Bricolage Grotesque" no={1}>
+              <p className="text-5xl leading-tight ar-display font-serif font-extrabold">{ar ? BRAND.identityTagline.ar : BRAND.identityTagline.en}</p>
+              <p className="mt-2 text-sm" style={{ color: COLORS.dim }}>Weight 800 for headlines and titles. Arabic: Lalezar, in its one weight (400), for display lines only.</p>
             </Card>
-            <Card title="Interface: Instrument Sans" no={2}>
-              <p className="text-base">{ar ? "الواجهة والنص: Readex Pro" : "The quick brown flask pours twelve even grams."}</p>
-              <p className="mt-2 text-sm" style={{ color: COLORS.dim }}>Quiet grotesque for controls, labels and prose. Arabic: Readex Pro (also all Arabic body text), system Arabic as fallback.</p>
+            <Card title="Interface: Bricolage Grotesque" no={2}>
+              <p className="text-base">{ar ? "الواجهة والنص: Almarai" : "The quick brown flask pours twelve even grams."}</p>
+              <p className="mt-2 text-sm" style={{ color: COLORS.dim }}>Weight 400 for controls, labels and prose. Arabic: Almarai, for all Arabic body text.</p>
             </Card>
-            <Card title="Figures: Instrument Sans, tabular" no={3}>
+            <Card title="Figures: Courier Prime" no={3}>
               <p className="font-mono tabular-nums text-2xl" dir="ltr">23.75 g · 60.75 g · 84.50 g</p>
-              <p className="mt-2 text-sm" style={{ color: COLORS.dim }}>No monospace. Tabular figures keep columns of grams aligned. Western digits in both languages.</p>
+              <p className="mt-2 text-sm" style={{ color: COLORS.dim }}>Every number, unit and weight. Monospaced, so columns of grams stay aligned. Western digits in both languages.</p>
             </Card>
             <Card title="Scale" no={4}>
               <ul className="grid gap-1" style={{ color: COLORS.inkSoft }}>
-                <li><span className="text-[clamp(2.75rem,7.5vw,6.5rem)] leading-none" style={DISPLAY}>Display</span></li>
-                <li><span className="text-[clamp(2rem,4.5vw,3.25rem)]" style={DISPLAY}>Title</span></li>
-                <li><span className="text-xl" style={DISPLAY}>Lead, 20 px</span></li>
+                <li><span className="text-[clamp(2.75rem,7.5vw,6.5rem)] leading-none font-serif font-extrabold">Display</span></li>
+                <li><span className="text-[clamp(2rem,4.5vw,3.25rem)] font-serif font-extrabold">Title</span></li>
+                <li><span className="text-xl font-serif font-extrabold">Lead, 20 px</span></li>
                 <li><span className="text-base">Body, 16 px</span></li>
-                <li><span className="text-micro uppercase tracking-[0.15em] rtl:tracking-normal">Label, 11 px</span></li>
+                <li><span className="text-micro uppercase tracking-[0.15em] rtl:tracking-normal">Label, 12 px</span></li>
               </ul>
             </Card>
           </div>
