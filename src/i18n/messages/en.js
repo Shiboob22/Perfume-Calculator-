@@ -1,7 +1,6 @@
 // English UI strings. Every key here needs a match in ar.js.
 export default {
   brand: "Kyphira",
-  brandTagline: "Every drop, weighed with care.",
   brandSignature: "By Hisham Shiboob",
   language: { switchTo: "العربية", switchLabel: "Switch to Arabic" },
   units: { ml: "mL", floz: "fl oz", g: "g", oz: "oz" },

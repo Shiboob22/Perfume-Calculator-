@@ -33,6 +33,8 @@ html[dir="rtl"] body * { letter-spacing: normal !important; }
 /* Two stroke widths of clear space around the 22px header lockup. */
 .kyphira-lockup { padding-inline: 4px; padding-block: 4px; }
 .kyphira-lockup-caption { font-size: 13px; line-height: 1; }
+/* Arabic letters hang lower: at 1 they touch the credit under the line. */
+html[lang="ar"] .kyphira-lockup-caption { line-height: 1.35; }
 .kyphira-lockup-credit { font-size: 12px; line-height: 1; }
 .kyphira-logo { display: block; flex: none; object-fit: contain; }
 html[data-theme="dark"] .kyphira-logo, .kx-dark .kyphira-logo {
