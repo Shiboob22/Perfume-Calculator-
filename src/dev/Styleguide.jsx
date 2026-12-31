@@ -111,14 +111,15 @@ export default function Styleguide() {
         </p>
         <SmokeLine className="mt-8" />
 
-        <Section id="sg-idea" title="The idea: weighed">
+        <Section id="sg-idea" title="The idea: measured by hand">
           <p className="max-w-[60ch] text-lg" style={{ color: COLORS.inkSoft }}>
-            Weight is the unit of the interface. Every number is a reading on a balance, and every screen settles to a value before you read it.
+            Exact grams, made at the kitchen table. A kitchen print shop, not a laboratory.
           </p>
           <ul className="mt-4 grid gap-2 max-w-[70ch] list-disc ps-5" style={{ color: COLORS.inkSoft }}>
             <li>Numbers print on character by character, like a receipt, then stay still. They never count up.</li>
-            <li>Progress is grams on a beam: the bar fills in tomato and changes colour on target, to cobalt in light and mustard in dark.</li>
-            <li>Silence around big numerals. Rooms are pans you load, one weight each.</li>
+            <li>Progress is a bar of grams: it fills in tomato and changes colour on target, to cobalt in light and mustard in dark.</li>
+            <li>Every number, unit and weight is set in Courier Prime, so the measuring stays visible.</li>
+            <li>Photographs show real kitchen tables in daylight: hands mid-pour, the scale in frame.</li>
           </ul>
         </Section>
 
