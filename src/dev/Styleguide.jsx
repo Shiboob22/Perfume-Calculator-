@@ -2,12 +2,13 @@
 // design system on one page: brand, colour, type, components, both themes,
 // English and Arabic (/styleguide and /ar/styleguide).
 //
-// v7 direction A, "Weighed": weight is the unit of the interface. Every
-// number is a reading on a balance; every screen settles to a value before
-// you read it. Light is bone, graphite and brass with verdigris for a stable
-// reading; dark is soot with ember.
+// Colours come from src/brand-tokens.js (the inks) through src/lib/theme.js (their
+// roles in each theme); faces, sizes and motion from src/styles/brand-tokens.css;
+// names and lines from src/brand.js. The palette keys (resin, myrrh, verdigris,
+// ember, brass) are older names kept for existing callers, not colours.
 import React, { useState } from "react";
 import { BRAND } from "../brand.js";
+import { INKS } from "../brand-tokens.js";
 import { COLORS, PALETTES } from "../lib/theme";
 import { contrastRatio, wcagGrade } from "../lib/contrast.js";
 import { useI18n } from "../i18n/I18nProvider";
@@ -18,16 +19,17 @@ import { TOKENS } from "../motion/config";
 import { Reveal, Stagger } from "../motion";
 
 const TAGLINES = [
-  { en: BRAND.tagline.en, ar: BRAND.tagline.ar, chosen: true, why: "Names the three things the six rooms do. Three short imperatives; the Arabic is three imperatives too." },
-  { en: "The first perfume formula was carved in stone. Yours goes here.", ar: "نُقشت أول وصفة عطر على حجر. وصفتك مكانها هنا.", why: "The strongest story, but 11 words: too long for a header, better as the origin essay's opening." },
-  { en: BRAND.benchMotto.en, ar: BRAND.benchMotto.ar, why: "Kept as the bench's own motto: true today, but it covers one room of six." },
+  { en: BRAND.identityTagline.en, ar: BRAND.identityTagline.ar, chosen: true, why: "The tagline: on the home page and the share images." },
+  { en: BRAND.tagline.en, ar: BRAND.tagline.ar, why: "The secondary line. Names three of the four groups the seven rooms sit in (the fourth is Share it). Three short imperatives; the Arabic is three imperatives too." },
+  { en: BRAND.benchMotto.en, ar: BRAND.benchMotto.ar, why: "Kept as the bench's own motto: true today, but it covers one room of seven." },
 ];
 
 const SWATCHES = [
   ["paper", "Ground"], ["card", "Raised"], ["cardHi", "Cards, inputs"], ["line", "Hairline"],
-  ["ink", "Text"], ["inkSoft", "Text, soft"], ["resin", "Resin: accent"], ["resinText", "Resin, as text"],
-  ["myrrh", "Myrrh"], ["verdigris", "Verdigris: ready"], ["verdigrisText", "Verdigris, as text"], ["ember", "Ember: warning"],
+  ["ink", "Text"], ["inkSoft", "Text, soft"], ["resin", "Accent"], ["resinText", "Accent, as text"],
+  ["myrrh", "Second accent"], ["verdigris", "On target"], ["verdigrisText", "On target, as text"], ["ember", "Warning"],
 ];
+const INK_NAMES = Object.fromEntries(Object.entries(INKS).map(([name, hex]) => [hex, name]));
 
 function Section({ id, title, children }) {
   return (
@@ -50,7 +52,7 @@ function Swatches({ palette, name }) {
           <div key={key} className="p-3" style={{ border: `1px solid ${COLORS.line}`, background: COLORS.card }}>
             <div className="h-12 mb-2" style={{ background: hex, border: `1px solid ${COLORS.line}` }} />
             <p className="text-sm" style={{ color: COLORS.ink }}>{label}</p>
-            <p className="font-mono tabular-nums text-xs" style={{ color: COLORS.dim }}>{hex}</p>
+            <p className="font-mono tabular-nums text-xs" style={{ color: COLORS.dim }}><bdi dir="ltr">{hex} {INK_NAMES[hex]}</bdi></p>
             <p className="font-mono tabular-nums text-xs" style={{ color: COLORS.dim }}>
               {isText ? `${onPaper.toFixed(2)}:1 on ${name} paper, ${wcagGrade(onPaper)}` : "fill or mark"}
             </p>
@@ -104,18 +106,19 @@ export default function Styleguide() {
         <p className="mt-10 text-xs uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.dim }}>Style guide · development only</p>
         <h1 className="mt-2 text-[clamp(3rem,9vw,6rem)] leading-none font-serif font-extrabold">{ar ? BRAND.nameAr : BRAND.name}</h1>
         <p className="mt-4 text-lg" style={{ color: COLORS.inkSoft }}>
-          {BRAND.pronunciation} · {ar ? BRAND.tagline.ar : BRAND.tagline.en}
+          {BRAND.pronunciation} · {ar ? BRAND.identityTagline.ar : BRAND.identityTagline.en}
         </p>
         <SmokeLine className="mt-8" />
 
-        <Section id="sg-idea" title="The idea: weighed">
+        <Section id="sg-idea" title="The idea: measured by hand">
           <p className="max-w-[60ch] text-lg" style={{ color: COLORS.inkSoft }}>
-            Weight is the unit of the interface. Every number is a reading on a balance, and every screen settles to a value before you read it.
+            Exact grams, made at the kitchen table. A kitchen print shop, not a laboratory.
           </p>
           <ul className="mt-4 grid gap-2 max-w-[70ch] list-disc ps-5" style={{ color: COLORS.inkSoft }}>
-            <li>Numbers settle once (a short count-in, {TOKENS.duration.slow} ms), then stay still. Calculator figures never animate while you type.</li>
-            <li>Progress is grams on a beam: the brass pan fills; a verdigris light means a stable, on-target reading.</li>
-            <li>Silence around big numerals. Rooms are pans you load, one weight each.</li>
+            <li>Numbers print on character by character, like a receipt, then stay still. They never count up.</li>
+            <li>Progress is a bar of grams: it fills in tomato and changes colour on target, to cobalt in light and mustard in dark.</li>
+            <li>Every number, unit and weight is set in Courier Prime, so the measuring stays visible.</li>
+            <li>Photographs show real kitchen tables in daylight: hands mid-pour, the scale in frame.</li>
           </ul>
         </Section>
 
@@ -134,14 +137,14 @@ export default function Styleguide() {
         </Section>
 
         <Section id="sg-mark" title="The logo">
-          <p className="mb-6 max-w-[60ch]" style={{ color: COLORS.inkSoft }}>The owner's three forms (design/logo/): symbol, horizontal, stacked. The ink follows the theme; the flame is brass. Files in public/brand/.</p>
+          <p className="mb-6 max-w-[60ch]" style={{ color: COLORS.inkSoft }}>Three of its four forms: symbol, horizontal, stacked (the fourth, arabic-first, puts the Arabic name first). The k is ink, the kaf cobalt, the level tomato. On cobalt and in the dark theme, use the reversed files: enamel with a mustard level. Files in public/brand/.</p>
           <div className="grid gap-4 sm:grid-cols-3">
             {["symbol", "horizontal", "stacked"].map((form) => (
               <div key={form} className="p-4" style={{ border: `1px solid ${COLORS.line}`, background: COLORS.card, color: COLORS.ink }}>
                 <p className="mb-3 text-sm" style={{ color: COLORS.dim }}>{form}</p>
-                <div className="flex items-end gap-4">
+                <div className="flex flex-wrap items-end gap-4">
                   <KyphiraLogo form={form} height={form === "horizontal" ? 72 : 120} title={`Kyphira logo, ${form}`} />
-                  <div className="p-2" style={{ background: COLORS.inkBand, color: COLORS.onInk }}><KyphiraLogo form={form} height={form === "horizontal" ? 40 : 64} /></div>
+                  <div className="p-2" style={{ background: COLORS.inkBand, color: COLORS.onInk }}><KyphiraLogo form={form} height={form === "horizontal" ? 40 : 64} reversed /></div>
                 </div>
               </div>
             ))}
@@ -239,7 +242,7 @@ export default function Styleguide() {
               <Stagger as="ul" eager key={replay} className="mt-4 grid gap-2 list-none p-0">
                 {["Reveal", "Stagger", "TextReveal"].map((x) => <li key={x} className="p-3" style={{ border: `1px solid ${COLORS.line}`, background: COLORS.card }}>{x}</li>)}
               </Stagger>
-              <Reveal eager key={`r${replay}`} className="mt-4 text-sm" style={{ color: COLORS.dim }}>Calculator figures never animate; UI fills take {TOKENS.duration.base} ms.</Reveal>
+              <Reveal eager key={`r${replay}`} className="mt-4 text-sm" style={{ color: COLORS.dim }}>Figures print on and never count up; UI fills take {TOKENS.duration.base} ms.</Reveal>
             </div>
           </div>
         </Section>
@@ -262,7 +265,7 @@ export default function Styleguide() {
             </div>
             <div className="grid gap-5 content-start">
               <RoomHeader numeral="I" name="The Bench" headline="12 bottles." />
-              <RoomHeader numeral="II" name="The Library" title="Essays" />
+              <RoomHeader numeral="III" name="The Journal" title="Let it rest." />
               <ul className="grid gap-3 list-none p-0">
                 <FragranceCard name="Oud Nights" facts={["House", "2019", "Woody"]} accords={["oud", "amber", "rose"]} matched={["oud"]} no={7} />
                 <FragranceCard name="Citrus Bench" href="#sg-states" facts={["House", "2021"]} accords={["citrus"]} />
