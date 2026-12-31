@@ -19,7 +19,8 @@ import { TOKENS } from "../motion/config";
 import { Reveal, Stagger } from "../motion";
 
 const TAGLINES = [
-  { en: BRAND.tagline.en, ar: BRAND.tagline.ar, chosen: true, why: "Names three of the four groups the seven rooms sit in (the fourth is Share it). Three short imperatives; the Arabic is three imperatives too." },
+  { en: BRAND.identityTagline.en, ar: BRAND.identityTagline.ar, chosen: true, why: "The tagline: on the home page and the share images." },
+  { en: BRAND.tagline.en, ar: BRAND.tagline.ar, why: "The secondary line. Names three of the four groups the seven rooms sit in (the fourth is Share it). Three short imperatives; the Arabic is three imperatives too." },
   { en: "The first perfume formula was carved in stone. Yours goes here.", ar: "نُقشت أول وصفة عطر على حجر. وصفتك مكانها هنا.", why: "The strongest story, but 11 words: too long for a header, better as the origin essay's opening." },
   { en: BRAND.benchMotto.en, ar: BRAND.benchMotto.ar, why: "Kept as the bench's own motto: true today, but it covers one room of seven." },
 ];
@@ -106,7 +107,7 @@ export default function Styleguide() {
         <p className="mt-10 text-xs uppercase tracking-[0.15em] rtl:tracking-normal" style={{ color: COLORS.dim }}>Style guide · development only</p>
         <h1 className="mt-2 text-[clamp(3rem,9vw,6rem)] leading-none font-serif font-extrabold">{ar ? BRAND.nameAr : BRAND.name}</h1>
         <p className="mt-4 text-lg" style={{ color: COLORS.inkSoft }}>
-          {BRAND.pronunciation} · {ar ? BRAND.tagline.ar : BRAND.tagline.en}
+          {BRAND.pronunciation} · {ar ? BRAND.identityTagline.ar : BRAND.identityTagline.en}
         </p>
         <SmokeLine className="mt-8" />
 

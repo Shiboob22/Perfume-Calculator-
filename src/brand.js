@@ -9,7 +9,8 @@ export const BRAND = Object.freeze({
   name: "Kyphira",
   nameAr: "كيفيرا",
   pronunciation: "kee-FEER-ah",
-  // Chosen in Phase 1 (see docs/redesign/PHASE-1.md for why). The older line
+  // identityTagline is the tagline (owner, 2026-12-31); `tagline`, chosen in
+  // Phase 1 (docs/redesign/PHASE-1.md), is now the secondary line. The older
   // "Every drop, weighed with care." stays as the bench's own motto.
   tagline: { en: "Make it. Wear it. Know it.", ar: "اعملها. حُطّها. اعرفها." }, // AR: owner review
   identityTagline: { en: "Grams, not guesses.", ar: "بالجرام، مش بالتخمين." }, // AR: owner review
