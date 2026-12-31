@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import en from "../src/i18n/messages/en.js";
 import ar from "../src/i18n/messages/ar.js";
+import { BRAND } from "../src/brand.js";
 import { FEATURES } from "../src/lib/entitlements.js";
 import { USER, json, signIn } from "./helpers.js";
 
@@ -59,8 +60,10 @@ test.describe("phones", () => {
       await expect(bar).toBeVisible();
       expect(await css(page, "[data-mo-chrome=bar]", "backdropFilter")).toContain("blur");
       expect(await css(page, "[data-mo-chrome=header]", "position")).toBe("sticky");
-      // The tagline and byline leave the phone header; the logo and plan badge stay.
-      await expect(page.locator("[data-mo-chrome=header] .kyphira-lockup-caption")).toBeHidden();
+      // The byline leaves the phone header; the logo, tagline and plan badge stay.
+      await expect(page.locator("[data-mo-chrome=header] .kyphira-lockup-caption")).toHaveText(BRAND.identityTagline[locale]);
+      await expect(page.locator("[data-mo-chrome=header] .kyphira-lockup-caption")).toBeVisible();
+      await expect(page.locator("[data-mo-chrome=header] .kyphira-lockup-credit")).toBeHidden();
       // The current room is the accent colour, not a filled plate.
       const current = bar.locator("[aria-current=page]").first();
       await expect(current).toBeVisible();
@@ -82,11 +85,15 @@ test.describe("phones", () => {
       expect(parseFloat(await css(page, "#search-input", "fontSize"))).toBeGreaterThanOrEqual(16);
       const slot = page.locator("[data-ios-title]");
       await expect(slot).toHaveText(m.search.label);
+      const tagline = page.locator("[data-mo-chrome=header] .kyphira-lockup-caption");
       await expect(slot).not.toHaveAttribute("data-on", "");
+      await expect(tagline).toHaveCSS("opacity", "1");
       await page.evaluate(() => window.scrollTo(0, 600));
       await expect(slot).toHaveAttribute("data-on", "");
+      await expect(tagline).toHaveCSS("opacity", "0"); // the title takes its place
       await page.evaluate(() => window.scrollTo(0, 0));
       await expect(slot).not.toHaveAttribute("data-on", "");
+      await expect(tagline).toHaveCSS("opacity", "1");
     });
 
     test(`${locale}: More is a rounded sheet with a grabber; dragging it down closes it`, async ({ page }) => {
