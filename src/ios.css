@@ -42,7 +42,11 @@
     transition: opacity var(--dur-fast, 150ms) var(--ease-out, ease-out);
   }
   html[data-ios] .kx-ios-title[data-on] { opacity: 1; }
-  /* The tagline makes way for it, and its width never takes the title's room. */
+  /* The logo makes way for it, down to its symbol: the file's left end in English, its right end in Arabic. */
+  html[data-ios] [data-mo-chrome="header"] .kyphira-logo { height: 26px; object-fit: cover; object-position: left; transition: width 0s var(--dur-fast, 150ms), translate 0s var(--dur-fast, 150ms); }
+  html[dir="rtl"][data-ios] [data-mo-chrome="header"] .kyphira-logo { object-position: right; }
+  html[data-ios] [data-mo-chrome="header"]:has(.kx-ios-title[data-on]) .kyphira-logo { width: 29px; translate: 0 0.5rem; transition: none; }
+  /* So does the tagline, and its width never takes the title's room. */
   html[data-ios] [data-mo-chrome="header"] .kyphira-lockup-caption { width: 0; min-width: 100%; white-space: nowrap; transition: opacity var(--dur-fast, 150ms) var(--ease-out, ease-out); }
   html[data-ios] [data-mo-chrome="header"]:has(.kx-ios-title[data-on]) .kyphira-lockup-caption { opacity: 0; }
 
