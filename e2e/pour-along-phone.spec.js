@@ -30,7 +30,7 @@ function checkPourAlong({ locale, copy: { bench, units, calc }, amount, strength
       localStorage.setItem("kyphira.flag.motion", "1");
       localStorage.setItem("kyphira.motion", motion);
       sessionStorage.setItem("sh-bench", JSON.stringify({
-        amount, unit: "ml", concPct: strength, densities: { oil: 0.95, ethanol: 0.81 },
+        tier: "woody", amount, unit: "ml", concPct: strength, densities: { oil: 0.95, ethanol: 0.81 },
       }));
     }, { locale, amount, strength, motion });
     await page.route(/\/(auth|rest)\/v1\//, (route) => {

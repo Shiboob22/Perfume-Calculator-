@@ -520,6 +520,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
     unit: batchUnit,
     concPct: Number(concPct),
     densities: result.densities,
+    measured: !blendOn && measuredDensityValue != null,
     // A blend pours one material at a time (bench pour along); the
     // density above is already the blend's.
     blend: blendOn ? blend.map(({ name, type, pct }) => ({ name, type, pct })) : null,

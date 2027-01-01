@@ -1103,6 +1103,8 @@ export default {
       title: "Prepare",
       equipment: "Equipment",
       equipmentList: ["Precision digital scale, 0.01 g readability", "Clean fragrance bottle or mixing vessel", "Fragrance concentrate / oil", "96% ethanol", "Pipette, syringe, or suitable transfer tool", "Paper towels / lint-free wipes", "Labels and permanent marker", "Gloves and eye protection"],
+      family: "Oil family: {family}, {d} g/mL. The weights depend on it.",
+      change: "Change it on the Bench",
       area: "Work area: Clean → Dry → Stable → Ventilated → Away from ignition sources.",
       caution: "Caution — flammable",
       cautionText: "Ethanol is highly flammable. Keep the work area away from flames, sparks, cigarettes, hot surfaces, and other ignition sources. Follow the safety information supplied with your ethanol and fragrance materials.",

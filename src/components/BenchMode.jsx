@@ -218,6 +218,8 @@ export default function BenchMode({ demo = null }) {
   const [practiceOpen, setPracticeOpen] = useState(() => isDemo || !hasLoggedBatch());
   const [alcoholG, setAlcoholG] = useState(saved?.alcoholG ?? "");
   const [practiceTare, setPracticeTare] = useState(saved?.practiceTare ?? String(PRACTICE_BOTTLE_G));
+  // Asked on the last step, only when the Bench sent none.
+  const [name, setName] = useState(saved?.name ?? "");
   const [lot, setLot] = useState(saved?.lot ?? "");
   const [qc, setQc] = useState(() => new Set(saved?.qc ?? []));
   const [timer, setTimer] = useState(null); // seconds left, or null
@@ -237,16 +239,16 @@ export default function BenchMode({ demo = null }) {
     if (!plan || demo) return;
     try {
       sessionStorage.setItem(PROGRESS_KEY, JSON.stringify({
-        run: runOf(plan), i, cautionRead, poured, alcoholG, practiceTare, lot, qc: [...qc], status, batchNo, logId: logId.current,
+        run: runOf(plan), i, cautionRead, poured, alcoholG, practiceTare, name, lot, qc: [...qc], status, batchNo, logId: logId.current,
       }));
     } catch { /* full or blocked: progress just isn't kept */ }
-  }, [plan, demo, i, cautionRead, poured, alcoholG, practiceTare, lot, qc, status, batchNo]);
+  }, [plan, demo, i, cautionRead, poured, alcoholG, practiceTare, name, lot, qc, status, batchNo]);
 
   function startAnother() {
     try { sessionStorage.removeItem(PROGRESS_KEY); } catch {}
     logId.current = null;
     setPracticeOpen(!hasLoggedBatch());
-    setI(0); setCautionRead(false); setPoured([]); setAlcoholG(""); setPracticeTare(String(PRACTICE_BOTTLE_G)); setLot(""); setQc(new Set());
+    setI(0); setCautionRead(false); setPoured([]); setAlcoholG(""); setPracticeTare(String(PRACTICE_BOTTLE_G)); setName(""); setLot(""); setQc(new Set());
     setStatus(null); setBatchNo(null); setError(""); setStockNote("");
   }
   const { supported, held } = useWakeLock(!demo);
@@ -277,6 +279,8 @@ export default function BenchMode({ demo = null }) {
   const at = Math.min(i, steps.length - 1);
   const step = steps[at];
   const pct = plan.concPct;
+  const batchName = plan.name || name.trim() || t("bench.untitled");
+  const done = status === "saved" || status === "queued";
   const nameOf = (n) => items[n]?.name || t("bench.pour.unnamed", { n: n + 1 });
   const tabName = (s) => (s.key === "pour" ? (isBlend ? nameOf(s.index) : t("bench.tabs.oil")) : t(`bench.tabs.${s.key}`));
   const concentrateG = ps.concentrateG;
@@ -301,7 +305,7 @@ export default function BenchMode({ demo = null }) {
     const tracksStock = can(entitlements, "inventory") && plan.fragranceId;
     const batch = {
       ...buildBatch({
-        id: logId.current, fragranceId: plan.fragranceId, name: plan.name || t("bench.untitled"), tier: plan.tier,
+        id: logId.current, fragranceId: plan.fragranceId, name: batchName, tier: plan.tier,
         blendDate: today(), concPct: pct, target, densities: plan.densities,
         actualOilG: actualOil, actualEthG: alcoholG,
         oilType: plan.oilType, pricePerGram: plan.pricePerGram, blendedBy: plan.blendedBy, ethanolType: plan.ethanolType,
@@ -359,7 +363,7 @@ export default function BenchMode({ demo = null }) {
             {t("bench.step", { n: at + 1, total: steps.length })}
           </p>
           <p className="text-sm truncate">
-            {t("bench.batch", { name: plan.name || t("bench.untitled"), size: plan.amount, unit, pct })}
+            {t("bench.batch", { name: batchName, size: plan.amount, unit, pct })}
           </p>
         </div>
         <button type="button" onClick={() => (demo ? demo.onExit?.() : navigate("/bench"))} className="text-sm underline underline-offset-4 min-h-[44px]">
@@ -386,6 +390,15 @@ export default function BenchMode({ demo = null }) {
                 <span>{t("bench.prepare.confirm")}</span>
               </label>
             </div>
+            {/* By weight the density changes nothing, so there is nothing to say. */}
+            {!demo && target.basis === "volume" && (
+              <p className="mt-4" data-assumes>
+                {plan.blend ? t("calc.blend.density", { d: fmt2(plan.densities.oil) })
+                  : plan.measured ? t("calc.densityLineMeasured", { d: fmt2(plan.densities.oil) })
+                  : t("bench.prepare.family", { family: t(`families.${plan.tier}.label`), d: fmt2(plan.densities.oil) })}
+                <button type="button" onClick={() => navigate("/bench")} className="block min-h-[44px] underline underline-offset-4" style={{ color: COLORS.actionText }}>{t("bench.prepare.change")}</button>
+              </p>
+            )}
             <h2 className="k-room-section-title mt-6 text-xl" style={{ color: COLORS.amberDeep }}>{t("bench.prepare.equipment")}</h2>
             <ul className="mt-2 space-y-1 ps-5 list-disc">{(t.raw("bench.prepare.equipmentList") || []).map((x) => <li key={x}>{x}</li>)}</ul>
             <p className="mt-4">{t("bench.prepare.area")}</p>
@@ -553,7 +566,11 @@ export default function BenchMode({ demo = null }) {
             )}
             <p className="mt-6">{t("bench.label.text")}</p>
             <dl className="mt-3 p-4 rounded grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm" style={{ border: `1px dashed ${COLORS.amberDeep}` }}>
-              <dt style={{ color: COLORS.inkSoft }}>{t("bench.label.fragrance")}</dt><dd>{plan.name || t("bench.untitled")}</dd>
+              {plan.name || done ? <><dt style={{ color: COLORS.inkSoft }}>{t("bench.label.fragrance")}</dt><dd>{batchName}</dd></> : <>
+                <dt style={{ color: COLORS.inkSoft }}><label htmlFor="bench-name">{t("bench.label.fragrance")}</label></dt>
+                <dd><input id="bench-name" dir="auto" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} autoComplete="off" placeholder={t("calc.namePlaceholder")}
+                  className="w-full px-2 py-2 min-h-[44px] text-sm border" style={{ borderColor: COLORS.field, background: COLORS.cardHi, color: COLORS.ink }} /></dd>
+              </>}
               <dt style={{ color: COLORS.inkSoft }}>{t("bench.label.concentration")}</dt><dd>{pct}%</dd>
               <dt style={{ color: COLORS.inkSoft }}>{t("bench.label.bottle")}</dt><dd dir="ltr" className="text-start">{plan.amount} {unit}</dd>
               <dt style={{ color: COLORS.inkSoft }}><label htmlFor="bench-lot">{t("bench.label.lot")}</label></dt>
@@ -565,7 +582,7 @@ export default function BenchMode({ demo = null }) {
               <dt style={{ color: COLORS.inkSoft }}>{t("bench.label.total")}</dt>
               <dd dir="ltr" className="text-start font-mono">{fmt2(labelled.total)} g</dd>
             </dl>
-            <button ref={logBtn} type="button" onClick={handleLog} aria-busy={status === "saving" || undefined} disabled={Boolean(demo) || status === "saving" || status === "saved" || status === "queued"}
+            <button ref={logBtn} type="button" onClick={handleLog} aria-busy={status === "saving" || undefined} disabled={Boolean(demo) || status === "saving" || done}
               className="kx-primary mt-6 w-full py-4 rounded text-lg font-semibold">
               {status === "saving" ? t("bench.label.saving") : t("bench.label.log")}
             </button>
@@ -576,7 +593,7 @@ export default function BenchMode({ demo = null }) {
             </p>
             {stockNote && <p className="mt-1 text-xs" style={{ color: COLORS.inkSoft }}>{stockNote}</p>}
             {ordersLinked !== null && <p className="mt-1 text-sm" style={{ color: COLORS.inkSoft }}>{t("orders.weigh.linked", { count: ordersLinked })}</p>}
-            {(status === "saved" || status === "queued") && (
+            {done && (
               <nav aria-label={t("bench.after.title")} className="mt-6 grid gap-2">
                 <h2 className="font-serif italic text-xl" style={{ color: COLORS.amberDeep }}>{t("bench.after.title")}</h2>
                 {plan.orderIds?.length > 0 && (
