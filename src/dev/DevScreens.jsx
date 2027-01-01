@@ -15,7 +15,6 @@ const SCREENS = {
   search: lazy(() => import("../components/PerfumeSearch")),
   selector: lazy(() => import("../components/Selector")),
   bench: lazy(() => import("../components/BenchMode")),
-  onboarding: lazy(() => import("../components/Onboarding")),
   account: lazy(() => import("../components/Account")),
   labels: lazy(() => import("../components/Labels")),
   wardrobe: lazy(() => import("../components/wardrobe/Wardrobe")),

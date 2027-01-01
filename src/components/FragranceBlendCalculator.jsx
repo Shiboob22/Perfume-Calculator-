@@ -57,7 +57,7 @@ import {
 import { useI18n } from "../i18n/I18nProvider";
 import { errorText } from "../i18n/errorText";
 import { useEntitlements } from "../lib/useEntitlements";
-import { useProfile } from "../lib/useProfile";
+import { useProfile, useUsualBottle } from "../lib/useProfile";
 import { CURRENCIES } from "../lib/currencies";
 import { can, limit, canAddIngredient } from "../lib/entitlements";
 import { flagOn } from "../lib/flags";
@@ -274,6 +274,13 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
   // become short lines under the inputs instead of cards above them.
   const wide = useMinWidth(1024);
   const { profile } = profileState;
+  const keepUsualBottle = useUsualBottle();
+  // No batch yet: settled once per visit, so logging the first one never
+  // moves the page under the button just pressed.
+  const [newcomer, setNewcomer] = useState(false);
+  useEffect(() => {
+    if (entitlements.loaded && !entitlements.failed && !entitlements.batchesUsed) setNewcomer(true);
+  }, [entitlements.loaded, entitlements.failed, entitlements.batchesUsed]);
   const [start] = useState(() => startingBottle(prefill, profile));
   const [tierKey, setTierKey] = useState(TIERS[draft?.tierKey] ? draft.tierKey : prefill.family ?? "fresh");
   const [batchSize, setBatchSize] = useState(draft?.batchSize ?? start.size);
@@ -468,7 +475,6 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
   const densityLine = blendOn && mix?.density
     ? t("calc.blend.density", { d: fmt2(mix.density) })
     : t(measuredDensityValue != null ? "calc.densityLineMeasured" : "calc.densityLineFamily", { d: fmt2(oilDensity) });
-  // Onboarding retains the linked measurements and drops the referral tag.
   const linkedDensity = prefill.unit === "ml" && prefill.size != null && prefill.conc != null
     && !prefill.name && !prefill.family && !prefill.recipe && mode === "bottle" && !blendOn ? densityLine : null;
   const priceUsed = mix ? (mix.avgPrice > 0 ? Math.round(mix.avgPrice * 10000) / 10000 : "") : pricePerGram;
@@ -689,6 +695,8 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
       if (!saved.duplicate) fileIt(Number(saved.batch_no) > 0 ? t("journal.page.no", { no: String(saved.batch_no).padStart(3, "0") }) : fragName.trim());
       setLogStatus("saved");
       entitlements.refresh();
+      // A mix for several orders is not a bottle.
+      if (!orderIds.length) keepUsualBottle(batchSize, batchUnit);
     } catch (e) {
       if (isOffline(e)) {
         // No connection: the batch waits in this browser and is sent when
@@ -815,8 +823,9 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
         <StrengthMark strength={concPct} width={44} />
         <Photo name="kitchen-room-bench" ratio="1 / 1" sizes="(min-width: 640px) 5rem, 3rem" className="w-12 rounded-[var(--k-radius-card)] sm:w-20" />
       </div>} className="k-room-heading !mb-4">
+        {newcomer && /^invite-/.test(profile?.signup_ref ?? "") && <p role="note" className="mt-2.5 text-sm" style={{ color: COLORS.actionText }} data-invited>{t("onboarding.invited")}</p>}
         {/* Until the tour is seen or a first batch is logged; then it lives in the More sheet and Account. */}
-        {!tour.seen && !(entitlements.batchesUsed > 0) && <TakeTour onStart={tour.start} t={t} />}
+        {newcomer && !tour.seen && <TakeTour onStart={tour.start} t={t} />}
       </RoomHeader>
       {prefill.best && (
         <p data-best-from className="mb-6 text-sm" style={{ color: COLORS.inkSoft }}>

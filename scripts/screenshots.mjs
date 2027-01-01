@@ -43,7 +43,7 @@ function batches(now) {
 
 const PROFILE = { locale: "en", default_unit: "ml", default_bottle: 100, digits: "latn", onboarded_at: "2026-10-01T00:00:00Z" };
 
-async function signedIn(page, { onboarded = true } = {}) {
+async function signedIn(page) {
   await page.addInitScript(({ user, plan }) => {
     const session = JSON.stringify({
       access_token: "preview-token", token_type: "bearer", expires_in: 3600,
@@ -60,7 +60,7 @@ async function signedIn(page, { onboarded = true } = {}) {
   await page.route(/\/(auth|rest)\/v1\//, (route) => {
     const url = route.request().url();
     if (url.includes("/auth/v1/user")) return json(route, USER);
-    if (url.includes("/rest/v1/profiles")) return json(route, [onboarded ? PROFILE : { ...PROFILE, onboarded_at: null }]);
+    if (url.includes("/rest/v1/profiles")) return json(route, [PROFILE]);
     return json(route, []);
   });
   await page.route("**/api/**", (route) => {
@@ -98,7 +98,6 @@ for (const [size, width, height] of [["phone", 390, 844], ["desktop", 1280, 900]
   };
   for (const [name, path] of Object.entries(PUBLIC)) await shoot(name, path);
   for (const [name, path] of Object.entries(APP)) await shoot(name, path, (p) => signedIn(p));
-  await shoot("onboarding", "/bench", (p) => signedIn(p, { onboarded: false }));
   // The app's language is the saved preference, not the URL.
   const arabic = (p) => p.addInitScript(() => globalThis.localStorage.setItem("sh-locale", "ar"));
   await shoot("signin-ar", "/app", arabic);

@@ -13,6 +13,7 @@ import { UNIT_LABELS } from "../lib/calcPrefill";
 import { logBatch } from "../lib/fragranceApi";
 import { buildBatch, usedOil } from "../lib/batchPayload";
 import { useEntitlements } from "../lib/useEntitlements";
+import { useUsualBottle } from "../lib/useProfile";
 import { can } from "../lib/entitlements";
 import { enqueue, isOffline } from "../lib/outbox";
 import ScaleDisplay from "./kx/ScaleDisplay";
@@ -228,6 +229,7 @@ export default function BenchMode({ demo = null }) {
   const [error, setError] = useState("");
   const [stockNote, setStockNote] = useState("");
   const entitlements = useEntitlements();
+  const keepUsualBottle = useUsualBottle();
   // One id per run, kept across retries, so a retry can't log it twice.
   const logId = useRef(saved?.logId ?? null);
 
@@ -317,8 +319,10 @@ export default function BenchMode({ demo = null }) {
       if (!logged?.duplicate) fileBatch({ from: logBtn.current, label: logged?.batch_no ? t("journal.page.no", { no: String(logged.batch_no).padStart(3, "0") }) : "" });
       setStatus("saved");
       try { localStorage.setItem(LOGGED_BATCH_KEY, "1"); } catch { /* device storage is optional */ }
+      entitlements.refresh();
       if (logged?.batch_no) setBatchNo(logged.batch_no);
       if (plan.orderIds?.length) setOrdersLinked(Number(logged.ordersLinked) || 0);
+      else keepUsualBottle(plan.amount, plan.unit);
       if (logged.stock === "not_tracked") setStockNote(t("calculator.log.untracked"));
       if (logged.stock === "failed") setStockNote(t("calculator.log.stockFailed", { error: t("errors.server_error") }));
     } catch (e) {

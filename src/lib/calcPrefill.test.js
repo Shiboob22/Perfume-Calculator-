@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { prefillFromQuery, parseBest, startingBottle, afterOnboardingPath, cleanName, refFrom, shareQuery } from "./calcPrefill";
+import { prefillFromQuery, parseBest, startingBottle, cleanName, refFrom, shareQuery } from "./calcPrefill";
 
 const q = (s) => prefillFromQuery(new URLSearchParams(s));
 
@@ -64,40 +64,19 @@ describe("refFrom", () => {
   });
 });
 
-describe("afterOnboardingPath", () => {
-  const answers = { default_bottle: 50, default_unit: "ml" };
-  it("uses the answers when there is no link", () => {
-    expect(afterOnboardingPath("", answers)).toBe("/bench?size=50&unit=ml");
-    expect(afterOnboardingPath("", {})).toBe("/bench");
-  });
-  it("keeps every value the link carried", () => {
-    expect(afterOnboardingPath("?size=30&unit=g&conc=25&family=woody&name=Oud", answers))
-      .toBe("/bench?size=30&unit=g&conc=25&family=woody&name=Oud");
-  });
-  it("fills only the bottle the link left out", () => {
-    expect(afterOnboardingPath("?conc=20&family=fresh", answers)).toBe("/bench?size=50&unit=ml&conc=20&family=fresh");
-  });
-  it("never mixes a link's size with the answers' unit", () => {
-    expect(afterOnboardingPath("?size=30", answers)).toBe("/bench?size=30");
-  });
-  it("drops what the calculator would ignore", () => {
-    expect(afterOnboardingPath("?family=__proto__&conc=900&evil=1", answers)).toBe("/bench?size=50&unit=ml");
-  });
-});
-
 describe("startingBottle", () => {
   const none = { size: null, unit: null, conc: null };
   it("prefers the link's values", () => {
     expect(startingBottle({ ...none, size: 30, unit: "g" }, { default_bottle: 50, default_unit: "ml" })).toEqual({ size: 30, unit: "g" });
-    expect(startingBottle({ ...none, unit: "oz" }, { default_bottle: 50, default_unit: "ml" })).toEqual({ size: 100, unit: "oz" });
+    expect(startingBottle({ ...none, unit: "oz" }, { default_bottle: 30, default_unit: "ml" })).toEqual({ size: 50, unit: "oz" });
   });
   it("uses the saved bottle with its unit", () => {
     expect(startingBottle(none, { default_bottle: "50", default_unit: "g" })).toEqual({ size: 50, unit: "g" });
   });
-  it("keeps a saved unit without a size, and falls back to 100 mL", () => {
-    expect(startingBottle(none, { default_unit: "floz" })).toEqual({ size: 100, unit: "floz" });
-    expect(startingBottle(none, null)).toEqual({ size: 100, unit: "ml" });
-    expect(startingBottle(none, { default_bottle: 0, default_unit: "cups" })).toEqual({ size: 100, unit: "ml" });
+  it("keeps a saved unit without a size, and falls back to 50 mL", () => {
+    expect(startingBottle(none, { default_unit: "floz" })).toEqual({ size: 50, unit: "floz" });
+    expect(startingBottle(none, null)).toEqual({ size: 50, unit: "ml" });
+    expect(startingBottle(none, { default_bottle: 0, default_unit: "cups" })).toEqual({ size: 50, unit: "ml" });
   });
 });
 
