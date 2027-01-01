@@ -8,7 +8,7 @@ thing, and measure again.
 batch within 7 days of signing up. It is the step the product controls, and
 Pro has no payments yet, so trials are not a business number.
 
-Secondary: onboarding finished, a second batch on a later day (came back),
+Secondary: the app opened (`onboarded_at`; until 2027-01-01 it meant the first-run questions were finished or skipped), a second batch on a later day (came back),
 median hours to the first batch, sign-ups by source (`profiles.signup_ref`).
 Top of the funnel: page views in Vercel → Analytics (`/`, `/pricing`,
 `/bench`, `/ar/*`, guides). Custom events are not tracked.
@@ -26,4 +26,4 @@ Top of the funnel: page views in Vercel → Analytics (`/`, `/pricing`,
 
 | Date | Change shipped | Should move | Before | After | What we learned |
 |---|---|---|---|---|---|
-| | | | | | |
+| 2027-01-01 | No questions or automatic tour before the Bench; Pour along moved up under Strength and named the same everywhere ([brief](../redesign/Kyphira-First-Batch_Brief_v1.md)) | Activation | 1 of 3 accounts ([2026-12](BASELINE-2026-12.md)) | | |

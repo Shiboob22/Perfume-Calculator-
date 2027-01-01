@@ -20,7 +20,7 @@ Not friends who already saw the app.
 
 1. "You found this site from a friend. What is it for?" (home page only, 30 s)
 2. "Make a 50 mL bottle at EDP strength. How many grams of oil?"
-3. "Save that batch so you can find it later." (sign-up, onboarding, Log)
+3. "Save that batch so you can find it later." (sign-up, then Log or Pour along)
 4. "When will this bottle be ready to wear?"
 5. "Would you pay for Pro? What would make you?"
 
@@ -30,7 +30,7 @@ Not friends who already saw the app.
 |---|---|
 | 1 | Do they say "calculator", "journal", "perfume"? Do they scroll or leave? |
 | 2 | Find the bottle and strength buttons? Read 50 mL / 20 % correctly? |
-| 3 | Where they hit the sign-in wall; email link vs Google; does onboarding feel long; do they find Log (name needed: `calc.logNeedsName`)? |
+| 3 | Where they hit the sign-in wall; email link vs Google; what do they do first on the Bench (Pour along, Log, the tour link)? |
 | 4 | Do they find the Journal tab, the rest line or the 90-day mark? |
 | 5 | Their words, not a yes/no. |
 

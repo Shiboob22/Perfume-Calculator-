@@ -5,6 +5,9 @@
 --
 -- "Activated" = first batch logged within 7 days of sign-up (the primary
 -- metric). "Came back" = a second batch on a later day than the first.
+-- "Onboarded" changed meaning on 2027-01-01: before, the account finished or
+-- skipped the four first-run questions; since, it has opened the app once
+-- (profiles.onboarded_at is saved on the first visit). Don't compare across it.
 -- Cohorts are by sign-up week (Monday start, UTC).
 
 with u as (
