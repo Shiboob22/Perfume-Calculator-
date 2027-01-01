@@ -6,15 +6,17 @@ import { INKS } from "./src/brand-tokens.js";
 // Error reports carry the build they came from (the Vercel commit, short).
 process.env.VITE_RELEASE ??= (process.env.VERCEL_GIT_COMMIT_SHA || "local").slice(0, 7);
 
-// The home page's scroll scene (the `compounding` flag). A build with the flag
-// on prerenders it, so it is part of the page; a build without it keeps the
-// scene out of the first script and loads it only if a device switches it on.
+// The home page's scroll scene (the `compounding` flag). A build that shows it
+// prerenders it, so it is part of the page; any other build keeps the scene out
+// of the first script and loads it only if a device switches it on. With `home2`
+// on, Home2 replaces the page the scene is on, so it is never shown.
 const scene = (file) => fileURLToPath(new URL(`./src/site/compounding/${file}`, import.meta.url));
 
+const flag = (mode, name) => loadEnv(mode, process.cwd(), "VITE_")[`VITE_FLAG_${name}`] === "1"; // .env files and the shell
 export default defineConfig(({ mode }) => ({
   resolve: {
     alias: {
-      "@compounding-scene": scene(loadEnv(mode, process.cwd(), "VITE_").VITE_FLAG_COMPOUNDING === "1" || process.env.VITE_FLAG_COMPOUNDING === "1" ? "entry.on.jsx" : "entry.off.jsx"),
+      "@compounding-scene": scene(flag(mode, "COMPOUNDING") && !flag(mode, "HOME2") ? "entry.on.jsx" : "entry.off.jsx"),
     },
   },
   plugins: [
