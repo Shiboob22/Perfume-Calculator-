@@ -28,6 +28,7 @@ function checkPourAlong({ locale, copy: { bench, units, calc }, amount, strength
     await page.addInitScript(({ locale, amount, strength, motion }) => {
       localStorage.setItem("sh-locale", locale);
       localStorage.setItem("kyphira.flag.motion", "1");
+      localStorage.setItem("kyphira.flag.iosui", "1"); // the iPhone look visitors get
       localStorage.setItem("kyphira.motion", motion);
       sessionStorage.setItem("sh-bench", JSON.stringify({
         tier: "woody", amount, unit: "ml", concPct: strength, densities: { oil: 0.95, ethanol: 0.81 },

@@ -651,7 +651,7 @@ export default function BenchMode({ demo = null }) {
         )}
         <div className="flex gap-3">
           <button type="button" onClick={() => setI(Math.max(at - 1, 0))} disabled={at === 0}
-            className="kx-button px-5 py-4 border disabled:opacity-30" style={{ borderColor: COLORS.field, color: COLORS.ink }}>
+            className="kx-button !rounded-full px-5 py-4 border disabled:opacity-30" style={{ borderColor: COLORS.field, color: COLORS.ink }}>
             {t("bench.back")}
           </button>
           {last && status === "saved" ? (
