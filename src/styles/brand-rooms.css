@@ -110,6 +110,9 @@
   transform: translateX(calc(var(--mo-dir, 1) * var(--pour-fill) * 100%));
   pointer-events: none;
 }
+/* Mix timer: oil going into the alcohol, one sixtieth a second from the start edge. */
+.k-mix-level { position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--c-oil) 22%, transparent); transform: scaleX(var(--mix)); transform-origin: left; }
+.k-mix-level:dir(rtl) { transform-origin: right; }
 .k-pour-steps > li { position: relative; border-block-end: 2px solid transparent; }
 .k-pour-steps > [aria-current]::after {
   content: "";
@@ -158,6 +161,8 @@
   html:not([data-mo-level]) .k-tier-indicator[data-grid] {
     transition: transform var(--mo-base) var(--mo-ease);
   }
+  /* Calm and reduced motion step it once a second instead. */
+  html:not([data-mo-level]) .k-mix-level { transition: transform 1s linear; }
   html:not([data-mo-level]) .k-pour-steps > [aria-current]::after {
     animation: mo-draw var(--mo-base) var(--mo-ease) backwards;
   }

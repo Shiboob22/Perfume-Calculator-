@@ -946,7 +946,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
                 {listOpen && suggestions.length > 0 ? t("calc.suggestions", { count: suggestions.length }) : ""}
               </p>
             </div>
-            {needsName && !fragName.trim() && <p id="log-needs-name" data-log-needs-name className="text-xs mt-1" style={{ color: COLORS.danger }}>{t("calc.logNeedsName")}</p>}
+            {needsName && !fragName.trim() && <p id="log-needs-name" data-log-needs-name className="kx-settle text-xs mt-1" style={{ color: COLORS.danger }}>{t("calc.logNeedsName")}</p>}
             {matched && (
               <p className="text-xs mt-1" style={{ color: COLORS.ink }}>
                 {t("calc.matched", { family: t(`families.${matched.tier}.label`) })}
@@ -1021,12 +1021,12 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
               onStep={(dir) => { chosen.current.conc = true; setConcPct(String(Math.min(99, Math.max(1, Math.round((Number(concPct) + dir) * 100) / 100)))); }} />
           </Field>
 
-          <button type="button" data-pour-along onClick={() => navigate("/app/bench", { state: { plan: benchPlan() } })}
+          <button type="button" data-pour-along onClick={() => navigate("/app/bench", { state: { plan: benchPlan() }, direction: "forward" })}
             disabled={Boolean(invalid)} aria-describedby={invalid ? "pour-along-off" : undefined}
             className="kx-primary w-full px-4 py-3.5 text-base font-semibold">
             {t("bench.start")}
           </button>
-          {invalid && <p id="pour-along-off" className="mt-2 text-sm" style={{ color: COLORS.danger }}>{t(`calc.warnings.${invalid.code}`, invalid)}</p>}
+          {invalid && <p id="pour-along-off" className="kx-settle mt-2 text-sm" style={{ color: COLORS.danger }}>{t(`calc.warnings.${invalid.code}`, invalid)}</p>}
 
           <Presets
             current={{ amount: batchSize, unit: batchUnit, concPct }}

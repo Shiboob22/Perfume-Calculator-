@@ -93,7 +93,8 @@ export default function ScaleDisplay({ label, caption, grams, rows, target = nul
           </div>
         )}
       </div>
-      {p && states?.[state] && <p className="mt-2.5 text-sm">{states[state]}</p>}
+      {/* Always one line, so the controls below stay put when a state has no words. */}
+      {p && states && <p className="mt-2.5 min-h-5 text-sm">{states[state]}</p>}
       {children && <div className="mt-4">{children}</div>}
     </div>
   );
