@@ -207,11 +207,10 @@ export function PageTransition({ as: Tag = "main", className, children, ...rest 
     const idx = window.history.state?.idx;
     if (prev.current.key === key) {
       prev.current.idx = idx;
-      // A room can replace the entire page frame, as when the app opens the Library.
-      if (takeViaTransition()) {
-        if (!hash && type === "PUSH") window.scrollTo(0, 0);
-        navCommitted();
-      }
+      // A room can replace the entire page frame, as when the app opens the Library or Pour along:
+      // like any new page it opens at its top, with or without a View Transition.
+      if (motionOn() && !hash && type === "PUSH") window.scrollTo(0, 0);
+      if (takeViaTransition()) navCommitted();
       return undefined;
     }
     const from = prev.current;

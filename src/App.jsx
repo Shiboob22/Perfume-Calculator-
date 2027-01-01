@@ -153,8 +153,9 @@ export default function App() {
         {/* Paper, bench-top and rule textures for the app (see lib/surfaces.js). */}
         <style>{SURFACE_CSS}</style>
         {pourScreen ? (
-          // Bench mode is full screen: no header or tabs at the scale.
-          <Suspense fallback={<TabLoading />}><BenchMode /></Suspense>
+          // Pour along is full screen: no header or tabs at the scale. PageTransition tells the
+          // route change that the page is here (without it the change waits out its 1 s limit).
+          <PageTransition as="div"><Suspense fallback={<TabLoading />}><BenchMode /></Suspense></PageTransition>
         ) : (
         <div data-room-interactions="" className="kx-bench-top min-h-screen pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0" style={{ backgroundColor: COLORS.paper }}>
       <SiteHeader zone="app" badge={<PlanBadge />}
