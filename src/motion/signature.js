@@ -114,7 +114,7 @@ function play(start, label, to) {
   const tag = document.createElement("span");
   tag.textContent = label ?? "";
   Object.assign(tag.style, {
-    position: "absolute", top: "30px", insetInlineStart: "50%", transform: "translateX(-50%)", whiteSpace: "nowrap",
+    position: "absolute", top: "30px", left: "50%", transform: "translateX(-50%)", whiteSpace: "nowrap",
     fontSize: "10px", fontWeight: "600", lineHeight: "1.2", padding: "1px 4px", background: "var(--c-paper)", color: "var(--c-ink)",
     border: "1px solid var(--c-ink)", opacity: "0", // the page's own direction: "رقم 072" reads right to left
   });
