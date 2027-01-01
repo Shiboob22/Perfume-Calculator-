@@ -1,4 +1,5 @@
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import RoomBeam from "./kx/RoomBeam";
 import { useSearchParams } from "react-router-dom";
 import { fileBatch, useNavigate } from "../motion";
@@ -508,7 +509,9 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
       clock.stop();
     };
   }, [clock]);
-  // What bench mode pours: the batch on this sheet (also the tour's demo).
+  // Pour along, Log and the share link need a real bottle and strength.
+  const invalid = result.warnings.find((w) => w.code === "amount_not_positive" || w.code === "concentration_out_of_bounds");
+  // What Pour along pours: the batch on this sheet (also the tour's demo).
   const benchPlan = () => ({
     name: fragName.trim(),
     fragranceId: matched?.id || null,
@@ -660,8 +663,14 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
     play("log");
   };
 
+  const [needsName, setNeedsName] = useState(false);
   async function handleLogBatch() {
-    if (!fragName.trim()) return;
+    if (!fragName.trim()) {
+      // The line is drawn first, so the field's description is read out with the focus.
+      flushSync(() => setNeedsName(true));
+      document.getElementById("calc-name")?.focus();
+      return;
+    }
     setLogStatus("saving"); setLogError(""); setLogNote(""); setCapHit(false);
     logId.current ??= crypto.randomUUID();
     const row = (fragranceId) => buildBatch({
@@ -898,6 +907,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
                 role="combobox" aria-autocomplete="list" aria-controls="calc-name-list"
                 aria-expanded={listOpen && suggestions.length > 0}
                 aria-activedescendant={listOpen && activeOption >= 0 ? `calc-name-opt-${activeOption}` : undefined}
+                aria-describedby={needsName && !fragName.trim() ? "log-needs-name" : undefined}
                 onChange={(e) => { pickedName.current = null; setFragName(e.target.value); setListOpen(true); setActiveOption(-1); }}
                 onBlur={() => setListOpen(false)}
                 onKeyDown={(e) => {
@@ -935,6 +945,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
                 {listOpen && suggestions.length > 0 ? t("calc.suggestions", { count: suggestions.length }) : ""}
               </p>
             </div>
+            {needsName && !fragName.trim() && <p id="log-needs-name" data-log-needs-name className="text-xs mt-1" style={{ color: COLORS.danger }}>{t("calc.logNeedsName")}</p>}
             {matched && (
               <p className="text-xs mt-1" style={{ color: COLORS.ink }}>
                 {t("calc.matched", { family: t(`families.${matched.tier}.label`) })}
@@ -1008,6 +1019,13 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
               decDisabled={Number(concPct) <= 1} incDisabled={Number(concPct) >= 99}
               onStep={(dir) => { chosen.current.conc = true; setConcPct(String(Math.min(99, Math.max(1, Math.round((Number(concPct) + dir) * 100) / 100)))); }} />
           </Field>
+
+          <button type="button" data-pour-along onClick={() => navigate("/app/bench", { state: { plan: benchPlan() } })}
+            disabled={Boolean(invalid)} aria-describedby={invalid ? "pour-along-off" : undefined}
+            className="kx-primary w-full px-4 py-3.5 text-base font-semibold">
+            {t("bench.start")}
+          </button>
+          {invalid && <p id="pour-along-off" className="mt-2 text-sm" style={{ color: COLORS.danger }}>{t(`calc.warnings.${invalid.code}`, invalid)}</p>}
 
           <Presets
             current={{ amount: batchSize, unit: batchUnit, concPct }}
@@ -1204,15 +1222,6 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
             <p className="text-micro mt-1 mb-2" style={{ color: COLORS.dim }}>{t("calc.details.saved")}</p>
           </details>
 
-          <button
-            type="button"
-            onClick={() => navigate("/app/bench", { state: { plan: benchPlan() } })}
-            disabled={!(Number(batchSize) > 0 && Number(concPct) > 0 && Number(concPct) < 100)}
-            className="w-full mt-5 px-4 py-3 text-sm font-semibold border disabled:opacity-50"
-            style={{ borderColor: COLORS.actionText, color: COLORS.actionText }}
-          >
-            {t("bench.start")}
-          </button>
           {can(entitlements, "export.labels") && (
             <button type="button" onClick={() => navigate("/app/cards")} className="block mx-auto mt-2 text-xs underline" style={{ color: COLORS.inkSoft }}>
               {t("cards.open")}
@@ -1236,9 +1245,9 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
               // Native disabled drops focus before this button becomes the Journal action.
               <button ref={logBtn} type="button" onClick={logStatus === "saving" ? undefined : handleLogBatch}
                 aria-disabled={logStatus === "saving" || undefined}
-                aria-describedby={fragName.trim() ? undefined : "log-needs-name"}
-                disabled={!fragName.trim() || !(Number(batchSize) > 0 && Number(concPct) > 0 && Number(concPct) < 100)}
-                className="kx-primary inline-flex items-center justify-center gap-2 px-4 min-h-[52px] text-sm font-medium">
+                disabled={Boolean(invalid)}
+                className="inline-flex items-center justify-center gap-2 px-4 min-h-[52px] text-sm font-medium disabled:opacity-50 aria-disabled:opacity-50"
+                style={{ border: `1px solid ${COLORS.actionText}`, color: COLORS.actionText }}>
                 <IconBookmark size={18} /> {logStatus === "saving" ? t("calc.saving") : t("calc.log")}
               </button>
             )}
@@ -1248,8 +1257,6 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
               {formulas.busy ? t("calc.saving") : t("calc.formulas.save")}
             </button>
           </div>
-          {/* Why Log is greyed out (UI/UX audit M8). */}
-          {!fragName.trim() && logStatus !== "saved" && <p id="log-needs-name" data-log-needs-name className="text-xs mt-2" style={{ color: COLORS.inkSoft }}>{t("calc.logNeedsName")}</p>}
           <FormulaLink f={formulas} onPickVersion={formulas.load} t={t} />
           <p role="status" className="text-xs mt-2 empty:hidden" style={{ color: formulas.status.kind === "error" ? COLORS.danger : COLORS.forest }}>{formulas.status.text}</p>
           <button type="button" onClick={copyRecipe}
@@ -1258,7 +1265,7 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
           </button>
           {/* Outside the button: a status child would drop out of the button's accessible name. */}
           <span role="status" className="sr-only">{copied ? t("calc.copied") : ""}</span>
-          <button type="button" onClick={copyShareLink} disabled={!(Number(batchSize) > 0 && Number(concPct) > 0 && Number(concPct) < 100)}
+          <button type="button" onClick={copyShareLink} disabled={Boolean(invalid)}
             className="mt-2 inline-flex items-center gap-2 px-1 min-h-[44px] text-sm underline underline-offset-4 disabled:opacity-50" style={{ color: COLORS.actionText }}>
             {linkCopied ? <IconCheck size={18} /> : <IconCopy size={18} />} <span>{t(linkCopied ? "calc.shareCopied" : "calc.shareLink")}</span>
           </button>

@@ -149,16 +149,19 @@ test("M7: the Journal's Save note is the amber main button", async ({ page }) =>
 });
 
 for (const locale of ["en", "ar"]) {
-  test(`M8 ${locale}: a greyed-out Log says it needs a name, and the line goes once there is one`, async ({ page }) => {
+  test(`M8 ${locale}: Log without a name goes to the name field and says why, and the line goes once there is one`, async ({ page }) => {
     const m = msgs[locale];
     await open(page, { locale, path: "/bench" });
     const log = page.getByRole("button", { name: m.calc.log, exact: true });
-    await expect(log).toBeDisabled();
     const hint = page.locator("[data-log-needs-name]");
-    await expect(hint).toHaveText(m.calc.logNeedsName);
-    await expect(log).toHaveAttribute("aria-describedby", await hint.getAttribute("id"));
-    await page.locator("#calc-name").fill("Oud Nights");
     await expect(hint).toHaveCount(0);
-    await expect(log).toBeEnabled();
+    await log.click();
+    const name = page.locator("#calc-name");
+    await expect(name).toBeFocused();
+    await expect(name).toBeInViewport({ ratio: 1 });
+    await expect(hint).toHaveText(m.calc.logNeedsName);
+    await expect(name).toHaveAttribute("aria-describedby", await hint.getAttribute("id"));
+    await name.fill("Oud Nights");
+    await expect(hint).toHaveCount(0);
   });
 }
