@@ -63,9 +63,9 @@ for (const file of files.filter((f) => /assets\/index-[^/]+\.js$/.test(f))) {
 }
 
 // Every public page loads the entry bundle before it can answer a tap, so it may
-// not grow: 172.4 KB gzipped (measured here) with production flags on
-// 2026-12-15; CI's default-flag build is smaller. Lazy-load new public code
-// instead of raising this.
+// not grow: 170.8 KB gzipped (measured here) with production flags on
+// 2027-01-01, the build CI checks. Lazy-load new public code instead of
+// raising this.
 const ENTRY_KB = 176;
 for (const file of files.filter((f) => /assets\/index-[^/]+\.js$/.test(f))) {
   const kb = gzipSync(readFileSync(file)).length / 1024;

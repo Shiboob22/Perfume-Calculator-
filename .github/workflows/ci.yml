@@ -18,10 +18,23 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test -- --coverage
+      # The build visitors get: the same flags as Vercel's Production environment.
+      # Turning a flag on or off there? Change it here too.
       - run: npm run build
         env:
           VITE_SUPABASE_URL: https://ci.invalid
           VITE_SUPABASE_ANON_KEY: ci-placeholder
+          VITE_FLAG_WARDROBE: "1"
+          VITE_FLAG_ATLAS: "1"
+          VITE_FLAG_SALON: "1"
+          VITE_FLAG_NOSE: "1"
+          VITE_FLAG_COMPOUNDING: "1"
+          VITE_FLAG_MOTION: "1"
+          VITE_FLAG_IMAGERY: "1"
+          VITE_FLAG_AMBIENT: "1"
+          VITE_FLAG_HOME2: "1"
+          VITE_FLAG_HOMEMOTION: "1"
+          VITE_FLAG_IOSUI: "1"
       - run: npm run check:bundle
 
   e2e:
