@@ -47,6 +47,7 @@
     }
   ],
   "rewrites": [
+    { "source": "/assets/:path*", "destination": "/api/recipe?missing=1" },
     { "source": "/admin/:path*", "destination": "/app/index.html" },
     {
       "source": "/r/:slug",

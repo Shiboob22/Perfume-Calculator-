@@ -7,6 +7,7 @@ import { recipePageHtml, goneHtml, recipePath } from '../src/lib/recipePage.js';
 // Public shared recipes, server-rendered (vercel.json rewrites to here):
 //   /r/<slug>, /ar/r/<slug>   → ?slug=<slug>&lang=en|ar   the recipe page
 //   /sitemap-recipes.xml      → ?sitemap=1                indexable recipes
+//   /assets/<no such file>    → ?missing=1                "not found", never kept
 // The weights as the calculator shows them: each pour rounded, the total the
 // sum of the rounded pours (24.94, not 24.93).
 export function shownWeights(r: any) {
@@ -53,6 +54,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.setHeader('Allow', 'GET, HEAD');
     return res.status(405).end();
+  }
+  if (req.query.missing) {
+    // A script or style missing while a release switches over. This header wins over
+    // vercel.json's year for /assets/, or the browser would keep the 404 that long.
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    return res.status(404).send('Not found');
   }
   const lang = req.query.lang === 'ar' ? 'ar' : 'en';
   try {
