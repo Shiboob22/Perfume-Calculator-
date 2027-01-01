@@ -14,6 +14,7 @@ import { EXPORT_TABLES, toCsv, toJson } from "../lib/exportData";
 import { UNIT_LABELS } from "../lib/calcPrefill";
 import { CURRENCIES } from "../lib/currencies";
 import { signOut } from "../lib/auth";
+import { useLocation } from "react-router-dom";
 import { Link, Reveal } from "../motion";
 import { useStartTrial } from "./plan/Upgrade";
 import RoomHeader from "./kx/RoomHeader";
@@ -59,9 +60,10 @@ export default function Account({ user }) {
   const { profile, save } = useProfile();
 
   // The Pricing page links here with #pro; bring that section into view.
+  const { hash } = useLocation();
   useEffect(() => {
-    if (window.location.hash === "#pro") document.getElementById("pro")?.scrollIntoView();
-  }, []);
+    if (hash === "#pro") document.getElementById("pro")?.scrollIntoView();
+  }, [hash]);
 
   return (
     <div className="max-w-3xl mx-auto px-6 sm:px-8 py-6">
@@ -268,7 +270,7 @@ function Preferences({ profile, save, locale, setLocale }) {
         <span style={{ color: COLORS.ink }}>{t("account.prefs.bottle")}</span>
         <span className="flex items-center gap-2">
           <input type="number" inputMode="decimal" min="0" step="any" value={bottle} onChange={(e) => setBottle(e.target.value)}
-            onBlur={() => { const n = Number(bottle); if (n > 0 && n !== profile?.default_bottle) update({ default_bottle: n }); }}
+            onBlur={() => { const n = Number(bottle); if (n > 0 && n !== profile?.default_bottle) update({ default_bottle: n, default_unit: unit }); }}
             className="w-28 px-3 py-2 rounded font-mono" style={inputStyle} />
           <span className="font-mono text-sm" style={{ color: COLORS.inkSoft }}>{UNIT_LABELS[unit]}</span>
         </span>

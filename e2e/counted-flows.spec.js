@@ -33,6 +33,7 @@ function journey(flow, locale, page, info) {
       const result = { ...counts, viewport: page.viewportSize(), ...extra };
       console.log(`COUNTED_FLOW ${JSON.stringify(result)}`);
       await info.attach("counted-flow", { body: JSON.stringify(result, null, 2), contentType: "application/json" });
+      return result;
     },
   };
 }
@@ -49,7 +50,7 @@ async function sellerApi(page, locale, { firstVisit = false, selling = false } =
     };
   }, { locale, firstVisit });
   const profile = {
-    locale, default_unit: "ml", default_bottle: 50, digits: "latn", sells: selling,
+    locale, ...(firstVisit ? {} : { default_unit: "ml", default_bottle: 50 }), digits: "latn", sells: selling,
     currency: "EGP", onboarded_at: firstVisit ? null : date, bench_tour_at: firstVisit ? null : date,
   };
   const db = { batches: [], orders: [], redirect: null };
@@ -150,18 +151,12 @@ for (const [locale, copy] of [["en", en], ["ar", ar]]) {
     await expect(page.getByRole("heading", { name: copy.auth.checkInbox })).toBeVisible();
     await signIn(page);
     await page.goto(db.redirect);
-    await expectTapTarget(button(copy.onboarding.skip));
-    await button(copy.onboarding.next).click();
-    await expectTapTarget(button(copy.onboarding.back));
-    await button(copy.onboarding.back).press("Enter");
-    await expect(page.locator("legend span")).toBeFocused();
-    await button(copy.onboarding.skip).press("Enter");
-    await expectTapTarget(button(copy.tour.skip));
-    await button(copy.tour.skip).press("Enter");
+    await expect(page.locator("#calc-size")).toHaveValue("50");
+    await expectTapTarget(button(copy.bench.start));
     await expect(page.locator("[data-tour-card]")).toHaveCount(0);
   });
 
-  test(`${locale}: a Home bottle survives the email return and first tour`, async ({ page }) => {
+  test(`${locale}: a Home bottle survives the email return`, async ({ page }) => {
     const db = await sellerApi(page, locale, { firstVisit: true });
     const path = locale === "ar" ? "/ar/bench" : "/bench";
     const url = path + "?size=50&unit=ml&conc=30&ref=home";
@@ -172,18 +167,13 @@ for (const [locale, copy] of [["en", en], ["ar", ar]]) {
     expect(db.redirect).toBe(new URL(url, page.url()).href);
     await signIn(page);
     await page.goto(db.redirect);
-    for (let i = 0; i < 3; i++) await page.getByRole("button", { name: copy.onboarding.next }).click();
-    await page.getByRole("button", { name: copy.onboarding.finish }).click();
-    const tour = page.locator("[data-tour-card]");
-    await expect(tour).toContainText(copy.tour.steps[0][0]);
-    await tour.getByRole("button", { name: copy.tour.skip }).click();
     await expect(page.locator("#calc-size")).toHaveValue("50");
     await expect(page.locator("#calc-readout")).toContainText("41.40");
     const density = values(copy.calc.densityLineFamily, { d: "0.87" });
     await expect(page.locator("[data-quick-result], #calc-readout").getByText(density, { exact: true }).filter({ visible: true })).toHaveCount(1);
   });
 
-  test(`${locale}: count sign-in, onboarding, and first batch`, async ({ page }, info) => {
+  test(`${locale}: count sign-in and first batch`, async ({ page }, info) => {
     const flow = journey("signup", locale, page, info);
     const db = await sellerApi(page, locale, { firstVisit: true });
     await page.goto(locale === "ar" ? "/ar/bench" : "/bench");
@@ -197,24 +187,12 @@ for (const [locale, copy] of [["en", en], ["ar", ar]]) {
     await signIn(page);
     await flow.wait("magic-link return", async () => {
       await page.goto(db.redirect);
-      await expect(page.getByRole("heading", { name: copy.onboarding.title })).toBeVisible();
+      await expect(page.getByRole("combobox", { name: copy.calc.name })).toBeVisible();
     });
-    for (let n = 1; n <= 4; n++) {
-      flow.screen();
-      await expect(page.getByText(values(copy.onboarding.step, { n }), { exact: true })).toBeVisible();
-      if (n > 1) await expect(page.locator("legend span")).toBeFocused();
-      if (n < 4) await flow.tap(page.getByRole("button", { name: copy.onboarding.next }));
-    }
-    await flow.tap(page.getByRole("button", { name: copy.onboarding.finish }));
-    await flow.wait("onboarding saved", () => expect(page.getByRole("combobox", { name: copy.calc.name })).toBeVisible());
-    flow.screen(); // Bench.
-    const tour = page.locator("[data-tour-card]").getByRole("button", { name: copy.tour.skip });
-    await expect(tour).toBeVisible();
-    flow.screen(); // Automatic tour. This journey chooses to skip it.
-    await flow.tap(tour);
+    flow.screen(); // Bench: no questions and no tour first.
     await logFromBench(page, flow, copy);
     expect(db.batches).toHaveLength(1);
-    await flow.finish();
+    expect((await flow.finish()).taps).toBe(4); // Email field and its button, then the name field and Log.
   });
 
   test(`${locale}: saving keeps keyboard focus unless the user moves on`, async ({ page, browserName }) => {

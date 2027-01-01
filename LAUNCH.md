@@ -209,10 +209,10 @@ function's `search_path` confirmed; data counts unchanged (36 batches,
       guide and `/pricing`.
 - [ ] Manual pass on a real phone, EN and AR:
   - sign in;
-  - onboarding;
+  - the Bench opens at once, no questions, no tour;
   - calculate, then log a batch;
   - log a batch offline, then reconnect;
-  - bench mode;
+  - Pour along to the end, naming the batch there;
   - Batches;
   - export;
   - delete a test account.

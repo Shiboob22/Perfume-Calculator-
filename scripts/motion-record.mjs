@@ -23,7 +23,6 @@ const PAGES = [
   ["salon", { en: "/dev/salon", ar: "/dev/salon" }],
   ["nose", { en: "/dev/nose", ar: "/dev/nose" }],
   ["account", { en: "/dev/account", ar: "/dev/account" }],
-  ["onboarding", { en: "/dev/onboarding", ar: "/dev/onboarding" }],
 ];
 const want = only ? only.split(",") : null;
 

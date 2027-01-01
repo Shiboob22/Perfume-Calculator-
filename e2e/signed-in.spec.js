@@ -41,18 +41,13 @@ async function signIn(page, path) {
   await page.goto(data.properties.action_link);
 }
 
-test("a new user answers onboarding and joins the waitlist", async ({ page }) => {
+test("a new user goes straight in, sets a usual bottle and joins the waitlist", async ({ page }) => {
   await signIn(page, "/app/account");
-  await expect(page.getByText(en.onboarding.title)).toBeVisible();
-  await page.getByRole("button", { name: en.onboarding.unit.g }).click();
-  await page.getByRole("button", { name: en.onboarding.next }).click();
-  await page.getByRole("button", { name: "30 g" }).click();
-  await page.getByRole("button", { name: en.onboarding.next }).click();
-  await page.getByRole("button", { name: en.onboarding.next }).click(); // "do you sell": the default, no
-  await page.getByRole("button", { name: "English" }).click();
-  await page.getByRole("button", { name: en.onboarding.finish }).click();
-
   await expect(page).toHaveURL(/\/app\/account/);
+  await page.getByLabel(en.account.prefs.unit).selectOption("g");
+  const bottle = page.getByLabel(en.account.prefs.bottle);
+  await bottle.fill("30");
+  await Promise.all([page.waitForResponse((r) => r.url().includes("/rest/v1/profiles") && r.ok()), bottle.blur()]);
   await page.getByRole("button", { name: en.account.waitlist.join }).click();
   await expect(page.getByRole("status").filter({ hasText: en.account.waitlist.joined })).toBeVisible();
 });

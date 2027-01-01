@@ -5,7 +5,7 @@ import { FEATURES } from "../src/lib/entitlements.js";
 import { USER, json, signIn } from "./helpers.js";
 
 // Bring a friend (0042): a Pro user's invite link in Account, and the line a
-// friend sees at onboarding when they arrive through it.
+// friend sees on the Bench, until their first batch, when they arrive through it.
 test.use({ serviceWorkers: "block" });
 
 const PRO = { plan: "pro", name: "Pro", features: FEATURES, batchCap: null, formulaCap: null, ingredientCap: null, journalWindow: null, trial: null, batchesUsed: 3 };
@@ -14,10 +14,15 @@ const ENDS = "2027-01-20T10:00:00Z";
 
 async function fakeApi(page, { me = PRO, locale = "en", onboarded = true } = {}) {
   const asked = [];
+  let profile = { locale, default_unit: "ml", default_bottle: 100, digits: "latn", onboarded_at: onboarded ? "2026-10-01T00:00:00Z" : null };
   await page.route(/\/(auth|rest)\/v1\//, (route) => {
     const url = route.request().url();
     if (url.includes("/auth/v1/user")) return json(route, USER);
-    if (url.includes("/rest/v1/profiles")) return json(route, [{ locale, default_unit: "ml", default_bottle: 100, digits: "latn", onboarded_at: onboarded ? "2026-10-01T00:00:00Z" : null }]);
+    if (url.includes("/rest/v1/profiles")) {
+      if (route.request().method() === "GET") return json(route, [profile]);
+      profile = { ...profile, ...route.request().postDataJSON() };
+      return json(route, profile);
+    }
     return json(route, []);
   });
   await page.route("**/api/**", (route) => {
@@ -70,17 +75,33 @@ test("Arabic: the invite link opens the Arabic Bench", async ({ page }) => {
 
 test("a friend arriving through an invite is told what they get", async ({ page }) => {
   await signIn(page);
-  await fakeApi(page, { me: FREE, onboarded: false });
+  await fakeApi(page, { me: { ...FREE, batchesUsed: 0 }, onboarded: false });
   await page.goto("/bench?ref=invite-abcd2345");
   await expect(page.locator("[data-invited]")).toHaveText(en.onboarding.invited);
+  // Kept on the account: still there on the next visit, without the link.
+  await page.goto("/bench");
+  await expect(page.locator("[data-invited]")).toHaveText(en.onboarding.invited);
+});
+
+test("the invite line is not shown from another link", async ({ page }) => {
+  await signIn(page);
+  await fakeApi(page, { me: { ...FREE, batchesUsed: 0 }, onboarded: false });
   await page.goto("/bench?ref=pricing");
-  await expect(page.getByRole("heading", { name: en.onboarding.title })).toBeVisible();
+  await expect(page.locator("[data-take-tour], [data-pour-along]").first()).toBeVisible();
+  await expect(page.locator("[data-invited]")).toHaveCount(0);
+});
+
+test("the invite line goes once a batch is logged", async ({ page }) => {
+  await signIn(page);
+  await fakeApi(page, { me: { ...FREE, batchesUsed: 1 }, onboarded: false });
+  await page.goto("/bench?ref=invite-abcd2345");
+  await expect(page.locator("[data-pour-along]")).toBeVisible();
   await expect(page.locator("[data-invited]")).toHaveCount(0);
 });
 
 test("the Arabic invite link opens the Arabic app, not the 404 page", async ({ page }) => {
   await signIn(page);
-  await fakeApi(page, { me: FREE, onboarded: false, locale: "ar" });
+  await fakeApi(page, { me: { ...FREE, batchesUsed: 0 }, onboarded: false, locale: "ar" });
   const res = await page.goto("/ar/bench?ref=invite-abcd2345");
   expect(res.status()).toBe(200);
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");

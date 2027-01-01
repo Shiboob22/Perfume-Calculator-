@@ -18,7 +18,8 @@ import { signOut } from "./lib/auth";
 import { useI18n, hasLocalChoice } from "./i18n/I18nProvider";
 import ProLocked from "./components/ProLocked";
 import { EntitlementsProvider, useEntitlements } from "./lib/useEntitlements";
-import { ProfileProvider, useProfile, needsOnboarding } from "./lib/useProfile";
+import { ProfileProvider, useProfile, isFirstVisit } from "./lib/useProfile";
+import { refFrom } from "./lib/calcPrefill";
 import { can, journalOpen } from "./lib/entitlements";
 import { UpgradeProvider, PlanBadge } from "./components/plan/Upgrade";
 import { fetchPopular, warmUp } from "./lib/searchApi";
@@ -54,7 +55,6 @@ const Atlas = lazy(() => import("./components/atlas/Atlas"));
 const Salon = lazy(() => import("./components/salon/Salon"));
 const Nose = lazy(() => import("./components/nose/Nose"));
 const OrderQueue = lazy(() => import("./components/orders/OrderQueue"));
-const Onboarding = lazy(() => import("./components/Onboarding"));
 
 function prefetchTabs() {
   const run = () => Object.values(loaders).forEach((load) => load());
@@ -148,7 +148,7 @@ export default function App() {
         <EntitlementsProvider>
         <UpgradeProvider>
         <ProfileProvider>
-        <OnboardingGate>
+        <ProfileGate>
         <CountDueCheckIns />
         {/* Paper, bench-top and rule textures for the app (see lib/surfaces.js). */}
         <style>{SURFACE_CSS}</style>
@@ -203,7 +203,7 @@ export default function App() {
       <SiteFooter safety={activeTab === "ask"} />
     </div>
         )}
-        </OnboardingGate>
+        </ProfileGate>
         </ProfileProvider>
         </UpgradeProvider>
         </EntitlementsProvider>
@@ -212,22 +212,30 @@ export default function App() {
   );
 }
 
-// New accounts answer three questions before the app opens. The app waits
-// for the profile (capped at a few seconds in ProfileProvider) so the
-// calculator opens at the saved bottle and new users never see it flash
-// up before the questions.
-function OnboardingGate({ children }) {
+// The app waits for the profile (capped at a few seconds in ProfileProvider)
+// so the calculator opens at the saved bottle. A new account goes straight in:
+// its first visit, language and the link that brought it are saved quietly.
+function ProfileGate({ children }) {
   const profile = useProfile();
-  const { setLocale } = useI18n();
+  const { locale, setLocale } = useI18n();
+  const navigate = useNavigate();
   // The language saved to the account follows the user to a new device (one
   // with no choice of its own yet).
   const saved = profile.profile;
   useEffect(() => {
     if (saved?.locale && !hasLocalChoice()) setLocale(saved.locale);
   }, [saved?.locale, setLocale]);
-  if (!profile.loaded) return <TabLoading />;
-  if (needsOnboarding(profile)) return <Suspense fallback={<TabLoading />}><Onboarding /></Suspense>;
-  return children;
+  const first = isFirstVisit(profile);
+  useEffect(() => {
+    if (!first) return;
+    const { pathname, search, hash } = window.location;
+    const ref = refFrom(search);
+    // Not saved (offline, say): tried again on the next visit.
+    profile.save({ locale: saved?.locale ?? locale, ...(ref ? { signup_ref: ref } : {}), onboarded_at: new Date().toISOString() }).catch(() => {});
+    // Someone who signed in from Pricing's Pro link goes back there: the sign-in link drops the #pro.
+    if (pathname === "/app/account" && !hash) navigate("/app/account#pro", { replace: true });
+  }, [first]); // eslint-disable-line react-hooks/exhaustive-deps -- once per visit
+  return profile.loaded ? children : <TabLoading />;
 }
 
 // A tab whose feature the plan doesn't include shows the Pro panel instead.

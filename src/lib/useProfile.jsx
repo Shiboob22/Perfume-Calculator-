@@ -1,10 +1,9 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { getProfile, saveProfile } from "./accountApi";
 
-// The signed-in user's profile (onboarding answers and preferences).
-// If it can't be loaded — offline, say — the app carries on with defaults
-// and does not show onboarding: a first-run screen must never block the
-// calculator at the bench.
+// The signed-in user's profile (preferences, and when they first opened the
+// app). If it can't be loaded — offline, say — the app carries on with
+// defaults: nothing may block the calculator at the bench.
 const PROFILE_TIMEOUT_MS = 3000;
 
 const ProfileContext = createContext({ profile: null, loaded: false, failed: false, save: async () => {}, keepLocally: () => {} });
@@ -29,8 +28,7 @@ export function ProfileProvider({ children }) {
     return profile;
   }, []);
 
-  // When saving fails (offline at the bench), keep the answers for this
-  // visit only, so onboarding can't trap the user; it asks again next time.
+  // When saving fails (offline at the bench), keep the change for this visit only.
   const keepLocally = useCallback((changes) => {
     setState((prev) => ({ ...prev, profile: { ...prev.profile, ...changes } }));
   }, []);
@@ -42,8 +40,17 @@ export function useProfile() {
   return useContext(ProfileContext);
 }
 
-// True once the profile has loaded and the user has never finished (or
-// skipped) the first-run questions.
-export function needsOnboarding({ loaded, failed, profile }) {
+// True once the profile has loaded and the account has never opened the app
+// before (onboarded_at; until 2027-01-01 it meant the first-run questions).
+export function isFirstVisit({ loaded, failed, profile }) {
   return loaded && !failed && !profile?.onboarded_at;
+}
+
+// Call with a logged batch's bottle: the first one becomes the usual bottle,
+// unless one is saved. A profile that failed to load may hold one, so it is left alone.
+export function useUsualBottle() {
+  const { loaded, failed, profile, save } = useProfile();
+  return (size, unit) => {
+    if (loaded && !failed && !profile?.default_bottle) save({ default_bottle: Number(size), default_unit: unit }).catch(() => {});
+  };
 }
