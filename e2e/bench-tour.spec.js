@@ -105,20 +105,17 @@ async function walk(page, m, phone) {
 }
 
 for (const [locale, m] of [["en", en], ["ar", ar]]) {
-  test(`${locale}: starts by itself on a first visit, runs all six stops and puts everything back`, async ({ page }, info) => {
+  test(`${locale}: waits to be asked on a first visit, runs all six stops and puts everything back`, async ({ page }, info) => {
     const phone = info.project.name === "phone";
     await signIn(page);
     const db = await fakeApi(page, locale);
-    const now = Date.now();
-    await page.clock.install({ time: now });
-    await page.clock.pauseAt(now + 1000);
     await page.goto("/bench?size=50&unit=ml&conc=30&family=woody");
-    // Capture the page's own state before the auto-start timer can fire.
-    await expect.poll(() => draft(page), { intervals: [20] }).not.toBeNull();
-    const before = JSON.parse(await draft(page));
+    const before = await settledDraft(page);
     expect(before.concPct).toBe(30);
     expect(before.formulaType).toBe("simple");
-    await page.clock.resume();
+    await page.waitForTimeout(1200);
+    await expect(card(page)).toHaveCount(0); // not by itself
+    await page.getByRole("button", { name: m.tour.take }).click();
     await expect(card(page)).toBeVisible();
     await walk(page, m, phone);
     await expect(page.getByRole("button", { name: m.calc.blend.simple, exact: true })).toBeFocused();
@@ -176,7 +173,7 @@ test("from the link, in Blend and another mode: Escape skips and puts the blend,
   expect(before.mode).toBe("fromOil");
   expect(before.blend).toHaveLength(2);
   await page.waitForTimeout(1000);
-  await expect(card(page)).toHaveCount(0); // seen: no start by itself
+  await expect(card(page)).toHaveCount(0); // no start by itself
 
   // Seen: started again from Account (the More sheet on phones); the Bench keeps its draft.
   await page.goto("/app/account");

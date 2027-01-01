@@ -557,19 +557,16 @@ function Calculator({ selectedPerfume, onClearSelection, fresh, onStartOver, due
       if (snap.upgrade?.open) openUpgrade(snap.upgrade.reason); else closeUpgrade();
     },
   });
-  // First visit (per user, or per browser signed out), or ?tour=1 (also from
-  // the More sheet or Account while the Bench is open): start by itself.
+  // ?tour=1, from the More sheet or Account (also while the Bench is open).
   const tourAsked = searchParams.get("tour") === "1";
-  const tourTried = useRef(false);
   useEffect(() => {
-    if (!tour.ready || !(tourAsked || (!tour.seen && !tourTried.current))) return undefined;
+    if (!tour.ready || !tourAsked) return undefined;
     const id = setTimeout(() => {
-      tourTried.current = true;
-      if (tourAsked) setSearchParams((q) => { q.delete("tour"); return q; }, { replace: true });
+      setSearchParams((q) => { q.delete("tour"); return q; }, { replace: true });
       tour.start();
     }, 700);
     return () => clearTimeout(id);
-  }, [tour.ready, tour.seen, tourAsked]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [tour.ready, tourAsked]); // eslint-disable-line react-hooks/exhaustive-deps
   // "Open the Journal" on the last stop: leave once the page is put back (and its draft saved).
   useEffect(() => { if (toJournal && !tour.tour) navigate("/journal"); }, [toJournal, tour.tour, navigate]);
   useEffect(() => {
