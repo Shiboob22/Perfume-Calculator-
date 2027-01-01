@@ -1,8 +1,9 @@
 name: Uptime
 
-# Every 6 hours: checks that the live site answers, and keeps the free
-# Supabase project awake (it pauses after 7 days without use). The warm-up
-# and recipe-sitemap requests both reach the database. A failed run emails
+# Every 6 hours: checks that the live site answers, and keeps both free
+# Supabase projects awake (one pauses after 7 days without use). Live: the
+# warm-up and recipe-sitemap requests both reach the database. Staging, which
+# the previews use, has its own step. A failed run emails
 # the repository owner (GitHub's default notification for workflow failures).
 # GitHub turns scheduled workflows off after 60 days without repo activity;
 # re-enable it under Actions if that happens.
@@ -35,3 +36,16 @@ jobs:
           expect 200 /sitemap-recipes.xml
           expect 404 /api/imports.test
           exit $fail
+
+      # A public-file request needs no key, and Storage looks its bucket up in
+      # the database each time: 400 (no such bucket) is awake, 000 is paused.
+      - name: Staging database, for previews
+        if: always()
+        env:
+          STAGING: https://eiqgsvqisuhinmbgxuop.supabase.co
+        run: |
+          for i in 1 2 3 4 5; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 --retry 2 --retry-delay 10 "$STAGING/storage/v1/object/public/keep-awake/$i") || true
+            if [ "$code" != 400 ]; then echo "FAIL $code: staging is not answering. If it is paused, resume it in the Supabase dashboard."; exit 1; fi
+            echo "ok   $code staging $i"
+          done

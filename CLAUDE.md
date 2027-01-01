@@ -266,7 +266,7 @@ The root `supabase-*.sql` files are hand-run scripts, not migrations, and the li
 
 Supabase projects (org "Hisham perfumer", free plan, both eu-west-1):
 - **production** `nhfpgjikyolrwmbmqrng` ("perfume calculator"). One user: `hishamshiboob@gmail.com` (the owner), on Pro; by 2026-11-06 a second account had signed up (Free, no `user_plans` row). Migrations reach it only after the owner has seen the SQL.
-- **staging** `eiqgsvqisuhinmbgxuop` ("scent-handbook-staging"), created 2026-09-27, baseline applied, schema verified identical to production. Every migration lands here first; Vercel previews will point here.
+- **staging** `eiqgsvqisuhinmbgxuop` ("scent-handbook-staging"), created 2026-09-27, baseline applied, schema verified identical to production. Every migration lands here first; Vercel previews point here, so a paused staging shows as a 500 on every preview recipe page (found 2027-01-01: the uptime job only kept production awake). `.github/workflows/uptime.yml` now calls staging too and fails when it does not answer; resume it in the Supabase dashboard, the data comes back.
 
 Tables: `fragrances` (shared catalog, ~80k rows, generated `search_text`/`all_notes`/`priority`), `fragrance_notes` (per-user), `batches`, `inventory`, `perfumes` (legacy scraper table), storage bucket `bottles`.
 
